@@ -32,27 +32,36 @@ function putFrame(key, frame) {
 function forgetLayer(key) { layerCanvases.delete(key); }
 
 const NO_FX = { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 };
-// layers: [{ canvas, alpha (0..1), fx }], bottom first.
-function composite(layers) {
-  ctx2d.globalAlpha = 1;
-  ctx2d.setTransform(1, 0, 0, 1, 0, 0);
-  ctx2d.fillStyle = '#000';
-  ctx2d.fillRect(0, 0, canvas.width, canvas.height);
-  const k = canvas.width / project.w; // project pixels to preview pixels
+const VIEWER_OUT = { canvas, ctx: ctx2d };
+// Layers pictures onto `out`: the viewer, or the export's full-size canvas, so
+// what you see is what you export. Everything here works in `out`, never in the
+// viewer directly.
+// layers: [{ canvas, alpha (0..1), clip, t (timeline time) }], bottom first, as
+// layersAt gives them plus the picture. No clip means drawn as it is.
+function composite(layers, out = VIEWER_OUT) {
+  const g = out.ctx;
+  const { width, height } = out.canvas;
+  g.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, width, height);
+  const k = width / project.w; // project pixels to output pixels
   for (const l of layers) {
     if (!l.canvas || !l.canvas.hasFrame) continue;
-    const fx = l.fx || NO_FX;
+    const fx = l.clip ? l.clip.fx : NO_FX;
     const a = Math.max(0, Math.min(1, l.alpha * (fx.opacity / 100)));
     if (a <= 0) continue;
-    ctx2d.globalAlpha = a;
-    ctx2d.setTransform(1, 0, 0, 1, 0, 0);
-    ctx2d.translate(canvas.width / 2 + fx.x * k, canvas.height / 2 + fx.y * k);
-    ctx2d.rotate((fx.rotation * Math.PI) / 180);
-    ctx2d.scale(fx.scale / 100, fx.scale / 100);
-    ctx2d.drawImage(l.canvas, -canvas.width / 2, -canvas.height / 2);
+    g.globalAlpha = a;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.translate(width / 2 + fx.x * k, height / 2 + fx.y * k);
+    g.rotate((fx.rotation * Math.PI) / 180);
+    g.scale(fx.scale / 100, fx.scale / 100);
+    // A layer may hold more detail than the output (export does this for
+    // enlarged clips), so it is always drawn at the output's size.
+    g.drawImage(l.canvas, -width / 2, -height / 2, width, height);
   }
-  ctx2d.globalAlpha = 1;
-  ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 // The Source viewer's single picture.

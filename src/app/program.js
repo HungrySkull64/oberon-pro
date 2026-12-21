@@ -10,7 +10,7 @@ const prog = {
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
   video: new Map(), // clip id -> { player, clip, key }
-  audio: new Map(), // clip id -> { player, clip, next }  (next = timeline time of the next sample)
+  audio: new Map(), // clip id -> { player, clip, next, state }  (next = timeline time of the next sample)
   sources: [],
   gain: null,
   token: 0,
@@ -57,7 +57,7 @@ function transitionMix(c, t, forSound) {
   return k;
 }
 
-// Every picture visible at t, bottom first, with how strongly it shows.
+// Every picture visible at t, bottom first, with how strongly it shows (alpha).
 function layersAt(t) {
   const out = [];
   for (const tr of [...TRACKS].reverse()) {
@@ -65,10 +65,14 @@ function layersAt(t) {
     const here = tl.clips.filter((c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9);
     // Outgoing before incoming, so the incoming one fades in on top.
     here.sort((a, b) => a.start - b.start);
-    for (const c of here) out.push({ clip: c, mix: transitionMix(c, t, false) });
+    for (const c of here) out.push({ clip: c, t, alpha: transitionMix(c, t, false) });
   }
   return out;
 }
+
+// How much a clip is enlarged (1 = fits the frame). Export decodes enlarged clips
+// at a bigger size so they stay sharp.
+const clipZoom = (c) => c.fx.scale / 100;
 
 const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;
 
@@ -97,7 +101,7 @@ function startAudio(c, t) {
   const from = Math.max(t, visibleFrom(c), c.start - c.in);
   const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
   player.start(c.in + (from - c.start));
-  a = { player, clip: c, next: from };
+  a = { player, clip: c, next: from, state: {} };
   prog.audio.set(c.id, a);
   return a;
 }
@@ -112,6 +116,18 @@ function stopAll() {
 
 // ---------- Sound ----------
 
+// Applies a clip's volume and transitions to a chunk of its sound, in place:
+// `frames` stereo samples starting at timeline time t. Preview and export both
+// use it. `state` lasts as long as the clip plays, for anything needing memory.
+function mixClipSound(c, s, frames, t, state) {
+  const vol = Math.pow(10, (c.fx.volume || 0) / 20);
+  // Worked out every 256 samples.
+  for (let i = 0; i < frames; i += 256) {
+    const g = vol * transitionMix(c, t + i / AUDIO_RATE, true);
+    for (let j = i; j < Math.min(frames, i + 256); j++) { s[2 * j] *= g; s[2 * j + 1] *= g; }
+  }
+}
+
 // Queues sound for every clip that plays in the next AUDIO_AHEAD seconds.
 function progPump(t) {
   const until = t + AUDIO_AHEAD;
@@ -123,7 +139,6 @@ function progPump(t) {
     const c = a.clip;
     const end = visibleTo(c);
     if (a.next >= end - 1e-6 || !tl.clips.includes(c)) { a.player.stop(); prog.audio.delete(id); continue; }
-    const vol = Math.pow(10, (c.fx.volume || 0) / 20);
     while (a.next < until && a.next < end) {
       const s = a.player.readAudio(AUDIO_RATE / 4);
       if (!s.length) {
@@ -131,11 +146,7 @@ function progPump(t) {
         break;
       }
       const frames = Math.min(s.length / 2, Math.ceil((end - a.next) * AUDIO_RATE));
-      // Volume and transitions, worked out every 256 samples.
-      for (let i = 0; i < frames; i += 256) {
-        const g = vol * transitionMix(c, a.next + i / AUDIO_RATE, true);
-        for (let j = i; j < Math.min(frames, i + 256); j++) { s[2 * j] *= g; s[2 * j + 1] *= g; }
-      }
+      mixClipSound(c, s, frames, a.next, a.state);
       const when = prog.clockStart + (a.next - prog.origin);
       if (when >= audioCtx.currentTime) scheduleSamples(s, frames, when, prog.gain, prog.sources);
       a.next += frames / AUDIO_RATE;
@@ -148,7 +159,7 @@ function progPump(t) {
 function drawLayers(layers) {
   composite(layers.map((l) => {
     const v = prog.video.get(l.clip.id);
-    return { canvas: v && layerCanvas(v.key), alpha: l.mix, fx: l.clip.fx };
+    return { ...l, canvas: v && layerCanvas(v.key) };
   }));
 }
 
@@ -238,7 +249,7 @@ async function showProgramExact() {
       }
     }));
     if (!exactProg.again && !prog.playing && view.mode === 'timeline') {
-      composite(layers.map((l, i) => ({ canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null, alpha: l.mix, fx: l.clip.fx })));
+      composite(layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null })));
     }
   } while (exactProg.again);
   exactProg.busy = false;
