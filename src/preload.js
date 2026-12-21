@@ -2,6 +2,7 @@
 // The bridge between the window and the engine. The engine runs right here, in
 // the window's own process, so frames reach the screen without a trip through
 // the app process. Only what is listed here is reachable from the page.
+const fs = require('fs');
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
@@ -23,12 +24,33 @@ contextBridge.exposeInMainWorld('wavecut', {
       start: (t) => p.start(t),
       stop: () => p.stop(),
       frameAt: (t) => p.frameAt(t),
+      frameReady: (t) => p.frameReady(t),
       videoReady: () => p.videoReady(),
       readAudio: (max) => p.readAudio(max),
       ended: () => p.ended(),
       exactFrame: (i) => p.exactFrame(i),
     };
   },
+  // Export: the mixed sound goes to a temporary file, the pictures to the engine.
+  createSoundFile: (file) => {
+    const fd = fs.openSync(file, 'w');
+    return { write: (s) => { fs.writeFileSync(fd, new Uint8Array(s.buffer, s.byteOffset, s.byteLength)); }, close: () => fs.closeSync(fd) };
+  },
+  createExporter: (opts) => {
+    const x = new (need().Exporter)({ ...opts, ffmpeg });
+    return {
+      write: (px) => x.write(new Uint8Array(px.buffer, px.byteOffset, px.byteLength)),
+      finish: () => x.finish(),
+      cancel: () => x.cancel(),
+    };
+  },
+  chooseExport: (o) => ipcRenderer.invoke('export:choose', o),
+  beginExport: (sources) => ipcRenderer.invoke('export:begin', sources),
+  endExport: (ok) => ipcRenderer.invoke('export:end', ok),
+  exportProgress: (p) => ipcRenderer.send('export:progress', p),
+  onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),
+  showExport: () => ipcRenderer.send('export:show'),
+  playExport: () => ipcRenderer.send('export:play'),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // Dropped files carry no path in the page; Electron gives it here.
   pathForFile: (file) => webUtils.getPathForFile(file),

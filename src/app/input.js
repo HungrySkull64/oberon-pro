@@ -93,6 +93,7 @@ const KEYMAP = [
   ['Shift+2', 'Source viewer', 'View', () => setMode('source')],
   ['Shift+4', 'Timeline viewer', 'View', () => setMode('timeline')],
   ['Ctrl+I', 'Import media', 'View', () => importMedia()],
+  ['Ctrl+M', 'Export', 'View', () => openExport()],
   ['?', 'Show this list', 'View', () => toggleSheet()],
   ['Escape', 'Deselect / close', null, () => { if (!$('sheet').hidden) toggleSheet(); else { tl.selected.clear(); renderTimeline(); renderEffects(); } }],
 ];
@@ -185,5 +186,6 @@ setStatus(info.error ? `Engine not loaded: run "npm run engine" (${info.error})`
 // For tests and debugging from the dev tools.
 window.__wavecut = {
   addMedia, selectMedia, appendToTimeline, addClip, splitAt, deleteSelected, undo, redo, programSeek, media, tl, prog, src, view, setMode,
+  project, openExport, startExport, exp,
   addTransitions, sourceToTimeline, liftExtract, rippleTrimToPlayhead, setTool, showPanel, layersAt, toggleSheet,
 };

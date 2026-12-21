@@ -2,6 +2,7 @@
 // The editor window: its size, look and the page it loads.
 const { BrowserWindow } = require('electron');
 const path = require('path');
+const { guardClose } = require('./export');
 
 let win = null;
 
@@ -21,9 +22,12 @@ function createWindow() {
       nodeIntegration: false,
       // The preview runs the native engine in the window's preload (see preload.js).
       sandbox: false,
+      // Exports keep their speed while the window is minimised.
+      backgroundThrottling: false,
     },
   });
   win.removeMenu();
+  guardClose(win);
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', 'index.html'));
   win.on('closed', () => { win = null; });

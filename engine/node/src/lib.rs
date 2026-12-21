@@ -3,6 +3,8 @@
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use std::sync::{Arc, Mutex};
+use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality};
 use wavecut_core::player::{self, PlayerConfig};
 use wavecut_core::probe::{self, MediaInfo};
 use wavecut_core::time::{Rate, TICKS_PER_SECOND};
@@ -130,6 +132,7 @@ pub struct PlayerOptions {
     pub has_video: bool,
     pub has_audio: bool,
     pub still: Option<bool>,
+    pub fine: Option<bool>,
 }
 
 pub struct ExactFrameTask {
@@ -173,6 +176,7 @@ impl Player {
             has_video: o.has_video,
             has_audio: o.has_audio,
             still: o.still.unwrap_or(false),
+            fine: o.fine.unwrap_or(false),
         };
         Ok(Player { inner: player::Player::new(cfg) })
     }
@@ -192,6 +196,12 @@ impl Player {
     #[napi]
     pub fn frame_at(&mut self, time: f64) -> Option<JsFrame> {
         self.inner.frame_at(time).map(js_frame)
+    }
+
+    /// True once `frameAt(time)` is sure to be right (for export).
+    #[napi]
+    pub fn frame_ready(&mut self, time: f64) -> bool {
+        self.inner.frame_ready(time)
     }
 
     #[napi]
@@ -242,4 +252,100 @@ impl Task for PeaksTask {
 #[napi]
 pub fn peaks(ffmpeg: String, path: String, per_second: u32) -> AsyncTask<PeaksTask> {
     AsyncTask::new(PeaksTask { ffmpeg, path, per_second })
+}
+
+// ---- Export ----
+
+#[napi(object)]
+pub struct ExportOptions {
+    pub ffmpeg: String,
+    pub output: String,
+    /// "h264", "hevc", "prores", "mp3" or "wav".
+    pub format: String,
+    /// "small", "high" or "best".
+    pub quality: String,
+    pub width: u32,
+    pub height: u32,
+    pub fps_num: i64,
+    pub fps_den: i64,
+    /// File holding the mixed sound (raw 48 kHz stereo floats).
+    pub audio: Option<String>,
+}
+
+/// Writes a finished video, one frame at a time. Wait for each call before the next.
+#[napi]
+pub struct Exporter {
+    inner: Arc<Mutex<CoreExporter>>,
+}
+
+pub struct ExportTask {
+    inner: Arc<Mutex<CoreExporter>>,
+    step: ExportStep,
+}
+
+enum ExportStep {
+    Write(Uint8Array),
+    Finish,
+    Cancel,
+}
+
+impl Task for ExportTask {
+    type Output = ();
+    type JsValue = ();
+
+    fn compute(&mut self) -> Result<()> {
+        let mut e = self.inner.lock().map_err(err)?;
+        match &self.step {
+            ExportStep::Write(frame) => e.write(frame).map_err(err),
+            ExportStep::Finish => e.finish().map_err(err),
+            ExportStep::Cancel => {
+                e.cancel();
+                Ok(())
+            }
+        }
+    }
+
+    fn resolve(&mut self, _env: Env, _: ()) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[napi]
+impl Exporter {
+    #[napi(constructor)]
+    pub fn new(o: ExportOptions) -> Result<Self> {
+        let cfg = ExportConfig {
+            ffmpeg: o.ffmpeg,
+            output: o.output,
+            format: Format::parse(&o.format).ok_or_else(|| err("unknown export format"))?,
+            quality: Quality::parse(&o.quality).ok_or_else(|| err("unknown export quality"))?,
+            width: o.width,
+            height: o.height,
+            rate: rate(o.fps_num, o.fps_den)?,
+            audio: o.audio,
+        };
+        Ok(Exporter { inner: Arc::new(Mutex::new(CoreExporter::start(&cfg).map_err(err)?)) })
+    }
+
+    fn task(&self, step: ExportStep) -> AsyncTask<ExportTask> {
+        AsyncTask::new(ExportTask { inner: self.inner.clone(), step })
+    }
+
+    /// Adds the next frame: RGBA, width * height * 4 bytes.
+    #[napi]
+    pub fn write(&self, frame: Uint8Array) -> AsyncTask<ExportTask> {
+        self.task(ExportStep::Write(frame))
+    }
+
+    /// Completes the file.
+    #[napi]
+    pub fn finish(&self) -> AsyncTask<ExportTask> {
+        self.task(ExportStep::Finish)
+    }
+
+    /// Stops and leaves an unfinished file to delete.
+    #[napi]
+    pub fn cancel(&self) -> AsyncTask<ExportTask> {
+        self.task(ExportStep::Cancel)
+    }
 }

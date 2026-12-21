@@ -1,0 +1,67 @@
+'use strict';
+// Export's choices and sums, with nothing about the window in them, so they can
+// be tested on their own (test/export.test.js).
+
+const EXPORT_FORMATS = {
+  h264: { label: 'MP4 · H.264 (plays everywhere)', ext: 'mp4', video: true, quality: true },
+  hevc: { label: 'MP4 · HEVC (smaller file, slower)', ext: 'mp4', video: true, quality: true },
+  prores: { label: 'MOV · ProRes (for more editing, huge)', ext: 'mov', video: true },
+  mp3: { label: 'MP3 (sound only)', ext: 'mp3', quality: true },
+  wav: { label: 'WAV (sound only, uncompressed)', ext: 'wav' },
+};
+// The picture's short side: 1080 is 1920×1080, 1080×1920 or 1080×1080.
+const EXPORT_SIZES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' };
+const EXPORT_RATES = {
+  '24000/1001': '23.976 fps', '24/1': '24 fps', '25/1': '25 fps', '30000/1001': '29.97 fps', '30/1': '30 fps',
+  '50/1': '50 fps', '60000/1001': '59.94 fps', '60/1': '60 fps',
+};
+const EXPORT_QUALITIES = { small: 'Small file', high: 'High', best: 'Best' };
+const EXPORT_PRESETS = [
+  { id: 'social', label: 'TikTok, Reels, Shorts', set: { format: 'h264', size: '1080', rate: '30/1', quality: 'high' } },
+  { id: 'youtube', label: 'YouTube', set: { format: 'h264', size: '1080', rate: '30/1', quality: 'best' } },
+  { id: 'small', label: 'Small file', set: { format: 'h264', size: '720', rate: '30/1', quality: 'small' } },
+  { id: 'master', label: 'Master', set: { format: 'prores', size: '1080', rate: '30/1', quality: 'best' } },
+];
+const EXPORT_MAX_LAYER = 3840 * 2160; // most pixels a clip is decoded at when enlarged
+
+const evenSize = (n) => Math.max(2, Math.round(n / 2) * 2);
+
+// The picture size for a project shape and a short side.
+function exportSize(projectW, projectH, shortSide) {
+  const k = shortSide / Math.min(projectW, projectH);
+  return { w: evenSize(projectW * k), h: evenSize(projectH * k) };
+}
+
+// The size to decode a clip at. Clips are fitted inside the frame, so one that is
+// enlarged (a wide clip filling a vertical video) is decoded bigger, up to
+// its own real size, instead of being blown up from a small picture.
+function exportLayerSize(out, mediaW, mediaH, zoom) {
+  const fit = Math.min(out.w / mediaW, out.h / mediaH);
+  const most = Math.sqrt(EXPORT_MAX_LAYER / (out.w * out.h));
+  const k = Math.max(1, Math.min(zoom, 1 / fit, most));
+  return { w: evenSize(out.w * k), h: evenSize(out.h * k) };
+}
+
+function parseRate(text) {
+  const [num, den] = text.split('/').map(Number);
+  return { num, den, fps: num / den };
+}
+
+// How many frames cover `seconds`, always at least one.
+function frameCount(seconds, rate) {
+  return Math.max(1, Math.round((seconds * rate.num) / rate.den - 1e-6));
+}
+
+// "about 2 min left", or '' while it's too early to say.
+function timeLeft(elapsed, done) {
+  if (elapsed < 2 || done <= 0.01) return '';
+  const s = (elapsed / done) * (1 - done);
+  if (s < 5) return 'almost done';
+  if (s < 60) return `about ${Math.ceil(s / 5) * 5} s left`;
+  if (s < 3600) return `about ${Math.round(s / 60)} min left`;
+  return `about ${(s / 3600).toFixed(1)} h left`;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { EXPORT_FORMATS, EXPORT_SIZES, EXPORT_RATES, EXPORT_QUALITIES, EXPORT_PRESETS, EXPORT_MAX_LAYER, exportSize, exportLayerSize, parseRate, frameCount, timeLeft };
+}

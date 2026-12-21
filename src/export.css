@@ -1,0 +1,23 @@
+/* The Export window (app/export.js). */
+.export { position: fixed; inset: 0; background: rgba(11, 11, 18, .78); display: flex; align-items: center; justify-content: center; z-index: 60; }
+.export [hidden], .export[hidden] { display: none !important; }
+.ex-card { width: 440px; max-width: 92vw; max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+.ex-card h3 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+.ex-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ex-chip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 4px 11px; cursor: pointer; font-size: 12px; }
+.ex-chip:hover { border-color: var(--dim); }
+.ex-chip.on { border-color: var(--accent); background: rgba(139, 124, 255, .22); }
+.ex-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; padding: 4px 0; }
+.ex-row span { color: var(--dim); }
+.ex-row select { max-width: none; width: 100%; background: var(--panel); }
+.ex-note { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 12px 0 0; }
+.ex-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.ex-card :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+#ex-picture { display: block; margin: 0 auto 14px; max-width: 200px; max-height: 200px; border-radius: 4px; background: #000; }
+.ex-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+#ex-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .15s linear; }
+.ex-line { display: flex; justify-content: space-between; margin-top: 8px; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+#ex-result, #ex-error { margin: 0; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.ex-stage { display: none; }
+.export[data-stage="setup"] .ex-stage.setup, .export[data-stage="busy"] .ex-stage.busy,
+.export[data-stage="done"] .ex-stage.done, .export[data-stage="failed"] .ex-stage.failed { display: block; }

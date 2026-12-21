@@ -91,6 +91,7 @@ function makePlayer(m, size, opts = {}) {
     hasVideo: opts.video !== false && !!v,
     hasAudio: opts.audio !== false && !!(m.info && m.info.audio),
     still: m.kind === 'image',
+    fine: !!opts.fine,
   });
 }
 

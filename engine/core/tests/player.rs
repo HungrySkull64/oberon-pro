@@ -52,6 +52,7 @@ fn probe_exact_frames_and_playback() {
         has_video: true,
         has_audio: true,
         still: false,
+        fine: false,
     };
 
     // Exact frames, including ones between keyframes.
@@ -76,6 +77,22 @@ fn probe_exact_frames_and_playback() {
     std::thread::sleep(Duration::from_millis(200));
     let later = p.frame_at(1.5).unwrap();
     assert_eq!(later.index, 37, "late frames are skipped");
+    // Export's way: wait until each frame is certain, then every one is exact.
+    let mut e = Player::new(PlayerConfig { has_audio: false, fine: true, ..p.config().clone() });
+    e.start(0.4).unwrap();
+    for n in 10..75 {
+        let t = n as f64 / 25.0 + 1e-6;
+        while !e.frame_ready(t) {
+            assert!(t0.elapsed() < Duration::from_secs(20));
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_eq!(e.frame_at(t).unwrap().index, n);
+        assert!(e.frame_ready(t + 0.01) && e.frame_at(t + 0.01).is_none(), "the same frame again");
+    }
+    while !e.frame_ready(9.0) {
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(e.frame_at(9.0).is_none(), "holds the last frame past the end");
     let mut samples = 0;
     while samples < 48_000 && t0.elapsed() < Duration::from_secs(10) {
         samples += p.read_audio(96_000).len();

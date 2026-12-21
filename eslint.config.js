@@ -33,7 +33,7 @@ module.exports = [
   },
   {
     files: windowScripts,
-    languageOptions: { sourceType: 'script', globals: { ...globals.browser, ...shared } },
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, module: 'readonly', ...shared } },
     rules: { 'no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }], 'no-redeclare': 'off' },
   },
 ];

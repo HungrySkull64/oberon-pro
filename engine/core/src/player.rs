@@ -14,8 +14,10 @@ use std::thread;
 /// Sound always comes out as 48 kHz stereo 32-bit float, interleaved.
 pub const AUDIO_RATE: u32 = 48_000;
 pub const AUDIO_CHANNELS: usize = 2;
-/// Frames decoded ahead of the playhead (about half a second at 30 fps).
+/// Frames decoded ahead of the playhead (about half a second at 30 fps), fewer
+/// for big export frames so they don't fill the memory.
 const VIDEO_AHEAD: usize = 16;
+const VIDEO_AHEAD_BYTES: usize = 128 << 20;
 /// Sound decoded ahead, in chunks of 1024 sample frames (about 2.7 s).
 const AUDIO_AHEAD: usize = 128;
 const AUDIO_CHUNK: usize = 1024 * AUDIO_CHANNELS;
@@ -40,6 +42,8 @@ pub struct PlayerConfig {
     pub has_audio: bool,
     /// A still picture (PNG, JPEG...): shown for as long as the clip lasts.
     pub still: bool,
+    /// Scale with more care, for export.
+    pub fine: bool,
 }
 
 struct VideoStream {
@@ -47,6 +51,10 @@ struct VideoStream {
     frames: Receiver<Frame>,
     /// A frame read but not yet due.
     next: Option<Frame>,
+    /// A due frame `frame_ready` found, waiting to be taken.
+    due: Option<Frame>,
+    /// The newest frame that has come due.
+    last: i64,
     ended: bool,
 }
 
@@ -62,10 +70,12 @@ pub struct Player {
     audio: Option<AudioStream>,
 }
 
-fn scale_filter(w: u32, h: u32) -> String {
+fn scale_filter(cfg: &PlayerConfig) -> String {
+    let (w, h) = (cfg.width, cfg.height);
+    let flags = if cfg.fine { "bicubic+accurate_rnd+full_chroma_int" } else { "bilinear" };
     // Fit inside w x h, keep the shape. The rest is see-through, so a picture
     // on a higher track shows the one below around its edges.
-    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
+    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags={flags},format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
 }
 
 impl Player {
@@ -111,12 +121,12 @@ impl Player {
         }
         cmd.arg("-i")
             .arg(&self.cfg.path)
-            .args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(self.cfg.width, self.cfg.height)])
+            .args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(&self.cfg)])
             .args(["-r", &format!("{}/{}", rate.num, rate.den), "-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
         let mut proc = ffmpeg::spawn(cmd)?;
         let mut out = proc.0.stdout.take().unwrap();
-        let (tx, rx) = sync_channel(VIDEO_AHEAD);
         let size = self.frame_bytes();
+        let (tx, rx) = sync_channel((VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD));
         thread::Builder::new().name("wavecut-video".into()).spawn(move || {
             let mut index = first;
             loop {
@@ -130,7 +140,7 @@ impl Player {
                 index += 1;
             }
         })?;
-        Ok(VideoStream { _proc: proc, frames: rx, next: None, ended: false })
+        Ok(VideoStream { _proc: proc, frames: rx, next: None, due: None, last: first - 1, ended: false })
     }
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
@@ -169,7 +179,7 @@ impl Player {
     /// frame on screen is still the right one, or decoding hasn't caught up.
     pub fn frame_at(&mut self, time: f64) -> Option<Frame> {
         let v = self.video.as_mut()?;
-        let mut due: Option<Frame> = None;
+        let mut due: Option<Frame> = v.due.take();
         loop {
             let f = match v.next.take() {
                 Some(f) => f,
@@ -183,6 +193,7 @@ impl Player {
                 },
             };
             if f.time <= time {
+                v.last = f.index;
                 due = Some(f);
             } else {
                 v.next = Some(f);
@@ -190,6 +201,33 @@ impl Player {
             }
         }
         due
+    }
+
+    /// True once `frame_at(time)` is sure to give the right frame (or None because
+    /// the last one given still is). Export waits for this; playback can't.
+    pub fn frame_ready(&mut self, time: f64) -> bool {
+        let want = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
+        let Some(v) = self.video.as_mut() else { return true };
+        while v.last < want && v.next.as_ref().map_or(true, |f| f.index <= want) {
+            let f = match v.next.take() {
+                Some(f) => f,
+                None => match v.frames.try_recv() {
+                    Ok(f) => f,
+                    Err(TryRecvError::Empty) => return false,
+                    Err(TryRecvError::Disconnected) => {
+                        v.ended = true;
+                        return true;
+                    }
+                },
+            };
+            if f.index <= want {
+                v.last = f.index;
+                v.due = Some(f);
+            } else {
+                v.next = Some(f);
+            }
+        }
+        true
     }
 
     /// True once a started video has a frame ready (used to start the clock
@@ -227,7 +265,7 @@ impl Player {
 
     /// True when everything started has played out.
     pub fn ended(&self) -> bool {
-        let v = self.video.as_ref().map_or(true, |v| v.ended && v.next.is_none());
+        let v = self.video.as_ref().map_or(true, |v| v.ended && v.next.is_none() && v.due.is_none());
         let a = self.audio.as_ref().map_or(true, |a| a.ended);
         (self.video.is_some() || self.audio.is_some()) && v && a
     }
@@ -245,7 +283,7 @@ pub fn exact_frame(cfg: &PlayerConfig, index: i64) -> io::Result<Option<Frame>> 
     }
     cmd.arg("-i")
         .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg.width, cfg.height)])
+        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg)])
         .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
     let mut proc = ffmpeg::spawn(cmd)?;
     let mut data = Vec::new();

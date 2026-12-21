@@ -5,6 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'">
   <title>Wave Cut Pro</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="export.css">
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +18,7 @@
         <option value="1:1">1:1 Square</option>
       </select>
       <button id="import" class="btn">Import</button>
-      <button class="btn primary" disabled title="Export arrives in step 4">Export</button>
+      <button id="do-export" class="btn primary" title="Export the finished video (Ctrl+M)">Export</button>
     </div>
   </header>
 
@@ -100,6 +101,36 @@
     </div>
   </div>
 
+  <div class="export" id="export" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="ex-title" hidden>
+    <div class="ex-card">
+      <h3 id="ex-title">Export</h3>
+      <div class="ex-stage setup">
+        <div class="ex-presets" id="ex-presets"></div>
+        <label class="ex-row" id="ex-format-row"><span>Format</span><select id="ex-format"></select></label>
+        <label class="ex-row" id="ex-size-row"><span>Size</span><select id="ex-size"></select></label>
+        <label class="ex-row" id="ex-rate-row"><span>Frame rate</span><select id="ex-rate"></select></label>
+        <label class="ex-row" id="ex-quality-row"><span>Quality</span><select id="ex-quality"></select></label>
+        <label class="ex-row" id="ex-range-row"><span>What</span><select id="ex-range"><option value="marks">Marked In to Out</option><option value="all">Whole timeline</option></select></label>
+        <p class="ex-note" id="ex-note"></p>
+        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="ex-go">Export…</button></div>
+      </div>
+      <div class="ex-stage busy">
+        <canvas id="ex-picture"></canvas>
+        <div class="ex-bar"><div id="ex-fill"></div></div>
+        <div class="ex-line"><span id="ex-what"></span><span id="ex-left"></span></div>
+        <div class="ex-actions"><button class="btn" id="ex-stop">Stop</button></div>
+      </div>
+      <div class="ex-stage done">
+        <p id="ex-result"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn" id="ex-play">Play</button><button class="btn primary" id="ex-show">Show in folder</button></div>
+      </div>
+      <div class="ex-stage failed">
+        <p id="ex-error"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn primary" id="ex-back">Back to settings</button></div>
+      </div>
+    </div>
+  </div>
+
   <script src="app/core.js"></script>
   <script src="app/viewer.js"></script>
   <script src="app/source.js"></script>
@@ -108,6 +139,9 @@
   <script src="app/edit.js"></script>
   <script src="app/effects.js"></script>
   <script src="app/media.js"></script>
+  <script src="app/export-plan.js"></script>
+  <script src="app/render.js"></script>
+  <script src="app/export.js"></script>
   <script src="app/input.js"></script>
 </body>
 </html>
