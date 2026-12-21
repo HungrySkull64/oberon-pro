@@ -4,7 +4,7 @@
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
-> Early days (step 3 of 4). Import, preview, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, cross dissolves and fades, and Effect Controls for position, scale, rotation, opacity and volume. Export comes next.
+> Early days (step 3 of 4). Import, preview, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Export comes next.
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Wave Cut Pro"></p>
 

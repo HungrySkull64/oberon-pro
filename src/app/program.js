@@ -34,26 +34,15 @@ function reachAfter(c) { const n = nextAdjacent(c); return n && n.tin > 0 ? n.ti
 function visibleFrom(c) { return c.start - reachBefore(c); }
 function visibleTo(c) { return clipEnd(c) + reachAfter(c); }
 
-// 0..1: how strongly a clip is seen or heard at t, from its transitions.
-// For a crossfade the incoming clip (drawn on top) ramps up while the outgoing
-// one stays at full picture strength under it; for sound both use equal-power curves.
-function transitionMix(c, t, forSound) {
+// 0..1: how loud a clip is at t, from its transitions (equal-power curves).
+// What transitions do to the picture is in fx/layers.js.
+function transitionMix(c, t) {
   let k = 1;
-  const p = c.tin > 0 && prevAdjacent(c);
-  if (c.tin > 0) {
-    const a = p ? (t - (c.start - c.tin / 2)) / c.tin : (t - c.start) / c.tin;
-    if (a < 1) k *= forSound ? Math.sin((Math.max(0, a) * Math.PI) / 2) : Math.max(0, a);
-  }
+  const ramp = (a) => Math.sin((Math.max(0, Math.min(1, a)) * Math.PI) / 2);
+  if (c.tin > 0) k *= ramp((t - (prevAdjacent(c) ? c.start - c.tin / 2 : c.start)) / c.tin);
   const n = nextAdjacent(c);
-  if (n && n.tin > 0) {
-    if (forSound) {
-      const a = (t - (clipEnd(c) - n.tin / 2)) / n.tin;
-      if (a > 0) k *= Math.cos((Math.min(1, a) * Math.PI) / 2);
-    }
-  } else if (c.tout > 0) {
-    const a = (clipEnd(c) - t) / c.tout;
-    if (a < 1) k *= forSound ? Math.sin((Math.max(0, a) * Math.PI) / 2) : Math.max(0, a);
-  }
+  if (n && n.tin > 0) k *= ramp(1 - (t - (clipEnd(c) - n.tin / 2)) / n.tin);
+  else if (c.tout > 0) k *= ramp((clipEnd(c) - t) / c.tout);
   return k;
 }
 
@@ -65,14 +54,17 @@ function layersAt(t) {
     const here = tl.clips.filter((c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9);
     // Outgoing before incoming, so the incoming one fades in on top.
     here.sort((a, b) => a.start - b.start);
-    for (const c of here) out.push({ clip: c, t, alpha: transitionMix(c, t, false) });
+    for (const c of here) {
+      const transitions = pictureTransitions(c, t);
+      out.push({ clip: c, t, alpha: dissolveAlpha(transitions), transitions });
+    }
   }
   return out;
 }
 
 // How much a clip is enlarged (1 = fits the frame). Export decodes enlarged clips
 // at a bigger size so they stay sharp.
-const clipZoom = (c) => c.fx.scale / 100;
+const clipZoom = (c) => clipPlacement(c).scale / 100;
 
 const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;
 
@@ -116,14 +108,14 @@ function stopAll() {
 
 // ---------- Sound ----------
 
-// Applies a clip's volume and transitions to a chunk of its sound, in place:
+// Applies a clip's sound effects and transitions to a chunk of its sound, in place:
 // `frames` stereo samples starting at timeline time t. Preview and export both
 // use it. `state` lasts as long as the clip plays, for anything needing memory.
 function mixClipSound(c, s, frames, t, state) {
-  const vol = Math.pow(10, (c.fx.volume || 0) / 20);
+  applySoundEffects(clipEffects(c, 'audio'), s, frames, c.in + (t - c.start), state);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {
-    const g = vol * transitionMix(c, t + i / AUDIO_RATE, true);
+    const g = transitionMix(c, t + i / AUDIO_RATE);
     for (let j = i; j < Math.min(frames, i + 256); j++) { s[2 * j] *= g; s[2 * j + 1] *= g; }
   }
 }
@@ -228,7 +220,7 @@ function progTick() {
 // Paused: decode the exact frames under the playhead and layer them.
 // One render at a time; the newest request wins.
 const stillPlayers = new Map(); // media path + size -> player
-const exactProg = { busy: false, again: false };
+const exactProg = { busy: false, again: false, shown: null };
 async function showProgramExact() {
   if (view.mode !== 'timeline' || prog.playing) return;
   if (exactProg.busy) { exactProg.again = true; return; }
@@ -249,10 +241,22 @@ async function showProgramExact() {
       }
     }));
     if (!exactProg.again && !prog.playing && view.mode === 'timeline') {
-      composite(layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null })));
+      const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null }));
+      exactProg.shown = { t, canvases: new Map(shown.map((l) => [l.clip.id, l.canvas])) };
+      composite(shown);
     }
   } while (exactProg.again);
   exactProg.busy = false;
+}
+
+// Redraws the frame on screen after a change to how clips look, without
+// decoding again, so controls can be dragged smoothly.
+function redrawProgram() {
+  if (prog.playing || view.mode !== 'timeline') return;
+  const s = exactProg.shown;
+  const layers = layersAt(tl.playhead);
+  if (!s || s.t !== tl.playhead || layers.some((l) => !s.canvases.has(l.clip.id))) { showProgramExact(); return; }
+  composite(layers.map((l) => ({ ...l, canvas: s.canvases.get(l.clip.id) })));
 }
 
 function programSeek(t) {

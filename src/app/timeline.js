@@ -23,7 +23,7 @@ const TOOLS = {
 };
 
 const tl = {
-  clips: [], // { id, m, track, start, in, out, fx, tin, tout, disabled }
+  clips: [], // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled } (effects: see fx/catalog.js)
   selected: new Set(),
   playhead: 0,
   zoom: 60, // pixels per second
@@ -37,7 +37,6 @@ const tl = {
   nextId: 1,
 };
 
-const newFx = () => ({ x: 0, y: 0, scale: 100, rotation: 0, opacity: 100, volume: 0 });
 const frameDur = () => 1 / project.fps;
 const snapFrame = (t) => Math.max(0, Math.round(t * project.fps) / project.fps);
 const clipLen = (c) => c.out - c.in;
@@ -53,7 +52,7 @@ const nextAdjacent = (c) => tl.clips.find((x) => x.track === c.track && x !== c 
 // ---------- Undo ----------
 
 function snapshot() {
-  return { clips: tl.clips.map((c) => ({ ...c, fx: { ...c.fx } })), markers: [...tl.markers] };
+  return { clips: tl.clips.map((c) => ({ ...c })), markers: [...tl.markers] };
 }
 
 function restore(s) {
@@ -89,10 +88,10 @@ function clearRange(track, a, b, keep = new Set()) {
   const out = [];
   for (const c of tl.clips) {
     if (c.track !== track || keep.has(c.id) || clipEnd(c) <= a + 1e-9 || c.start >= b - 1e-9) { out.push(c); continue; }
-    if (c.start < a - 1e-9) out.push({ ...c, fx: { ...c.fx }, out: c.in + (a - c.start), tout: 0 });
+    if (c.start < a - 1e-9) out.push({ ...c, out: c.in + (a - c.start), tout: 0 });
     if (clipEnd(c) > b + 1e-9) {
       const cut = b - c.start;
-      out.push({ ...c, fx: { ...c.fx }, id: c.start < a - 1e-9 ? tl.nextId++ : c.id, start: b, in: c.in + cut, tin: 0 });
+      out.push({ ...c, id: c.start < a - 1e-9 ? tl.nextId++ : c.id, start: b, in: c.in + cut, tin: 0 });
     }
   }
   tl.clips = out;
@@ -112,7 +111,7 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
   if (m.kind !== 'image') b = Math.min(b, len);
   if (!(b - a > 0)) return null;
   if (!noCommit) commit();
-  const c = { id: tl.nextId++, m, track: trackFor(m, track), start: snapFrame(start), in: a, out: b, fx: newFx(), tin: 0, tout: 0, disabled: false };
+  const c = { id: tl.nextId++, m, track: trackFor(m, track), start: snapFrame(start), in: a, out: b, effects: [], tin: 0, tout: 0, disabled: false };
   clearRange(c.track, c.start, clipEnd(c));
   tl.clips.push(c);
   tl.selected = new Set([c.id]);
@@ -133,7 +132,7 @@ function splitAt(t, allTracks) {
 }
 
 function splitClip(c, t) {
-  const right = { ...c, fx: { ...c.fx }, id: tl.nextId++, start: t, in: c.in + (t - c.start), tin: 0 };
+  const right = { ...c, id: tl.nextId++, start: t, in: c.in + (t - c.start), tin: 0 };
   c.out = c.in + (t - c.start);
   c.tout = 0;
   tl.clips.push(right);
@@ -229,6 +228,7 @@ function renderClips() {
     name.className = 'name';
     name.textContent = c.m.name;
     el.append(name);
+    if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'));
     // Transitions: a slanted tab at each faded edge.
     if (c.tin > 0) el.append(transitionTab('in', c.tin, !!prevAdjacent(c)));
     if (c.tout > 0 && !nextAdjacent(c)) el.append(transitionTab('out', c.tout, false));
@@ -256,7 +256,7 @@ function waveCanvas(c, w) {
   const g = cv.getContext('2d');
   g.fillStyle = audio ? 'rgba(62, 230, 200, .6)' : 'rgba(232, 232, 242, .25)';
   const p = c.m.peaks;
-  const gain = Math.pow(10, (c.fx.volume || 0) / 20);
+  const gain = clipGain(c);
   const mid = audio ? h / 2 : h - 2;
   const amp = audio ? h / 2 - 2 : h / 2.4;
   for (let x = 0; x < width; x++) {
@@ -462,7 +462,7 @@ lanesEl.addEventListener('pointermove', (e) => {
   if (!drag.moved && Math.abs(e.clientX - drag.x0) < 3 && (drag.kind !== 'move' || Math.abs(e.clientY - drag.y0) < 6)) return;
   if (!drag.moved && drag.duplicate) {
     // Alt+drag: leave copies behind, move the originals.
-    for (const id of drag.orig.keys()) { const o = clipById(id); tl.clips.push({ ...o, fx: { ...o.fx }, id: tl.nextId++ }); }
+    for (const id of drag.orig.keys()) { const o = clipById(id); tl.clips.push({ ...o, id: tl.nextId++ }); }
   }
   drag.moved = true;
   const dt = timeAtX(e.clientX) - drag.t0;

@@ -6,9 +6,10 @@ const acorn = require('acorn');
 const fs = require('fs');
 const path = require('path');
 
-// The window's scripts (src/app/*.js) share one global scope, so each may use
+// The window's scripts (src/app/**/*.js) share one global scope, so each may use
 // names the others define. Collect those names.
-const windowScripts = fs.readdirSync(path.join(__dirname, 'src/app')).map((f) => `src/app/${f}`);
+const windowScripts = fs.readdirSync(path.join(__dirname, 'src/app'), { recursive: true })
+  .filter((f) => f.endsWith('.js')).map((f) => `src/app/${f.replace(/\\/g, '/')}`);
 const shared = {};
 for (const f of windowScripts) {
   const ast = acorn.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'), { ecmaVersion: 'latest', sourceType: 'script' });

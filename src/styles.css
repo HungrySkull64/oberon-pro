@@ -87,18 +87,6 @@ button, select { font: inherit; color: inherit; }
 ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 ::-webkit-scrollbar-corner { background: var(--panel); }
 
-/* Effect Controls */
-.fx-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; }
-.fx-empty { color: var(--dim); text-align: center; margin-top: 40px; }
-.fx-title { font-weight: 600; padding: 4px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fx-group { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 4px 0; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--line); }
-.fx-reset { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 13px; }
-.fx-reset:hover { color: var(--accent-2); }
-.fx-row { display: grid; grid-template-columns: 1fr 72px 26px; align-items: center; gap: 6px; padding: 4px 0; }
-.fx-val { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid transparent; border-radius: 4px; color: var(--accent); font: inherit; font-variant-numeric: tabular-nums; text-align: right; padding: 2px 6px; cursor: ew-resize; }
-.fx-val:focus { outline: none; border-color: var(--accent); cursor: text; }
-.fx-unit { color: var(--dim); font-size: 11px; }
-.fx-hint { margin-top: 14px; color: var(--dim); font-size: 11px; line-height: 1.5; }
 
 /* Timeline extras */
 .tl-clip .wave { position: absolute; left: 0; top: 1px; height: calc(100% - 2px); pointer-events: none; }
