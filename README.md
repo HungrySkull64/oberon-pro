@@ -19,7 +19,8 @@ See [docs/spec.md](docs/spec.md) for the full v1 scope.
 
 | Part | What | Where |
 | --- | --- | --- |
-| App shell and UI | Electron, plain JavaScript (same as Driftwave) | `src/` |
+| App process | Electron, plain JavaScript (same as Driftwave) | `src/main.js`, `src/main/` |
+| Editor window | Classic scripts loaded in order, sharing one scope | `src/index.html`, `src/app/` |
 | Engine core | Rust, no Node or UI ties, shareable with Driftwave: probing, decoding ahead, exact frames | `engine/core/` |
 | Media I/O | The FFmpeg program (the same build Driftwave ships), driven through pipes | `engine/core/src/ffmpeg.rs` |
 | Engine bindings | Rust to Node via napi-rs, loaded as `wavecut_engine.node` | `engine/node/` |
@@ -46,8 +47,14 @@ npm start         # opens Wave Cut Pro
 | Home / End | First / last frame |
 | Ctrl+I | Import media |
 
-Tests: `npm test` (the app side, needs the engine built) and `npm run test:engine` (the Rust core).
+`npm run check`, `npm run lint` and `npm test` must pass before every build; CI runs them with the Rust tests (`npm run test:engine`) on Windows, Linux and Mac, then packages the app for each.
+
+To make a ready-to-run copy for your own computer: `npm run package`. It lands in `dist/` (on Windows, double-click `Wave Cut Pro.exe`).
+
+## Download
+
+Each CI run on GitHub builds Wave Cut Pro for Windows, Linux and Mac (unsigned). Unzip and run: on Windows, double-click **Wave Cut Pro.exe**. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE), the same as Driftwave: free to use, study and change for any noncommercial purpose. Nobody may sell it.
+Copyright (c) 2026 HungrySkull Media. [PolyForm Noncommercial 1.0.0](LICENSE), the same as Driftwave: free to use, study and change for any noncommercial purpose. Nobody may sell it. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

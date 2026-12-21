@@ -1,0 +1,12 @@
+# Third-party notices
+
+Wave Cut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
+
+| Component | Used for | License |
+| --- | --- | --- |
+| [Electron](https://github.com/electron/electron) (includes Chromium and Node.js) | App runtime | MIT (Electron); BSD-3-Clause and others (Chromium) |
+| [FFmpeg](https://ffmpeg.org) ([yt-dlp builds](https://github.com/yt-dlp/FFmpeg-Builds) on Windows and Linux, [Martin Riedl's builds](https://ffmpeg.martin-riedl.de) on Mac) | Reading and decoding video and audio for playback. An unmodified build is included in the app (`resources/ffmpeg/`, with its license and a `SOURCE.txt` saying exactly which source it was built from). The engine runs it as a separate program. The matching FFmpeg source is attached to every GitHub release | GPL-3.0 (this build) |
+| [napi-rs](https://github.com/napi-rs/napi-rs) (`napi`, `napi-derive`, `napi-build`) | Connecting the Rust engine to the app | MIT |
+| [regex](https://github.com/rust-lang/regex) | Reading FFmpeg's description of media files | MIT or Apache-2.0 |
+
+Full license texts ship with the app in its folder: `Wave-Cut-Pro-LICENSE.txt` (Wave Cut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to Wave Cut Pro.

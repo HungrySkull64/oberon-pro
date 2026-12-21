@@ -1,7 +1,8 @@
+/* Locked Driftwave palette: the two apps are a family. Never change these. */
 :root {
-  --bg: #0e0f13; --panel: #16181e; --panel-2: #1c1f27; --line: #262a34;
-  --text: #e7e9ee; --dim: #8a90a0; --accent: #7c5cff; --accent-2: #2fd3c6;
-  --video: #3a4a8c; --audio: #1f6b5e;
+  --bg: #0b0b12; --panel: #13131d; --panel-2: rgba(232, 232, 242, .04); --line: #24243a;
+  --text: #e8e8f2; --dim: #8a8aa6; --accent: #8b7cff; --accent-2: #3ee6c8;
+  --video: #8b7cff; --audio: #3ee6c8;
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; font-size: 13px;
 }
 * { box-sizing: border-box; }
@@ -15,7 +16,7 @@ button, select { font: inherit; color: inherit; }
 .project { color: var(--dim); flex: 1; }
 .actions { display: flex; gap: 8px; }
 .btn, select { max-width: 200px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
-.btn:hover:not(:disabled), select:hover { border-color: #3a3f4c; }
+.btn:hover:not(:disabled), select:hover { border-color: var(--dim); }
 .btn.primary { background: var(--accent); border-color: var(--accent); }
 .btn:disabled { opacity: .45; cursor: default; }
 
@@ -26,14 +27,14 @@ button, select { font: inherit; color: inherit; }
 .bin ul { list-style: none; margin: 0; padding: 0 6px; overflow: auto; }
 .bin li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bin li:hover { background: var(--panel-2); }
-.bin li.selected { background: #2a2550; }
+.bin li.selected { background: rgba(139, 124, 255, .22); }
 .bin li .meta { margin-left: auto; color: var(--dim); font-size: 11px; }
-.bin li.bad { color: #e5848a; }
+.bin li.bad { color: var(--dim); text-decoration: line-through; }
 .bin li .kind { width: 18px; text-align: center; color: var(--dim); }
 .drop-hint { margin: auto; text-align: center; color: var(--dim); line-height: 1.8; }
 .drop-hint span { font-size: 11px; }
 .bin.has-media .drop-hint { display: none; }
-.bin.dragging { outline: 2px dashed var(--accent); outline-offset: -6px; background: #1a1830; }
+.bin.dragging { outline: 2px dashed var(--accent); outline-offset: -6px; background: rgba(139, 124, 255, .08); }
 
 .viewer { border-right: 0; }
 .screen { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 16px; }
@@ -48,7 +49,7 @@ button, select { font: inherit; color: inherit; }
 .scrub { position: relative; height: 18px; margin: 0 16px; cursor: pointer; touch-action: none; }
 .scrub::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 3px; border-radius: 2px; background: var(--line); }
 .scrub .fill { position: absolute; left: 0; top: 8px; height: 3px; border-radius: 2px; background: var(--accent); width: 0; }
-.scrub .handle { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--text); left: 0; box-shadow: 0 0 0 3px rgba(124, 92, 255, .35); }
+.scrub .handle { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--text); left: 0; box-shadow: 0 0 0 3px rgba(139, 124, 255, .35); }
 .scrub.disabled { opacity: .35; pointer-events: none; }
 .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); }
 .transport { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px; border-top: 1px solid var(--line); }

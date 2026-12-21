@@ -11,7 +11,7 @@ function ffmpegPath() {
   const candidates = [
     process.env.WAVECUT_FFMPEG,
     process.resourcesPath && path.join(process.resourcesPath, 'ffmpeg', EXE),
-    path.join(__dirname, '..', 'build', 'ffmpeg', EXE),
+    path.join(__dirname, '..', '..', 'build', 'ffmpeg', EXE),
   ];
   return candidates.find((p) => p && fs.existsSync(p)) || 'ffmpeg';
 }

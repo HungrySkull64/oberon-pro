@@ -3,7 +3,7 @@
 // Build it first with `npm run engine` (or `npm run engine:debug`).
 const test = require('node:test');
 const assert = require('node:assert');
-const { engine, loadError } = require('../src/engine');
+const { engine, loadError } = require('../src/main/engine');
 
 test('engine loads', () => {
   assert.ifError(loadError);

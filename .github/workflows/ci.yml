@@ -10,7 +10,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - os: windows-latest
+            artifact: Wave-Cut-Pro-win-x64
+          - os: ubuntu-latest
+            artifact: Wave-Cut-Pro-linux-x64
+          - os: macos-latest
+            artifact: Wave-Cut-Pro-mac-arm64-unsigned
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -23,35 +29,18 @@ jobs:
         with:
           workspaces: engine
       - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
-      - run: npm run test:engine
-      - run: npm run engine
-      - run: npm test
-
-  package-windows:
-    needs: build
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: engine
-      - run: npm ci
-      - run: npm run package:win
-      - name: Add license and readme
-        shell: pwsh
-        run: |
-          Copy-Item LICENSE "dist/Wave Cut Pro-win32-x64/Wave-Cut-Pro-LICENSE.txt"
-          Copy-Item build/ffmpeg/LICENSE.txt "dist/Wave Cut Pro-win32-x64/FFmpeg-LICENSE.txt"
-          Copy-Item build/ffmpeg/SOURCE.txt "dist/Wave Cut Pro-win32-x64/FFmpeg-SOURCE.txt"
+      - name: Health check (syntax and script load order)
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Engine tests (Rust)
+        run: npm run test:engine
+      - name: Package the app (fetches FFmpeg, builds the engine)
+        run: npm run package
+      - name: App tests
+        run: npm test
       - uses: actions/upload-artifact@v4
         with:
-          name: Wave-Cut-Pro-win-x64
-          path: dist/Wave Cut Pro-win32-x64
+          name: ${{ matrix.artifact }}
+          path: dist/Wave Cut Pro-*
           retention-days: 30

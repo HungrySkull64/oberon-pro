@@ -3,8 +3,8 @@
 // the window's own process, so frames reach the screen without a trip through
 // the app process. Only what is listed here is reachable from the page.
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
-const { engine, loadError } = require('./engine');
-const { ffmpegPath } = require('./ffmpeg');
+const { engine, loadError } = require('./main/engine');
+const { ffmpegPath } = require('./main/ffmpeg');
 
 const ffmpeg = ffmpegPath();
 const need = () => {
