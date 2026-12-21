@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -13,10 +16,13 @@ jobs:
         include:
           - os: windows-latest
             artifact: Wave-Cut-Pro-win-x64
+            folder: Wave Cut Pro-win32-x64
           - os: ubuntu-latest
             artifact: Wave-Cut-Pro-linux-x64
+            folder: Wave Cut Pro-linux-x64
           - os: macos-latest
             artifact: Wave-Cut-Pro-mac-arm64-unsigned
+            folder: Wave Cut Pro-darwin-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,8 +45,41 @@ jobs:
         run: npm run package
       - name: App tests
         run: npm test
+      - name: Zip the app
+        shell: bash
+        working-directory: dist
+        run: |
+          case "$RUNNER_OS" in
+            Windows) 7z a -tzip -mx=7 "../${{ matrix.artifact }}.zip" "${{ matrix.folder }}" > /dev/null ;;
+            macOS) ditto -c -k --keepParent "${{ matrix.folder }}" "../${{ matrix.artifact }}.zip" ;;
+            *) zip -qry -9 "../${{ matrix.artifact }}.zip" "${{ matrix.folder }}" ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/Wave Cut Pro-*
+          path: ${{ matrix.artifact }}.zip
+          compression-level: 0
           retention-days: 30
+
+  # Puts the newest builds on one draft release, "Latest build". A draft is
+  # visible only to the repo's owner; Lux decides what gets published.
+  latest-build:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+      - name: Replace the "Latest build" draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft and .name == "Latest build") | .id'); do
+            gh api -X DELETE "repos/$GH_REPO/releases/$id"
+          done
+          gh release create latest-build --draft --title "Latest build" \
+            --notes "Built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: unzip and double-click Wave Cut Pro.exe." \
+            --target "$GITHUB_SHA" zips/*.zip
