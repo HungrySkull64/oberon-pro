@@ -19,7 +19,6 @@ const tl = {
   snap: true,
   linked: true, // Linked Selection: picking a picture also picks its sound
   tool: 'select',
-  focus: null, // id of the clip clicked last
   markIn: null,
   markOut: null,
   markers: [],

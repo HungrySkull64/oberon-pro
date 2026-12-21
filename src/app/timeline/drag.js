@@ -48,7 +48,6 @@ function grabClip(el, e) {
 // Selects a clip and its linked half (`alone`: just this one); with `toggle`
 // they are added to the selection or taken out.
 function selectClip(c, toggle, alone) {
-  tl.focus = c.id; // the half the Adjust panel shows
   const ids = (alone ? [c] : withLinked([c])).map((x) => x.id);
   if (alone && !toggle) tl.selected = new Set(ids);
   else if (!tl.selected.has(c.id)) tl.selected = new Set(toggle ? [...tl.selected, ...ids] : ids);

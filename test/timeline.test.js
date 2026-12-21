@@ -30,7 +30,11 @@ function timelineWith(...clips) {
     ...['tl', 'undo', 'redo', 'addClip', 'splitAt', 'clearRange', 'deleteSelected', 'timelineChanged'],
     ...['sourceToTimeline', 'liftExtract', 'rippleTrimToPlayhead', 'addTransitions'],
   ];
-  const t = load(['timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js', 'timeline/commands.js'], names, window);
+  const t = load(
+    ['timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js', 'timeline/commands.js'],
+    names,
+    window,
+  );
   for (const [track, file, start, end] of clips) t.addClip(video(file), track, start, 0, end - start);
   t.tl.selected.clear();
   t.source = window.src;

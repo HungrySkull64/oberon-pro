@@ -17,18 +17,20 @@ const fxDef = (kind, type) => (kind === 'transition' ? TRANSITION_BY_TYPE : EFFE
 
 // Why this can't go on that clip, or null if it can.
 function fxRefusal(c, item) {
-  if (item.kind === 'video' && trackKind(c.track) !== 'video') {
-    return `${fxDef(item.kind, item.type).name} works on pictures, not sound`;
-  }
-  if (item.kind === 'audio' && !(c.m.info && c.m.info.audio)) return `${c.m.name} has no sound`;
-  return null;
+  if (item.kind === 'transition' || takesEffects(c, item.kind)) return null;
+  const name = fxDef(item.kind, item.type).name;
+  if (item.kind === 'video') return `${name} works on pictures, not sound`;
+  return c.use === 'video'
+    ? `${name} goes on the sound, and this clip is only the picture`
+    : `${c.m.name} has no sound`;
 }
 
 // end: which end of the clip a transition goes on ('tin' or 'tout'); both if not given.
 function putOnClips(clips, item, end) {
-  const ok = clips.filter((c) => !fxRefusal(c, item));
+  const targets = [...new Set(clips.map((c) => clipForEffect(c, item.kind)))];
+  const ok = targets.filter((c) => !fxRefusal(c, item));
   if (!ok.length) {
-    setStatusHint(clips.length ? fxRefusal(clips[0], item) : 'Select a clip on the timeline first');
+    setStatusHint(targets.length ? fxRefusal(targets[0], item) : 'Select a clip on the timeline first');
     return;
   }
   commit();
@@ -44,9 +46,10 @@ function putOnClips(clips, item, end) {
     lookChanged();
   }
   revealPanel('fx');
-  setStatusHint(`${name} added to ${ok.length > 1 ? `${ok.length} clips` : ok[0].m.name}`);
+  const count = countClips(ok);
+  setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : ok[0].m.name}`);
   if (item.kind === 'transition') return;
-  const cards = $('fx-body').querySelectorAll('.fx-card:not(.trans)');
+  const cards = $('fx-body').querySelectorAll(`.fx-card.${item.kind}`);
   cards[cards.length - 1]?.scrollIntoView({ block: 'nearest' });
 }
 
@@ -60,8 +63,9 @@ function clipsForFx(item) {
     (c) => c && !fxRefusal(c, item),
   );
   if (under.length) {
-    tl.selected = new Set([under[0].id]);
-    return [under[0]];
+    const found = withLinked([under[0]]);
+    tl.selected = new Set(found.map((c) => c.id));
+    return found;
   }
   return [];
 }
@@ -201,7 +205,8 @@ function dropEnd(el, e) {
 lanesEl.addEventListener('dragover', (e) => {
   if (!draggedFx) return;
   const el = e.target.closest('.tl-clip');
-  const no = el && fxRefusal(clipById(+el.dataset.id), draggedFx);
+  const c = el && clipForEffect(clipById(+el.dataset.id), draggedFx.kind);
+  const no = c && fxRefusal(c, draggedFx);
   if (no) setStatusHint(no);
   if (!el || no) {
     markDrop(null);
@@ -209,7 +214,7 @@ lanesEl.addEventListener('dragover', (e) => {
   }
   e.preventDefault();
   e.dataTransfer.dropEffect = 'copy';
-  markDrop(el, dropEnd(el, e));
+  markDrop(lanesEl.querySelector(`.tl-clip[data-id="${c.id}"]`), dropEnd(el, e));
 });
 lanesEl.addEventListener('dragleave', (e) => {
   if (draggedFx && !lanesEl.contains(e.relatedTarget)) markDrop(null);
@@ -222,17 +227,18 @@ lanesEl.addEventListener('drop', (e) => {
   const end = dropEnd(el, e);
   markDrop(null);
   setMode('timeline');
-  tl.selected = new Set([c.id]);
-  putOnClips([c], draggedFx, end);
+  const clips = withLinked([clipForEffect(c, draggedFx.kind)]);
+  tl.selected = new Set(clips.map((x) => x.id));
+  putOnClips(clips, draggedFx, end);
 });
 // The Adjust panel takes them too, for the clip it shows.
 $('fx-body').addEventListener('dragover', (e) => {
-  if (draggedFx && selectedClip()) e.preventDefault();
+  if (draggedFx && adjustedClips().length) e.preventDefault();
 });
 $('fx-body').addEventListener('drop', (e) => {
-  if (!draggedFx || !selectedClip()) return;
+  if (!draggedFx || !adjustedClips().length) return;
   e.preventDefault();
-  putOnClips([selectedClip()], draggedFx);
+  putOnClips(adjustedClips(), draggedFx);
 });
 
 buildLibrary();

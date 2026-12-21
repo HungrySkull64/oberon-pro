@@ -4,15 +4,6 @@
 // the Effects panel (library.js). Each change is one undo step, and changing a
 // look never stops playback.
 
-// The clip the panel shows: the one selected, or, when a linked picture and
-// sound pair is selected, the half that was clicked.
-function selectedClip() {
-  const sel = selectedClips();
-  if (sel.length === 1) return sel[0];
-  if (sel.length === 2 && linkedClip(sel[0]) === sel[1]) return sel.find((c) => c.id === tl.focus) || sel[0];
-  return null;
-}
-
 // After a change to how clips look or sound: redraw, but keep playing.
 function lookChanged() {
   renderTimeline();
@@ -37,20 +28,29 @@ function renderEffects() {
   const top = box.scrollTop;
   box.replaceChildren();
   adjust.live = [];
-  const c = selectedClip();
-  if (!c) {
+  const clips = adjustedClips();
+  if (!clips.length) {
     const many = tl.selected.size > 1;
     box.append(
       make('div', 'fx-empty', many ? 'Select one clip to adjust its effects' : 'Select a clip on the timeline'),
     );
     return;
   }
-  box.append(make('div', 'fx-title', c.m.name), ...c.effects.map((e) => effectCard(c, e)));
-  if (!c.effects.length)
+  box.append(make('div', 'fx-title', clips[0].m.name));
+  if (!clips.some((c) => c.effects.length))
     box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
-  const trans = transitionCards(c);
-  if (trans.length) box.append(make('div', 'fx-section', 'Transitions'), ...trans);
+  for (const c of clips) box.append(...clipCards(c, clips.length > 1));
   box.scrollTop = top;
+}
+
+// One clip's effects and transitions. In a linked pair each half has its own heading.
+function clipCards(c, inPair) {
+  const half = trackKind(c.track) === 'video' ? 'Picture' : 'Sound';
+  const cards = c.effects.map((e) => effectCard(c, e));
+  const trans = transitionCards(c);
+  if (inPair && cards.length) cards.unshift(make('div', 'fx-section', half));
+  if (trans.length) cards.push(make('div', 'fx-section', inPair ? `${half} transitions` : 'Transitions'), ...trans);
+  return cards;
 }
 
 // Called whenever the playhead moves: keyframed controls show their value there.
@@ -174,7 +174,7 @@ function dragToReorder(card, head, c, e) {
   card.addEventListener('dragleave', () => mark(null));
   card.addEventListener('drop', (ev) => {
     const id = +ev.dataTransfer.getData(CARD_DRAG);
-    if (!id) return;
+    if (!c.effects.some((x) => x.id === id)) return; // from the pair's other half
     ev.preventDefault();
     mark(null);
     const i = c.effects.findIndex((x) => x.id === e.id) + (below(ev) ? 1 : 0);

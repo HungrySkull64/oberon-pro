@@ -35,6 +35,8 @@ function paste() {
 function pasteAttributes() {
   if (!clipboard.length || !tl.selected.size) return;
   commit();
-  for (const c of selectedClips()) c.effects = clipboard[0].effects;
+  const first = clipboard[0];
+  const from = first.link ? clipboard.filter((c) => c.link === first.link) : [first];
+  for (const c of selectedClips()) c.effects = pastedEffects(c, from);
   timelineChanged();
 }

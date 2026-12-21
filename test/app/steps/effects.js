@@ -50,10 +50,14 @@ const effects = [
     'sound effects',
     async ({ click, doubleClick }) => {
       await click('.lib-tabs button:has-text("Sound")');
-      await click('.tl-clip.video:has-text("two.mp4") >> nth=-1');
+      await click('.tl-clip.video:has-text("two.mp4") >> nth=1');
       await doubleClick(effect('Echo'));
       await doubleClick(effect('Volume'));
     },
+  ],
+  [
+    'a sound effect dropped on the picture goes to its sound',
+    ({ page }) => page.dragAndDrop(effect('Room'), '.tl-clip.video:has-text("two.mp4") >> nth=1'),
   ],
   [
     'drag a transition onto a clip',

@@ -255,13 +255,13 @@ function keyMarks(c) {
     });
 }
 
-// Moves the playhead to the selected clip's next (1) or previous (-1) keyframe.
+// Moves the playhead to the selected clip's (or linked pair's) next (1) or previous (-1) keyframe.
 function goToKey(dir) {
-  const c = selectedClip();
-  if (!c) return;
   const now = tl.playhead;
-  const keys = c.effects.flatMap((e) => Object.values(e.keys || {}).flat());
-  const times = keys.map((k) => snapFrame(c.start + (k.t - c.in)));
+  const times = adjustedClips().flatMap((c) => {
+    const keys = c.effects.flatMap((e) => Object.values(e.keys || {}).flat());
+    return keys.map((k) => snapFrame(c.start + (k.t - c.in)));
+  });
   const ahead = times.filter((t) => (dir > 0 ? t > now + KEY_NEAR : t < now - KEY_NEAR));
   if (!ahead.length) return;
   setMode('timeline');
