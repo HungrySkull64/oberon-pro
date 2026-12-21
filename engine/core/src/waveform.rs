@@ -31,8 +31,8 @@ pub fn peaks(ffmpeg_path: &str, path: &str, per_second: u32) -> Result<Vec<f32>,
     let mut bytes = Vec::new();
     out.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
     let (mut peak, mut count) = (0i32, 0usize);
-    for p in bytes.chunks_exact(2) {
-        peak = peak.max((i16::from_le_bytes([p[0], p[1]]) as i32).abs());
+    for p in bytes.as_chunks::<2>().0 {
+        peak = peak.max((i16::from_le_bytes(*p) as i32).abs());
         count += 1;
         if count == bucket {
             peaks.push(peak as f32 / 32768.0);
