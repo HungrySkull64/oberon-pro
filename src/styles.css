@@ -144,3 +144,18 @@ button, select { font: inherit; color: inherit; }
 .sheet-row { display: flex; gap: 10px; align-items: baseline; padding: 2px 0; font-size: 12px; }
 .sheet-row kbd { min-width: 96px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; color: var(--text); }
 .sheet-row span { color: var(--dim); }
+
+/* Snapping and drop preview */
+.tl-snap { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text); box-shadow: 0 0 6px 1px var(--accent-2); pointer-events: none; z-index: 4; }
+.tl-ghost { position: absolute; border-radius: 5px; border: 1px dashed var(--text); background: rgba(139, 124, 255, .35); pointer-events: none; z-index: 3; font-size: 11px; padding: 0 8px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+.tl-ghost.audio { background: rgba(62, 230, 200, .25); }
+.tl-ghost.insert { border-left: 3px solid var(--accent-2); }
+
+/* Viewer zoom */
+.frame canvas, .frame img { transform-origin: center; }
+.frame.zoomed { cursor: grab; }
+.frame.zoomed.panning { cursor: grabbing; }
+.viewer-tabs .spacer { flex: 1; }
+.tool.v-zoom { min-width: 48px; font-variant-numeric: tabular-nums; }
+#hint.flash { animation: hint-flash 1.6s ease-out; }
+@keyframes hint-flash { 0%, 30% { color: var(--accent-2); } 100% { color: var(--dim); } }
