@@ -3,7 +3,6 @@
 use crate::ffmpeg;
 use std::io::Read;
 
-
 /// Sound is read at this rate for waveforms: plenty for a picture of loudness.
 const RATE: u32 = 8_000;
 
@@ -12,9 +11,19 @@ const RATE: u32 = 8_000;
 pub fn peaks(ffmpeg_path: &str, path: &str, per_second: u32) -> Result<Vec<f32>, String> {
     let per_second = per_second.clamp(1, 1000);
     let mut cmd = ffmpeg::command(ffmpeg_path);
-    cmd.args(["-loglevel", "error", "-i"])
-        .arg(path)
-        .args(["-map", "0:a:0", "-vn", "-sn", "-ac", "1", "-ar", &RATE.to_string(), "-f", "s16le", "pipe:1"]);
+    cmd.args(["-loglevel", "error", "-i"]).arg(path).args([
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-sn",
+        "-ac",
+        "1",
+        "-ar",
+        &RATE.to_string(),
+        "-f",
+        "s16le",
+        "pipe:1",
+    ]);
     let mut proc = ffmpeg::spawn(cmd).map_err(|e| format!("could not run FFmpeg: {e}"))?;
     let mut out = proc.0.stdout.take().unwrap();
     let bucket = (RATE / per_second) as usize;

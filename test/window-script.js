@@ -1,14 +1,18 @@
 'use strict';
-// Loads one of the window's plain-data scripts (src/app/*.js) for testing and
-// returns the names asked for. Results are copied so they compare as normal data.
+// Loads the window's plain-data scripts (src/app/) for testing, in the order given,
+// and returns the names asked for. `around` stands in for what they use from the
+// rest of the window.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-function load(file, names) {
-  const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', file), 'utf8');
-  return vm.runInNewContext(`${code}\n;({ ${names.join(', ')} })`, {});
+function load(files, names, around = {}) {
+  const read = (file) => fs.readFileSync(path.join(__dirname, '..', 'src', 'app', file), 'utf8');
+  const code = [files].flat().map(read).join('\n');
+  return vm.runInNewContext(`${code}\n;({ ${names.join(', ')} })`, around);
 }
+
+// A plain copy, so results compare as normal data.
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 module.exports = { load, plain };

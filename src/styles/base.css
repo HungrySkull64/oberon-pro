@@ -1,0 +1,187 @@
+/* The palette, and what every part of the window shares: buttons, the top bar,
+   panels, the status line and scrollbars. Loaded first. */
+
+/* Locked Driftwave palette: the two apps are a family. Never change these. */
+:root {
+  --bg: #0b0b12;
+  --panel: #13131d;
+  --panel-2: rgba(232, 232, 242, 0.04);
+  --line: #24243a;
+  --text: #e8e8f2;
+  --dim: #8a8aa6;
+  --accent: #8b7cff;
+  --accent-2: #3ee6c8;
+  --video: #8b7cff;
+  --audio: #3ee6c8;
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  user-select: none;
+}
+
+body {
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr) 24px;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.brand-logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.project {
+  color: var(--dim);
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn,
+select {
+  max-width: 200px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled),
+select:hover {
+  border-color: var(--dim);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+.tool {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 3px 9px;
+  cursor: pointer;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.tool:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tool.toggle.on {
+  color: var(--accent-2);
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12px;
+  align-items: center;
+  color: var(--dim);
+  font-size: 11px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--panel);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 5px;
+  border: 2px solid var(--panel);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dim);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--panel);
+}
+
+.tool.on:not(.toggle) {
+  color: var(--accent-2);
+  border-color: var(--line);
+  background: var(--panel-2);
+}
+
+#hint.flash {
+  animation: hint-flash 1.6s ease-out;
+}
+
+@keyframes hint-flash {
+  0%,
+  30% {
+    color: var(--accent-2);
+  }
+  100% {
+    color: var(--dim);
+  }
+}

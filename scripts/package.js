@@ -35,6 +35,7 @@ const { packager } = require('@electron/packager');
       /^\/\.github/,
       /^\/eslint\.config\.js/,
       /^\/\.prettier/,
+      /^\/CLAUDE\.md/,
     ],
     extraResource: [path.join(root, 'build', 'ffmpeg'), path.join(root, 'engine', 'wavecut_engine.node')],
     appCopyright: 'Copyright (c) 2026 HungrySkull Media',

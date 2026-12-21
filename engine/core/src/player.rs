@@ -149,9 +149,19 @@ impl Player {
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
         let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
-        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time), "-i"])
-            .arg(&self.cfg.path)
-            .args(["-map", "0:a:0", "-vn", "-sn", "-ac", "2", "-ar", &AUDIO_RATE.to_string(), "-f", "f32le", "pipe:1"]);
+        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time), "-i"]).arg(&self.cfg.path).args([
+            "-map",
+            "0:a:0",
+            "-vn",
+            "-sn",
+            "-ac",
+            "2",
+            "-ar",
+            &AUDIO_RATE.to_string(),
+            "-f",
+            "f32le",
+            "pipe:1",
+        ]);
         let mut proc = ffmpeg::spawn(cmd)?;
         let mut out = proc.0.stdout.take().unwrap();
         let (tx, rx) = sync_channel(AUDIO_AHEAD);
@@ -170,7 +180,8 @@ impl Player {
                 if usable == 0 {
                     break;
                 }
-                let chunk = bytes[..usable].chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+                let chunk =
+                    bytes[..usable].chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
                 if tx.send(chunk).is_err() || usable < bytes.len() {
                     break;
                 }
@@ -228,7 +239,7 @@ impl Player {
     pub fn frame_ready(&mut self, time: f64) -> bool {
         let want = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
         let Some(v) = self.video.as_mut() else { return true };
-        while v.last < want && v.next.as_ref().map_or(true, |f| f.index <= want) {
+        while v.last < want && v.next.as_ref().is_none_or(|f| f.index <= want) {
             let f = match v.next.take() {
                 Some(f) => f,
                 None => match v.frames.try_recv() {
@@ -287,8 +298,8 @@ impl Player {
 
     /// True when everything started has played out.
     pub fn ended(&self) -> bool {
-        let v = self.video.as_ref().map_or(true, |v| v.ended && v.next.is_none() && v.due.is_none());
-        let a = self.audio.as_ref().map_or(true, |a| a.ended);
+        let v = self.video.as_ref().is_none_or(|v| v.ended && v.next.is_none() && v.due.is_none());
+        let a = self.audio.as_ref().is_none_or(|a| a.ended);
         (self.video.is_some() || self.audio.is_some()) && v && a
     }
 }

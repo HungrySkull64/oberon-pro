@@ -27,6 +27,8 @@ See [docs/spec.md](docs/spec.md) for the full v1 scope.
 | Media I/O | The FFmpeg program (the same build Driftwave ships), driven through pipes | `engine/core/src/ffmpeg.rs` |
 | Engine bindings | Rust to Node via napi-rs, loaded as `wavecut_engine.node` | `engine/node/` |
 
+The [code guide](docs/code-guide.md) has the map of the folders, the rules the code follows, and how to check that everything still works.
+
 ## Build and run
 
 You need [Node.js 22](https://nodejs.org) and [Rust](https://rustup.rs). On Windows, Rust also needs the Visual Studio C++ Build Tools (rustup offers to install them).

@@ -19,10 +19,17 @@ fn every_format_reads_back() {
     let dir = std::env::temp_dir().join(format!("wavecut-export-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mix = dir.join("mix.f32");
-    let tone: Vec<u8> = (0..48_000).flat_map(|i| [(i as f32 * 0.05).sin() * 0.3; 2]).flat_map(f32::to_le_bytes).collect();
+    let tone: Vec<u8> =
+        (0..48_000).flat_map(|i| [(i as f32 * 0.05).sin() * 0.3; 2]).flat_map(f32::to_le_bytes).collect();
     std::fs::write(&mix, tone).unwrap();
 
-    for (format, name) in [(Format::H264, "a.mp4"), (Format::Hevc, "b.mp4"), (Format::ProRes, "c.mov"), (Format::Mp3, "d.mp3"), (Format::Wav, "e.wav")] {
+    for (format, name) in [
+        (Format::H264, "a.mp4"),
+        (Format::Hevc, "b.mp4"),
+        (Format::ProRes, "c.mov"),
+        (Format::Mp3, "d.mp3"),
+        (Format::Wav, "e.wav"),
+    ] {
         let output = dir.join(name).to_str().unwrap().to_string();
         let mut e = Exporter::start(&ExportConfig {
             ffmpeg: ff.clone(),
@@ -49,7 +56,17 @@ fn every_format_reads_back() {
         let Some(v) = info.video else { continue };
         assert_eq!((v.width, v.height, v.rate.num), (W, H, 30), "{name}");
         // Frame 20 is still frame 20, and still the same colour.
-        let cfg = PlayerConfig { ffmpeg: ff.clone(), path: output, width: W, height: H, rate: v.rate, has_video: true, has_audio: false, still: false, fine: true };
+        let cfg = PlayerConfig {
+            ffmpeg: ff.clone(),
+            path: output,
+            width: W,
+            height: H,
+            rate: v.rate,
+            has_video: true,
+            has_audio: false,
+            still: false,
+            fine: true,
+        };
         let px = exact_frame(&cfg, 20).unwrap().unwrap().data[(90 * 320 + 160) * 4..][..3].to_vec();
         for (got, want) in px.iter().zip([200u8, 80, 20]) {
             assert!(got.abs_diff(want) <= 4, "{name}: colour {px:?}");
