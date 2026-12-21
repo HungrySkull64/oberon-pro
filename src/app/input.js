@@ -89,7 +89,9 @@ const KEYMAP = [
   ['\\', 'Zoom to whole sequence', 'View', () => zoomFit()],
   ['S', 'Snapping on / off', 'View', () => toggleSnap()],
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
-  ['Shift+5', 'Effect Controls panel', 'View', () => showPanel('fx')],
+  ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
+  ['Shift+7', 'Effects panel', 'View', () => showPanel('effects')],
+  ['`', 'Fill the window with the panel under the mouse', 'View', () => fillWindow(layout.full || panelUnderMouse)],
   ['Shift+2', 'Source viewer', 'View', () => setMode('source')],
   ['Shift+4', 'Timeline viewer', 'View', () => setMode('timeline')],
   ['Ctrl+I', 'Import media', 'View', () => importMedia()],
@@ -101,7 +103,7 @@ const KEYMAP = [
 const CODE_NAMES = {
   Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Home: 'Home', End: 'End',
   Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Comma: ',', Period: '.', Semicolon: ';', Quote: "'",
-  Equal: '=', Minus: '-', Backslash: '\\', NumpadAdd: '=', NumpadSubtract: '-',
+  Equal: '=', Minus: '-', Backslash: '\\', NumpadAdd: '=', NumpadSubtract: '-', Backquote: '`',
 };
 function comboOf(e) {
   let key = CODE_NAMES[e.code];
