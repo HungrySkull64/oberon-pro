@@ -6,6 +6,8 @@ const fs = require('fs');
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
+const { listFolder } = require('./main/folders');
+const { MEDIA_EXT } = require('./main/media');
 
 const ffmpeg = ffmpegPath();
 const need = () => {
@@ -19,8 +21,12 @@ contextBridge.exposeInMainWorld('wavecut', {
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
   // A player for one clip. Methods only: the page never touches the engine object.
   createPlayer: (opts) => {
-    const p = new (need().Player)({ ...opts, ffmpeg });
-    let picture = null; // reused for every frame drawAt puts on a canvas
+    const { Player } = need();
+    const p = new Player({ ...opts, ffmpeg });
+    // Exact frames get their own engine player: one is locked while it decodes
+    // a frame, and play or stop on it would fail until that's done.
+    let still = null;
+    let picture = null; // reused for every frame drawFrameAt puts on a canvas
     return {
       start: (t) => p.start(t),
       stop: () => p.stop(),
@@ -38,7 +44,7 @@ contextBridge.exposeInMainWorld('wavecut', {
       videoReady: () => p.videoReady(),
       readAudio: (max) => p.readAudio(max),
       ended: () => p.ended(),
-      exactFrame: (i) => p.exactFrame(i),
+      exactFrame: (i) => { still = still || new Player({ ...opts, ffmpeg }); return still.exactFrame(i); },
     };
   },
   // Export: the mixed sound goes to a temporary file, the pictures to the engine.
@@ -66,6 +72,8 @@ contextBridge.exposeInMainWorld('wavecut', {
   showExport: () => ipcRenderer.send('export:show'),
   playExport: () => ipcRenderer.send('export:play'),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
+  // What's in a dropped folder, or null if it's a file.
+  listFolder: (dir) => listFolder(dir, (name) => MEDIA_EXT.includes(name.split('.').pop().toLowerCase())),
   // Dropped files carry no path in the page; Electron gives it here.
   pathForFile: (file) => webUtils.getPathForFile(file),
 });

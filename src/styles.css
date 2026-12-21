@@ -23,18 +23,6 @@ button, select { font: inherit; color: inherit; }
 .panel { position: relative; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .panel-title { padding: 8px 12px; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
 
-.bin ul { list-style: none; margin: 0; padding: 0 6px; overflow: auto; }
-.bin li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bin li:hover { background: var(--panel-2); }
-.bin li.selected { background: rgba(139, 124, 255, .22); }
-.bin li .meta { margin-left: auto; color: var(--dim); font-size: 11px; }
-.bin li.bad { color: var(--dim); text-decoration: line-through; }
-.bin li .kind { width: 18px; text-align: center; color: var(--dim); }
-.drop-hint { margin: auto; text-align: center; color: var(--dim); line-height: 1.8; }
-.drop-hint span { font-size: 11px; }
-.bin.has-media .drop-hint { display: none; }
-.bin.dragging { outline: 2px dashed var(--accent); outline-offset: -6px; background: rgba(139, 124, 255, .08); }
-
 .viewer { border-right: 0; }
 .screen { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 16px; }
 .frame { position: relative; background: #000; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; height: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
@@ -99,18 +87,6 @@ button, select { font: inherit; color: inherit; }
 ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 ::-webkit-scrollbar-corner { background: var(--panel); }
 
-/* Effect Controls */
-.fx-body { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; }
-.fx-empty { color: var(--dim); text-align: center; margin-top: 40px; }
-.fx-title { font-weight: 600; padding: 4px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fx-group { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 4px 0; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--line); }
-.fx-reset { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 13px; }
-.fx-reset:hover { color: var(--accent-2); }
-.fx-row { display: grid; grid-template-columns: 1fr 72px 26px; align-items: center; gap: 6px; padding: 4px 0; }
-.fx-val { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid transparent; border-radius: 4px; color: var(--accent); font: inherit; font-variant-numeric: tabular-nums; text-align: right; padding: 2px 6px; cursor: ew-resize; }
-.fx-val:focus { outline: none; border-color: var(--accent); cursor: text; }
-.fx-unit { color: var(--dim); font-size: 11px; }
-.fx-hint { margin-top: 14px; color: var(--dim); font-size: 11px; line-height: 1.5; }
 
 /* Timeline extras */
 .tl-clip .wave { position: absolute; left: 0; top: 1px; height: calc(100% - 2px); pointer-events: none; }

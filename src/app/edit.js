@@ -130,7 +130,10 @@ function addTransitions(kinds) {
   }
   if (!changes.length) return;
   commit();
-  for (const [c, side] of changes) c[side] = DEFAULT_TRANSITION;
+  for (const [c, side] of changes) {
+    if (!(c[side] > 0)) c[`${side}Kind`] = 'dissolve';
+    c[side] = DEFAULT_TRANSITION;
+  }
   timelineChanged();
 }
 
@@ -140,7 +143,7 @@ function copySelected() {
   const sel = tl.clips.filter((c) => tl.selected.has(c.id));
   if (!sel.length) return;
   const first = Math.min(...sel.map((c) => c.start));
-  clipboard = sel.map((c) => ({ ...c, fx: { ...c.fx }, start: c.start - first }));
+  clipboard = sel.map((c) => ({ ...c, start: c.start - first }));
   setStatusHint(`Copied ${sel.length} clip${sel.length > 1 ? 's' : ''}`);
 }
 function cutSelected() { copySelected(); deleteSelected(false); }
@@ -150,7 +153,7 @@ function paste() {
   const t = snapFrame(tl.playhead);
   const added = [];
   for (const c of clipboard) {
-    const n = { ...c, fx: { ...c.fx }, id: tl.nextId++, start: snapFrame(t + c.start) };
+    const n = { ...c, id: tl.nextId++, start: snapFrame(t + c.start) };
     clearRange(n.track, n.start, clipEnd(n));
     tl.clips.push(n);
     added.push(n.id);
@@ -162,8 +165,7 @@ function paste() {
 function pasteAttributes() {
   if (!clipboard.length || !tl.selected.size) return;
   commit();
-  const fx = clipboard[0].fx;
-  for (const c of tl.clips) if (tl.selected.has(c.id)) c.fx = { ...fx };
+  for (const c of tl.clips) if (tl.selected.has(c.id)) c.effects = clipboard[0].effects;
   timelineChanged();
 }
 

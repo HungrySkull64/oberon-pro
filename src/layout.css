@@ -53,3 +53,25 @@ body.dock-moving, body.dock-moving * { cursor: grabbing !important; }
 .tl-body { overflow-y: auto; }
 .tl-heads, .tl-scroll { min-height: max-content; }
 .transport { flex-wrap: wrap; gap: 6px 14px; }
+
+/* Media bin */
+.bin-tools { display: flex; flex: 1; justify-content: flex-end; gap: 2px; }
+.bin ul { list-style: none; margin: 0; padding: 4px 6px; overflow: auto; flex: 1; outline: none; }
+.bin:not(.has-media) ul { display: none; }
+.bin li { display: flex; gap: 8px; align-items: center; min-height: 30px; padding: 2px 8px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+.bin li:hover { background: var(--panel-2); }
+.bin li.selected { background: rgba(139, 124, 255, .22); }
+.bin li.drop { border-color: var(--accent); background: rgba(139, 124, 255, .14); }
+.bin li.bad { color: var(--dim); }
+.bin li.bad .bin-name { text-decoration: line-through; }
+.bin li .kind { flex: none; width: 40px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--dim); }
+.bin li .kind canvas { max-width: 100%; max-height: 100%; border-radius: 3px; }
+.bin li.folder .kind { width: 14px; }
+.bin li.folder .bin-name { font-weight: 600; }
+.bin-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bin li .meta { color: var(--dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+.bin-rename { flex: 1; min-width: 0; padding: 1px 6px; background: var(--bg); border: 1px solid var(--accent); border-radius: 4px; color: var(--text); font: inherit; outline: none; }
+.drop-hint { margin: auto; text-align: center; color: var(--dim); line-height: 1.8; }
+.drop-hint span { font-size: 11px; }
+.bin.has-media .drop-hint { display: none; }
+.bin.dragging { outline: 2px dashed var(--accent); outline-offset: -4px; background: rgba(139, 124, 255, .08); }

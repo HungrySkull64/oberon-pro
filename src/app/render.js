@@ -125,6 +125,7 @@ async function renderPicture(exporter, from, frames, rate, size, job) {
     return open.get(c.id);
   };
   let writing = Promise.resolve();
+  fxFailed = false;
   try {
     for (let n = 0; n < frames; n++) {
       if (job.stopped) throw new ExportStopped();
@@ -133,6 +134,8 @@ async function renderPicture(exporter, from, frames, rate, size, job) {
       for (const l of layersAt(t + PREROLL)) get(l.clip, t); // the next clips warm up
       for (const l of layers) l.canvas = await clipPictureAt(get(l.clip, t), t, job);
       composite(layers, out);
+      // The preview can shrug this off; a finished video must not.
+      if (fxFailed) throw new Error('Your graphics card could not draw one of the effects');
       // One frame is written while the next is drawn.
       await writing;
       writing = exporter.writeCanvas(out.canvas);
