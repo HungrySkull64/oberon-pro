@@ -23,9 +23,12 @@ const EXE = PLATFORM === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
 // Windows and Linux: yt-dlp's FFmpeg builds (GPL). Mac: Martin Riedl's signed
 // release builds (GPL), as yt-dlp doesn't make Mac builds.
 const YTDLP = 'https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/';
-const NAME = PLATFORM === 'win32' ? 'ffmpeg-master-latest-win64-gpl.zip'
-  : PLATFORM === 'linux' ? `ffmpeg-master-latest-${ARCH === 'arm64' ? 'linuxarm64' : 'linux64'}-gpl.tar.xz`
-    : 'ffmpeg.zip';
+const NAME =
+  PLATFORM === 'win32'
+    ? 'ffmpeg-master-latest-win64-gpl.zip'
+    : PLATFORM === 'linux'
+      ? `ffmpeg-master-latest-${ARCH === 'arm64' ? 'linuxarm64' : 'linux64'}-gpl.tar.xz`
+      : 'ffmpeg.zip';
 const MAC_URL = `https://ffmpeg.martin-riedl.de/redirect/latest/macos/${ARCH === 'arm64' ? 'arm64' : 'amd64'}/release/ffmpeg.zip`;
 const OUT = path.join(__dirname, '..', 'build', 'ffmpeg');
 
@@ -38,8 +41,10 @@ async function get(url) {
 function find(dir, name) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const f = path.join(dir, e.name);
-    if (e.isDirectory()) { const r = find(f, name); if (r) return r; }
-    else if (e.name.toLowerCase() === name.toLowerCase()) return f;
+    if (e.isDirectory()) {
+      const r = find(f, name);
+      if (r) return r;
+    } else if (e.name.toLowerCase() === name.toLowerCase()) return f;
   }
   return null;
 }
@@ -59,75 +64,128 @@ async function download() {
   return { buf: await get(YTDLP + NAME), want, url: YTDLP + NAME };
 }
 
-(async () => {
+// Is the right FFmpeg already here?
+function alreadyHere(target) {
   const stamp = path.join(OUT, 'TARGET');
-  const target = `${PLATFORM}-${ARCH}`;
   const same = fs.existsSync(stamp) ? fs.readFileSync(stamp, 'utf8').trim() === target : PLATFORM === 'win32';
-  if (!process.argv.includes('--force') && same && fs.existsSync(path.join(OUT, EXE)) && fs.existsSync(path.join(OUT, 'SOURCE.txt'))) {
-    console.log('FFmpeg already in build/ffmpeg (use --force to refresh)');
-    return;
-  }
-  const { buf: zip, want, url } = await download();
+  return same && [EXE, 'SOURCE.txt'].every((f) => fs.existsSync(path.join(OUT, f)));
+}
+
+// The archive's SHA-256, once it is known to be the published one.
+function checkedSha({ buf, want, url }) {
   if (!/^[a-f0-9]{64}$/i.test(want || '')) throw new Error('No checksum published for ' + url);
-  const have = crypto.createHash('sha256').update(zip).digest('hex');
+  const have = crypto.createHash('sha256').update(buf).digest('hex');
   if (have !== want.toLowerCase()) throw new Error('FFmpeg checksum mismatch');
+  return have;
+}
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ffmpeg-'));
-  const zipPath = path.join(tmp, NAME);
-  fs.writeFileSync(zipPath, zip);
-  if (NAME.endsWith('.tar.xz')) execFileSync('tar', ['-xJf', zipPath, '-C', tmp]);
-  else if (process.platform === 'win32') execFileSync('tar', ['-xf', zipPath, '-C', tmp]);
-  else execFileSync('unzip', ['-q', '-o', zipPath, '-d', tmp]);
+function unpack(buf, dir) {
+  const file = path.join(dir, NAME);
+  fs.writeFileSync(file, buf);
+  if (NAME.endsWith('.tar.xz')) execFileSync('tar', ['-xJf', file, '-C', dir]);
+  else if (process.platform === 'win32') execFileSync('tar', ['-xf', file, '-C', dir]);
+  else execFileSync('unzip', ['-q', '-o', file, '-d', dir]);
+}
 
-  const exe = find(tmp, EXE);
-  let lic = find(tmp, 'LICENSE.txt');
-  if (!exe) throw new Error('FFmpeg archive looked wrong');
-  // The exact FFmpeg version is baked into the binary: a git build such as
-  // N-130249-gb7fe65b00b-20261218, or a release such as "ffmpeg version 9.1".
-  const bin = fs.readFileSync(exe).toString('latin1');
-  const ver = (/N-\d+-g[0-9a-f]{7,40}(?:-\d{8})?/.exec(bin) || [])[0] || '';
-  const hash = (/-g([0-9a-f]{7,40})/.exec(ver) || [])[1] || '';
+const firstMatch = (pattern, text, group = 1) => (pattern.exec(text) || [])[group] || '';
+
+// Which FFmpeg this is: { build, commit } for a git build, { release } for a
+// release. The version is baked into the program: a git build such as
+// N-130249-gb7fe65b00b-20261218, or a release such as "ffmpeg version 9.1".
+function versionOf(exe, url) {
+  const text = fs.readFileSync(exe).toString('latin1');
+  const build = firstMatch(/N-\d+-g[0-9a-f]{7,40}(?:-\d{8})?/, text, 0);
+  const commit = firstMatch(/-g([0-9a-f]{7,40})/, build);
+  if (commit) return { build, commit, release: '' };
   // Mac downloads land on a versioned path such as .../1795207104_9.1/ffmpeg.zip.
-  const release = hash ? '' : ((/ffmpeg version (?:n)?(\d+\.\d+(?:\.\d+)?)/.exec(bin) || [])[1]
-    || (/\/\d+_(\d+\.\d+(?:\.\d+)?)\//.exec(url) || [])[1] || '');
-  if (!lic) {
-    // Mac builds come without a licence file: use FFmpeg's own GPLv3 text.
-    const ref = release ? `n${release}` : 'master';
-    const txt = await get(`https://raw.githubusercontent.com/FFmpeg/FFmpeg/${ref}/COPYING.GPLv3`);
-    lic = path.join(tmp, 'LICENSE.txt');
-    fs.writeFileSync(lic, txt);
-  }
-  fs.rmSync(OUT, { recursive: true, force: true });
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.copyFileSync(exe, path.join(OUT, EXE));
-  if (PLATFORM !== 'win32') fs.chmodSync(path.join(OUT, EXE), 0o755);
-  fs.copyFileSync(lic, path.join(OUT, 'LICENSE.txt'));
-  fs.writeFileSync(stamp, target);
+  const release =
+    firstMatch(/ffmpeg version (?:n)?(\d+\.\d+(?:\.\d+)?)/, text) || firstMatch(/\/\d+_(\d+\.\d+(?:\.\d+)?)\//, url);
+  return { build, commit, release };
+}
 
-  // yt-dlp's archive folder name carries the build, e.g. ffmpeg-N-121234-gabc1234-win64-gpl.
-  const folder = fs.readdirSync(tmp).find((n) => n.startsWith('ffmpeg-') && !/\.(zip|xz)$/.test(n)) || '';
-  const from = PLATFORM === 'darwin'
-    ? ['This is an unmodified, signed build from https://ffmpeg.martin-riedl.de', `Downloaded from: ${url}`, 'Build scripts: https://git.martin-riedl.de/ffmpeg/build-script']
-    : ['This is an unmodified build from https://github.com/yt-dlp/FFmpeg-Builds', 'Build scripts (which pin every library it was built with): https://github.com/yt-dlp/FFmpeg-Builds'];
-  const src = hash ? `https://github.com/FFmpeg/FFmpeg/archive/${hash}.tar.gz`
-    : release ? `https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n${release}.tar.gz` : '';
-  fs.writeFileSync(path.join(OUT, 'SOURCE.txt'), [
+// The license text. Mac builds come without one: use FFmpeg's own GPLv3 text.
+async function licenseText(dir, { release }) {
+  const file = find(dir, 'LICENSE.txt');
+  if (file) return fs.readFileSync(file);
+  const ref = release ? `n${release}` : 'master';
+  return get(`https://raw.githubusercontent.com/FFmpeg/FFmpeg/${ref}/COPYING.GPLv3`);
+}
+
+// Where the build came from, for SOURCE.txt.
+function originLines(url) {
+  if (PLATFORM === 'darwin') {
+    return [
+      'This is an unmodified, signed build from https://ffmpeg.martin-riedl.de',
+      `Downloaded from: ${url}`,
+      'Build scripts: https://git.martin-riedl.de/ffmpeg/build-script',
+    ];
+  }
+  return [
+    'This is an unmodified build from https://github.com/yt-dlp/FFmpeg-Builds',
+    'Build scripts (which pin every library it was built with): https://github.com/yt-dlp/FFmpeg-Builds',
+  ];
+}
+
+// Where to get exactly this version's source, for SOURCE.txt.
+function sourceLines({ commit, release }) {
+  const repo = 'https://github.com/FFmpeg/FFmpeg';
+  if (!commit && !release) return [`FFmpeg source: ${repo}`, ''];
+  return [
+    `FFmpeg source for this exact version: ${repo}/tree/${commit || `n${release}`}`,
+    `Source archive: ${repo}/archive/${commit || `refs/tags/n${release}`}.tar.gz`,
+  ];
+}
+
+function sourceText({ target, name, sha, url, version }) {
+  const label = version.build || version.release;
+  return [
     `FFmpeg (${EXE}) included with Wave Cut Pro (${target})`,
     '',
-    `Build: ${folder || NAME}${ver ? ` (FFmpeg ${ver})` : release ? ` (FFmpeg ${release})` : ''}`,
-    `SHA-256 of the downloaded archive: ${have}`,
+    `Build: ${name}${label ? ` (FFmpeg ${label})` : ''}`,
+    `SHA-256 of the downloaded archive: ${sha}`,
     'Licence: GNU General Public License v3 (see LICENSE.txt next to this file).',
     '',
-    ...from,
-    hash ? `FFmpeg source for this exact version: https://github.com/FFmpeg/FFmpeg/tree/${hash}`
-      : release ? `FFmpeg source for this exact version: https://github.com/FFmpeg/FFmpeg/tree/n${release}` : 'FFmpeg source: https://github.com/FFmpeg/FFmpeg',
-    src ? `Source archive: ${src}` : '',
+    ...originLines(url),
+    ...sourceLines(version),
     'A copy of the FFmpeg source is also attached to each Wave Cut Pro release on GitHub:',
     'https://github.com/HungrySkull64/wavecut-pro/releases',
     '',
-  ].join('\n'));
-  if (hash) fs.writeFileSync(path.join(OUT, 'COMMIT'), hash);
-  if (release) fs.writeFileSync(path.join(OUT, 'TAG'), `n${release}`);
+  ].join('\n');
+}
+
+async function main() {
+  const target = `${PLATFORM}-${ARCH}`;
+  if (!process.argv.includes('--force') && alreadyHere(target)) {
+    console.log('FFmpeg already in build/ffmpeg (use --force to refresh)');
+    return;
+  }
+  const archive = await download();
+  const sha = checkedSha(archive);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ffmpeg-'));
+  unpack(archive.buf, tmp);
+  const exe = find(tmp, EXE);
+  if (!exe) throw new Error('FFmpeg archive looked wrong');
+  const version = versionOf(exe, archive.url);
+  const license = await licenseText(tmp, version);
+  // yt-dlp's folder name carries the build, e.g. ffmpeg-N-121234-gabc1234-win64-gpl.
+  const folder = fs.readdirSync(tmp).find((n) => n.startsWith('ffmpeg-') && !/\.(zip|xz)$/.test(n));
+  const name = folder || NAME;
+
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  const save = (file, content) => fs.writeFileSync(path.join(OUT, file), content);
+  fs.copyFileSync(exe, path.join(OUT, EXE));
+  if (PLATFORM !== 'win32') fs.chmodSync(path.join(OUT, EXE), 0o755);
+  save('LICENSE.txt', license);
+  save('SOURCE.txt', sourceText({ target, name, sha, url: archive.url, version }));
+  if (version.commit) save('COMMIT', version.commit);
+  if (version.release) save('TAG', `n${version.release}`);
+  save('TARGET', target);
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(`FFmpeg ready in build/ffmpeg (${target}, ${folder || ver || release || NAME})`);
-})().catch((e) => { console.error(e.message || e); process.exit(1); });
+  console.log(`FFmpeg ready in build/ffmpeg (${target}, ${name})`);
+}
+
+main().catch((e) => {
+  console.error(e.message || e);
+  process.exit(1);
+});

@@ -2,7 +2,6 @@
 // Source mode: plays one clip from the media bin on the Rust engine. The
 // engine decodes frames and sound ahead; this owns the clock (the sound card's
 // when there is sound) and draws whichever frame is due.
-
 const src = {
   m: null, // the media item
   player: null,
@@ -22,7 +21,10 @@ function srcClock() {
   if (src.m.info.audio) return src.origin + Math.max(0, heardTime() - src.clockStart);
   return src.origin + (performance.now() - src.clockStart) / 1000;
 }
-function srcLastFrame() { return src.duration ? Math.max(0, Math.ceil(src.duration * src.fps) - 1) : Infinity; }
+
+function srcLastFrame() {
+  return src.duration ? Math.max(0, Math.ceil(src.duration * src.fps) - 1) : Infinity;
+}
 
 function srcPump() {
   if (!src.playing || !src.m.info.audio) return;
@@ -76,7 +78,9 @@ function srcSeek(t) {
   src.time = Math.max(0, Math.min(t, src.duration || t));
   refreshTransport();
   if (src.m.info.video) {
-    requestExact(src.player, Math.floor(src.time * src.fps + 1e-6), (f) => { if (f && !src.playing && view.mode === 'source') draw(f); });
+    requestExact(src.player, Math.floor(src.time * src.fps + 1e-6), (f) => {
+      if (f && !src.playing && view.mode === 'source') draw(f);
+    });
   }
 }
 
@@ -129,17 +133,29 @@ function openSource(m) {
   refreshTransport();
 }
 
+// ---------- In and out points ----------
+
 // In and out points marked on a clip in the Source viewer (I and O), used when
 // it goes onto the timeline.
 function sourceMarksFor(m) {
   return { in: m.markIn ?? null, out: m.markOut ?? null };
 }
+
 function srcMark(which) {
   if (!src.m || src.m.kind === 'image') return;
   const t = Math.round(src.time * src.fps) / src.fps;
-  if (which === 'in') { src.m.markIn = t; if (src.m.markOut != null && src.m.markOut <= t) src.m.markOut = null; }
-  if (which === 'out') { src.m.markOut = t; if (src.m.markIn != null && src.m.markIn >= t) src.m.markIn = null; }
-  if (which === 'clear') { src.m.markIn = null; src.m.markOut = null; }
+  if (which === 'in') {
+    src.m.markIn = t;
+    if (src.m.markOut != null && src.m.markOut <= t) src.m.markOut = null;
+  }
+  if (which === 'out') {
+    src.m.markOut = t;
+    if (src.m.markIn != null && src.m.markIn >= t) src.m.markIn = null;
+  }
+  if (which === 'clear') {
+    src.m.markIn = null;
+    src.m.markOut = null;
+  }
   refreshTransport();
 }
 
@@ -153,16 +169,26 @@ view.modes.source = {
   toggle: () => (src.playing ? srcPause() : srcPlay()),
   playing: () => src.playing,
   seek: srcSeek,
-  step: (n) => { if (src.player) srcSeek((Math.max(0, Math.min(Math.floor(src.time * src.fps + 1e-6) + n, srcLastFrame())) + 0.001) / src.fps); },
+  step: (n) => {
+    if (src.player)
+      srcSeek((Math.max(0, Math.min(Math.floor(src.time * src.fps + 1e-6) + n, srcLastFrame())) + 0.001) / src.fps);
+  },
   time: () => src.time,
   duration: () => src.duration,
   fps: () => src.fps,
   tick: srcTick,
   enter: () => {
-    if (!src.m) { viewerShow('', 'Click a clip in the media bin'); $('clip-info').textContent = ''; return; }
+    if (!src.m) {
+      viewerShow('', 'Click a clip in the media bin');
+      $('clip-info').textContent = '';
+      return;
+    }
     $('clip-info').textContent = src.infoText || '';
     if (src.size) sizeCanvas(src.size.w, src.size.h);
     if (src.m.kind === 'image') viewerShow('image');
-    else if (src.m.info.video) { viewerShow('video'); srcSeek(src.time); } else viewerShow('audio-only', 'Audio only');
+    else if (src.m.info.video) {
+      viewerShow('video');
+      srcSeek(src.time);
+    } else viewerShow('audio-only', 'Audio only');
   },
 };

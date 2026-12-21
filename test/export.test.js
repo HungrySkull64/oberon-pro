@@ -1,11 +1,11 @@
 'use strict';
-// Export's sums (src/app/export-plan.js) and its files (src/main/export.js).
+// Export's sums (src/app/export/plan.js) and its files (src/main/export.js).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const plan = require('../src/app/export-plan');
+const plan = require('../src/app/export/plan');
 const { partPath, freeName, samePath } = require('../src/main/export-files');
 
 test('sizes follow the project shape', () => {
@@ -29,7 +29,13 @@ test('enlarged clips are decoded at their real size, not blown up', () => {
 
 test('presets only use choices that exist', () => {
   for (const p of plan.EXPORT_PRESETS) {
-    assert.ok(plan.EXPORT_FORMATS[p.set.format] && plan.EXPORT_SIZES[p.set.size] && plan.EXPORT_RATES[p.set.rate] && plan.EXPORT_QUALITIES[p.set.quality], p.id);
+    assert.ok(
+      plan.EXPORT_FORMATS[p.set.format] &&
+        plan.EXPORT_SIZES[p.set.size] &&
+        plan.EXPORT_RATES[p.set.rate] &&
+        plan.EXPORT_QUALITIES[p.set.quality],
+      p.id,
+    );
   }
 });
 

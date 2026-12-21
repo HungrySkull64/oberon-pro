@@ -44,13 +44,21 @@ contextBridge.exposeInMainWorld('wavecut', {
       videoReady: () => p.videoReady(),
       readAudio: (max) => p.readAudio(max),
       ended: () => p.ended(),
-      exactFrame: (i) => { still = still || new Player({ ...opts, ffmpeg }); return still.exactFrame(i); },
+      exactFrame: (i) => {
+        still = still || new Player({ ...opts, ffmpeg });
+        return still.exactFrame(i);
+      },
     };
   },
   // Export: the mixed sound goes to a temporary file, the pictures to the engine.
   createSoundFile: (file) => {
     const fd = fs.openSync(file, 'w');
-    return { write: (s) => { fs.writeFileSync(fd, new Uint8Array(s.buffer, s.byteOffset, s.byteLength)); }, close: () => fs.closeSync(fd) };
+    return {
+      write: (s) => {
+        fs.writeFileSync(fd, new Uint8Array(s.buffer, s.byteOffset, s.byteLength));
+      },
+      close: () => fs.closeSync(fd),
+    };
   },
   createExporter: (opts) => {
     const x = new (need().Exporter)({ ...opts, ffmpeg });

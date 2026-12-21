@@ -21,7 +21,8 @@ async function chooseFile(win, { name, ext }) {
   if (res.canceled || !res.filePath) return null;
   chosen = path.extname(res.filePath).toLowerCase() === `.${ext}` ? res.filePath : `${res.filePath}.${ext}`;
   // Adding the ending may land on a file the dialog didn't ask about.
-  if (chosen !== res.filePath && fs.existsSync(chosen)) chosen = freeName(path.dirname(chosen), path.basename(chosen, `.${ext}`), ext);
+  if (chosen !== res.filePath && fs.existsSync(chosen))
+    chosen = freeName(path.dirname(chosen), path.basename(chosen, `.${ext}`), ext);
   folder = path.dirname(chosen);
   return chosen;
 }
@@ -50,7 +51,8 @@ function endExport(win, ok) {
   win.setProgressBar(-1);
   try {
     fs.rmSync(j.sound, { force: true });
-    if (ok) fs.renameSync(j.part, j.file); else fs.rmSync(j.part, { force: true, maxRetries: 5 });
+    if (ok) fs.renameSync(j.part, j.file);
+    else fs.rmSync(j.part, { force: true, maxRetries: 5 });
   } finally {
     if (quitting) win.destroy();
   }
@@ -65,14 +67,23 @@ function guardClose(win) {
     if (!job || quitting) return;
     e.preventDefault();
     const pick = dialog.showMessageBoxSync(win, {
-      type: 'question', buttons: ['Keep exporting', 'Stop and quit'], defaultId: 0, cancelId: 0,
-      message: 'Your video is still exporting.', detail: 'If you quit now, it won\'t be saved.',
+      type: 'question',
+      buttons: ['Keep exporting', 'Stop and quit'],
+      defaultId: 0,
+      cancelId: 0,
+      message: 'Your video is still exporting.',
+      detail: "If you quit now, it won't be saved.",
     });
     if (pick !== 1) return;
-    if (!job) { win.destroy(); return; } // it finished while we asked
+    if (!job) {
+      win.destroy();
+      return;
+    } // it finished while we asked
     quitting = true;
     win.webContents.send('export:stop');
-    setTimeout(() => { if (!win.isDestroyed()) win.destroy(); }, 5000);
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.destroy();
+    }, 5000);
   });
 }
 
@@ -80,9 +91,15 @@ function registerExport(ipcMain, getWin) {
   ipcMain.handle('export:choose', (e, o) => chooseFile(getWin(), o));
   ipcMain.handle('export:begin', (e, sources) => beginExport(getWin(), sources));
   ipcMain.handle('export:end', (e, ok) => endExport(getWin(), ok));
-  ipcMain.on('export:progress', (e, p) => { if (job && getWin()) getWin().setProgressBar(p); });
-  ipcMain.on('export:show', () => { if (last) shell.showItemInFolder(last); });
-  ipcMain.on('export:play', () => { if (last) shell.openPath(last); });
+  ipcMain.on('export:progress', (e, p) => {
+    if (job && getWin()) getWin().setProgressBar(p);
+  });
+  ipcMain.on('export:show', () => {
+    if (last) shell.showItemInFolder(last);
+  });
+  ipcMain.on('export:play', () => {
+    if (last) shell.openPath(last);
+  });
 }
 
 module.exports = { registerExport, guardClose };

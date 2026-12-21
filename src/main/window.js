@@ -30,7 +30,9 @@ function createWindow() {
   guardClose(win);
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', 'index.html'));
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => {
+    win = null;
+  });
   return win;
 }
 

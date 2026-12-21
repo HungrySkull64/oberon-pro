@@ -1,0 +1,11 @@
+'use strict';
+// What walkthrough.js does in the app, in order: [name, action]. Each step
+// starts from where the last one ended. Places on the timeline are written
+// [track, seconds]. A step that returns a file has it checked as an export.
+module.exports = [
+  ...require('./media'),
+  ...require('./timeline'),
+  ...require('./effects'),
+  ...require('./window'),
+  ...require('./output'),
+];

@@ -1,0 +1,119 @@
+'use strict';
+// Opens the real app with a few small made-up clips, and gives tests plain ways
+// to use it (press a key, drag from here to there) and to read what it holds.
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { _electron } = require('playwright-core');
+const { ffmpegPath } = require('../../src/main/ffmpeg');
+
+const ROOT = path.join(__dirname, '..', '..');
+
+// Two videos with sound, a song and a picture.
+function makeMedia(dir) {
+  const ffmpeg = (...args) => execFileSync(ffmpegPath(), ['-v', 'error', '-y', ...args]);
+  const files = ['one.mp4', 'two.mp4', 'song.wav', 'photo.png'].map((f) => path.join(dir, f));
+  const video = (picture, hz, seconds, file) => {
+    ffmpeg(
+      '-f',
+      'lavfi',
+      '-i',
+      `${picture}=s=640x360:r=30:d=${seconds}`,
+      '-f',
+      'lavfi',
+      '-i',
+      `sine=${hz}:d=${seconds}`,
+      '-pix_fmt',
+      'yuv420p',
+      '-c:v',
+      'libx264',
+      '-c:a',
+      'aac',
+      file,
+    );
+  };
+  video('testsrc2', 440, 4, files[0]);
+  video('smptebars', 660, 3, files[1]);
+  ffmpeg('-f', 'lavfi', '-i', 'sine=220:d=6:r=48000', files[2]);
+  ffmpeg('-f', 'lavfi', '-i', 'mandelbrot=s=320x240', '-frames:v', '1', files[3]);
+  return files;
+}
+
+async function openApp({ root = ROOT } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-app-'));
+  const files = makeMedia(dir);
+  const app = await _electron.launch({
+    executablePath: require(path.join(ROOT, 'node_modules', 'electron')),
+    // Effects are drawn by the processor, so this also runs without a graphics card.
+    args: [
+      root,
+      '--no-sandbox',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      `--user-data-dir=${path.join(dir, 'profile')}`,
+    ],
+  });
+  const page = await app.firstWindow();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.waitForFunction(() => window.__wavecut);
+  const close = async () => {
+    // Not app.close(): after a failure the app may be busy, or asking a question.
+    const gone = new Promise((done) => {
+      app.process().once('exit', done);
+    });
+    app.process().kill('SIGKILL');
+    await gone;
+    fs.rmSync(dir, { recursive: true, force: true });
+  };
+  return { app, page, dir, files, errors, close };
+}
+
+// What the editor holds right now, as plain data that can be compared.
+function readState(page) {
+  return page.evaluate(() => {
+    const { tl, media, binFolders, view, project } = window.__wavecut;
+    const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
+    const clip = ({ m, ...rest }) => {
+      const c = { file: m.name };
+      for (const [k, v] of Object.entries(rest)) c[k] = typeof v === 'number' ? round(v) : v;
+      // Effect ids depend on how long the library's thumbnails moved: leave them out.
+      c.effects = rest.effects.map(({ type, on, params }) => ({ type, on, params }));
+      return c;
+    };
+    const text = (id) => document.getElementById(id).textContent;
+    return {
+      clips: tl.clips.map(clip),
+      selected: [...tl.selected],
+      playhead: round(tl.playhead),
+      markers: tl.markers.map(round),
+      marks: [tl.markIn, tl.markOut].map((t) => t && round(t)),
+      steps: [tl.undo.length, tl.redo.length],
+      tool: tl.tool,
+      snap: tl.snap,
+      zoom: round(tl.zoom),
+      viewer: view.mode,
+      shape: project.preset,
+      time: text('tc'),
+      hint: text('hint'),
+      bin: media.map((m) => [m.name, m.folder, round(m.markIn), round(m.markOut)]),
+      folders: binFolders.map((f) => ({ ...f })),
+      panels: [...document.querySelectorAll('.dock-group')].map((g) => g.dataset.panel),
+    };
+  });
+}
+
+// The place on screen for `seconds` on a track.
+function placeOn(page, track, seconds) {
+  return page.evaluate(
+    ([id, t]) => {
+      const lane = document.querySelector(`[data-track="${id}"]`).getBoundingClientRect();
+      const left = document.getElementById('tl-content').getBoundingClientRect().left;
+      return { x: left + t * window.__wavecut.tl.zoom, y: lane.top + lane.height / 2 };
+    },
+    [track, seconds],
+  );
+}
+
+module.exports = { openApp, readState, placeOn };

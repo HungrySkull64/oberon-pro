@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const run = (cmd, args) => execFileSync(cmd, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+const run = (cmd, args) =>
+  execFileSync(cmd, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 
 run('node', ['scripts/fetch-ffmpeg.js']);
 run('node', ['scripts/build-engine.js']);
@@ -24,7 +25,17 @@ const { packager } = require('@electron/packager');
     asar: false,
     // Windows gets the wave icon on the .exe; Mac builds are unsigned and use the default for now.
     icon: process.platform === 'win32' ? path.join(root, 'build', 'icon.ico') : undefined,
-    ignore: [/^\/dist/, /^\/build/, /^\/engine/, /^\/test/, /^\/docs/, /^\/scripts/, /^\/\.github/, /^\/eslint\.config\.js/],
+    ignore: [
+      /^\/dist/,
+      /^\/build/,
+      /^\/engine/,
+      /^\/test/,
+      /^\/docs/,
+      /^\/scripts/,
+      /^\/\.github/,
+      /^\/eslint\.config\.js/,
+      /^\/\.prettier/,
+    ],
     extraResource: [path.join(root, 'build', 'ffmpeg'), path.join(root, 'engine', 'wavecut_engine.node')],
     appCopyright: 'Copyright (c) 2026 HungrySkull Media',
     win32metadata: { CompanyName: 'HungrySkull Media', ProductName: 'Wave Cut Pro', FileDescription: 'Wave Cut Pro' },
@@ -37,6 +48,10 @@ const { packager } = require('@electron/packager');
     ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'],
     ['build/ffmpeg/LICENSE.txt', 'FFmpeg-LICENSE.txt'],
     ['build/ffmpeg/SOURCE.txt', 'FFmpeg-SOURCE.txt'],
-  ]) fs.copyFileSync(path.join(root, from), path.join(out, to));
+  ])
+    fs.copyFileSync(path.join(root, from), path.join(out, to));
   console.log(`Packaged: ${path.relative(root, out)}`);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

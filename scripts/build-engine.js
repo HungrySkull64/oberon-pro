@@ -11,7 +11,8 @@ const args = ['build', '-p', 'wavecut-node'];
 if (!debug) args.push('--release');
 execFileSync('cargo', args, { cwd: engineDir, stdio: 'inherit' });
 
-const libName = { win32: 'wavecut_node.dll', darwin: 'libwavecut_node.dylib' }[process.platform] || 'libwavecut_node.so';
+const libName =
+  { win32: 'wavecut_node.dll', darwin: 'libwavecut_node.dylib' }[process.platform] || 'libwavecut_node.so';
 const built = path.join(engineDir, 'target', debug ? 'debug' : 'release', libName);
 const out = path.join(engineDir, 'wavecut_engine.node');
 fs.copyFileSync(built, out);

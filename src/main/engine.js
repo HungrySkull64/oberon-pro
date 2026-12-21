@@ -4,8 +4,13 @@
 const path = require('path');
 
 function enginePath() {
-  const packaged = process.resourcesPath && !process.defaultApp && require('fs').existsSync(path.join(process.resourcesPath, 'wavecut_engine.node'));
-  return packaged ? path.join(process.resourcesPath, 'wavecut_engine.node') : path.join(__dirname, '..', '..', 'engine', 'wavecut_engine.node');
+  const packaged =
+    process.resourcesPath &&
+    !process.defaultApp &&
+    require('fs').existsSync(path.join(process.resourcesPath, 'wavecut_engine.node'));
+  return packaged
+    ? path.join(process.resourcesPath, 'wavecut_engine.node')
+    : path.join(__dirname, '..', '..', 'engine', 'wavecut_engine.node');
 }
 
 let engine = null;

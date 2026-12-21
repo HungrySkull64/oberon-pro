@@ -12,12 +12,22 @@ const EXPORT_FORMATS = {
 // The picture's short side: 1080 is 1920×1080, 1080×1920 or 1080×1080.
 const EXPORT_SIZES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' };
 const EXPORT_RATES = {
-  '24000/1001': '23.976 fps', '24/1': '24 fps', '25/1': '25 fps', '30000/1001': '29.97 fps', '30/1': '30 fps',
-  '50/1': '50 fps', '60000/1001': '59.94 fps', '60/1': '60 fps',
+  '24000/1001': '23.976 fps',
+  '24/1': '24 fps',
+  '25/1': '25 fps',
+  '30000/1001': '29.97 fps',
+  '30/1': '30 fps',
+  '50/1': '50 fps',
+  '60000/1001': '59.94 fps',
+  '60/1': '60 fps',
 };
 const EXPORT_QUALITIES = { small: 'Small file', high: 'High', best: 'Best' };
 const EXPORT_PRESETS = [
-  { id: 'social', label: 'TikTok, Reels, Shorts', set: { format: 'h264', size: '1080', rate: '30/1', quality: 'high' } },
+  {
+    id: 'social',
+    label: 'TikTok, Reels, Shorts',
+    set: { format: 'h264', size: '1080', rate: '30/1', quality: 'high' },
+  },
   { id: 'youtube', label: 'YouTube', set: { format: 'h264', size: '1080', rate: '30/1', quality: 'best' } },
   { id: 'small', label: 'Small file', set: { format: 'h264', size: '720', rate: '30/1', quality: 'small' } },
   { id: 'master', label: 'Master', set: { format: 'prores', size: '1080', rate: '30/1', quality: 'best' } },
@@ -63,5 +73,17 @@ function timeLeft(elapsed, done) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { EXPORT_FORMATS, EXPORT_SIZES, EXPORT_RATES, EXPORT_QUALITIES, EXPORT_PRESETS, EXPORT_MAX_LAYER, exportSize, exportLayerSize, parseRate, frameCount, timeLeft };
+  module.exports = {
+    EXPORT_FORMATS,
+    EXPORT_SIZES,
+    EXPORT_RATES,
+    EXPORT_QUALITIES,
+    EXPORT_PRESETS,
+    EXPORT_MAX_LAYER,
+    exportSize,
+    exportLayerSize,
+    parseRate,
+    frameCount,
+    timeLeft,
+  };
 }
