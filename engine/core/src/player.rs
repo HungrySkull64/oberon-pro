@@ -38,6 +38,8 @@ pub struct PlayerConfig {
     pub rate: Rate,
     pub has_video: bool,
     pub has_audio: bool,
+    /// A still picture (PNG, JPEG...): shown for as long as the clip lasts.
+    pub still: bool,
 }
 
 struct VideoStream {
@@ -99,7 +101,14 @@ impl Player {
     fn start_video(&self, first: i64) -> io::Result<VideoStream> {
         let rate = self.cfg.rate;
         let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
-        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first)), "-i"])
+        cmd.args(["-loglevel", "error"]);
+        if self.cfg.still {
+            cmd.args(["-loop", "1"]);
+        } else {
+            // Decode on the graphics card when it can (falls back to the CPU by itself).
+            cmd.args(["-hwaccel", "auto", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first))]);
+        }
+        cmd.arg("-i")
             .arg(&self.cfg.path)
             .args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(self.cfg.width, self.cfg.height)])
             .args(["-r", &format!("{}/{}", rate.num, rate.den), "-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
@@ -229,7 +238,11 @@ pub fn exact_frame(cfg: &PlayerConfig, index: i64) -> io::Result<Option<Frame>> 
     let rate = cfg.rate;
     let index = index.max(0);
     let mut cmd = ffmpeg::command(&cfg.ffmpeg);
-    cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(index)), "-i"])
+    cmd.args(["-loglevel", "error"]);
+    if !cfg.still {
+        cmd.args(["-ss", &ffmpeg::seconds_arg(rate.frame_seconds(index))]);
+    }
+    cmd.arg("-i")
         .arg(&cfg.path)
         .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg.width, cfg.height)])
         .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);

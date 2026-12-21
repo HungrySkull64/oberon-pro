@@ -51,6 +51,7 @@ fn probe_exact_frames_and_playback() {
         rate: v.rate,
         has_video: true,
         has_audio: true,
+        still: false,
     };
 
     // Exact frames, including ones between keyframes.

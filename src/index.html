@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; worker-src 'self'; style-src 'self'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'">
   <title>Wave Cut Pro</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,7 +13,7 @@
     <div class="actions">
       <select id="preset" title="Project format">
         <option value="16:9">16:9 Landscape</option>
-        <option value="9:16">9:16 Vertical (Shorts, Reels, TikTok)</option>
+        <option value="9:16">9:16 Vertical</option>
         <option value="1:1">1:1 Square</option>
       </select>
       <button id="import" class="btn">Import</button>
@@ -25,43 +25,66 @@
     <section class="panel bin" id="bin">
       <div class="panel-title">Media</div>
       <ul id="bin-list"></ul>
-      <div class="drop-hint" id="drop-hint">Drop clips here<br><span>or press Ctrl+I</span></div>
+      <div class="drop-hint" id="drop-hint">Drop clips here<br><span>or press Ctrl+I</span><br><span>then drag them down onto the timeline</span></div>
     </section>
 
     <section class="panel viewer">
-      <div class="panel-title">Viewer <span class="clip-info" id="clip-info"></span></div>
+      <div class="panel-title viewer-tabs">
+        <button class="tab" id="tab-source">Source</button>
+        <button class="tab active" id="tab-timeline">Timeline</button>
+        <span class="clip-info" id="clip-info"></span>
+      </div>
       <div class="screen" id="screen">
         <div class="frame" id="frame">
           <canvas id="canvas"></canvas>
           <img id="still" alt="">
-          <div class="empty" id="viewer-empty">Select a clip to preview</div>
+          <div class="empty" id="viewer-empty">Drag clips onto the timeline</div>
         </div>
       </div>
       <div class="scrub" id="scrub" title="Drag to scrub"><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
         <button class="icon" id="back" title="Previous frame (←)">⏮</button>
-        <button class="icon" id="play" title="Play / pause (Space, K, L)">▶</button>
+        <button class="icon" id="play" title="Play / pause (Space)">▶</button>
         <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
     </section>
   </main>
 
-  <section class="timeline">
-    <div class="ruler"><div class="heads"></div><div class="ticks" id="ruler"></div></div>
-    <div class="tracks">
-      <div class="track video"><div class="head">V2</div><div class="lane"></div></div>
-      <div class="track video"><div class="head">V1</div><div class="lane"></div></div>
-      <div class="track audio"><div class="head">A1</div><div class="lane"></div></div>
-      <div class="track audio"><div class="head">A2</div><div class="lane"></div></div>
+  <section class="timeline" id="timeline">
+    <div class="tl-bar">
+      <button class="tool" id="t-split" title="Split at playhead (Ctrl+K)">Split</button>
+      <button class="tool" id="t-delete" title="Delete (Del) · Ripple delete (Shift+Del)">Delete</button>
+      <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
+      <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
+      <span class="spacer"></span>
+      <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
+      <button class="tool" id="t-fit" title="Fit to window (\)">Fit</button>
+      <button class="tool" id="t-zoom-in" title="Zoom in (=)">+</button>
+    </div>
+    <div class="tl-body" id="tl-body">
+      <div class="tl-heads" id="tl-heads">
+        <div class="tl-corner"></div>
+      </div>
+      <div class="tl-scroll" id="tl-scroll">
+        <div class="tl-content" id="tl-content">
+          <div class="tl-ruler" id="tl-ruler"></div>
+          <div class="tl-lanes" id="tl-lanes"></div>
+          <div class="tl-playhead" id="tl-playhead"><div class="cap"></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <footer class="status"><span id="engine">Engine: loading…</span><span>Timeline editing arrives in step 3</span></footer>
+  <footer class="status"><span id="engine">Engine: loading…</span><span id="hint">Space play · Ctrl+K split · Del delete · Shift+Del ripple delete · Ctrl+Z undo</span></footer>
 
   <script src="app/core.js"></script>
   <script src="app/viewer.js"></script>
+  <script src="app/source.js"></script>
+  <script src="app/timeline.js"></script>
+  <script src="app/program.js"></script>
   <script src="app/media.js"></script>
   <script src="app/input.js"></script>
 </body>

@@ -2,15 +2,15 @@
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
-> Early days (step 2 of 4). Import, a media bin and real playback on the Rust engine work: smooth play with synced sound, frame-exact scrubbing and frame stepping, and phone clips shown upright. The timeline and export come next.
+> Early days (step 3 of 4). Import, preview, and a working timeline: drag clips on, move, trim, split, delete and ripple delete, with snapping and undo, and play the edit with mixed sound. Export comes next.
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Wave Cut Pro"></p>
 
 ## Plan for v1
 
 1. **Foundation** (done): repo, license, Electron app and Rust engine module.
-2. **Playback engine** (prototype done): smooth, frame-accurate playback and scrubbing on the Rust engine.
-3. **Timeline:** multiple video and audio tracks, cut, split, trim, ripple, snapping, undo, waveforms, volume and fades, 16:9, 9:16 and 1:1 projects.
+2. **Playback engine** (done): smooth, frame-accurate playback and scrubbing on the Rust engine.
+3. **Timeline** (first version done): multiple video and audio tracks, cut, split, trim, ripple, snapping, undo, waveforms, volume and fades, 16:9, 9:16 and 1:1 projects.
 4. **Export:** MP4 with presets for YouTube, TikTok, Reels and Shorts.
 
 See [docs/spec.md](docs/spec.md) for the full v1 scope.
@@ -36,20 +36,28 @@ npm run engine    # builds the Rust engine (npm run engine:debug for a faster bu
 npm start         # opens Wave Cut Pro
 ```
 
+## How to edit
+
+1. Drop clips, music and pictures into the media bin (or Ctrl+I).
+2. Click one to preview it in the **Source** viewer.
+3. Drag it down onto the timeline, or double-click it (or press E) to add it at the end.
+4. Drag clips to move them, drag their edges to trim, and use the keys below. The **Timeline** viewer plays the edit.
+
 ## Keys
 
 | Key | Action |
 | --- | --- |
-| Space | Play / pause |
-| L / K | Play / pause |
-| ← / → | Previous / next frame |
-| Shift+← / Shift+→ | Back / forward one second |
-| Home / End | First / last frame |
+| Space, L / K | Play / pause |
+| ← / → | Previous / next frame (Shift: one second) |
+| Home / End | Start / end |
+| Ctrl+K | Split at the playhead (selected clips, or everything under it) |
+| Delete / Shift+Delete | Delete / ripple delete (closes the gap) |
+| Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
+| Ctrl+A, Esc | Select all, select none |
+| S | Snapping on / off |
+| = / - / \ | Zoom in / out / fit (or Ctrl+scroll) |
+| E | Add the selected media to the end of the timeline |
 | Ctrl+I | Import media |
-
-`npm run check`, `npm run lint` and `npm test` must pass before every build; CI runs them with the Rust tests (`npm run test:engine`) on Windows, Linux and Mac, then packages the app for each.
-
-To make a ready-to-run copy for your own computer: `npm run package`. It lands in `dist/` (on Windows, double-click `Wave Cut Pro.exe`).
 
 ## Download
 

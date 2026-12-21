@@ -1,49 +1,9 @@
 'use strict';
-// Opening clips and the media bin.
-// ---------- Opening clips ----------
+// The media bin: importing files, reading what they hold, and handing them to
+// the Source viewer (click) or the timeline (drag, double-click or E).
 
-async function openClip(m) {
-  pause();
-  T.clip = null;
-  $('scrub').classList.add('disabled');
-  if (m.kind === 'image') {
-    $('still').src = fileUrl(m.path);
-    viewerMode('image');
-    $('clip-info').textContent = m.name;
-    return;
-  }
-  const info = m.info || (m.info = await wc.probe(m.path));
-  const v = info.video;
-  const fpsValue = v ? v.fpsNum / v.fpsDen : 30;
-  const size = v ? previewSize(v.width, v.height) : { w: 2, h: 2 };
-  canvas.width = size.w;
-  canvas.height = size.h;
-  const player = wc.createPlayer({
-    path: m.path,
-    width: size.w,
-    height: size.h,
-    fpsNum: v ? v.fpsNum : 30,
-    fpsDen: v ? v.fpsDen : 1,
-    hasVideo: !!v,
-    hasAudio: !!info.audio,
-  });
-  T.clip = { info, fps: fpsValue, duration: info.duration || 0, player };
-  T.time = 0;
-  $('dur').textContent = timecode(T.clip.duration, fpsValue);
-  $('scrub').classList.remove('disabled');
-  showTime(0);
-  if (v) {
-    viewerMode('video');
-    $('clip-info').textContent = `${v.width}×${v.height} · ${+fpsValue.toFixed(3)} fps · ${v.codec}${info.audio ? ` · ${info.audio.codec} audio` : ''}`;
-    showExact(0);
-  } else {
-    viewerMode('audio-only');
-    $('viewer-empty').textContent = 'Audio only';
-    $('clip-info').textContent = `${info.audio.codec} · ${info.audio.sampleRate} Hz ${info.audio.channels}`;
-  }
-}
-
-// ---------- Media bin ----------
+const media = [];
+let selectedMedia = -1;
 
 function addMedia(paths) {
   for (const p of paths) {
@@ -51,14 +11,11 @@ function addMedia(paths) {
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null };
     media.push(m);
-    if (kind !== 'image') {
-      wc.probe(p).then((info) => { m.info = info; renderBin(); }, (e) => { m.error = e.message; renderBin(); });
-    }
+    wc.probe(p).then((info) => { m.info = info; renderBin(); }, (e) => { m.error = e.message; renderBin(); });
   }
   renderBin();
 }
 
-let selected = -1;
 function renderBin() {
   const list = $('bin-list');
   list.replaceChildren();
@@ -69,25 +26,37 @@ function renderBin() {
     icon.textContent = { video: '▣', audio: '♪', image: '◩' }[m.kind];
     const meta = document.createElement('span');
     meta.className = 'meta';
-    if (m.error) { li.classList.add('bad'); meta.textContent = "can't read"; li.title = m.error; } else {
-      li.title = m.path;
-      if (m.info && m.info.duration) meta.textContent = timecode(m.info.duration).slice(3, 8);
+    if (m.error) {
+      li.classList.add('bad');
+      meta.textContent = "can't read";
+      li.title = m.error;
+    } else {
+      li.title = `${m.path}\nClick to preview · drag onto the timeline · double-click or E to add at the end`;
+      if (!m.info) meta.textContent = '…';
+      else if (m.kind === 'image') meta.textContent = 'still';
+      else if (m.info.duration) meta.textContent = timecode(m.info.duration).slice(3, 8);
     }
     li.append(icon, document.createTextNode(m.name), meta);
-    li.classList.toggle('selected', i === selected);
-    li.addEventListener('click', () => select(i));
+    li.classList.toggle('selected', i === selectedMedia);
+    li.draggable = !!m.info;
+    li.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('application/x-wavecut-media', String(i));
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+    li.addEventListener('click', () => selectMedia(i));
+    li.addEventListener('dblclick', () => appendToTimeline(m));
     list.append(li);
   });
   $('bin').classList.toggle('has-media', media.length > 0);
 }
 
-async function select(i) {
-  selected = i;
+function selectMedia(i) {
+  selectedMedia = i;
   renderBin();
   const m = media[i];
-  if (m.error) return;
+  if (m.error || !m.info) return;
   try {
-    await openClip(m);
+    openSource(m);
   } catch (e) {
     m.error = e.message;
     renderBin();

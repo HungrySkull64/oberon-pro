@@ -129,6 +129,7 @@ pub struct PlayerOptions {
     pub fps_den: i64,
     pub has_video: bool,
     pub has_audio: bool,
+    pub still: Option<bool>,
 }
 
 pub struct ExactFrameTask {
@@ -171,6 +172,7 @@ impl Player {
             rate: rate(o.fps_num, o.fps_den)?,
             has_video: o.has_video,
             has_audio: o.has_audio,
+            still: o.still.unwrap_or(false),
         };
         Ok(Player { inner: player::Player::new(cfg) })
     }
