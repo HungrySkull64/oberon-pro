@@ -1,0 +1,21 @@
+{
+  "name": "wavecut-pro",
+  "productName": "Wave Cut Pro",
+  "version": "0.1.0",
+  "description": "A free, fast desktop video editor that shares its engine with Driftwave",
+  "main": "src/main.js",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": "github:HungrySkull64/wavecut-pro",
+  "private": true,
+  "scripts": {
+    "engine": "node scripts/build-engine.js",
+    "engine:debug": "node scripts/build-engine.js --debug",
+    "start": "electron .",
+    "dev": "node scripts/build-engine.js --debug && electron .",
+    "test": "node --test test/*.test.js",
+    "test:engine": "cargo test --manifest-path engine/Cargo.toml"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}

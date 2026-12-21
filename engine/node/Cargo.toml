@@ -1,0 +1,19 @@
+[package]
+name = "wavecut-node"
+description = "Node/Electron bindings for the Wave Cut Pro engine"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+test = false
+
+[dependencies]
+wavecut-core = { path = "../core" }
+napi = { version = "3", default-features = false, features = ["napi6"] }
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"

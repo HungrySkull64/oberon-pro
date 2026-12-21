@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self'; script-src 'self'">
+  <title>Wave Cut Pro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="wave">≋</span> Wave Cut Pro</div>
+    <div class="project">Untitled project · <span id="format">1920×1080 · 30 fps</span></div>
+    <div class="actions">
+      <select id="preset" title="Project format">
+        <option value="16:9">16:9 Landscape</option>
+        <option value="9:16">9:16 Vertical (Shorts, Reels, TikTok)</option>
+        <option value="1:1">1:1 Square</option>
+      </select>
+      <button id="import" class="btn">Import</button>
+      <button class="btn primary" disabled title="Export arrives in step 4">Export</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel bin" id="bin">
+      <div class="panel-title">Media</div>
+      <ul id="bin-list"></ul>
+      <div class="drop-hint" id="drop-hint">Drop clips here<br><span>or press Ctrl+I</span></div>
+    </section>
+
+    <section class="panel viewer">
+      <div class="panel-title">Viewer</div>
+      <div class="screen" id="screen">
+        <div class="frame" id="frame"><video id="preview" playsinline></video><div class="empty" id="viewer-empty">Select a clip to preview</div></div>
+      </div>
+      <div class="transport">
+        <span class="tc" id="tc">00:00:00:00</span>
+        <button class="icon" id="play" title="Play / pause (Space)">▶</button>
+        <span class="tc dim" id="dur">00:00:00:00</span>
+      </div>
+    </section>
+  </main>
+
+  <section class="timeline">
+    <div class="ruler"><div class="heads"></div><div class="ticks" id="ruler"></div></div>
+    <div class="tracks">
+      <div class="track video"><div class="head">V2</div><div class="lane"></div></div>
+      <div class="track video"><div class="head">V1</div><div class="lane"></div></div>
+      <div class="track audio"><div class="head">A1</div><div class="lane"></div></div>
+      <div class="track audio"><div class="head">A2</div><div class="lane"></div></div>
+    </div>
+  </section>
+
+  <footer class="status"><span id="engine">Engine: loading…</span><span>Timeline editing arrives in step 3</span></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

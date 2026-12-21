@@ -1,0 +1,62 @@
+:root {
+  --bg: #0e0f13; --panel: #16181e; --panel-2: #1c1f27; --line: #262a34;
+  --text: #e7e9ee; --dim: #8a90a0; --accent: #7c5cff; --accent-2: #2fd3c6;
+  --video: #3a4a8c; --audio: #1f6b5e;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; font-size: 13px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); user-select: none; }
+body { display: grid; grid-template-rows: 44px 1fr 260px 24px; }
+button, select { font: inherit; color: inherit; }
+
+.topbar { display: flex; align-items: center; gap: 16px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { font-weight: 600; letter-spacing: .2px; }
+.wave { color: var(--accent-2); }
+.project { color: var(--dim); flex: 1; }
+.actions { display: flex; gap: 8px; }
+.btn, select { max-width: 200px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.btn:hover:not(:disabled), select:hover { border-color: #3a3f4c; }
+.btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+.workspace { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+.panel { position: relative; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.panel-title { padding: 8px 12px; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+.bin ul { list-style: none; margin: 0; padding: 0 6px; overflow: auto; }
+.bin li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bin li:hover { background: var(--panel-2); }
+.bin li.selected { background: #2a2550; }
+.bin li .kind { width: 18px; text-align: center; color: var(--dim); }
+.drop-hint { margin: auto; text-align: center; color: var(--dim); line-height: 1.8; }
+.drop-hint span { font-size: 11px; }
+.bin.has-media .drop-hint { display: none; }
+.bin.dragging { outline: 2px dashed var(--accent); outline-offset: -6px; background: #1a1830; }
+
+.viewer { border-right: 0; }
+.screen { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 16px; }
+.frame { position: relative; background: #000; aspect-ratio: 16 / 9; max-width: 100%; max-height: 100%; height: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.frame.portrait { aspect-ratio: 9 / 16; }
+.frame.square { aspect-ratio: 1 / 1; }
+.frame video { width: 100%; height: 100%; object-fit: contain; display: none; }
+.frame.loaded video { display: block; }
+.frame.loaded .empty { display: none; }
+.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--dim); }
+.transport { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 8px; border-top: 1px solid var(--line); }
+.tc { font-family: "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+.tc.dim { color: var(--dim); }
+.icon { background: none; border: 0; font-size: 18px; cursor: pointer; width: 32px; }
+
+.timeline { display: flex; flex-direction: column; border-top: 1px solid var(--line); background: var(--panel); min-height: 0; }
+.ruler { display: flex; height: 26px; border-bottom: 1px solid var(--line); }
+.ruler .heads { width: 64px; border-right: 1px solid var(--line); }
+.ruler .ticks { flex: 1; position: relative; overflow: hidden; }
+.ruler .ticks span { position: absolute; top: 6px; font-size: 10px; color: var(--dim); padding-left: 4px; border-left: 1px solid var(--line); height: 20px; }
+.tracks { flex: 1; overflow: auto; }
+.track { display: flex; height: 52px; border-bottom: 1px solid var(--line); }
+.track .head { width: 64px; display: flex; align-items: center; justify-content: center; color: var(--dim); background: var(--panel-2); border-right: 1px solid var(--line); }
+.track .lane { flex: 1; }
+.track.video .head { box-shadow: inset 3px 0 var(--video); }
+.track.audio .head { box-shadow: inset 3px 0 var(--audio); }
+
+.status { display: flex; justify-content: space-between; padding: 0 12px; align-items: center; color: var(--dim); font-size: 11px; border-top: 1px solid var(--line); background: var(--panel); }
