@@ -11,8 +11,8 @@ body { display: grid; grid-template-rows: 44px minmax(0, 1fr) 290px 24px; }
 button, select { font: inherit; color: inherit; }
 
 .topbar { display: flex; align-items: center; gap: 16px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.brand { font-weight: 600; letter-spacing: .2px; }
-.wave { color: var(--accent-2); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .2px; }
+.brand-logo { width: 20px; height: 20px; flex: none; }
 .project { color: var(--dim); flex: 1; }
 .actions { display: flex; gap: 8px; }
 .btn, select { max-width: 200px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }

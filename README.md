@@ -1,3 +1,5 @@
+<p align="center"><img src="build/icon.png" width="128" alt="Wave Cut Pro logo"></p>
+
 # Wave Cut Pro
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.

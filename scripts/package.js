@@ -22,6 +22,8 @@ const { packager } = require('@electron/packager');
     overwrite: true,
     prune: true,
     asar: false,
+    // Windows gets the wave icon on the .exe; Mac builds are unsigned and use the default for now.
+    icon: process.platform === 'win32' ? path.join(root, 'build', 'icon.ico') : undefined,
     ignore: [/^\/dist/, /^\/build/, /^\/engine/, /^\/test/, /^\/docs/, /^\/scripts/, /^\/\.github/, /^\/eslint\.config\.js/],
     extraResource: [path.join(root, 'build', 'ffmpeg'), path.join(root, 'engine', 'wavecut_engine.node')],
     appCopyright: 'Copyright (c) 2026 HungrySkull Media',
