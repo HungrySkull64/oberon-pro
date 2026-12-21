@@ -63,8 +63,10 @@ jobs:
 
   # Puts the newest builds on one draft release, "Latest build". A draft is
   # visible only to the repo's owner; Lux decides what gets published.
+  # Runs even if one system's build didn't (GitHub's Mac runners are sometimes
+  # unavailable), as long as none failed.
   latest-build:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.result != 'failure'
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -72,6 +74,8 @@ jobs:
         with:
           path: zips
           merge-multiple: true
+      - name: Need at least the Windows build
+        run: test -f zips/Wave-Cut-Pro-win-x64.zip
       - name: Replace the "Latest build" draft
         env:
           GH_TOKEN: ${{ github.token }}
