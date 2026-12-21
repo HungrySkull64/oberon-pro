@@ -2,3 +2,4 @@ node_modules/
 dist/
 engine/target/
 engine/*.node
+build/ffmpeg/

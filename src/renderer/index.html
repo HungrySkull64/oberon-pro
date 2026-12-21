@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; style-src 'self'; script-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file:; worker-src 'self'; style-src 'self'; script-src 'self'">
   <title>Wave Cut Pro</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -29,13 +29,20 @@
     </section>
 
     <section class="panel viewer">
-      <div class="panel-title">Viewer</div>
+      <div class="panel-title">Viewer <span class="clip-info" id="clip-info"></span></div>
       <div class="screen" id="screen">
-        <div class="frame" id="frame"><video id="preview" playsinline></video><div class="empty" id="viewer-empty">Select a clip to preview</div></div>
+        <div class="frame" id="frame">
+          <canvas id="canvas"></canvas>
+          <img id="still" alt="">
+          <div class="empty" id="viewer-empty">Select a clip to preview</div>
+        </div>
       </div>
+      <div class="scrub" id="scrub" title="Drag to scrub"><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
-        <button class="icon" id="play" title="Play / pause (Space)">▶</button>
+        <button class="icon" id="back" title="Previous frame (←)">⏮</button>
+        <button class="icon" id="play" title="Play / pause (Space, K, L)">▶</button>
+        <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
     </section>

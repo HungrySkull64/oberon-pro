@@ -1,9 +1,8 @@
 'use strict';
 // Wave Cut Pro: the app process. It opens the editor window and answers the
-// window's requests. Heavy work goes to the Rust engine (src/engine.js).
+// window's requests. The Rust engine runs in the window's preload (src/preload.js).
 const { BrowserWindow, app, ipcMain, dialog } = require('electron');
 const path = require('path');
-const { engine, loadError } = require('./engine');
 
 const MEDIA_EXT = ['mp4', 'mov', 'm4v', 'mkv', 'webm', 'avi', 'wmv', 'mts', 'm2ts', 'mpg', 'mpeg',
   'mp3', 'wav', 'flac', 'ogg', 'opus', 'm4a', 'aac', 'aif', 'aiff', 'png', 'jpg', 'jpeg', 'gif', 'webp'];
@@ -23,15 +22,14 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: true,
+      // The preview runs the native engine in the window's preload (see preload.js).
+      sandbox: false,
     },
   });
   win.removeMenu();
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 }
-
-ipcMain.handle('engine:info', () => (engine ? engine.engineInfo() : { error: String(loadError && loadError.message) }));
 
 ipcMain.handle('media:pick', async () => {
   const res = await dialog.showOpenDialog(win, {

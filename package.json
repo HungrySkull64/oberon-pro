@@ -8,6 +8,7 @@
   "repository": "github:HungrySkull64/wavecut-pro",
   "private": true,
   "scripts": {
+    "ffmpeg": "node scripts/fetch-ffmpeg.js",
     "engine": "node scripts/build-engine.js",
     "engine:debug": "node scripts/build-engine.js --debug",
     "start": "electron .",

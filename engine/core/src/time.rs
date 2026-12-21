@@ -20,13 +20,27 @@ impl Rate {
 
     /// Ticks at the start of `frame`.
     pub fn frame_to_ticks(self, frame: i64) -> i64 {
-        frame * TICKS_PER_SECOND * self.den / self.num
+        (frame as i128 * TICKS_PER_SECOND as i128 * self.den as i128 / self.num as i128) as i64
     }
 
     /// The frame showing at `ticks` (rounds down, also for negative times).
     pub fn ticks_to_frame(self, ticks: i64) -> i64 {
-        (ticks * self.num).div_euclid(TICKS_PER_SECOND * self.den)
+        (ticks as i128 * self.num as i128).div_euclid(TICKS_PER_SECOND as i128 * self.den as i128) as i64
     }
+
+    /// Start of `frame` in seconds.
+    pub fn frame_seconds(self, frame: i64) -> f64 {
+        frame as f64 * self.den as f64 / self.num as f64
+    }
+
+    pub fn fps(self) -> f64 {
+        self.num as f64 / self.den as f64
+    }
+}
+
+/// Seconds to the nearest tick.
+pub fn seconds_to_ticks(seconds: f64) -> i64 {
+    (seconds * TICKS_PER_SECOND as f64).round() as i64
 }
 
 #[cfg(test)]

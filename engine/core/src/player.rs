@@ -1,0 +1,245 @@
+//! Playing a clip: video frames and audio, decoded ahead on their own threads,
+//! plus exact single frames for scrubbing and frame stepping.
+//!
+//! The app owns the clock (the sound card's, when there is sound): it asks for
+//! the frame that belongs at a time with `frame_at`, and pulls sound with
+//! `read_audio` to keep its audio queue full.
+
+use crate::ffmpeg::{self, Running};
+use crate::time::Rate;
+use std::io::{self, Read};
+use std::sync::mpsc::{sync_channel, Receiver, TryRecvError};
+use std::thread;
+
+/// Sound always comes out as 48 kHz stereo 32-bit float, interleaved.
+pub const AUDIO_RATE: u32 = 48_000;
+pub const AUDIO_CHANNELS: usize = 2;
+/// Frames decoded ahead of the playhead (about half a second at 30 fps).
+const VIDEO_AHEAD: usize = 16;
+/// Sound decoded ahead, in chunks of 1024 sample frames (about 2.7 s).
+const AUDIO_AHEAD: usize = 128;
+const AUDIO_CHUNK: usize = 1024 * AUDIO_CHANNELS;
+
+/// One decoded picture, RGBA, `width * height * 4` bytes.
+pub struct Frame {
+    /// Time in the clip, in seconds.
+    pub time: f64,
+    pub index: i64,
+    pub data: Vec<u8>,
+}
+
+#[derive(Clone, Debug)]
+pub struct PlayerConfig {
+    pub ffmpeg: String,
+    pub path: String,
+    /// Preview size; the picture is scaled to fit it.
+    pub width: u32,
+    pub height: u32,
+    pub rate: Rate,
+    pub has_video: bool,
+    pub has_audio: bool,
+}
+
+struct VideoStream {
+    _proc: Running,
+    frames: Receiver<Frame>,
+    /// A frame read but not yet due.
+    next: Option<Frame>,
+    ended: bool,
+}
+
+struct AudioStream {
+    _proc: Running,
+    chunks: Receiver<Vec<f32>>,
+    ended: bool,
+}
+
+pub struct Player {
+    cfg: PlayerConfig,
+    video: Option<VideoStream>,
+    audio: Option<AudioStream>,
+}
+
+fn scale_filter(w: u32, h: u32) -> String {
+    // Fit inside w x h, keep the shape, pad the rest black: frames are always w x h.
+    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags=bilinear,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=rgba")
+}
+
+impl Player {
+    pub fn new(cfg: PlayerConfig) -> Player {
+        Player { cfg, video: None, audio: None }
+    }
+
+    pub fn config(&self) -> &PlayerConfig {
+        &self.cfg
+    }
+
+    fn frame_bytes(&self) -> usize {
+        self.cfg.width as usize * self.cfg.height as usize * 4
+    }
+
+    /// Starts decoding from `time` seconds. Anything already decoding stops.
+    pub fn start(&mut self, time: f64) -> io::Result<()> {
+        self.stop();
+        let first = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
+        if self.cfg.has_video {
+            self.video = Some(self.start_video(first)?);
+        }
+        if self.cfg.has_audio {
+            self.audio = Some(self.start_audio(time)?);
+        }
+        Ok(())
+    }
+
+    pub fn stop(&mut self) {
+        self.video = None;
+        self.audio = None;
+    }
+
+    fn start_video(&self, first: i64) -> io::Result<VideoStream> {
+        let rate = self.cfg.rate;
+        let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
+        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first)), "-i"])
+            .arg(&self.cfg.path)
+            .args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(self.cfg.width, self.cfg.height)])
+            .args(["-r", &format!("{}/{}", rate.num, rate.den), "-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
+        let mut proc = ffmpeg::spawn(cmd)?;
+        let mut out = proc.0.stdout.take().unwrap();
+        let (tx, rx) = sync_channel(VIDEO_AHEAD);
+        let size = self.frame_bytes();
+        thread::Builder::new().name("wavecut-video".into()).spawn(move || {
+            let mut index = first;
+            loop {
+                let mut data = vec![0u8; size];
+                if out.read_exact(&mut data).is_err() {
+                    break;
+                }
+                if tx.send(Frame { time: rate.frame_seconds(index), index, data }).is_err() {
+                    break;
+                }
+                index += 1;
+            }
+        })?;
+        Ok(VideoStream { _proc: proc, frames: rx, next: None, ended: false })
+    }
+
+    fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
+        let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
+        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time), "-i"])
+            .arg(&self.cfg.path)
+            .args(["-map", "0:a:0", "-vn", "-sn", "-ac", "2", "-ar", &AUDIO_RATE.to_string(), "-f", "f32le", "pipe:1"]);
+        let mut proc = ffmpeg::spawn(cmd)?;
+        let mut out = proc.0.stdout.take().unwrap();
+        let (tx, rx) = sync_channel(AUDIO_AHEAD);
+        thread::Builder::new().name("wavecut-audio".into()).spawn(move || {
+            let mut bytes = vec![0u8; AUDIO_CHUNK * 4];
+            loop {
+                // Read a whole chunk, or what's left at the end.
+                let mut filled = 0;
+                while filled < bytes.len() {
+                    match out.read(&mut bytes[filled..]) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => filled += n,
+                    }
+                }
+                let usable = filled - filled % (4 * AUDIO_CHANNELS);
+                if usable == 0 {
+                    break;
+                }
+                let chunk = bytes[..usable].chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+                if tx.send(chunk).is_err() || usable < bytes.len() {
+                    break;
+                }
+            }
+        })?;
+        Ok(AudioStream { _proc: proc, chunks: rx, ended: false })
+    }
+
+    /// The newest decoded frame due at `time`, skipping late ones. None when the
+    /// frame on screen is still the right one, or decoding hasn't caught up.
+    pub fn frame_at(&mut self, time: f64) -> Option<Frame> {
+        let v = self.video.as_mut()?;
+        let mut due: Option<Frame> = None;
+        loop {
+            let f = match v.next.take() {
+                Some(f) => f,
+                None => match v.frames.try_recv() {
+                    Ok(f) => f,
+                    Err(TryRecvError::Empty) => break,
+                    Err(TryRecvError::Disconnected) => {
+                        v.ended = true;
+                        break;
+                    }
+                },
+            };
+            if f.time <= time {
+                due = Some(f);
+            } else {
+                v.next = Some(f);
+                break;
+            }
+        }
+        due
+    }
+
+    /// True once a started video has a frame ready (used to start the clock
+    /// only when the picture can keep up).
+    pub fn video_ready(&mut self) -> bool {
+        match self.video.as_mut() {
+            None => true,
+            Some(v) => {
+                if v.next.is_none() {
+                    if let Ok(f) = v.frames.try_recv() {
+                        v.next = Some(f);
+                    }
+                }
+                v.next.is_some() || v.ended
+            }
+        }
+    }
+
+    /// Up to `max` decoded samples (interleaved stereo), only what is ready now.
+    pub fn read_audio(&mut self, max: usize) -> Vec<f32> {
+        let mut out = Vec::new();
+        let Some(a) = self.audio.as_mut() else { return out };
+        while out.len() + AUDIO_CHUNK <= max.max(AUDIO_CHUNK) {
+            match a.chunks.try_recv() {
+                Ok(chunk) => out.extend_from_slice(&chunk),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => {
+                    a.ended = true;
+                    break;
+                }
+            }
+        }
+        out
+    }
+
+    /// True when everything started has played out.
+    pub fn ended(&self) -> bool {
+        let v = self.video.as_ref().map_or(true, |v| v.ended && v.next.is_none());
+        let a = self.audio.as_ref().map_or(true, |a| a.ended);
+        (self.video.is_some() || self.audio.is_some()) && v && a
+    }
+}
+
+/// Decodes exactly frame `index` (for scrubbing and frame stepping).
+/// Returns None past the end of the clip.
+pub fn exact_frame(cfg: &PlayerConfig, index: i64) -> io::Result<Option<Frame>> {
+    let rate = cfg.rate;
+    let index = index.max(0);
+    let mut cmd = ffmpeg::command(&cfg.ffmpeg);
+    cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(index)), "-i"])
+        .arg(&cfg.path)
+        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg.width, cfg.height)])
+        .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
+    let mut proc = ffmpeg::spawn(cmd)?;
+    let mut data = Vec::new();
+    proc.0.stdout.take().unwrap().read_to_end(&mut data)?;
+    let size = cfg.width as usize * cfg.height as usize * 4;
+    if data.len() < size {
+        return Ok(None);
+    }
+    data.truncate(size);
+    Ok(Some(Frame { time: rate.frame_seconds(index), index, data }))
+}

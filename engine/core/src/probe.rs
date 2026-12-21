@@ -1,0 +1,171 @@
+//! Finding out what a media file holds, from FFmpeg's own description of it.
+
+use crate::ffmpeg;
+use crate::time::Rate;
+use regex::Regex;
+use std::sync::OnceLock;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct MediaInfo {
+    /// Length in seconds, if known.
+    pub duration: Option<f64>,
+    pub video: Option<VideoInfo>,
+    pub audio: Option<AudioInfo>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct VideoInfo {
+    pub codec: String,
+    /// Size as shown, after the rotation phones record (a vertical phone clip is taller than wide).
+    pub width: u32,
+    pub height: u32,
+    pub rate: Rate,
+    /// Clockwise rotation FFmpeg applies when decoding: 0, 90, 180 or 270.
+    pub rotation: u32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct AudioInfo {
+    pub codec: String,
+    pub sample_rate: u32,
+    pub channels: String,
+}
+
+/// Probes `path` with the FFmpeg program at `ffmpeg`.
+pub fn probe(ffmpeg_path: &str, path: &str) -> Result<MediaInfo, String> {
+    let out = ffmpeg::command(ffmpeg_path)
+        .arg("-i")
+        .arg(path)
+        .output()
+        .map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
+    // With no output file FFmpeg always "fails"; the description is on stderr.
+    let text = String::from_utf8_lossy(&out.stderr);
+    parse(&text).ok_or_else(|| {
+        let last = text.lines().last().unwrap_or("").trim().to_string();
+        if last.is_empty() { "FFmpeg could not read this file".into() } else { last }
+    })
+}
+
+fn re(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
+    cell.get_or_init(|| Regex::new(pattern).unwrap())
+}
+
+/// Reads FFmpeg's `-i` description. Returns None when it holds no audio or video.
+pub fn parse(text: &str) -> Option<MediaInfo> {
+    static DURATION: OnceLock<Regex> = OnceLock::new();
+    static STREAM: OnceLock<Regex> = OnceLock::new();
+    static SIZE: OnceLock<Regex> = OnceLock::new();
+    static FPS: OnceLock<Regex> = OnceLock::new();
+    static TBR: OnceLock<Regex> = OnceLock::new();
+    static HZ: OnceLock<Regex> = OnceLock::new();
+    static ROTATION: OnceLock<Regex> = OnceLock::new();
+
+    let duration = re(&DURATION, r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
+        .captures(text)
+        .map(|c| c[1].parse::<f64>().unwrap() * 3600.0 + c[2].parse::<f64>().unwrap() * 60.0 + c[3].parse::<f64>().unwrap());
+
+    let mut video = None;
+    let mut audio = None;
+    let lines: Vec<&str> = text.lines().collect();
+    for (i, line) in lines.iter().enumerate() {
+        let Some(c) = re(&STREAM, r"Stream #\d+:\d+.*?: (Video|Audio): ([A-Za-z0-9_]+)").captures(line) else { continue };
+        let codec = c[2].to_string();
+        if &c[1] == "Video" && video.is_none() {
+            // Cover art inside music files is a "video" stream too; skip it.
+            if line.contains("(attached pic)") {
+                continue;
+            }
+            let Some(size) = re(&SIZE, r", (\d{2,5})x(\d{2,5})").captures(line) else { continue };
+            let (mut width, mut height): (u32, u32) = (size[1].parse().ok()?, size[2].parse().ok()?);
+            let fps = re(&FPS, r"([\d.]+) fps").captures(line).or_else(|| re(&TBR, r"([\d.]+)k? tbr").captures(line));
+            let rate = fps.and_then(|f| f[1].parse::<f64>().ok()).map(rate_from_fps).unwrap_or(Rate { num: 30, den: 1 });
+            // Rotation sits in the stream's side data, on the lines after it.
+            let mut rotation = 0;
+            for next in lines.iter().skip(i + 1).take(12) {
+                if next.contains("Stream #") {
+                    break;
+                }
+                if let Some(r) = re(&ROTATION, r"rotation of (-?[\d.]+) degrees").captures(next) {
+                    let deg = r[1].parse::<f64>().unwrap_or(0.0).round() as i32;
+                    // FFmpeg reports the display matrix angle (counter-clockwise).
+                    rotation = (-deg).rem_euclid(360) as u32;
+                }
+            }
+            if rotation == 90 || rotation == 270 {
+                std::mem::swap(&mut width, &mut height);
+            }
+            video = Some(VideoInfo { codec, width, height, rate, rotation });
+        } else if &c[1] == "Audio" && audio.is_none() {
+            let sample_rate = re(&HZ, r"(\d+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
+            let channels = line.split(" Hz, ").nth(1).and_then(|s| s.split(',').next()).unwrap_or("").trim().to_string();
+            audio = Some(AudioInfo { codec, sample_rate, channels });
+        }
+    }
+    if video.is_none() && audio.is_none() {
+        return None;
+    }
+    Some(MediaInfo { duration, video, audio })
+}
+
+/// FFmpeg prints rates rounded (29.97, 23.98); turn them back into exact fractions.
+pub fn rate_from_fps(fps: f64) -> Rate {
+    for (num, den) in [(24000, 1001), (30000, 1001), (60000, 1001), (120000, 1001)] {
+        if (fps - num as f64 / den as f64).abs() < 0.006 {
+            return Rate { num, den };
+        }
+    }
+    if (fps - fps.round()).abs() < 0.001 && fps >= 1.0 {
+        return Rate { num: fps.round() as i64, den: 1 };
+    }
+    Rate { num: (fps * 1000.0).round().max(1.0) as i64, den: 1000 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PHONE: &str = "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'IMG_0001.MOV':
+  Duration: 00:00:12.53, start: 0.000000, bitrate: 15990 kb/s
+  Stream #0:0[0x1](und): Video: hevc (Main) (hvc1 / 0x31637668), yuv420p(tv, bt709), 1920x1080, 15834 kb/s, 29.97 fps, 29.97 tbr, 600 tbn (default)
+      Metadata:
+        handler_name    : Core Media Video
+      Side data:
+        displaymatrix: rotation of -90.00 degrees
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 125 kb/s (default)
+At least one output file must be specified";
+
+    #[test]
+    fn reads_a_vertical_phone_clip() {
+        let info = parse(PHONE).unwrap();
+        assert!((info.duration.unwrap() - 12.53).abs() < 1e-9);
+        let v = info.video.unwrap();
+        assert_eq!((v.width, v.height, v.rotation), (1080, 1920, 90));
+        assert_eq!(v.rate, Rate { num: 30000, den: 1001 });
+        assert_eq!(v.codec, "hevc");
+        let a = info.audio.unwrap();
+        assert_eq!((a.sample_rate, a.channels.as_str(), a.codec.as_str()), (44100, "stereo", "aac"));
+    }
+
+    #[test]
+    fn skips_cover_art_in_music() {
+        let text = "  Duration: 00:03:05.00, start: 0.025057, bitrate: 320 kb/s
+  Stream #0:0: Audio: mp3 (mp3float), 44100 Hz, stereo, fltp, 320 kb/s
+  Stream #0:1: Video: mjpeg (Baseline), yuvj420p(pc), 500x500 [SAR 1:1 DAR 1:1], 90k tbr, 90k tbn (attached pic)";
+        let info = parse(text).unwrap();
+        assert!(info.video.is_none());
+        assert_eq!(info.audio.unwrap().codec, "mp3");
+    }
+
+    #[test]
+    fn nothing_playable_is_none() {
+        assert!(parse("some.txt: Invalid data found when processing input").is_none());
+    }
+
+    #[test]
+    fn rates() {
+        assert_eq!(rate_from_fps(23.98), Rate { num: 24000, den: 1001 });
+        assert_eq!(rate_from_fps(25.0), Rate { num: 25, den: 1 });
+        assert_eq!(rate_from_fps(59.94), Rate { num: 60000, den: 1001 });
+        assert_eq!(rate_from_fps(12.5), Rate { num: 12500, den: 1000 });
+    }
+}

@@ -1,0 +1,85 @@
+//! Plays a generated clip through FFmpeg. Skipped when FFmpeg isn't installed.
+
+use std::path::PathBuf;
+use std::process::Command;
+use std::time::{Duration, Instant};
+use wavecut_core::player::{exact_frame, Player, PlayerConfig};
+use wavecut_core::probe::probe;
+
+fn ffmpeg() -> Option<String> {
+    let bin = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    Command::new(&bin).arg("-version").output().ok().filter(|o| o.status.success()).map(|_| bin)
+}
+
+/// A 3 s, 25 fps, 320x180 clip whose frame number is burned into the colour of
+/// the top-left pixel (red = frame * 3), with a 440 Hz tone.
+fn clip(ffmpeg: &str) -> PathBuf {
+    let path = std::env::temp_dir().join(format!("wavecut-test-{}.mp4", std::process::id()));
+    let ok = Command::new(ffmpeg)
+        .args(["-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=320x180:r=25:d=3,geq=r='if(lt(X,32)*lt(Y,32),N*3,0)':g=0:b=0"])
+        .args(["-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:v", "libx264", "-qp", "0", "-g", "50", "-pix_fmt", "yuv444p", "-c:a", "aac", "-shortest"])
+        .arg(&path)
+        .status()
+        .unwrap()
+        .success();
+    assert!(ok, "could not make the test clip");
+    path
+}
+
+fn red(frame: &[u8]) -> u8 {
+    frame[(8 * 320 + 8) * 4]
+}
+
+#[test]
+fn probe_exact_frames_and_playback() {
+    let Some(ff) = ffmpeg() else {
+        eprintln!("FFmpeg not found, skipping");
+        return;
+    };
+    let path = clip(&ff);
+    let info = probe(&ff, path.to_str().unwrap()).unwrap();
+    let v = info.video.clone().unwrap();
+    assert_eq!((v.width, v.height, v.rate.num, v.rate.den), (320, 180, 25, 1));
+    assert!(info.audio.is_some());
+    assert!((info.duration.unwrap() - 3.0).abs() < 0.1);
+
+    let cfg = PlayerConfig {
+        ffmpeg: ff.clone(),
+        path: path.to_str().unwrap().into(),
+        width: 320,
+        height: 180,
+        rate: v.rate,
+        has_video: true,
+        has_audio: true,
+    };
+
+    // Exact frames, including ones between keyframes.
+    for n in [0, 1, 7, 13, 24, 37] {
+        let f = exact_frame(&cfg, n).unwrap().unwrap();
+        assert_eq!(f.index, n);
+        assert!((red(&f.data) as i32 - n as i32 * 3).abs() <= 2, "frame {n}: red {}", red(&f.data));
+    }
+    assert!(exact_frame(&cfg, 500).unwrap().is_none(), "past the end");
+
+    // Playback from 1 s: frames arrive in order and audio flows.
+    let mut p = Player::new(cfg);
+    p.start(1.0).unwrap();
+    let t0 = Instant::now();
+    while !p.video_ready() {
+        assert!(t0.elapsed() < Duration::from_secs(10));
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let first = p.frame_at(1.0).unwrap();
+    assert_eq!(first.index, 25);
+    assert!((red(&first.data) as i32 - 75).abs() <= 2);
+    std::thread::sleep(Duration::from_millis(200));
+    let later = p.frame_at(1.5).unwrap();
+    assert_eq!(later.index, 37, "late frames are skipped");
+    let mut samples = 0;
+    while samples < 48_000 && t0.elapsed() < Duration::from_secs(10) {
+        samples += p.read_audio(96_000).len();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(samples >= 48_000);
+    let _ = std::fs::remove_file(path);
+}
