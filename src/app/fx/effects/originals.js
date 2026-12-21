@@ -4,16 +4,21 @@
 
 const ORIGINAL_EFFECTS = [
   {
-    type: 'driftwave', kind: 'video', group: 'Wave Cut Originals', name: 'Drift',
-      about: 'Liquid currents carry the picture, light splitting on every crest',
+    type: 'driftwave',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Drift',
+    about: 'Liquid currents carry the picture, light splitting on every crest',
     demo: { amount: 90 },
     params: [
-      num('amount', 'Current', 40, 0, 100, '%'),
-      num('size', 'Wave size', 50, 5, 100, '%'),
-      num('light', 'Crest light', 45, 0, 100, '%'),
-      num('speed', 'Speed', 40, 0, 200, '%'),
+      num('amount', 'Current', 40, [0, 100], '%'),
+      num('size', 'Wave size', 50, [5, 100], '%'),
+      num('light', 'Crest light', 45, [0, 100], '%'),
+      num('speed', 'Speed', 40, [0, 200], '%'),
     ],
-    passes: [{ body: `
+    passes: [
+      {
+        body: `
     float swell(vec2 p, float t) {
       float h = 0.0, a = 1.0;
       for (int i = 0; i < 4; i++) {
@@ -36,19 +41,27 @@ const ORIGINAL_EFFECTS = [
       vec3 shine = mix(vec3(0.545, 0.486, 1.0), vec3(0.243, 0.902, 0.784), 0.5 + 0.5 * sin(h * 2.0 + p.x));
       c = mix(c, screened(clamp(c, 0.0, 1.0), shine * crest * (0.3 + 0.7 * lum(c))), m.a);
       o = vec4(c, max(m.a, max(c.r, max(c.g, c.b))));
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'undertow', kind: 'video', group: 'Wave Cut Originals', name: 'Undertow',
-      about: 'Drags light toward the center in long trails',
+    type: 'undertow',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Undertow',
+    about: 'Drags light toward the center in long trails',
     demo: { amount: 80 },
     params: [
-      num('amount', 'Pull', 45, 0, 100, '%'),
-      num('swirl', 'Swirl', 20, -100, 100, '%'),
-      num('glow', 'Glow', 50, 0, 100, '%'),
+      num('amount', 'Pull', 45, [0, 100], '%'),
+      num('swirl', 'Swirl', 20, [-100, 100], '%'),
+      num('glow', 'Glow', 50, [0, 100], '%'),
     ],
-    passes: [{ mip: true, body: `void main() {
+    passes: [
+      {
+        mip: true,
+        body: `void main() {
       vec2 d = (uv - 0.5) * uRes; float pull = u_amount / 100.0, w = 0.0, lod = max(0.0, log2(length(d) * pull / 48.0));
       vec4 c = vec4(0.0); vec3 hot = vec3(0.0);
       float j = hash(gl_FragCoord.xy) / 48.0;
@@ -62,21 +75,27 @@ const ORIGINAL_EFFECTS = [
       vec3 g = hot * hot * mix(vec3(0.243, 0.902, 0.784), vec3(0.545, 0.486, 1.0), clamp(length(d) / uRes.y, 0.0, 1.0));
       c.rgb = screened(clamp(c.rgb, 0.0, 1.0), g * u_glow / 100.0 * pull);
       o = vec4(c.rgb, max(c.a, max(c.r, max(c.g, c.b))));
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'neon', kind: 'video', group: 'Wave Cut Originals', name: 'Neon Reef',
-      about: 'Outlines light up in two glowing colors',
+    type: 'neon',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Neon Reef',
+    about: 'Outlines light up in two glowing colors',
     demo: { dim: 80 },
     params: [
       color('a', 'Color one', '#8b7cff'),
       color('b', 'Color two', '#3ee6c8'),
-      num('amount', 'Glow', 100, 0, 200, '%'),
-      num('dim', 'Dim picture', 70, 0, 100, '%'),
+      num('amount', 'Glow', 100, [0, 200], '%'),
+      num('dim', 'Dim picture', 70, [0, 100], '%'),
     ],
     passes: [
-      { body: `void main() {
+      {
+        body: `void main() {
         vec2 e = max(1.0, 1.5 * uPx) / uRes;
         #define L(x, y) lum(texture(T, uv + vec2(x, y) * e).rgb)
         float a = L(-1, -1), b = L(0, -1), c = L(1, -1), d = L(-1, 0), f = L(1, 0), g = L(-1, 1), h = L(0, 1),
@@ -84,28 +103,37 @@ const ORIGINAL_EFFECTS = [
         float edge = length(vec2(c + 2.0 * f + i - a - 2.0 * d - g, g + 2.0 * h + i - a - 2.0 * b - c));
         float side = 0.5 + 0.5 * sin(uv.x * 3.0 + uv.y * 4.0 + uTime * 0.8);
         o = vec4(mix(u_a, u_b, smoothstep(0.2, 0.8, side)) * smoothstep(0.12, 0.7, edge), 1.0);
-      }`, save: true },
+      }`,
+        save: true,
+      },
       ...blurBoth('16.0 * uPx'),
-      { body: `void main() {
+      {
+        body: `void main() {
         vec4 s = texture(O, uv);
         vec3 line = texture(S, uv).rgb, halo = texture(T, uv).rgb;
         vec3 c = s.rgb * (1.0 - u_dim / 100.0);
         c = screened(c, clamp((line + halo * 2.2) * u_amount / 100.0, 0.0, 1.0));
         o = vec4(c, max(s.a, max(c.r, max(c.g, c.b))));
-      }` },
+      }`,
+      },
     ],
   },
 
   {
-    type: 'glitch', kind: 'video', group: 'Wave Cut Originals', name: 'Signal Break',
-      about: 'Bursts of torn, shifted, color-split blocks',
+    type: 'glitch',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Signal Break',
+    about: 'Bursts of torn, shifted, color-split blocks',
     demo: { amount: 100, rate: 100 },
     params: [
-      num('amount', 'Damage', 50, 0, 100, '%'),
-      num('rate', 'How often', 50, 0, 100, '%'),
-      num('speed', 'Speed', 10, 1, 30, '/s'),
+      num('amount', 'Damage', 50, [0, 100], '%'),
+      num('rate', 'How often', 50, [0, 100], '%'),
+      num('speed', 'Speed', 10, [1, 30], '/s'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       float k = u_amount / 100.0, f = floor(uTime * u_speed);
       float live = step(1.0 - (0.15 + 0.85 * u_rate / 100.0), hash(vec2(f, 11.0)));
       vec2 p = uv; float row = floor(uv.y * (4.0 + 20.0 * hash(vec2(f, 2.0))));
@@ -121,22 +149,29 @@ const ORIGINAL_EFFECTS = [
       c = mix(c, c.gbr, bad * step(0.6, hash(cell + f + 4.0)));
       c *= 1.0 - 0.15 * k * live * step(0.5, fract(uv.y * uRes.y / uPx / 4.0));
       o = vec4(min(c, vec3(1.0)), max(g.a, max(c.r, max(c.g, c.b))));
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'shallows', kind: 'video', group: 'Wave Cut Originals', name: 'Shallows',
-      about: 'Sunlight dancing on the sea floor, with the water in front',
+    type: 'shallows',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Shallows',
+    about: 'Sunlight dancing on the sea floor, with the water in front',
     demo: { light: 90, size: 380 },
     params: [
-      num('light', 'Light', 55, 0, 200, '%'),
-      num('size', 'Size', 300, 40, 1200, 'px'),
-      num('sway', 'Sway', 10, 0, 100, 'px'),
-      num('speed', 'Speed', 50, 0, 300, '%'),
-      num('deep', 'Depth', 35, 0, 100, '%'),
+      num('light', 'Light', 55, [0, 200], '%'),
+      num('size', 'Size', 300, [40, 1200], 'px'),
+      num('sway', 'Sway', 10, [0, 100], 'px'),
+      num('speed', 'Speed', 50, [0, 300], '%'),
+      num('deep', 'Depth', 35, [0, 100], '%'),
       color('water', 'Water', '#1c8ca8'),
     ],
-    passes: [{ body: `
+    passes: [
+      {
+        body: `
     float net(vec2 p, float t) { // thin bright lines where ripples focus the light
       float v = 1.0;
       for (int i = 0; i < 3; i++) {
@@ -152,22 +187,29 @@ const ORIGINAL_EFFECTS = [
       vec3 c = mix(un(s), un(s) * u_water * 1.7 + u_water * 0.12, u_deep / 100.0);
       vec3 light = vec3(net(p, t), net(p + 0.03, t), net(p + 0.06, t)) * mix(vec3(1.0), u_water + 0.4, 0.4);
       o = re(c + light * u_light / 100.0 * (0.12 + 0.5 * lum(c)), s.a);
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'afterglow', kind: 'video', group: 'Wave Cut Originals', name: 'Night Tide',
-      about: 'The dark parts fill with drifting sparks of glowing plankton',
+    type: 'afterglow',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Night Tide',
+    about: 'The dark parts fill with drifting sparks of glowing plankton',
     demo: { amount: 150, size: 40 },
     params: [
-      num('amount', 'Glow', 90, 0, 200, '%'),
-      num('size', 'Spark spacing', 26, 6, 150, 'px'),
-      num('reach', 'Reach', 50, 0, 100, '%'),
-      num('speed', 'Drift', 50, -300, 300, '%'),
+      num('amount', 'Glow', 90, [0, 200], '%'),
+      num('size', 'Spark spacing', 26, [6, 150], 'px'),
+      num('reach', 'Reach', 50, [0, 100], '%'),
+      num('speed', 'Drift', 50, [-300, 300], '%'),
       color('a', 'Color one', '#3ee6c8'),
       color('b', 'Color two', '#8b7cff'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv);
       vec3 c = un(s), sum = vec3(0.0);
       float t = uTime * u_speed / 100.0, dark = smoothstep(u_reach / 100.0 + 0.2, u_reach / 100.0 - 0.3, lum(c));
@@ -186,22 +228,29 @@ const ORIGINAL_EFFECTS = [
       }
       sum += mix(u_a, u_b, noise(uv * 3.0 + t * 0.2)) * 0.18 * noise(uv * 5.0 - t * 0.3);
       o = re(screened(clamp(c, 0.0, 1.0), clamp(sum * dark * u_amount / 100.0, 0.0, 1.0)), s.a);
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'riptide', kind: 'video', group: 'Wave Cut Originals', name: 'Riptide',
-      about: 'Bright parts melt and run in long liquid strands',
+    type: 'riptide',
+    kind: 'video',
+    group: 'Wave Cut Originals',
+    name: 'Riptide',
+    about: 'Bright parts melt and run in long liquid strands',
     demo: { length: 420 },
     params: [
-      num('length', 'Length', 220, 0, 1000, 'px'),
-      num('angle', 'Direction', 90, -180, 180, '°'),
-      num('from', 'Starts at', 45, 0, 100, '%'),
-      num('strands', 'Strand width', 8, 1, 100, 'px'),
-      num('speed', 'Flow', 60, 0, 400, '%'),
-      num('curl', 'Curl', 30, 0, 100, '%'),
+      num('length', 'Length', 220, [0, 1000], 'px'),
+      num('angle', 'Direction', 90, [-180, 180], '°'),
+      num('from', 'Starts at', 45, [0, 100], '%'),
+      num('strands', 'Strand width', 8, [1, 100], 'px'),
+      num('speed', 'Flow', 60, [0, 400], '%'),
+      num('curl', 'Curl', 30, [0, 100], '%'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv), best = s;
       vec2 d = turn(vec2(1, 0), u_angle), across = vec2(-d.y, d.x), q = uv * uRes / uPx;
       float lane = dot(q, across) + (noise(q / 90.0 + uTime * u_speed / 300.0) - 0.5) * u_curl * 1.6, t = uTime
@@ -216,6 +265,8 @@ const ORIGINAL_EFFECTS = [
         if (l * run > lum(best.rgb)) best = mix(best, up, run);
       }
       o = best;
-    }` }],
+    }`,
+      },
+    ],
   },
 ];

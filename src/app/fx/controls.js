@@ -60,7 +60,12 @@ function choiceControl(p, get, edit) {
     edit.change(s.value);
     edit.finish();
   });
-  return { parts: [s], show: () => { s.value = get(); } };
+  return {
+    parts: [s],
+    show: () => {
+      s.value = get();
+    },
+  };
 }
 
 function colorControl(p, get, edit) {
@@ -71,7 +76,12 @@ function colorControl(p, get, edit) {
     i.blur();
     edit.finish();
   });
-  return { parts: [i], show: () => { i.value = get(); } };
+  return {
+    parts: [i],
+    show: () => {
+      i.value = get();
+    },
+  };
 }
 
 const shortNumber = (p, v) => `${p.places ? v.toFixed(p.places) : +v.toFixed(Math.abs(v) < 10 ? 2 : 1)}`;
@@ -147,5 +157,7 @@ function typeInField(field, edit, show) {
     show();
     edit.finish();
   });
-  field.addEventListener('focus', () => { field.dataset.before = field.value; });
+  field.addEventListener('focus', () => {
+    field.dataset.before = field.value;
+  });
 }

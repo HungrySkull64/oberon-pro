@@ -5,11 +5,15 @@
 
 const SOUND_SPACE_EFFECTS = [
   {
-    type: 'echo', kind: 'audio', group: 'Space', name: 'Echo', about: 'Repeats that fade away',
+    type: 'echo',
+    kind: 'audio',
+    group: 'Space',
+    name: 'Echo',
+    about: 'Repeats that fade away',
     params: [
-      num('time', 'Time', 320, 20, 1500, 'ms'),
-      num('repeat', 'Repeats', 40, 0, 95, '%'),
-      num('mix', 'Mix', 35, 0, 100, '%'),
+      num('time', 'Time', 320, [20, 1500], 'ms'),
+      num('repeat', 'Repeats', 40, [0, 95], '%'),
+      num('mix', 'Mix', 35, [0, 100], '%'),
     ],
     run(s, frames, p, st) {
       const line = (st.line ||= makeLine(FX_RATE * 2));
@@ -27,11 +31,15 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
-    type: 'room', kind: 'audio', group: 'Space', name: 'Room', about: 'Reverb, from a small room to a cathedral',
+    type: 'room',
+    kind: 'audio',
+    group: 'Space',
+    name: 'Room',
+    about: 'Reverb, from a small room to a cathedral',
     params: [
-      num('size', 'Size', 60, 0, 100, '%'),
-      num('damp', 'Softness', 45, 0, 100, '%'),
-      num('mix', 'Mix', 30, 0, 100, '%'),
+      num('size', 'Size', 60, [0, 100], '%'),
+      num('damp', 'Softness', 45, [0, 100], '%'),
+      num('mix', 'Mix', 30, [0, 100], '%'),
     ],
     // Reverb in the style of Freeverb (public domain): eight combs, four all-passes a side.
     run(s, frames, p, st) {
@@ -68,14 +76,17 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
-    type: 'chorus', kind: 'audio', group: 'Space', name: 'Chorus',
-      about: 'One voice becomes several; short times give a jet-like swirl',
+    type: 'chorus',
+    kind: 'audio',
+    group: 'Space',
+    name: 'Chorus',
+    about: 'One voice becomes several; short times give a jet-like swirl',
     params: [
-      num('rate', 'Speed', 0.8, 0.02, 10, 'Hz', { step: 0.01 }),
-      num('depth', 'Depth', 40, 0, 100, '%'),
-      num('time', 'Time', 14, 1, 40, 'ms'),
-      num('repeat', 'Feedback', 0, 0, 92, '%'),
-      num('mix', 'Mix', 50, 0, 100, '%'),
+      num('rate', 'Speed', 0.8, [0.02, 10], 'Hz', { step: 0.01 }),
+      num('depth', 'Depth', 40, [0, 100], '%'),
+      num('time', 'Time', 14, [1, 40], 'ms'),
+      num('repeat', 'Feedback', 0, [0, 92], '%'),
+      num('mix', 'Mix', 50, [0, 100], '%'),
     ],
     run(s, frames, p, st, t) {
       const line = (st.line ||= makeLine(8192));
@@ -96,10 +107,17 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
-    type: 'width', kind: 'audio', group: 'Space', name: 'Width', about: 'From mono to extra wide',
+    type: 'width',
+    kind: 'audio',
+    group: 'Space',
+    name: 'Width',
+    about: 'From mono to extra wide',
     params: [
-      num('width', 'Width', 150, 0, 300, '%'),
-      pick('swap', 'Sides', 'keep', [['keep', 'As they are'], ['swap', 'Swapped']]),
+      num('width', 'Width', 150, [0, 300], '%'),
+      pick('swap', 'Sides', 'keep', [
+        ['keep', 'As they are'],
+        ['swap', 'Swapped'],
+      ]),
     ],
     run(s, frames, p) {
       const w = (p.width / 100) * (p.swap === 'swap' ? -1 : 1);
@@ -113,12 +131,12 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
-    type: 'submerge', kind: 'audio', group: 'Wave Cut Originals', name: 'Submerge',
-      about: 'Sound from below the surface',
-    params: [
-      num('depth', 'Depth', 65, 0, 100, '%'),
-      num('sway', 'Sway', 40, 0, 100, '%'),
-    ],
+    type: 'submerge',
+    kind: 'audio',
+    group: 'Wave Cut Originals',
+    name: 'Submerge',
+    about: 'Sound from below the surface',
+    params: [num('depth', 'Depth', 65, [0, 100], '%'), num('sway', 'Sway', 40, [0, 100], '%')],
     run(s, frames, p, st, t) {
       // A lowpass that breathes, plus a slow wobble in pitch.
       const line = (st.line ||= makeLine(4096));
@@ -140,13 +158,13 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
-    type: 'tide', kind: 'audio', group: 'Wave Cut Originals', name: 'Tide',
-      about: 'Sound rolls in and out, side to side',
+    type: 'tide',
+    kind: 'audio',
+    group: 'Wave Cut Originals',
+    name: 'Tide',
+    about: 'Sound rolls in and out, side to side',
     demo: { amount: 100, speed: 1.2 },
-    params: [
-      num('amount', 'Amount', 60, 0, 100, '%'),
-      num('speed', 'Speed', 0.25, 0.02, 4, 'Hz'),
-    ],
+    params: [num('amount', 'Amount', 60, [0, 100], '%'), num('speed', 'Speed', 0.25, [0.02, 4], 'Hz')],
     run(s, frames, p, st, t) {
       const amount = p.amount / 100;
       for (let i = 0; i < frames; i++) {

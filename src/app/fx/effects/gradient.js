@@ -4,35 +4,51 @@
 
 const GRADIENT_EFFECTS = [
   {
-    type: 'gradmap', kind: 'video', group: 'Gradients', name: 'Gradient Map',
-      about: 'Repaint dark to bright with three colors',
+    type: 'gradmap',
+    kind: 'video',
+    group: 'Gradients',
+    name: 'Gradient Map',
+    about: 'Repaint dark to bright with three colors',
     params: [
       color('dark', 'Dark', '#0b0b2e'),
       color('mid', 'Middle', '#8b7cff'),
       color('bright', 'Bright', '#d8fff6'),
-      num('amount', 'Amount', 100, 0, 100, '%'),
+      num('amount', 'Amount', 100, [0, 100], '%'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv);
       vec3 c = un(s); float l = clamp(lum(c), 0.0, 1.0);
       vec3 g = l < 0.5 ? mix(u_dark, u_mid, l * 2.0) : mix(u_mid, u_bright, l * 2.0 - 1.0);
       o = re(mix(c, g, u_amount / 100.0), s.a);
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'gradwash', kind: 'video', group: 'Gradients', name: 'Gradient Wash',
-      about: 'Lay a two-color gradient over the picture',
+    type: 'gradwash',
+    kind: 'video',
+    group: 'Gradients',
+    name: 'Gradient Wash',
+    about: 'Lay a two-color gradient over the picture',
     params: [
       color('from', 'From', '#8b7cff'),
       color('to', 'To', '#3ee6c8'),
-      num('angle', 'Angle', 45, -180, 180, '°'),
-      pick('mode', 'Mix', 'screen',
-        [['normal', 'Normal'], ['screen', 'Screen'], ['multiply', 'Multiply'], ['overlay', 'Overlay'],
-          ['color', 'Color']]),
-      num('amount', 'Amount', 55, 0, 100, '%'),
+      num('angle', 'Angle', 45, [-180, 180], '°'),
+      pick('mode', 'Mix', 'screen', [
+        ['normal', 'Normal'],
+        ['screen', 'Screen'],
+        ['multiply', 'Multiply'],
+        ['overlay', 'Overlay'],
+        ['color', 'Color'],
+      ]),
+      num('amount', 'Amount', 55, [0, 100], '%'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv);
       vec3 c = un(s);
       vec2 d = turn(vec2(1, 0), u_angle);
@@ -43,32 +59,41 @@ const GRADIENT_EFFECTS = [
       if (u_mode == 3.0) m = mix(2.0 * c * g, 1.0 - 2.0 * (1.0 - c) * (1.0 - g), step(0.5, c));
       if (u_mode == 4.0) m = g + (lum(c) - lum(g));
       o = re(mix(c, m, u_amount / 100.0), s.a);
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'split', kind: 'video', group: 'Chromatics', name: 'Color Split', about: 'Pull red and blue apart',
+    type: 'split',
+    kind: 'video',
+    group: 'Chromatics',
+    name: 'Color Split',
+    about: 'Pull red and blue apart',
     demo: { amount: 60 },
-    params: [
-      num('amount', 'Distance', 14, 0, 120, 'px'),
-      num('angle', 'Angle', 0, -180, 180, '°'),
-    ],
-    passes: [{ body: `void main() {
+    params: [num('amount', 'Distance', 14, [0, 120], 'px'), num('angle', 'Angle', 0, [-180, 180], '°')],
+    passes: [
+      {
+        body: `void main() {
       vec2 d = turn(vec2(u_amount * uPx, 0.0), u_angle) / uRes;
       vec4 r = inside(T, uv - d), g = texture(T, uv), b = inside(T, uv + d);
       o = vec4(r.r, g.g, b.b, max(g.a, max(r.a, b.a)));
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'prism', kind: 'video', group: 'Chromatics', name: 'Prism',
-      about: 'Rainbow fringes that grow toward the edges',
+    type: 'prism',
+    kind: 'video',
+    group: 'Chromatics',
+    name: 'Prism',
+    about: 'Rainbow fringes that grow toward the edges',
     demo: { amount: 75 },
-    params: [
-      num('amount', 'Amount', 35, 0, 100, '%'),
-      num('center', 'Clear center', 20, 0, 100, '%'),
-    ],
-    passes: [{ body: `void main() {
+    params: [num('amount', 'Amount', 35, [0, 100], '%'), num('center', 'Clear center', 20, [0, 100], '%')],
+    passes: [
+      {
+        body: `void main() {
       vec2 d = uv - 0.5;
       float edge = smoothstep(u_center / 100.0 * 0.7, 0.75, length(d));
       vec3 c = vec3(0.0), w = vec3(0.0); float a = 0.0;
@@ -80,21 +105,31 @@ const GRADIENT_EFFECTS = [
       }
       c /= w;
       o = vec4(min(c, vec3(1.0)), max(a, max(c.r, max(c.g, c.b))));
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'greenscreen', kind: 'video', group: 'Cut Out', name: 'Green Screen',
-      about: 'Makes one color see-through, so the track below shows',
+    type: 'greenscreen',
+    kind: 'video',
+    group: 'Cut Out',
+    name: 'Green Screen',
+    about: 'Makes one color see-through, so the track below shows',
     demo: { screen: '#ffb487', range: 32, spill: 0 },
     params: [
       color('screen', 'Screen color', '#1fc742'),
-      num('range', 'Range', 30, 0, 100, '%'),
-      num('soft', 'Softness', 12, 0, 100, '%'),
-      num('spill', 'Clean edges', 60, 0, 100, '%'),
-      pick('view', 'Show', 'result', [['result', 'Result'], ['matte', 'What is kept']]),
+      num('range', 'Range', 30, [0, 100], '%'),
+      num('soft', 'Softness', 12, [0, 100], '%'),
+      num('spill', 'Clean edges', 60, [0, 100], '%'),
+      pick('view', 'Show', 'result', [
+        ['result', 'Result'],
+        ['matte', 'What is kept'],
+      ]),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv);
       vec3 c = un(s);
       vec2 a = chroma(c), k = chroma(u_screen);
@@ -105,22 +140,34 @@ const GRADIENT_EFFECTS = [
       c -= lean / max(length(k), 0.05) * leaning * u_spill / 100.0 * (1.0 - smoothstep(0.15, 0.6, distance(a, k)));
       if (u_view == 1.0) { o = vec4(vec3(keep * s.a), 1.0); return; }
       o = re(c, s.a * keep);
-    }` }],
+    }`,
+      },
+    ],
   },
 
   {
-    type: 'lumacut', kind: 'video', group: 'Cut Out', name: 'Brightness Cut',
-      about: 'Makes the dark or bright parts see-through',
+    type: 'lumacut',
+    kind: 'video',
+    group: 'Cut Out',
+    name: 'Brightness Cut',
+    about: 'Makes the dark or bright parts see-through',
     demo: { level: 60 },
     params: [
-      pick('part', 'Remove', 'dark', [['dark', 'Dark parts'], ['bright', 'Bright parts']]),
-      num('level', 'Up to', 30, 0, 100, '%'),
-      num('soft', 'Softness', 15, 0, 100, '%'),
+      pick('part', 'Remove', 'dark', [
+        ['dark', 'Dark parts'],
+        ['bright', 'Bright parts'],
+      ]),
+      num('level', 'Up to', 30, [0, 100], '%'),
+      num('soft', 'Softness', 15, [0, 100], '%'),
     ],
-    passes: [{ body: `void main() {
+    passes: [
+      {
+        body: `void main() {
       vec4 s = texture(T, uv);
       float w = u_soft / 200.0 + 0.002, m = smoothstep(u_level / 100.0 - w, u_level / 100.0 + w, lum(un(s)));
       o = s * (u_part == 0.0 ? m : 1.0 - m);
-    }` }],
+    }`,
+      },
+    ],
   },
 ];

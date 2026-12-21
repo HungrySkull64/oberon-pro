@@ -7,8 +7,12 @@
 let nextEffectId = 1;
 function makeEffect(type, params = {}) {
   const def = EFFECT_BY_TYPE.get(type);
-  return { id: nextEffectId++, type, on: true,
-    params: { ...Object.fromEntries(def.params.map((p) => [p.key, p.v])), ...params } };
+  return {
+    id: nextEffectId++,
+    type,
+    on: true,
+    params: { ...Object.fromEntries(def.params.map((p) => [p.key, p.v])), ...params },
+  };
 }
 
 const clipEffects = (c, kind) => (c.effects || []).filter((e) => e.on && EFFECT_BY_TYPE.get(e.type)?.kind === kind);
@@ -30,8 +34,8 @@ function withEffect(effects, e) {
   return [...effects, e];
 }
 const withoutEffect = (effects, id) => effects.filter((e) => e.id !== id);
-const withParam = (effects, id, key, v) => (
-  effects.map((e) => (e.id === id ? { ...e, params: { ...e.params, [key]: v } } : e)));
+const withParam = (effects, id, key, v) =>
+  effects.map((e) => (e.id === id ? { ...e, params: { ...e.params, [key]: v } } : e));
 
 // Moves effect `id` so it sits just before `beforeId` (or last).
 function reordered(effects, id, beforeId) {
@@ -46,11 +50,18 @@ function reordered(effects, id, beforeId) {
 const STILL = { x: 0, y: 0, scale: 100, rotation: 0 };
 // How a clip's picture sits in the frame at timeline time t: place, see-through and blend mode.
 function clipPlacement(c, t) {
-  const at = (type) => { const e = c && findEffect(c, type); return e && paramsAt(e, mediaTime(c, t)); };
+  const at = (type) => {
+    const e = c && findEffect(c, type);
+    return e && paramsAt(e, mediaTime(c, t));
+  };
   const opacity = at('opacity');
   const blend = at('blend');
-  return { ...STILL, ...at('transform'), opacity: opacity ? opacity.amount / 100 : 1,
-    blend: blend ? blend.mode : 'source-over' };
+  return {
+    ...STILL,
+    ...at('transform'),
+    opacity: opacity ? opacity.amount / 100 : 1,
+    blend: blend ? blend.mode : 'source-over',
+  };
 }
 // The most a clip is ever enlarged, in percent (export decodes it that sharp).
 function largestScale(c) {

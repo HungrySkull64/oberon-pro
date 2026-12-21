@@ -1,0 +1,62 @@
+'use strict';
+// When clips are on screen or heard, and how strongly: their reach into
+// transitions, and which pictures are layered at a given time. The preview and
+// the export both follow this. No page elements here.
+// Where in its media a clip is at timeline time t (held at the media's ends).
+function srcTime(c, t) {
+  const s = c.in + (t - c.start);
+  const len = mediaLength(c.m);
+  return Math.max(0, Math.min(s, Number.isFinite(len) ? len - 0.5 / mediaFps(c.m) : s));
+}
+
+// How far a clip reaches beyond its edges to overlap a crossfade.
+function reachBefore(c) {
+  return c.tin > 0 && prevAdjacent(c) ? c.tin / 2 : 0;
+}
+
+function reachAfter(c) {
+  const n = nextAdjacent(c);
+  return n && n.tin > 0 ? n.tin / 2 : 0;
+}
+function visibleFrom(c) {
+  return c.start - reachBefore(c);
+}
+function visibleTo(c) {
+  return clipEnd(c) + reachAfter(c);
+}
+
+// 0..1: how loud a clip is at t, from its transitions (equal-power curves).
+// What transitions do to the picture is in fx/layers.js.
+function transitionMix(c, t) {
+  let k = 1;
+  const ramp = (a) => Math.sin((Math.max(0, Math.min(1, a)) * Math.PI) / 2);
+  if (c.tin > 0) k *= ramp((t - (prevAdjacent(c) ? c.start - c.tin / 2 : c.start)) / c.tin);
+  const n = nextAdjacent(c);
+  if (n && n.tin > 0) k *= ramp(1 - (t - (clipEnd(c) - n.tin / 2)) / n.tin);
+  else if (c.tout > 0) k *= ramp((clipEnd(c) - t) / c.tout);
+  return k;
+}
+
+// Every picture visible at t, bottom first, with how strongly it shows (alpha).
+function layersAt(t) {
+  const out = [];
+  for (const tr of [...TRACKS].reverse()) {
+    if (tr.kind !== 'video') continue;
+    const here = tl.clips.filter(
+      (c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9,
+    );
+    // Outgoing before incoming, so the incoming one fades in on top.
+    here.sort((a, b) => a.start - b.start);
+    for (const c of here) {
+      const transitions = pictureTransitions(c, t);
+      out.push({ clip: c, t, alpha: dissolveAlpha(transitions), transitions });
+    }
+  }
+  return out;
+}
+
+// How much a clip is enlarged (1 = fits the frame). Export decodes enlarged clips
+// at a bigger size so they stay sharp.
+const clipZoom = (c) => largestScale(c) / 100;
+
+const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;

@@ -35,13 +35,14 @@ function renderEffects() {
   const c = selectedClip();
   if (!c) {
     const many = tl.selected.size > 1;
-    box.append(make('div', 'fx-empty',
-      many ? 'Select one clip to adjust its effects' : 'Select a clip on the timeline'));
+    box.append(
+      make('div', 'fx-empty', many ? 'Select one clip to adjust its effects' : 'Select a clip on the timeline'),
+    );
     return;
   }
   box.append(make('div', 'fx-title', c.m.name), ...c.effects.map((e) => effectCard(c, e)));
-  if (!c.effects.length) box.append(make('div', 'fx-empty',
-    'No effects yet. Drag one here from Effects, or double-click it.'));
+  if (!c.effects.length)
+    box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
   const trans = transitionCards(c);
   if (trans.length) box.append(make('div', 'fx-section', 'Transitions'), ...trans);
   box.scrollTop = top;
@@ -83,7 +84,11 @@ function effectHeader(c, e, def, card) {
     if (!adjust.closed.delete(e.id)) adjust.closed.add(e.id);
     card.classList.toggle('closed', adjust.closed.has(e.id));
   });
-  const swap = (change) => changeEffects(c, c.effects.map((x) => (x.id === e.id ? change(x) : x)));
+  const swap = (change) =>
+    changeEffects(
+      c,
+      c.effects.map((x) => (x.id === e.id ? change(x) : x)),
+    );
   head.append(
     iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot'),
     name,
@@ -131,7 +136,8 @@ function areaPart(c, e, params) {
   title.title = 'Soften this effect, or keep it to one part of the picture';
   title.addEventListener('click', () => {
     const open = part.classList.toggle('open');
-    if (open) adjust.areaOpen.add(e.id); else adjust.areaOpen.delete(e.id);
+    if (open) adjust.areaOpen.add(e.id);
+    else adjust.areaOpen.delete(e.id);
   });
   part.append(title, ...params.flatMap((p) => effectControl(c, e, p)));
   return part;

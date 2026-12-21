@@ -65,7 +65,8 @@ const blurBoth = (R) => [blurPass(R, 'vec2(1, 0)'), blurPass(R, 'vec2(0, 1)')];
 
 // Runs after an effect that is softened or kept to an area: mixes what the effect
 // made (T) with the picture it was given (O). Its values are AREA_PARAMS.
-const AREA_PASS = { body: `
+const AREA_PASS = {
+  body: `
 uniform float u_mix, u_area, u_areaX, u_areaY, u_areaW, u_areaH, u_areaTurn, u_areaSoft, u_areaFlip;
 void main() {
   vec2 d = turn((uv - vec2(u_areaX, u_areaY) / 100.0) * uRes, -u_areaTurn), size = vec2(u_areaW, u_areaH) / 200.0
@@ -77,4 +78,5 @@ void main() {
   if (u_area == 3.0) m = smoothstep(-soft * 0.5, soft * 0.5, d.x / uRes.x);
   if (u_areaFlip == 1.0) m = 1.0 - m;
   o = mix(texture(O, uv), texture(T, uv), m * u_mix / 100.0);
-}` };
+}`,
+};

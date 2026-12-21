@@ -1,0 +1,120 @@
+'use strict';
+// Draws the media bin and handles picking things in it. Its folders are plain
+// data (bin-tree.js).
+const binList = $('bin-list');
+
+function renderBin() {
+  if (bin.renaming) return; // don't pull the name box away; it redraws when done
+  for (const x of bin.picked) if (!media.includes(x) && !isFolder(x)) bin.picked.delete(x);
+  const scroll = binList.scrollTop;
+  binList.replaceChildren(...binRows(binFolders, media).map(drawBinRow));
+  binList.scrollTop = scroll;
+  $('bin').classList.toggle('has-media', media.length + binFolders.length > 0);
+  $('bin-sort').disabled = !media.some((m) => m.folder === null);
+}
+
+function drawBinRow({ folder, item, depth, count }) {
+  const li = document.createElement('li');
+  const x = folder || item;
+  li.binThing = x;
+  li.style.paddingLeft = `${8 + depth * 14}px`;
+  li.classList.toggle('selected', bin.picked.has(x));
+  const icon = document.createElement('span');
+  icon.className = 'kind';
+  const name = document.createElement('span');
+  name.className = 'bin-name';
+  name.textContent = x.name;
+  const meta = document.createElement('span');
+  meta.className = 'meta';
+  if (folder) {
+    li.classList.add('folder');
+    icon.textContent = folder.open ? '▾' : '▸';
+    meta.textContent = count || '';
+    li.title = 'Click to open or close · drag clips in · right-click for more';
+    li.draggable = true;
+  } else {
+    if (item.thumb) icon.append(item.thumb);
+    else icon.textContent = { video: '▣', audio: '♪', image: '◩' }[item.kind];
+    if (item.error) {
+      li.classList.add('bad');
+      meta.textContent = "can't read";
+      li.title = item.error;
+    } else {
+      li.title = `${item.path}\nClick to preview · drag onto the timeline · double-click to add at the end`;
+      if (!item.info) meta.textContent = '…';
+      else if (item.kind === 'image') meta.textContent = 'still';
+      else if (item.info.duration) meta.textContent = timecode(item.info.duration).slice(3, 8);
+    }
+    li.draggable = !!item.info;
+  }
+  li.append(icon, name, meta);
+  return li;
+}
+
+const binThingAt = (el) => {
+  const li = el.closest && el.closest('#bin-list li');
+  return li ? li.binThing : null;
+};
+
+// Updates the highlight without redrawing, so a double-click still lands.
+function showPicked() {
+  for (const li of binList.children) li.classList.toggle('selected', bin.picked.has(li.binThing));
+}
+
+// ---------- Selecting ----------
+
+function pickInBin(x, e) {
+  if (e.shiftKey && bin.last) {
+    const all = [...binList.children].map((li) => li.binThing);
+    const [a, b] = [all.indexOf(bin.last), all.indexOf(x)].sort((p, q) => p - q);
+    if (a >= 0) {
+      bin.picked = new Set(all.slice(a, b + 1));
+      showPicked();
+      return false;
+    }
+  }
+  bin.last = x;
+  if (e.ctrlKey || e.metaKey) {
+    if (!bin.picked.delete(x)) bin.picked.add(x);
+    showPicked();
+    return false;
+  }
+  bin.picked = new Set([x]);
+  showPicked();
+  return true;
+}
+
+function selectMedia(i) {
+  const m = media[i];
+  bin.picked = new Set([m]);
+  showPicked();
+  if (m.error || !m.info) return;
+  if (src.m === m && view.mode === 'source') return; // already open: keep its place
+  try {
+    openSource(m);
+  } catch (e) {
+    m.error = e.message;
+    renderBin();
+    setStatus(`Could not open ${m.name}: ${e.message}`);
+  }
+}
+
+binList.addEventListener('click', (e) => {
+  if (e.target.closest('input')) return;
+  const x = binThingAt(e.target);
+  if (!x) {
+    bin.picked.clear();
+    showPicked();
+    return;
+  }
+  if (!pickInBin(x, e)) return;
+  if (isFolder(x)) {
+    x.open = !x.open;
+    renderBin();
+  } else selectMedia(media.indexOf(x));
+});
+
+binList.addEventListener('dblclick', (e) => {
+  const x = binThingAt(e.target);
+  if (x && !isFolder(x)) appendToTimeline(x);
+});

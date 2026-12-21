@@ -15,7 +15,7 @@ test('engine loads', () => {
 
 test('frames and ticks round-trip at 29.97 fps', () => {
   const ticks = engine.frameToTicks(30, 30000, 1001);
-  assert.strictEqual(ticks, 705600000 * 1001 / 1000);
+  assert.strictEqual(ticks, (705600000 * 1001) / 1000);
   assert.strictEqual(engine.ticksToFrame(ticks, 30000, 1001), 30);
 });
 

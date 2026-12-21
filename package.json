@@ -15,7 +15,10 @@
     "dev": "node scripts/build-engine.js --debug && electron .",
     "check": "node scripts/check.js",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "node --test test/*.test.js",
+    "test:app": "node test/app/walkthrough.js",
     "test:engine": "cargo test --manifest-path engine/Cargo.toml",
     "package": "node scripts/package.js"
   },
@@ -25,6 +28,8 @@
     "acorn": "^8.19.2",
     "electron": "^45.8.2",
     "eslint": "^9.39.5",
-    "globals": "^17.15.0"
+    "globals": "^17.15.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
   }
 }

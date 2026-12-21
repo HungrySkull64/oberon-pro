@@ -15,11 +15,25 @@ function biquad(kind, freq, q, db = 0) {
   const alpha = Math.sin(w) / (2 * q);
   const A = Math.pow(10, db / 40);
   let b0, b1, b2, a0, a1, a2;
-  if (kind === 'lowpass') { b1 = 1 - cos; b0 = b2 = b1 / 2; a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha; }
-  else if (kind === 'highpass') { b1 = -(1 + cos); b0 = b2 = -b1 / 2; a0 = 1 + alpha; a1 = -2 * cos; a2 = 1 - alpha; }
-  else if (kind === 'peak') { b0 = 1 + alpha * A; b1 = a1 = -2 * cos; b2 = 1 - alpha * A; a0 = 1 + alpha / A;
-  a2 = 1 - alpha / A; }
-  else {
+  if (kind === 'lowpass') {
+    b1 = 1 - cos;
+    b0 = b2 = b1 / 2;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
+  } else if (kind === 'highpass') {
+    b1 = -(1 + cos);
+    b0 = b2 = -b1 / 2;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
+  } else if (kind === 'peak') {
+    b0 = 1 + alpha * A;
+    b1 = a1 = -2 * cos;
+    b2 = 1 - alpha * A;
+    a0 = 1 + alpha / A;
+    a2 = 1 - alpha / A;
+  } else {
     const s = kind === 'lowshelf' ? 1 : -1;
     const r = 2 * Math.sqrt(A) * alpha;
     b0 = A * (A + 1 - s * (A - 1) * cos + r);
@@ -56,14 +70,19 @@ const makeLine = (n) => ({ l: new Float32Array(n), r: new Float32Array(n), i: 0,
 
 // Writes at the line's head, reads any distance back (in samples, between them
 // too), then moves on by one.
-function writeLine(d, l, r) { d.l[d.i] = l; d.r[d.i] = r; }
+function writeLine(d, l, r) {
+  d.l[d.i] = l;
+  d.r[d.i] = r;
+}
 function readLine(d, ch, back) {
   const b = ch ? d.r : d.l;
   const whole = Math.floor(back);
   const near = b[(d.i - whole + d.n) % d.n];
   return near + (b[(d.i - whole - 1 + d.n) % d.n] - near) * (back - whole);
 }
-function stepLine(d) { d.i = (d.i + 1) % d.n; }
+function stepLine(d) {
+  d.i = (d.i + 1) % d.n;
+}
 
 // Freeverb's comb and all-pass lengths, stretched from 44.1 to 48 kHz.
 const COMBS = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((n) => Math.round((n * 48) / 44.1));
@@ -77,7 +96,10 @@ function applySoundEffects(effects, s, frames, t, state) {
   for (const e of effects) {
     if (!mems.has(e.id)) mems.set(e.id, {});
     const { run } = EFFECT_BY_TYPE.get(e.type);
-    if (!e.keys) { run(s, frames, e.params, mems.get(e.id), t); continue; }
+    if (!e.keys) {
+      run(s, frames, e.params, mems.get(e.id), t);
+      continue;
+    }
     // Keyframed: worked out again every few samples, too often to hear steps.
     for (let i = 0; i < frames; i += KEYED_BLOCK) {
       const n = Math.min(KEYED_BLOCK, frames - i);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Quick health check, run by `npm run check` and by CI before every build:
- *  1. every JavaScript file in src/ parses;
+ *  1. every JavaScript file in src/ parses, and index.html loads every window script;
  *  2. the window's scripts (loaded one after another by index.html, sharing one
  *     global scope) never use, while loading, something a LATER file defines.
  *     That mistake only shows up as a blank or half-working window at runtime.
@@ -10,99 +10,122 @@
  *     whole script from loading, and the editor freezes or goes blank.
  */
 'use strict';
-const acorn = require('acorn');
 const fs = require('fs');
 const path = require('path');
+const { SRC, parse, filesIn, loadOrder, topLevelNames } = require('./window-scripts');
 
-const SRC = path.join(__dirname, '..', 'src');
-let failed = false;
-const fail = (msg) => { failed = true; console.error(`✗ ${msg}`); };
+const problems = [];
 
-// 1. Syntax.
-const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
-  const f = path.join(d, e.name);
-  return e.isDirectory() ? walk(f) : /\.js$/.test(e.name) && !/\.min\.js$/.test(e.name) ? [f] : [];
-});
-for (const f of walk(SRC)) {
-  try { acorn.parse(fs.readFileSync(f, 'utf8'), { ecmaVersion: 'latest', sourceType: 'script', allowHashBang: true, allowAwaitOutsideFunction: true }); }
-  catch (e) { fail(`${path.relative(SRC, f)}: ${e.message}`); }
-}
+// ---------- 1. Every file parses and is loaded ----------
 
-// 2. Load order of the window's own scripts.
-const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => !f.startsWith('vendor/'));
-const decls = new Map();
-const exposed = [...fs.readFileSync(path.join(SRC, 'preload.js'), 'utf8').matchAll(/exposeInMainWorld\(\s*['"](\w+)['"]/g)].map((m) => m[1]);
-const declare = (name, info) => {
-  const prev = decls.get(name);
-  if (prev) fail(`${files[info.file]} declares ${name}, already declared in ${files[prev.file]}`);
-  if (exposed.includes(name)) fail(`${files[info.file]} declares ${name}, which the preload already puts on window (rename it)`);
-  decls.set(name, info);
-};
-const asts = files.map((f, i) => {
-  const ast = acorn.parse(fs.readFileSync(path.join(SRC, f), 'utf8'), { ecmaVersion: 'latest', sourceType: 'script', locations: true });
-  for (const st of ast.body) {
-    if (st.type === 'FunctionDeclaration' || st.type === 'ClassDeclaration') declare(st.id.name, { file: i, kind: 'function', node: st });
-    else if (st.type === 'VariableDeclaration') {
-      for (const d of st.declarations) {
-        const names = [];
-        const grab = (p) => {
-          if (!p) return;
-          if (p.type === 'Identifier') names.push(p.name);
-          else if (p.type === 'ObjectPattern') p.properties.forEach((q) => grab(q.value || q.argument));
-          else if (p.type === 'ArrayPattern') p.elements.forEach(grab);
-          else if (p.type === 'AssignmentPattern') grab(p.left);
-          else if (p.type === 'RestElement') grab(p.argument);
-        };
-        grab(d.id);
-        for (const n of names) declare(n, { file: i, kind: st.kind, node: d });
-      }
+function checkFiles(loaded) {
+  for (const file of filesIn('.')) {
+    try {
+      parse(file);
+    } catch (e) {
+      problems.push(`${file}: ${e.message}`);
     }
   }
-  return ast;
-});
-const isFn = (n) => n && /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(n.type);
-/** Names used right away by `node` (not inside functions that run later), and functions it calls. */
-function scan(node, refs, calls) {
-  const visit = (n, parent, key) => {
-    if (!n || typeof n.type !== 'string') return;
-    if (isFn(n) && parent) return;
-    if (n.type === 'Identifier') {
-      const skip = (parent?.type === 'MemberExpression' && key === 'property' && !parent.computed)
-        || (parent?.type === 'Property' && key === 'key' && !parent.computed)
-        || (parent?.type === 'VariableDeclarator' && key === 'id');
-      if (!skip) refs.push(n);
+  for (const file of filesIn('app')) {
+    if (!loaded.includes(file)) problems.push(`${file} is not in index.html, so it never runs`);
+  }
+  for (const file of loaded) {
+    if (!fs.existsSync(path.join(SRC, file))) problems.push(`index.html loads ${file}, which does not exist`);
+  }
+}
+
+// ---------- 2. Names are only declared once ----------
+
+function preloadNames() {
+  const preload = fs.readFileSync(path.join(SRC, 'preload.js'), 'utf8');
+  return [...preload.matchAll(/exposeInMainWorld\(\s*['"](\w+)['"]/g)].map((m) => m[1]);
+}
+
+// name -> { file (its place in the load order), kind, node }
+function collectNames(files, asts) {
+  const names = new Map();
+  const taken = preloadNames();
+  asts.forEach((ast, file) => {
+    for (const { name, kind, node } of topLevelNames(ast)) {
+      const other = names.get(name);
+      if (other) problems.push(`${files[file]} declares ${name}, already declared in ${files[other.file]}`);
+      if (taken.includes(name)) {
+        problems.push(`${files[file]} declares ${name}, which the preload already puts on window (rename it)`);
+      }
+      names.set(name, { file, kind, node });
     }
+  });
+  return names;
+}
+
+// ---------- 3. Nothing is used before it is loaded ----------
+
+const isFunction = (n) => /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(n?.type);
+
+// Is this name only a label (a.name, { name: 1 }, const name), not a use of it?
+function isLabel(parent, key) {
+  if (parent?.type === 'MemberExpression') return key === 'property' && !parent.computed;
+  if (parent?.type === 'Property') return key === 'key' && !parent.computed;
+  return parent?.type === 'VariableDeclarator' && key === 'id';
+}
+
+function childrenOf(node) {
+  return Object.entries(node).flatMap(([key, v]) =>
+    [v].flat().flatMap((child) => (typeof child?.type === 'string' ? [{ child, key }] : [])),
+  );
+}
+
+// Names used right away by `node` (not inside functions that run later), and the
+// functions it calls.
+function usedNow(node) {
+  const names = [];
+  const calls = [];
+  const visit = (n, parent, key) => {
+    if (isFunction(n) && n !== node) return;
+    if (n.type === 'Identifier' && !isLabel(parent, key)) names.push(n.name);
     if (n.type === 'CallExpression' && n.callee.type === 'Identifier') calls.push(n.callee.name);
-    for (const k of Object.keys(n)) {
-      if (k === 'loc' || k === 'start' || k === 'end') continue;
-      const v = n[k];
-      if (Array.isArray(v)) v.forEach((c) => visit(c, n, k));
-      else if (v && typeof v.type === 'string') visit(v, n, k);
+    for (const { child, key: k } of childrenOf(n)) {
+      if (!(n === node && isFunction(n) && k === 'id')) visit(child, n, k);
     }
   };
-  if (isFn(node)) { visit(node.body, node, 'body'); node.params.forEach((p) => visit(p, node, 'params')); } else visit(node, null, null);
+  visit(node, null, null);
+  return { names, calls };
 }
-asts.forEach((ast, i) => {
-  for (const st of ast.body) {
-    if (st.type === 'FunctionDeclaration') continue;
-    const seen = new Set();
-    const queue = [{ node: st, via: [] }];
-    while (queue.length) {
-      const { node, via } = queue.shift();
-      const refs = [], calls = [];
-      scan(node, refs, calls);
-      for (const r of refs) {
-        const d = decls.get(r.name);
-        if (d && d.file > i) fail(`${files[i]}:${st.loc.start.line} uses ${r.name} from ${files[d.file]}, which loads later${via.length ? ` (via ${via.join(' > ')})` : ''}`);
-      }
-      for (const c of calls) {
-        const d = decls.get(c);
-        if (d && d.kind === 'function' && d.file <= i && !seen.has(c)) { seen.add(c); queue.push({ node: d.node, via: [...via, c] }); }
-      }
+
+// Follows one statement, and every function it calls while loading.
+function checkStatement(st, file, files, names) {
+  const followed = new Set();
+  const queue = [{ node: st, via: [] }];
+  while (queue.length) {
+    const { node, via } = queue.shift();
+    const used = usedNow(node);
+    for (const name of used.names) {
+      const def = names.get(name);
+      if (!def || def.file <= file) continue;
+      const route = via.length ? ` (via ${via.join(' > ')})` : '';
+      const where = `${files[file]}:${st.loc.start.line}`;
+      problems.push(`${where} uses ${name} from ${files[def.file]}, which loads later${route}`);
+    }
+    for (const call of used.calls) {
+      const def = names.get(call);
+      if (def?.kind !== 'function' || def.file > file || followed.has(call)) continue;
+      followed.add(call);
+      queue.push({ node: def.node, via: [...via, call] });
     }
   }
-});
+}
 
-if (failed) process.exit(1);
-console.log(`✓ ${walk(SRC).length} files parse; ${files.length} window scripts load in a safe order`);
+// ---------- Run ----------
+
+const files = loadOrder();
+checkFiles(files);
+if (!problems.length) {
+  const asts = files.map(parse);
+  const names = collectNames(files, asts);
+  asts.forEach((ast, file) => {
+    for (const st of ast.body) if (st.type !== 'FunctionDeclaration') checkStatement(st, file, files, names);
+  });
+}
+for (const p of problems) console.error(`✗ ${p}`);
+if (problems.length) process.exit(1);
+console.log(`✓ ${filesIn('.').length} files parse; ${files.length} window scripts load in a safe order`);

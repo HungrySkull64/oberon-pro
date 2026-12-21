@@ -12,13 +12,17 @@ const EASES = [
   ['in', 'Speeds up', (x) => x * x * x],
   ['out', 'Slows down', (x) => 1 - Math.pow(1 - x, 3)],
   ['back', 'Overshoots', (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2)],
-  ['bounce', 'Bounces', (x) => {
-    const n = 7.5625;
-    if (x < 1 / 2.75) return n * x * x;
-    if (x < 2 / 2.75) return n * (x - 1.5 / 2.75) ** 2 + 0.75;
-    if (x < 2.5 / 2.75) return n * (x - 2.25 / 2.75) ** 2 + 0.9375;
-    return n * (x - 2.625 / 2.75) ** 2 + 0.984375;
-  }],
+  [
+    'bounce',
+    'Bounces',
+    (x) => {
+      const n = 7.5625;
+      if (x < 1 / 2.75) return n * x * x;
+      if (x < 2 / 2.75) return n * (x - 1.5 / 2.75) ** 2 + 0.75;
+      if (x < 2.5 / 2.75) return n * (x - 2.25 / 2.75) ** 2 + 0.9375;
+      return n * (x - 2.625 / 2.75) ** 2 + 0.984375;
+    },
+  ],
   ['hold', 'Holds, then jumps', () => 0],
 ];
 const EASE_BY_NAME = new Map(EASES.map((e) => [e[0], e[2]]));
@@ -29,8 +33,16 @@ const keyAt = (e, key, t) => keysOf(e, key).find((k) => Math.abs(k.t - t) < KEY_
 
 function mixColors(a, b, x) {
   const part = (h, i) => parseInt(h.slice(i, i + 2), 16);
-  return '#' + [1, 3, 5].map((i) => Math.max(0,
-    Math.min(255, Math.round(part(a, i) + (part(b, i) - part(a, i)) * x))).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    [1, 3, 5]
+      .map((i) =>
+        Math.max(0, Math.min(255, Math.round(part(a, i) + (part(b, i) - part(a, i)) * x)))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 // Control p's value at media time t; without a time, its resting value.
@@ -74,14 +86,22 @@ function withKeys(effects, id, key, list, rest) {
 function withKey(effects, id, key, t, v) {
   const e = effects.find((x) => x.id === id);
   const old = keyAt(e, key, t);
-  return withKeys(effects, id, key,
-    [...keysOf(e, key).filter((k) => k !== old), { ease: 'linear', ...old, t: old ? old.t : t, v }]);
+  return withKeys(effects, id, key, [
+    ...keysOf(e, key).filter((k) => k !== old),
+    { ease: 'linear', ...old, t: old ? old.t : t, v },
+  ]);
 }
 
 // Changes a control as the user sees it at time t: a keyframed control gets a
 // keyframe there, any other just takes the value.
 function withValue(effects, id, key, v, t) {
-  if (isKeyed(effects.find((e) => e.id === id), key)) return withKey(effects, id, key, t, v);
+  if (
+    isKeyed(
+      effects.find((e) => e.id === id),
+      key,
+    )
+  )
+    return withKey(effects, id, key, t, v);
   return withParam(effects, id, key, v);
 }
 

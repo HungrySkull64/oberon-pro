@@ -5,12 +5,16 @@
 
 const SOUND_TONE_EFFECTS = [
   {
-    type: 'eq', kind: 'audio', group: 'Tone', name: 'Tone', about: 'Bass, middle and treble',
+    type: 'eq',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Tone',
+    about: 'Bass, middle and treble',
     demo: { low: -18, high: 8 },
     params: [
-      num('low', 'Bass', 0, -18, 18, 'dB'),
-      num('mid', 'Middle', 0, -18, 18, 'dB'),
-      num('high', 'Treble', 0, -18, 18, 'dB'),
+      num('low', 'Bass', 0, [-18, 18], 'dB'),
+      num('mid', 'Middle', 0, [-18, 18], 'dB'),
+      num('high', 'Treble', 0, [-18, 18], 'dB'),
     ],
     run(s, frames, p, st) {
       if (p.low) runBiquad(s, 0, frames, biquad('lowshelf', 140, 0.707, p.low), memory(st, 0));
@@ -20,26 +24,33 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'cut', kind: 'audio', group: 'Tone', name: 'Low & High Cut', about: 'Remove rumble or hiss',
+    type: 'cut',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Low & High Cut',
+    about: 'Remove rumble or hiss',
     demo: { low: 500 },
     params: [
-      num('low', 'Cut below', 80, 20, 2000, 'Hz', { step: 1 }),
-      num('high', 'Cut above', 20000, 200, 20000, 'Hz', { step: 10 }),
+      num('low', 'Cut below', 80, [20, 2000], 'Hz', { step: 1 }),
+      num('high', 'Cut above', 20000, [200, 20000], 'Hz', { step: 10 }),
     ],
     run(s, frames, p, st) {
-      if (p.low > 20) for (let n = 0; n < 2; n++) runBiquad(s, 0, frames,
-        biquad('highpass', p.low, [0.541, 1.307][n]), memory(st, n));
-      if (p.high < 20000) for (let n = 0; n < 2; n++) runBiquad(s, 0, frames,
-        biquad('lowpass', p.high, [0.541, 1.307][n]), memory(st, 2 + n));
+      if (p.low > 20)
+        for (let n = 0; n < 2; n++)
+          runBiquad(s, 0, frames, biquad('highpass', p.low, [0.541, 1.307][n]), memory(st, n));
+      if (p.high < 20000)
+        for (let n = 0; n < 2; n++)
+          runBiquad(s, 0, frames, biquad('lowpass', p.high, [0.541, 1.307][n]), memory(st, 2 + n));
     },
   },
 
   {
-    type: 'drive', kind: 'audio', group: 'Tone', name: 'Drive', about: 'Warmth into distortion',
-    params: [
-      num('amount', 'Drive', 35, 0, 100, '%'),
-      num('mix', 'Mix', 100, 0, 100, '%'),
-    ],
+    type: 'drive',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Drive',
+    about: 'Warmth into distortion',
+    params: [num('amount', 'Drive', 35, [0, 100], '%'), num('mix', 'Mix', 100, [0, 100], '%')],
     run(s, frames, p) {
       const k = 1 + Math.pow(p.amount / 100, 2) * 40;
       const level = 1 / Math.tanh(k * 0.5) / 2; // keeps a half-scale signal about as loud
@@ -49,10 +60,12 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'phone', kind: 'audio', group: 'Tone', name: 'Phone Call', about: 'Thin, crunchy phone speaker',
-    params: [
-      num('mix', 'Amount', 100, 0, 100, '%'),
-    ],
+    type: 'phone',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Phone Call',
+    about: 'Thin, crunchy phone speaker',
+    params: [num('mix', 'Amount', 100, [0, 100], '%')],
     run(s, frames, p, st) {
       const mix = p.mix / 100;
       const dry = s.slice(0, frames * 2);
@@ -65,13 +78,17 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'pitch', kind: 'audio', group: 'Tone', name: 'Pitch', about: 'Higher or lower without changing speed',
+    type: 'pitch',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Pitch',
+    about: 'Higher or lower without changing speed',
     demo: { shift: 7 },
     params: [
-      num('shift', 'Shift', 4, -24, 24, 'st'),
-      num('fine', 'Fine', 0, -100, 100, 'ct'),
-      num('smooth', 'Smoothness', 50, 0, 100, '%'),
-      num('mix', 'Mix', 100, 0, 100, '%'),
+      num('shift', 'Shift', 4, [-24, 24], 'st'),
+      num('fine', 'Fine', 0, [-100, 100], 'ct'),
+      num('smooth', 'Smoothness', 50, [0, 100], '%'),
+      num('mix', 'Mix', 100, [0, 100], '%'),
     ],
     run(s, frames, p, st) {
       // Two overlapping readers run through a short stretch of sound at the new speed.
@@ -96,12 +113,16 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'crush', kind: 'audio', group: 'Tone', name: 'Bit Crush', about: 'Old game console crunch',
+    type: 'crush',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Bit Crush',
+    about: 'Old game console crunch',
     demo: { bits: 3 },
     params: [
-      num('bits', 'Bits', 8, 1, 16),
-      num('rate', 'Sample rate', 12000, 500, 48000, 'Hz', { step: 50 }),
-      num('mix', 'Mix', 100, 0, 100, '%'),
+      num('bits', 'Bits', 8, [1, 16]),
+      num('rate', 'Sample rate', 12000, [500, 48000], 'Hz', { step: 50 }),
+      num('mix', 'Mix', 100, [0, 100], '%'),
     ],
     run(s, frames, p, st) {
       const levels = Math.pow(2, p.bits - 1);
@@ -121,13 +142,19 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'sweep', kind: 'audio', group: 'Tone', name: 'Filter Sweep',
-      about: 'One strong filter, made for keyframes and build-ups',
+    type: 'sweep',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Filter Sweep',
+    about: 'One strong filter, made for keyframes and build-ups',
     demo: { freq: 300 },
     params: [
-      pick('kind', 'Keeps', 'lowpass', [['lowpass', 'What is below'], ['highpass', 'What is above']]),
-      num('freq', 'Frequency', 1200, 30, 18000, 'Hz', { step: 10 }),
-      num('peak', 'Resonance', 30, 0, 100, '%'),
+      pick('kind', 'Keeps', 'lowpass', [
+        ['lowpass', 'What is below'],
+        ['highpass', 'What is above'],
+      ]),
+      num('freq', 'Frequency', 1200, [30, 18000], 'Hz', { step: 10 }),
+      num('peak', 'Resonance', 30, [0, 100], '%'),
     ],
     run(s, frames, p, st) {
       runBiquad(s, 0, frames, biquad(p.kind, p.freq, 0.7 + (p.peak / 100) ** 2 * 9), memory(st, 0));
@@ -136,11 +163,12 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'ring', kind: 'audio', group: 'Tone', name: 'Robot', about: 'Metallic voices, from gentle wobble to alien',
-    params: [
-      num('freq', 'Tone', 80, 1, 2000, 'Hz', { step: 1 }),
-      num('mix', 'Mix', 70, 0, 100, '%'),
-    ],
+    type: 'ring',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Robot',
+    about: 'Metallic voices, from gentle wobble to alien',
+    params: [num('freq', 'Tone', 80, [1, 2000], 'Hz', { step: 1 }), num('mix', 'Mix', 70, [0, 100], '%')],
     run(s, frames, p, st) {
       const mix = p.mix / 100;
       let a = st.a || 0;

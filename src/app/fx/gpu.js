@@ -7,8 +7,13 @@ const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 2
 
 function createFxGpu() {
   const surface = document.createElement('canvas');
-  const gl = surface.getContext('webgl2',
-    { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' });
+  const gl = surface.getContext('webgl2', {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: 'high-performance',
+  });
   if (!gl) return null;
   const deep = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -108,8 +113,12 @@ function transitionStep(tr) {
   return {
     passes: [TRANSITION_BY_TYPE.get(tr.type).pass],
     head: GLSL_HEAD + TRANSITION_HEAD,
-    values: { p: Math.max(0, Math.min(1, tr.p)), uIn: tr.arriving ? 1 : 0, uAlone: tr.alone ? 1 : 0,
-      uDir: DIR_VECTORS[tr.dir] || DIR_VECTORS.left },
+    values: {
+      p: Math.max(0, Math.min(1, tr.p)),
+      uIn: tr.arriving ? 1 : 0,
+      uAlone: tr.alone ? 1 : 0,
+      uDir: DIR_VECTORS[tr.dir] || DIR_VECTORS.left,
+    },
   };
 }
 

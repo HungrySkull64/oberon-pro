@@ -11,23 +11,43 @@
 
 // Every shader effect can be softened, or kept to one part of the frame.
 const AREA_PARAMS = [
-  num('mix', 'Blend', 100, 0, 100, '%'),
-  pick('area', 'Where', 'all',
-    [['all', 'Whole picture'], ['oval', 'Inside an oval'], ['box', 'Inside a box'], ['side', 'One side']]),
-  num('areaX', 'Area across', 50, 0, 100, '%', { soft: true }),
-  num('areaY', 'Area down', 50, 0, 100, '%', { soft: true }),
-  num('areaW', 'Area width', 40, 1, 150, '%'),
-  num('areaH', 'Area height', 55, 1, 150, '%'),
-  num('areaTurn', 'Area angle', 0, -180, 180, '°'),
-  num('areaSoft', 'Soft edge', 30, 0, 100, '%'),
-  pick('areaFlip', 'Affects', 'in', [['in', 'The area'], ['out', 'Everything else']]),
-].map((p) => ({ ...p, extra: true,
-  shown: (now) => p.key === 'mix' || p.key === 'area' || (now.area !== 'all'
-    && !(now.area === 'side' && /^area[WH]$/.test(p.key))) }));
+  num('mix', 'Blend', 100, [0, 100], '%'),
+  pick('area', 'Where', 'all', [
+    ['all', 'Whole picture'],
+    ['oval', 'Inside an oval'],
+    ['box', 'Inside a box'],
+    ['side', 'One side'],
+  ]),
+  num('areaX', 'Area across', 50, [0, 100], '%', { soft: true }),
+  num('areaY', 'Area down', 50, [0, 100], '%', { soft: true }),
+  num('areaW', 'Area width', 40, [1, 150], '%'),
+  num('areaH', 'Area height', 55, [1, 150], '%'),
+  num('areaTurn', 'Area angle', 0, [-180, 180], '°'),
+  num('areaSoft', 'Soft edge', 30, [0, 100], '%'),
+  pick('areaFlip', 'Affects', 'in', [
+    ['in', 'The area'],
+    ['out', 'Everything else'],
+  ]),
+].map((p) => ({
+  ...p,
+  extra: true,
+  shown: (now) =>
+    p.key === 'mix' || p.key === 'area' || (now.area !== 'all' && !(now.area === 'side' && /^area[WH]$/.test(p.key))),
+}));
 
 const EFFECTS = [
-  ...FRAME_EFFECTS, ...COLOR_EFFECTS, ...GRADIENT_EFFECTS, ...BLUR_EFFECTS, ...DISTORT_EFFECTS,
-  ...TEXTURE_EFFECTS, ...ORIGINAL_EFFECTS, ...SOUND_LEVEL_EFFECTS, ...SOUND_TONE_EFFECTS, ...SOUND_SPACE_EFFECTS,
+  ...FRAME_EFFECTS,
+  ...COLOR_EFFECTS,
+  ...GRADIENT_EFFECTS,
+  ...BLUR_EFFECTS,
+  ...DISTORT_EFFECTS,
+  ...TILE_EFFECTS,
+  ...TEXTURE_EFFECTS,
+  ...DRAWN_EFFECTS,
+  ...ORIGINAL_EFFECTS,
+  ...SOUND_LEVEL_EFFECTS,
+  ...SOUND_TONE_EFFECTS,
+  ...SOUND_SPACE_EFFECTS,
 ].map((e) => (e.passes ? { ...e, params: [...e.params, ...AREA_PARAMS] } : e));
 const EFFECT_BY_TYPE = new Map(EFFECTS.map((e) => [e.type, e]));
 const effectParam = (type, key) => EFFECT_BY_TYPE.get(type).params.find((p) => p.key === key);

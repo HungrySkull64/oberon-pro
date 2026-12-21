@@ -22,8 +22,17 @@ function openMenu(x, y, items) {
 }
 
 function menuItem(it) {
-  if (it.line) { const d = document.createElement('div'); d.className = 'menu-line'; return d; }
-  if (it.heading) { const d = document.createElement('div'); d.className = 'menu-head'; d.textContent = it.heading; return d; }
+  if (it.line) {
+    const d = document.createElement('div');
+    d.className = 'menu-line';
+    return d;
+  }
+  if (it.heading) {
+    const d = document.createElement('div');
+    d.className = 'menu-head';
+    d.textContent = it.heading;
+    return d;
+  }
   if (it.input) {
     const f = document.createElement('input');
     f.className = 'menu-input';
@@ -32,7 +41,11 @@ function menuItem(it) {
     f.addEventListener('keydown', (e) => {
       e.stopPropagation(); // typing here isn't a shortcut
       if (e.key === 'Escape') closeMenu();
-      if (e.key === 'Enter' && f.value.trim()) { const v = f.value.trim(); closeMenu(); it.action(v); }
+      if (e.key === 'Enter' && f.value.trim()) {
+        const v = f.value.trim();
+        closeMenu();
+        it.action(v);
+      }
     });
     return f;
   }
@@ -43,10 +56,28 @@ function menuItem(it) {
   tick.className = 'tick';
   tick.textContent = it.checked ? '✓' : '';
   b.append(tick, document.createTextNode(it.label));
-  b.addEventListener('click', () => { closeMenu(); it.action(); });
+  b.addEventListener('click', () => {
+    closeMenu();
+    it.action();
+  });
   return b;
 }
 
-window.addEventListener('pointerdown', (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); }, true);
-window.addEventListener('keydown', (e) => { if (menuEl && e.key === 'Escape') { e.stopPropagation(); closeMenu(); } }, true);
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (menuEl && !menuEl.contains(e.target)) closeMenu();
+  },
+  true,
+);
+window.addEventListener(
+  'keydown',
+  (e) => {
+    if (menuEl && e.key === 'Escape') {
+      e.stopPropagation();
+      closeMenu();
+    }
+  },
+  true,
+);
 window.addEventListener('blur', closeMenu);

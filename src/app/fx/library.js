@@ -3,7 +3,11 @@
 // it does. Drag one onto a clip, or double-click it for the selected clips.
 
 const FX_DRAG = 'application/x-wavecut-effect';
-const LIBRARY_TABS = [['video', 'Video'], ['audio', 'Sound'], ['transition', 'Transitions']];
+const LIBRARY_TABS = [
+  ['video', 'Video'],
+  ['audio', 'Sound'],
+  ['transition', 'Transitions'],
+];
 const library = { tab: 'video', find: '' };
 let draggedFx = null; // what is being dragged: a drag's data can't be read until it is dropped
 
@@ -40,10 +44,10 @@ function putOnClips(clips, item, end) {
     lookChanged();
   }
   revealPanel('fx');
+  setStatusHint(`${name} added to ${ok.length > 1 ? `${ok.length} clips` : ok[0].m.name}`);
   if (item.kind === 'transition') return;
   const cards = $('fx-body').querySelectorAll('.fx-card:not(.trans)');
   cards[cards.length - 1]?.scrollIntoView({ block: 'nearest' });
-  setStatusHint(`${name} added to ${ok.length > 1 ? `${ok.length} clips` : ok[0].m.name}`);
 }
 
 // The selected clips, or the top one under the playhead that can take it.
@@ -52,19 +56,34 @@ function clipsForFx(item) {
   if (sel.length) return sel;
   const t = tl.playhead;
   const here = (c) => c.start <= t + 1e-9 && clipEnd(c) > t + 1e-9;
-  const under = TRACKS.map((tr) => tl.clips.find((c) => c.track === tr.id && here(c)))
-    .filter((c) => c && !fxRefusal(c, item));
-  if (under.length) { tl.selected = new Set([under[0].id]); return [under[0]]; }
+  const under = TRACKS.map((tr) => tl.clips.find((c) => c.track === tr.id && here(c))).filter(
+    (c) => c && !fxRefusal(c, item),
+  );
+  if (under.length) {
+    tl.selected = new Set([under[0].id]);
+    return [under[0]];
+  }
   return [];
 }
 
 // ---------- The panel ----------
 
-const libraryItems = () => (library.tab === 'transition'
-  ? TRANSITIONS.map((t) => ({ kind: 'transition', type: t.type, name: t.name, about: t.about,
-    group: t.own ? 'Wave Cut Originals' : 'Between clips, or fades at the ends' }))
-  : EFFECTS.filter((e) => e.kind === library.tab).map((e) => ({ kind: e.kind, type: e.type, name: e.name,
-    about: e.about, group: e.group })));
+const libraryItems = () =>
+  library.tab === 'transition'
+    ? TRANSITIONS.map((t) => ({
+        kind: 'transition',
+        type: t.type,
+        name: t.name,
+        about: t.about,
+        group: t.own ? 'Wave Cut Originals' : 'Between clips, or fades at the ends',
+      }))
+    : EFFECTS.filter((e) => e.kind === library.tab).map((e) => ({
+        kind: e.kind,
+        type: e.type,
+        name: e.name,
+        about: e.about,
+        group: e.group,
+      }));
 
 const tiles = new Map(); // kind/type -> tile, kept so thumbnails are drawn once
 let hovered = null;
@@ -83,7 +102,10 @@ function tileFor(item) {
     e.dataTransfer.effectAllowed = 'copy';
     e.dataTransfer.setDragImage(cv, 40, 24);
   });
-  el.addEventListener('dragend', () => { draggedFx = null; markDrop(null); });
+  el.addEventListener('dragend', () => {
+    draggedFx = null;
+    markDrop(null);
+  });
   el.addEventListener('dblclick', () => putOnClips(clipsForFx(item), item));
   if (item.kind !== 'audio') {
     // Moves while the mouse is over it.
@@ -91,13 +113,18 @@ function tileFor(item) {
       const t0 = performance.now();
       const mine = (hovered = {});
       const tick = () => {
-        if (hovered !== mine || !el.isConnected) { drawThumb(cv, item, null); return; }
+        if (hovered !== mine || !el.isConnected) {
+          drawThumb(cv, item, null);
+          return;
+        }
         drawThumb(cv, item, (performance.now() - t0) / 1000);
         requestAnimationFrame(tick);
       };
       tick();
     });
-    el.addEventListener('pointerleave', () => { hovered = null; });
+    el.addEventListener('pointerleave', () => {
+      hovered = null;
+    });
   }
   tiles.set(key, el);
   return el;
@@ -129,10 +156,17 @@ function buildLibrary() {
   const box = $('fx-library');
   const find = make('input', 'lib-find');
   find.placeholder = 'Find an effect';
-  find.addEventListener('input', () => { library.find = find.value; renderLibraryItems(); });
+  find.addEventListener('input', () => {
+    library.find = find.value;
+    renderLibraryItems();
+  });
   find.addEventListener('keydown', (e) => {
     e.stopPropagation(); // typing here isn't a shortcut
-    if (e.key === 'Escape') { find.value = library.find = ''; renderLibraryItems(); find.blur(); }
+    if (e.key === 'Escape') {
+      find.value = library.find = '';
+      renderLibraryItems();
+      find.blur();
+    }
   });
   const tabs = make('div', 'lib-tabs');
   for (const [id, name] of LIBRARY_TABS) {
@@ -169,12 +203,17 @@ lanesEl.addEventListener('dragover', (e) => {
   const el = e.target.closest('.tl-clip');
   const no = el && fxRefusal(clipById(+el.dataset.id), draggedFx);
   if (no) setStatusHint(no);
-  if (!el || no) { markDrop(null); return; }
+  if (!el || no) {
+    markDrop(null);
+    return;
+  }
   e.preventDefault();
   e.dataTransfer.dropEffect = 'copy';
   markDrop(el, dropEnd(el, e));
 });
-lanesEl.addEventListener('dragleave', (e) => { if (draggedFx && !lanesEl.contains(e.relatedTarget)) markDrop(null); });
+lanesEl.addEventListener('dragleave', (e) => {
+  if (draggedFx && !lanesEl.contains(e.relatedTarget)) markDrop(null);
+});
 lanesEl.addEventListener('drop', (e) => {
   const el = draggedFx && e.target.closest('.tl-clip');
   if (!el) return;
@@ -187,7 +226,9 @@ lanesEl.addEventListener('drop', (e) => {
   putOnClips([c], draggedFx, end);
 });
 // The Adjust panel takes them too, for the clip it shows.
-$('fx-body').addEventListener('dragover', (e) => { if (draggedFx && selectedClip()) e.preventDefault(); });
+$('fx-body').addEventListener('dragover', (e) => {
+  if (draggedFx && selectedClip()) e.preventDefault();
+});
 $('fx-body').addEventListener('drop', (e) => {
   if (!draggedFx || !selectedClip()) return;
   e.preventDefault();

@@ -1,0 +1,75 @@
+'use strict';
+// Effects and transitions: adding, changing, ordering and copying them.
+const { clip, effect } = require('./places');
+
+const effects = [
+  [
+    'add effects by double-click',
+    async ({ click, doubleClick }) => {
+      await click(clip(0));
+      for (const e of ['Transform', 'Blur', 'Glow']) await doubleClick(effect(e));
+    },
+  ],
+  [
+    'drag a slider',
+    async ({ drag, page }) => {
+      const box = await page.locator('.fx-card:has-text("Blur") .fx-slider').first().boundingBox();
+      await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2);
+      await drag('.fx-card:has-text("Transform") .fx-val', '.fx-card:has-text("Transform") .fx-name');
+    },
+  ],
+  [
+    'type a value and reset another',
+    async ({ click, type, doubleClick }) => {
+      await click('.fx-card:has-text("Transform") .fx-row:has-text("Size") .fx-val');
+      await type('.fx-card:has-text("Transform") .fx-row:has-text("Size") .fx-val', '80');
+      await doubleClick('.fx-card:has-text("Transform") .fx-label');
+    },
+  ],
+  [
+    'reorder, switch off and remove',
+    async ({ page, click }) => {
+      await page.dragAndDrop('.fx-card:has-text("Glow") .fx-head', '.fx-card:has-text("Transform")', {
+        targetPosition: { x: 20, y: 5 },
+      });
+      await click('.fx-card:has-text("Blur") .fx-dot');
+      await click('.fx-card:has-text("Transform") [title="Remove"]');
+    },
+  ],
+  ['drag an effect onto a clip', ({ page }) => page.dragAndDrop(effect('Invert'), clip(1))],
+  [
+    'paste effects',
+    async ({ click, key }) => {
+      await click(clip(0));
+      await key('Control+c');
+      await click(clip(1));
+      await key('Control+Alt+v');
+    },
+  ],
+  [
+    'sound effects',
+    async ({ click, doubleClick }) => {
+      await click('.lib-tabs button:has-text("Sound")');
+      await click('.tl-clip.video:has-text("two.mp4") >> nth=-1');
+      await doubleClick(effect('Echo'));
+      await doubleClick(effect('Volume'));
+    },
+  ],
+  [
+    'drag a transition onto a clip',
+    async ({ page, click }) => {
+      await click('.lib-tabs button:has-text("Transitions")');
+      await page.dragAndDrop(effect('Wipe'), clip(0), { targetPosition: { x: 12, y: 20 } });
+    },
+  ],
+  ['change its direction', ({ choose }) => choose('.fx-card.trans .fx-choice >> nth=1', 'up')],
+  [
+    'find an effect',
+    async ({ click, page }) => {
+      await click('.lib-tabs button:has-text("Video")');
+      await page.fill('.lib-find', 'blur');
+    },
+  ],
+];
+
+module.exports = [...effects];

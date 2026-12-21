@@ -5,11 +5,50 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
 
-const files = ['params', 'glsl', 'sound', ...['frame', 'color', 'blur', 'distort', 'texture', 'originals', 'gradient', 'sound-level', 'sound-tone', 'sound-space'].map((f) => `effects/${f}`),
-  'catalog', 'transitions', 'clip-effects', 'keys'].map((f) => `fx/${f}.js`);
-const cat = load(files, ['EFFECTS', 'TRANSITIONS', 'makeEffect', 'withEffect', 'withoutEffect', 'withParam', 'reordered',
-  'clipPlacement', 'clipGain', 'largestScale', 'applySoundEffects', 'valueAt', 'paramsAt', 'withKey', 'withKeys', 'withValue',
-  'reversedKeys', 'keysOf', 'effectParam']);
+const files = [
+  'params',
+  'glsl',
+  'sound',
+  ...[
+    'frame',
+    'color',
+    'blur',
+    'distort',
+    'tiles',
+    'texture',
+    'drawn',
+    'originals',
+    'gradient',
+    'sound-level',
+    'sound-tone',
+    'sound-space',
+  ].map((f) => `effects/${f}`),
+  'catalog',
+  'transitions',
+  'clip-effects',
+  'keys',
+].map((f) => `fx/${f}.js`);
+const cat = load(files, [
+  'EFFECTS',
+  'TRANSITIONS',
+  'makeEffect',
+  'withEffect',
+  'withoutEffect',
+  'withParam',
+  'reordered',
+  'clipPlacement',
+  'clipGain',
+  'largestScale',
+  'applySoundEffects',
+  'valueAt',
+  'paramsAt',
+  'withKey',
+  'withKeys',
+  'withValue',
+  'reversedKeys',
+  'keysOf',
+  'effectParam',
+]);
 const { applySoundEffects } = cat;
 const soundTypes = cat.EFFECTS.filter((e) => e.kind === 'audio').map((e) => e.type);
 
@@ -18,8 +57,17 @@ test('every effect has its code, and names and controls are not repeated', () =>
   for (const e of cat.EFFECTS) {
     assert.ok(e.kind === 'audio' ? e.run : e.passes || placed.includes(e.type), e.type);
     assert.strictEqual(new Set(e.params.map((p) => p.key)).size, e.params.length, e.type);
-    for (const p of e.params) if (p.type === 'choice') assert.ok(p.options.some((o) => o[0] === p.v), `${e.type}.${p.key}`);
-    for (const k of Object.keys(e.demo || {})) assert.ok(e.params.some((p) => p.key === k), `${e.type} demo ${k}`);
+    for (const p of e.params)
+      if (p.type === 'choice')
+        assert.ok(
+          p.options.some((o) => o[0] === p.v),
+          `${e.type}.${p.key}`,
+        );
+    for (const k of Object.keys(e.demo || {}))
+      assert.ok(
+        e.params.some((p) => p.key === k),
+        `${e.type} demo ${k}`,
+      );
   }
   for (const t of cat.TRANSITIONS) assert.ok(t.type === 'dissolve' || t.pass, t.type);
   for (const list of [cat.EFFECTS.map((e) => e.type), cat.EFFECTS.map((e) => `${e.kind} ${e.name}`)]) {
@@ -56,7 +104,10 @@ test('a clip without effects sits still, and turned-off effects do nothing', () 
 const FRAMES = 48000;
 function testTone() {
   const s = new Float32Array(FRAMES * 2);
-  for (let i = 0; i < FRAMES; i++) { s[2 * i] = 0.5 * Math.sin(i * 0.06); s[2 * i + 1] = 0.4 * Math.sin(i * 0.011); }
+  for (let i = 0; i < FRAMES; i++) {
+    s[2 * i] = 0.5 * Math.sin(i * 0.06);
+    s[2 * i + 1] = 0.4 * Math.sin(i * 0.011);
+  }
   return s;
 }
 
@@ -73,7 +124,10 @@ test('sound effects give the same result whatever the block size', () => {
     }
     let worst = 0;
     let peak = 0;
-    for (let i = 0; i < whole.length; i++) { worst = Math.max(worst, Math.abs(whole[i] - parts[i])); peak = Math.max(peak, Math.abs(whole[i])); }
+    for (let i = 0; i < whole.length; i++) {
+      worst = Math.max(worst, Math.abs(whole[i] - parts[i]));
+      peak = Math.max(peak, Math.abs(whole[i]));
+    }
     assert.ok(Number.isFinite(worst) && worst < 1e-4, `${type} differs by ${worst}`);
     assert.ok(peak > 0.01 && peak < 2.5, `${type} peaks at ${peak}`);
   }
@@ -83,8 +137,17 @@ test('sound effects stay under control at their extremes', () => {
   for (const def of cat.EFFECTS.filter((e) => e.kind === 'audio')) {
     for (const end of ['min', 'max']) {
       const s = testTone();
-      applySoundEffects([cat.makeEffect(def.type, Object.fromEntries(def.params.map((p) => [p.key, p[end]])))], s, FRAMES, 0, {});
-      assert.ok(s.every((v) => Number.isFinite(v) && Math.abs(v) < 100), `${def.type} at ${end}`);
+      applySoundEffects(
+        [cat.makeEffect(def.type, Object.fromEntries(def.params.map((p) => [p.key, p[end]])))],
+        s,
+        FRAMES,
+        0,
+        {},
+      );
+      assert.ok(
+        s.every((v) => Number.isFinite(v) && Math.abs(v) < 100),
+        `${def.type} at ${end}`,
+      );
     }
   }
 });
@@ -100,11 +163,24 @@ test('a keyframed control goes from one value to the next, and stays put outside
 });
 
 test('easing, holding, colors and choices', () => {
-  const e = { ...cat.makeEffect('gradwash'), keys: {
-    from: [{ t: 0, v: '#000000', ease: 'linear' }, { t: 1, v: '#ff8000', ease: 'linear' }],
-    mode: [{ t: 0, v: 'screen', ease: 'linear' }, { t: 1, v: 'color', ease: 'linear' }],
-    angle: [{ t: 0, v: 0, ease: 'hold' }, { t: 1, v: 90, ease: 'smooth' }, { t: 2, v: 180, ease: 'linear' }],
-  } };
+  const e = {
+    ...cat.makeEffect('gradwash'),
+    keys: {
+      from: [
+        { t: 0, v: '#000000', ease: 'linear' },
+        { t: 1, v: '#ff8000', ease: 'linear' },
+      ],
+      mode: [
+        { t: 0, v: 'screen', ease: 'linear' },
+        { t: 1, v: 'color', ease: 'linear' },
+      ],
+      angle: [
+        { t: 0, v: 0, ease: 'hold' },
+        { t: 1, v: 90, ease: 'smooth' },
+        { t: 2, v: 180, ease: 'linear' },
+      ],
+    },
+  };
   assert.strictEqual(cat.paramsAt(e, 0.5).from, '#804000');
   assert.strictEqual(cat.paramsAt(e, 0.99).mode, 'screen');
   assert.strictEqual(cat.paramsAt(e, 1).mode, 'color');
@@ -119,7 +195,10 @@ test('changing a keyframed control sets a keyframe, any other just changes', () 
   assert.strictEqual(plainly[0].params.radius, 50);
   assert.strictEqual(plainly[0].keys, undefined);
   const keyed = cat.withValue(cat.withKey([b], b.id, 'radius', 1, 10), b.id, 'radius', 50, 3);
-  assert.deepStrictEqual(plain(cat.keysOf(keyed[0], 'radius').map((k) => [k.t, k.v])), [[1, 10], [3, 50]]);
+  assert.deepStrictEqual(plain(cat.keysOf(keyed[0], 'radius').map((k) => [k.t, k.v])), [
+    [1, 10],
+    [3, 50],
+  ]);
   const again = cat.withValue(keyed, b.id, 'radius', 60, 3.001); // the same frame
   assert.strictEqual(cat.keysOf(again[0], 'radius').length, 2);
   const cleared = cat.withKeys(again, b.id, 'radius', [], 33);
@@ -128,10 +207,24 @@ test('changing a keyframed control sets a keyframe, any other just changes', () 
 });
 
 test('playing keyframes backwards mirrors the values and their easing', () => {
-  const keys = [{ t: 1, v: 0, ease: 'hold' }, { t: 2, v: 5, ease: 'smooth' }, { t: 5, v: 9, ease: 'linear' }];
+  const keys = [
+    { t: 1, v: 0, ease: 'hold' },
+    { t: 2, v: 5, ease: 'smooth' },
+    { t: 5, v: 9, ease: 'linear' },
+  ];
   const back = plain(cat.reversedKeys(keys));
-  assert.deepStrictEqual(back.map((k) => [k.t, k.v]), [[1, 9], [4, 5], [5, 0]]);
-  assert.deepStrictEqual(back.map((k) => k.ease), ['smooth', 'hold', 'linear']);
+  assert.deepStrictEqual(
+    back.map((k) => [k.t, k.v]),
+    [
+      [1, 9],
+      [4, 5],
+      [5, 0],
+    ],
+  );
+  assert.deepStrictEqual(
+    back.map((k) => k.ease),
+    ['smooth', 'hold', 'linear'],
+  );
 });
 
 test('placement, volume and export sharpness follow keyframes', () => {
@@ -160,6 +253,9 @@ test('keyframed sound effects do not depend on the block size', () => {
       const n = Math.min(1024, FRAMES - i);
       applySoundEffects(effects, parts.subarray(2 * i, 2 * (i + n)), n, 2 + i / 48000, state);
     }
-    assert.ok(whole.every((v, i) => Math.abs(v - parts[i]) < 1e-3), type);
+    assert.ok(
+      whole.every((v, i) => Math.abs(v - parts[i]) < 1e-3),
+      type,
+    );
   }
 });

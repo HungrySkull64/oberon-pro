@@ -1,0 +1,69 @@
+'use strict';
+// Putting pictures on canvases: each decoded frame goes on a small canvas of its
+// own, and those are layered onto the viewer or the export's canvas.
+const canvas = $('canvas');
+const ctx2d = canvas.getContext('2d', { alpha: false, desynchronized: true });
+
+function sizeCanvas(w, h) {
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+}
+
+// Each picture is first put on its own small canvas, then layered onto the
+// viewer with its opacity and motion (position, scale, rotation).
+const layerCanvases = new Map();
+
+function layerCanvas(key) {
+  let c = layerCanvases.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    layerCanvases.set(key, c);
+  }
+  if (c.width !== canvas.width || c.height !== canvas.height) {
+    c.width = canvas.width;
+    c.height = canvas.height;
+    c.hasFrame = false;
+  }
+  return c;
+}
+
+function putFrame(key, frame) {
+  const c = layerCanvas(key);
+  if (frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
+  const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
+  c.getContext('2d').putImageData(new ImageData(px, c.width, c.height), 0, 0);
+  c.hasFrame = true;
+  return c;
+}
+
+function forgetLayer(key) {
+  layerCanvases.delete(key);
+}
+const VIEWER_OUT = { canvas, ctx: ctx2d };
+
+// Layers pictures onto `out`: the viewer, or the export's full-size canvas, so
+// what you see is what you export. Everything here works in `out`, never in the
+// viewer directly.
+// layers: [{ canvas, alpha (0..1), clip, t (timeline time), transitions }], bottom first, as
+// layersAt gives them plus the picture. No clip means drawn as it is.
+function composite(layers, out = VIEWER_OUT) {
+  const g = out.ctx;
+  const { width, height } = out.canvas;
+  g.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, width, height);
+  stackLayers(
+    layers.filter((l) => l.canvas && l.canvas.hasFrame),
+    g,
+    width,
+    height,
+  );
+}
+
+// The Source viewer's single picture.
+function draw(frame) {
+  composite([{ canvas: putFrame('source', frame), alpha: 1 }]);
+}

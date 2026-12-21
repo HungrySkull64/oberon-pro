@@ -17,9 +17,18 @@ function toggleKey(c, id, p) {
   const t = adjustTime(c);
   const here = keyAt(e, p.key, t);
   const v = valueAt(e, p, t);
-  changeEffects(c, here
-    ? withKeys(c.effects, id, p.key, keysOf(e, p.key).filter((k) => k !== here), v)
-    : withKey(c.effects, id, p.key, t, v));
+  changeEffects(
+    c,
+    here
+      ? withKeys(
+          c.effects,
+          id,
+          p.key,
+          keysOf(e, p.key).filter((k) => k !== here),
+          v,
+        )
+      : withKey(c.effects, id, p.key, t, v),
+  );
 }
 
 function keyButton(c, id, p) {
@@ -42,12 +51,18 @@ function keyMenu(ev, c, id, p) {
   const keys = keysOf(e, p.key);
   const end = c.out - frameDur();
   const put = (list) => changeEffects(c, withKeys(c.effects, id, p.key, list, valueAt(e, p, adjustTime(c))));
-  const sweep = (a, b) => put([{ t: c.in, v: a, ease: 'linear' }, { t: end, v: b, ease: 'linear' }]);
+  const sweep = (a, b) =>
+    put([
+      { t: c.in, v: a, ease: 'linear' },
+      { t: end, v: b, ease: 'linear' },
+    ]);
   const now = valueAt(e, p, adjustTime(c));
   const items = [
     { heading: p.label },
-    { label: keyAt(e, p.key, adjustTime(c)) ? 'Remove keyframe here' : 'Set keyframe here',
-      action: () => toggleKey(c, id, p) },
+    {
+      label: keyAt(e, p.key, adjustTime(c)) ? 'Remove keyframe here' : 'Set keyframe here',
+      action: () => toggleKey(c, id, p),
+    },
   ];
   if (p.type === 'number') {
     const say = (v) => `${shortNumber(p, v)}${p.unit}`;
@@ -113,7 +128,12 @@ function keyLane(c, id, p, onLive) {
     },
   };
   lane.append(curve, head);
-  lane.dots = keysOf(effectOf(c, id), p.key).map((k, i) => keyDot(c, id, p, i, lane, () => { draw(); onLive(); }));
+  lane.dots = keysOf(effectOf(c, id), p.key).map((k, i) =>
+    keyDot(c, id, p, i, lane, () => {
+      draw();
+      onLive();
+    }),
+  );
   lane.append(...lane.dots);
   const draw = () => {
     const e = effectOf(c, id);
@@ -146,7 +166,10 @@ function curvePoints(c, e, p, place, keys) {
   const times = keys.flatMap((k) => [k.t - 1e-4, k.t]).filter((t) => t >= c.in && t <= c.out);
   for (let i = 0; i <= 120; i++) times.push(c.in + (i / 120) * clipLen(c));
   const point = (t) => `${place.x(t).toFixed(2)},${place.y(valueAt(e, p, t), keys).toFixed(2)}`;
-  return times.sort((a, b) => a - b).map(point).join(' ');
+  return times
+    .sort((a, b) => a - b)
+    .map(point)
+    .join(' ');
 }
 
 // The media time under the mouse, on a frame of the timeline.
@@ -174,14 +197,20 @@ function keyDot(c, id, p, i, lane, onLive) {
     if (!from.moved) commit();
     from.moved = true;
     const next = draggedKey(c, p, i, from, lane, ev);
-    c.effects = withKeys(c.effects, id, p.key, from.keys.map((k, n) => (n === i ? next : k)));
+    c.effects = withKeys(
+      c.effects,
+      id,
+      p.key,
+      from.keys.map((k, n) => (n === i ? next : k)),
+    );
     onLive();
   });
   const drop = () => {
     if (!from) return;
     const { moved, keys } = from;
     from = null;
-    if (moved) lookChanged(); else programSeek(c.start + (keys[i].t - c.in));
+    if (moved) lookChanged();
+    else programSeek(c.start + (keys[i].t - c.in));
   };
   dot.addEventListener('pointerup', drop);
   dot.addEventListener('pointercancel', drop);
@@ -217,11 +246,13 @@ function keyMarks(c) {
   for (const e of c.effects) {
     for (const k of Object.values(e.keys || {}).flat()) times.add(+k.t.toFixed(3));
   }
-  return [...times].filter((t) => t >= c.in - KEY_NEAR && t <= c.out).map((t) => {
-    const m = make('div', 'key-mark');
-    m.style.left = `${((t - c.in) / clipLen(c)) * 100}%`;
-    return m;
-  });
+  return [...times]
+    .filter((t) => t >= c.in - KEY_NEAR && t <= c.out)
+    .map((t) => {
+      const m = make('div', 'key-mark');
+      m.style.left = `${((t - c.in) / clipLen(c)) * 100}%`;
+      return m;
+    });
 }
 
 // Moves the playhead to the selected clip's next (1) or previous (-1) keyframe.

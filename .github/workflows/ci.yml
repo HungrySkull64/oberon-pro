@@ -37,7 +37,7 @@ jobs:
       - run: npm ci
       - name: Health check (syntax and script load order)
         run: npm run check
-      - name: Lint
+      - name: Lint (mistakes, and files or functions that got too big)
         run: npm run lint
       - name: Engine tests (Rust)
         run: npm run test:engine
@@ -60,6 +60,31 @@ jobs:
           path: ${{ matrix.artifact }}.zip
           compression-level: 0
           retention-days: 30
+
+  # Uses the real app with mouse and keys, and compares every step with the
+  # recording in test/app/walkthrough.json.
+  walkthrough:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - run: npm ci
+      - name: Formatting
+        run: npm run format:check
+      - name: Fetch Electron and FFmpeg, build the engine
+        run: |
+          node node_modules/electron/install.js
+          npm run ffmpeg
+          npm run engine
+      - name: Use the app and compare with the recording
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app
 
   # Puts the newest builds on one draft release, "Latest build". A draft is
   # visible only to the repo's owner; Lux decides what gets published.

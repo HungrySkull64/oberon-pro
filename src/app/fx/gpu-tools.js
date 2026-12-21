@@ -8,7 +8,6 @@ out vec2 uv;
 uniform float flip;
 void main() { uv = at; gl_Position = vec4(at.x * 2.0 - 1.0, (at.y * 2.0 - 1.0) * flip, 0.0, 1.0); }`;
 
-
 // Compiles shaders. Returns program(shader text) -> { p, where(variable name) }.
 function shaderStore(gl) {
   function compile(kind, src) {
@@ -31,7 +30,13 @@ function shaderStore(gl) {
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
     const at = new Map();
-    e = { p, where: (n) => { if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n)); return at.get(n); } };
+    e = {
+      p,
+      where: (n) => {
+        if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n));
+        return at.get(n);
+      },
+    };
     programs.set(src, e);
     return e;
   }
@@ -54,7 +59,10 @@ function targetStore(gl, deep) {
   let size = '';
   function target(w, h) {
     const free = store.all.find((x) => !x.used);
-    if (free) { free.used = true; return free; }
+    if (free) {
+      free.used = true;
+      return free;
+    }
     const tex = newTexture(gl);
     if (deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);

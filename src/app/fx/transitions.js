@@ -16,48 +16,72 @@ float seen(float from, float to) { float s = smoothstep(from, to, p); return uIn
   // a dissolve between two moments
 float across() { return dot(uv - 0.5, -uDir) + 0.5; } // 0 where the move ends up, 1 where it starts
 `;
-const throughColor = (c) => ({ body: `void main() {
+const throughColor = (c) => ({
+  body: `void main() {
   float cut = uIn > 0.5 ? step(0.5, p) : 1.0 - step(0.5, p), k = 1.0 - abs(2.0 * p - 1.0);
   if (uAlone > 0.5) { cut = 1.0; k = uIn > 0.5 ? 1.0 - p : p; }
   vec4 s = texture(T, uv);
   o = mix(s, vec4(vec3(${c}), 1.0), smoothstep(0.0, 1.0, k)) * cut;
-}` });
+}`,
+});
 
 // dirs: it can go in four directions. own: one of our own.
 const TRANSITIONS = [
   { type: 'dissolve', name: 'Dissolve', about: 'Fades in, fades out, or melts one clip into the next' },
   {
-    type: 'black', name: 'Through Black', about: 'Dips to black in between',
+    type: 'black',
+    name: 'Through Black',
+    about: 'Dips to black in between',
     pass: throughColor('0.0'),
   },
   {
-    type: 'white', name: 'Through White', about: 'Flashes to white in between',
+    type: 'white',
+    name: 'Through White',
+    about: 'Flashes to white in between',
     pass: throughColor('1.0'),
   },
   {
-    type: 'wipe', name: 'Wipe', about: 'A soft edge uncovers the next clip', dirs: true,
-    pass: { body: `void main() {
+    type: 'wipe',
+    name: 'Wipe',
+    about: 'A soft edge uncovers the next clip',
+    dirs: true,
+    pass: {
+      body: `void main() {
       float w = 0.06, m = smoothstep(0.0, w, across() - (1.0 - ease(p)) * (1.0 + w) + w);
       o = texture(T, uv) * (uIn > 0.5 ? m : 1.0 - m);
-    }` },
+    }`,
+    },
   },
   {
-    type: 'slide', name: 'Slide Over', about: 'The next clip slides in on top', dirs: true,
-    pass: { body: `void main() {
+    type: 'slide',
+    name: 'Slide Over',
+    about: 'The next clip slides in on top',
+    dirs: true,
+    pass: {
+      body: `void main() {
       float e = ease(p);
       if (uIn > 0.5) { o = inside(T, uv + uDir * (1.0 - e)); return; }
       if (uAlone > 0.5) { o = inside(T, uv - uDir * e); return; }
       vec2 q = uv + uDir * (1.0 - e), k = step(vec2(0.0), q) * step(q, vec2(1.0)); // covered by the one sliding in
       o = texture(T, uv) * (1.0 - k.x * k.y);
-    }` },
+    }`,
+    },
   },
   {
-    type: 'push', name: 'Push', about: 'The next clip pushes this one out', dirs: true,
+    type: 'push',
+    name: 'Push',
+    about: 'The next clip pushes this one out',
+    dirs: true,
     pass: { body: `void main() { float e = ease(p); o = inside(T, uv + uDir * (uIn > 0.5 ? 1.0 - e : -e)); }` },
   },
   {
-    type: 'whip', name: 'Whip', about: 'A fast blurred camera swing', dirs: true,
-    pass: { mip: true, body: `void main() {
+    type: 'whip',
+    name: 'Whip',
+    about: 'A fast blurred camera swing',
+    dirs: true,
+    pass: {
+      mip: true,
+      body: `void main() {
       float e = ease(p), off = uIn > 0.5 ? 1.0 - e : -e, len = sin(PI * p) * 0.45;
       vec4 c = vec4(0.0);
       for (int i = 0; i < 32; i++) {
@@ -65,11 +89,16 @@ const TRANSITIONS = [
         c += textureLod(T, q, max(0.0, log2(len * uRes.x / 32.0))) * k.x * k.y;
       }
       o = c / 32.0;
-    }` },
+    }`,
+    },
   },
   {
-    type: 'zoom', name: 'Zoom Through', about: 'Rushes forward into the next clip',
-    pass: { mip: true, body: `void main() {
+    type: 'zoom',
+    name: 'Zoom Through',
+    about: 'Rushes forward into the next clip',
+    pass: {
+      mip: true,
+      body: `void main() {
       float e = ease(p), z = uIn > 0.5 ? mix(0.45, 1.0, e) : mix(1.0, 2.6, e), len = sin(PI * p) * 0.3;
       vec4 c = vec4(0.0);
       for (int i = 0; i < 24; i++) {
@@ -77,11 +106,16 @@ const TRANSITIONS = [
         c += textureLod(T, mirrored(0.5 + (uv - 0.5) / z * x), max(0.0, log2(len * uRes.x / 48.0)));
       }
       o = c / 24.0 * seen(0.3, 0.7);
-    }` },
+    }`,
+    },
   },
   {
-    type: 'defocus', name: 'Defocus', about: 'Blurs out of one clip and into the next',
-    pass: { mip: true, body: `void main() {
+    type: 'defocus',
+    name: 'Defocus',
+    about: 'Blurs out of one clip and into the next',
+    pass: {
+      mip: true,
+      body: `void main() {
       float r = (uAlone > 0.5 ? (uIn > 0.5 ? 1.0 - p : p) : sin(PI * p)) * 70.0 * uPx, w = 0.0;
       vec4 c = vec4(0.0);
       for (int i = 0; i < 72; i++) { // points on a disc, like a lens out of focus
@@ -90,12 +124,17 @@ const TRANSITIONS = [
         float k = 1.0 + 3.0 * pow(lum(s.rgb), 4.0); c += s * k; w += k;
       }
       o = c / w * (uAlone > 0.5 ? seen(0.0, 1.0) : seen(0.3, 0.7));
-    }` },
+    }`,
+    },
   },
   {
-    type: 'break', name: 'Wave Break', about: 'A wave rolls across and leaves the next clip behind it', dirs: true,
-      own: true,
-    pass: { body: `void main() {
+    type: 'break',
+    name: 'Wave Break',
+    about: 'A wave rolls across and leaves the next clip behind it',
+    dirs: true,
+    own: true,
+    pass: {
+      body: `void main() {
       float aspect = abs(uDir.x) > 0.5 ? uRes.x / uRes.y : uRes.y / uRes.x; // everything below is in frame heights
       float side = dot(uv, vec2(-uDir.y, uDir.x));
       float roll = 0.07 * sin(side * 5.0 + p * 5.0) + 0.03 * sin(side * 11.0 - p * 9.0 + 1.0);
@@ -118,11 +157,16 @@ const TRANSITIONS = [
       float cover = wet * (1.0 - clear) * (uIn < 0.5 && uAlone < 0.5 ? 0.0 : 1.0);
       vec4 below = uIn > 0.5 ? s * wet : texture(T, uv) * (1.0 - wet);
       o = mix(below, vec4(clamp(water, 0.0, 1.0), 1.0), cover * mix(0.93, 0.7, clamp(back, 0.0, 1.0)));
-    }` },
+    }`,
+    },
   },
   {
-    type: 'signal', name: 'Signal Break', about: 'Torn blocks flip over to the next clip', own: true,
-    pass: { body: `void main() {
+    type: 'signal',
+    name: 'Signal Break',
+    about: 'Torn blocks flip over to the next clip',
+    own: true,
+    pass: {
+      body: `void main() {
       float f = floor(p * 14.0), k = sin(PI * p);
       vec2 cell = floor(uv * vec2(12.0, 9.0)); float row = floor(uv.y * 24.0);
       float flip = step(hash(cell) * 0.8 + 0.1, p + (hash(cell + f) - 0.5) * 0.25 * k);
@@ -134,8 +178,14 @@ const TRANSITIONS = [
         b = texture(T, mirrored(q - vec2(d, 0)));
       float m = uIn > 0.5 ? flip : 1.0 - flip;
       o = vec4(min(vec3(r.r, g.g, b.b), vec3(1.0)), max(g.a, max(r.a, b.a))) * m;
-    }` },
+    }`,
+    },
   },
 ];
 const TRANSITION_BY_TYPE = new Map(TRANSITIONS.map((t) => [t.type, t]));
-const DIRECTIONS = [['left', 'Left'], ['right', 'Right'], ['up', 'Up'], ['down', 'Down']];
+const DIRECTIONS = [
+  ['left', 'Left'],
+  ['right', 'Right'],
+  ['up', 'Up'],
+  ['down', 'Down'],
+];
