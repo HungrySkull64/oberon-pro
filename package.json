@@ -14,9 +14,11 @@
     "start": "electron .",
     "dev": "node scripts/build-engine.js --debug && electron .",
     "test": "node --test test/*.test.js",
-    "test:engine": "cargo test --manifest-path engine/Cargo.toml"
+    "test:engine": "cargo test --manifest-path engine/Cargo.toml",
+    "package:win": "node scripts/fetch-ffmpeg.js --platform=win32 --arch=x64 && node scripts/build-engine.js && electron-packager . \"Wave Cut Pro\" --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=^/dist --ignore=^/build --ignore=^/engine --ignore=^/test --ignore=^/docs --ignore=^/scripts --ignore=^/\\.github --app-copyright=\"Copyright (c) 2026 HungrySkull Media\" --win32metadata.CompanyName=\"HungrySkull Media\" --extra-resource=build/ffmpeg --extra-resource=engine/wavecut_engine.node"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "electron": "^45.8.2"
   }
 }

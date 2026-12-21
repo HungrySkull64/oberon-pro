@@ -28,3 +28,30 @@ jobs:
       - run: npm run test:engine
       - run: npm run engine
       - run: npm test
+
+  package-windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - run: npm ci
+      - run: npm run package:win
+      - name: Add license and readme
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE "dist/Wave Cut Pro-win32-x64/Wave-Cut-Pro-LICENSE.txt"
+          Copy-Item build/ffmpeg/LICENSE.txt "dist/Wave Cut Pro-win32-x64/FFmpeg-LICENSE.txt"
+          Copy-Item build/ffmpeg/SOURCE.txt "dist/Wave Cut Pro-win32-x64/FFmpeg-SOURCE.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wave-Cut-Pro-win-x64
+          path: dist/Wave Cut Pro-win32-x64
+          retention-days: 30
