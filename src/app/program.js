@@ -10,7 +10,7 @@ const prog = {
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
   video: new Map(), // clip id -> { player, clip, key }
-  audio: new Map(), // clip id -> { player, clip, next, state }  (next = timeline time of the next sample)
+  audio: new Map(), // clip id -> { player, clip, next, state, head }  (next = timeline time of the next sample, head = sound read early)
   sources: [],
   gain: null,
   token: 0,
@@ -130,9 +130,13 @@ function progPump(t) {
   for (const [id, a] of prog.audio) {
     const c = a.clip;
     const end = visibleTo(c);
-    if (a.next >= end - 1e-6 || !tl.clips.includes(c)) { a.player.stop(); prog.audio.delete(id); continue; }
+    if (end <= t || !tl.clips.includes(c)) { a.player.stop(); prog.audio.delete(id); continue; }
+    // All queued. It stays listed until it has been heard, or it would be started
+    // again from here and its last half second would play twice.
+    if (a.next >= end - 1e-6) continue;
     while (a.next < until && a.next < end) {
-      const s = a.player.readAudio(AUDIO_RATE / 4);
+      const s = a.head || a.player.readAudio(AUDIO_RATE / 4);
+      a.head = null;
       if (!s.length) {
         if (a.player.ended()) a.next = end;
         break;
@@ -170,9 +174,16 @@ async function progPlayFrom(start) {
   stopAll();
   const first = layersAt(t);
   for (const l of first) startVideo(l.clip, t);
-  // Wait for the first frames so the picture is there when sound starts.
+  for (const c of tl.clips) if (hasSound(c) && visibleFrom(c) <= t && visibleTo(c) > t) startAudio(c, t);
+  // True once a clip's first sound is decoded; it is kept for progPump.
+  const soundReady = (a) => {
+    a.head ||= a.player.readAudio(AUDIO_RATE / 4);
+    if (!a.head.length) a.head = null;
+    return a.head || a.player.ended();
+  };
+  // Wait for the first pictures and sound, so both are there from the start.
   const t0 = performance.now();
-  while (performance.now() - t0 < 1500 && first.some((l) => !prog.video.get(l.clip.id).player.videoReady())) {
+  while (performance.now() - t0 < 1500 && (first.some((l) => !prog.video.get(l.clip.id).player.videoReady()) || ![...prog.audio.values()].every(soundReady))) {
     if (token !== prog.token) return;
     await new Promise((r) => setTimeout(r, 4));
   }
