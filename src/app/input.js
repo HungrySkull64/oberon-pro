@@ -1,7 +1,12 @@
 'use strict';
-// Keys, dropping files from outside, the frame loop, then start-up.
+// Keys (Premiere Pro's defaults), dropping files from outside, the frame
+// loop, then start-up.
 
 $('import').addEventListener('click', importMedia);
+$('mark-in').addEventListener('click', () => activeMode().markIn());
+$('mark-out').addEventListener('click', () => activeMode().markOut());
+$('do-insert').addEventListener('click', () => sourceToTimeline(true));
+$('do-overwrite').addEventListener('click', () => sourceToTimeline(false));
 
 // Files dragged in from Explorer land in the media bin.
 let dragDepth = 0;
@@ -14,25 +19,140 @@ window.addEventListener('drop', (e) => {
   e.preventDefault();
   dragDepth = 0;
   $('bin').classList.remove('dragging');
+  showPanel('media');
   addMedia([...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean));
 });
 
+// ---------- Keyboard ----------
+
+let kHeld = false;
+const viewerMode = () => activeMode();
+const reverseHint = () => setStatusHint('Playing backwards (J) is coming soon. Hold K and tap J to step back a frame.');
+
+// [keys, what it does, group, action]. Keys are written as Premiere shows them.
+const KEYMAP = [
+  ['V', 'Selection tool', 'Tools', () => setTool('select')],
+  ['C', 'Razor tool', 'Tools', () => setTool('razor')],
+  ['B', 'Ripple Edit tool', 'Tools', () => setTool('ripple')],
+  ['A', 'Track Select Forward tool', 'Tools', () => setTool('track')],
+  ['H', 'Hand tool', 'Tools', () => setTool('hand')],
+
+  ['Space', 'Play / stop', 'Playback', () => viewerMode().toggle()],
+  ['L', 'Play', 'Playback', () => (kHeld ? viewerMode().step(1) : viewerMode().play())],
+  ['K', 'Stop (hold K and tap J or L to step)', 'Playback', () => viewerMode().pause()],
+  ['J', 'Play backwards (coming soon)', 'Playback', () => (kHeld ? viewerMode().step(-1) : reverseHint())],
+  ['←', 'Back one frame', 'Playback', () => viewerMode().step(-1)],
+  ['→', 'Forward one frame', 'Playback', () => viewerMode().step(1)],
+  ['Shift+←', 'Back five frames', 'Playback', () => viewerMode().step(-5)],
+  ['Shift+→', 'Forward five frames', 'Playback', () => viewerMode().step(5)],
+  ['↑', 'Previous edit point', 'Playback', () => goToEdit(-1)],
+  ['↓', 'Next edit point', 'Playback', () => goToEdit(1)],
+  ['Home', 'Go to start', 'Playback', () => viewerMode().seek(0)],
+  ['End', 'Go to end', 'Playback', () => viewerMode().seek(viewerMode().duration())],
+
+  ['I', 'Mark In', 'Marking', () => viewerMode().markIn()],
+  ['O', 'Mark Out', 'Marking', () => viewerMode().markOut()],
+  ['X', 'Mark clip', 'Marking', () => markClip()],
+  ['Ctrl+Shift+X', 'Clear In and Out', 'Marking', () => viewerMode().clearMarks()],
+  ['M', 'Add marker', 'Marking', () => toggleMarker()],
+
+  [',', 'Insert (Source In-Out at the playhead)', 'Editing', () => sourceToTimeline(true)],
+  ['.', 'Overwrite (Source In-Out at the playhead)', 'Editing', () => sourceToTimeline(false)],
+  [';', 'Lift (remove In-Out, leave a gap)', 'Editing', () => liftExtract(false)],
+  ["'", 'Extract (remove In-Out, close the gap)', 'Editing', () => liftExtract(true)],
+  ['Q', 'Ripple trim previous edit to playhead', 'Editing', () => rippleTrimToPlayhead(-1)],
+  ['W', 'Ripple trim next edit to playhead', 'Editing', () => rippleTrimToPlayhead(1)],
+  ['Ctrl+K', 'Add edit (cut) at playhead', 'Editing', () => splitAt(tl.playhead, false)],
+  ['Ctrl+Shift+K', 'Add edit to all tracks', 'Editing', () => splitAt(tl.playhead, true)],
+  ['Delete', 'Clear (leave a gap)', 'Editing', () => deleteSelected(false)],
+  ['Backspace', 'Clear (leave a gap)', null, () => deleteSelected(false)],
+  ['Shift+Delete', 'Ripple delete', 'Editing', () => deleteSelected(true)],
+  ['Shift+Backspace', 'Ripple delete', null, () => deleteSelected(true)],
+  ['Ctrl+D', 'Cross dissolve (default video transition)', 'Editing', () => addTransitions(['video'])],
+  ['Ctrl+Shift+D', 'Constant power (default audio transition)', 'Editing', () => addTransitions(['audio'])],
+  ['Shift+D', 'Default transitions on video and audio', 'Editing', () => addTransitions(['video', 'audio'])],
+  ['Shift+E', 'Enable / disable clip', 'Editing', () => toggleEnable()],
+  ['Alt+drag', 'Duplicate clip', 'Editing', null],
+
+  ['Ctrl+C', 'Copy', 'Clipboard', () => copySelected()],
+  ['Ctrl+X', 'Cut', 'Clipboard', () => cutSelected()],
+  ['Ctrl+V', 'Paste at playhead', 'Clipboard', () => paste()],
+  ['Ctrl+Alt+V', 'Paste attributes (effects)', 'Clipboard', () => pasteAttributes()],
+  ['Ctrl+A', 'Select all', 'Clipboard', () => { tl.selected = new Set(tl.clips.map((c) => c.id)); renderTimeline(); renderEffects(); }],
+  ['Ctrl+Shift+A', 'Deselect all', 'Clipboard', () => { tl.selected.clear(); renderTimeline(); renderEffects(); }],
+  ['Ctrl+Z', 'Undo', 'Clipboard', () => undo()],
+  ['Ctrl+Shift+Z', 'Redo', 'Clipboard', () => redo()],
+  ['Ctrl+Y', 'Redo', null, () => redo()],
+
+  ['=', 'Zoom in', 'View', () => zoomBy(1.5)],
+  ['-', 'Zoom out', 'View', () => zoomBy(1 / 1.5)],
+  ['\\', 'Zoom to whole sequence', 'View', () => zoomFit()],
+  ['S', 'Snapping on / off', 'View', () => toggleSnap()],
+  ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
+  ['Shift+5', 'Effect Controls panel', 'View', () => showPanel('fx')],
+  ['Shift+2', 'Source viewer', 'View', () => setMode('source')],
+  ['Shift+4', 'Timeline viewer', 'View', () => setMode('timeline')],
+  ['Ctrl+I', 'Import media', 'View', () => importMedia()],
+  ['?', 'Show this list', 'View', () => toggleSheet()],
+  ['Escape', 'Deselect / close', null, () => { if (!$('sheet').hidden) toggleSheet(); else { tl.selected.clear(); renderTimeline(); renderEffects(); } }],
+];
+
+// Turns a key press into the same words the KEYMAP uses.
+const CODE_NAMES = {
+  Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Home: 'Home', End: 'End',
+  Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Comma: ',', Period: '.', Semicolon: ';', Quote: "'",
+  Equal: '=', Minus: '-', Backslash: '\\', NumpadAdd: '=', NumpadSubtract: '-',
+};
+function comboOf(e) {
+  let key = CODE_NAMES[e.code];
+  if (!key && /^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+  if (!key && /^Digit\d$/.test(e.code)) key = e.code.slice(5);
+  if (e.code === 'Slash' && e.shiftKey) return '?';
+  if (!key) return null;
+  return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${key}`;
+}
+const KEY_ACTIONS = new Map(KEYMAP.filter((k) => k[3]).map((k) => [k[0], k[3]]));
+
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
-  const k = e.key;
-  const ctrl = e.ctrlKey || e.metaKey;
-  const m = activeMode();
-  if (k === ' ') { e.preventDefault(); m.toggle(); } else if (k === 'k' && !ctrl) m.pause();
-  else if (k === 'l') m.play();
-  else if (k === 'ArrowLeft') { e.preventDefault(); m.step(e.shiftKey ? -Math.round(m.fps()) : -1); } else if (k === 'ArrowRight') { e.preventDefault(); m.step(e.shiftKey ? Math.round(m.fps()) : 1); } else if (k === 'Home') m.seek(0);
-  else if (k === 'End') m.seek(m.duration());
-  else if (ctrl && k.toLowerCase() === 'i') { e.preventDefault(); importMedia(); } else if (ctrl && k.toLowerCase() === 'k') { e.preventDefault(); splitAt(tl.playhead, tl.selected.size > 0); } else if (ctrl && k.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (ctrl && (k.toLowerCase() === 'y' || (k.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); } else if (ctrl && k.toLowerCase() === 'a') { e.preventDefault(); tl.selected = new Set(tl.clips.map((c) => c.id)); renderTimeline(); } else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSelected(e.shiftKey); } else if (k === 's' && !ctrl) toggleSnap();
-  else if (k === 'e' && !ctrl && selectedMedia >= 0) appendToTimeline(media[selectedMedia]);
-  else if (k === '=' || k === '+') zoomBy(1.5);
-  else if (k === '-') zoomBy(1 / 1.5);
-  else if (k === '\\') zoomFit();
-  else if (k === 'Escape') { tl.selected.clear(); renderTimeline(); }
+  if (e.code === 'KeyK' && !e.ctrlKey) kHeld = true;
+  const combo = comboOf(e);
+  const action = combo && KEY_ACTIONS.get(combo);
+  if (!action) return;
+  e.preventDefault();
+  if (e.repeat && !['←', '→', 'Shift+←', 'Shift+→', '=', '-'].includes(combo)) return;
+  action();
 });
+window.addEventListener('keyup', (e) => { if (e.code === 'KeyK') kHeld = false; });
+window.addEventListener('blur', () => { kHeld = false; });
+
+// The shortcut sheet (?).
+function buildSheet() {
+  const cols = $('sheet-cols');
+  const groups = [...new Set(KEYMAP.map((k) => k[2]).filter(Boolean))];
+  for (const g of groups) {
+    const col = document.createElement('div');
+    const h = document.createElement('h4');
+    h.textContent = g;
+    col.append(h);
+    for (const [keys, what, group] of KEYMAP) {
+      if (group !== g) continue;
+      const row = document.createElement('div');
+      row.className = 'sheet-row';
+      const k = document.createElement('kbd');
+      k.textContent = keys;
+      const d = document.createElement('span');
+      d.textContent = what;
+      row.append(k, d);
+      col.append(row);
+    }
+    cols.append(col);
+  }
+}
+function toggleSheet() { $('sheet').hidden = !$('sheet').hidden; }
+$('t-keys').addEventListener('click', toggleSheet);
+$('sheet-close').addEventListener('click', toggleSheet);
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) toggleSheet(); });
 
 $('preset').addEventListener('change', (e) => {
   project.preset = e.target.value;
@@ -54,11 +174,16 @@ setInterval(() => {
 }, 50);
 
 buildTracks();
+buildSheet();
 renderTimeline();
+renderEffects();
 view.modes.timeline.enter();
 
 const info = wc.engineInfo();
 setStatus(info.error ? `Engine not loaded: run "npm run engine" (${info.error})` : `Engine ${info.version}`);
 
 // For tests and debugging from the dev tools.
-window.__wavecut = { addMedia, selectMedia, appendToTimeline, addClip, splitAt, deleteSelected, undo, redo, programSeek, media, tl, prog, src, view, setMode };
+window.__wavecut = {
+  addMedia, selectMedia, appendToTimeline, addClip, splitAt, deleteSelected, undo, redo, programSeek, media, tl, prog, src, view, setMode,
+  addTransitions, sourceToTimeline, liftExtract, rippleTrimToPlayhead, setTool, showPanel, layersAt, toggleSheet,
+};

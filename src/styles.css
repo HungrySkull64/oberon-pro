@@ -99,3 +99,48 @@ button, select { font: inherit; color: inherit; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; border: 2px solid var(--panel); }
 ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 ::-webkit-scrollbar-corner { background: var(--panel); }
+
+/* Effect Controls */
+.fx-body { display: none; flex: 1; overflow: auto; padding: 0 12px 12px; }
+.bin.show-fx .fx-body { display: block; }
+.bin.show-fx ul, .bin.show-fx .drop-hint { display: none !important; }
+.fx-empty { color: var(--dim); text-align: center; margin-top: 40px; }
+.fx-title { font-weight: 600; padding: 4px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-group { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 4px 0; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--line); }
+.fx-reset { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 13px; }
+.fx-reset:hover { color: var(--accent-2); }
+.fx-row { display: grid; grid-template-columns: 1fr 72px 26px; align-items: center; gap: 6px; padding: 4px 0; }
+.fx-val { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid transparent; border-radius: 4px; color: var(--accent); font: inherit; font-variant-numeric: tabular-nums; text-align: right; padding: 2px 6px; cursor: ew-resize; }
+.fx-val:focus { outline: none; border-color: var(--accent); cursor: text; }
+.fx-unit { color: var(--dim); font-size: 11px; }
+.fx-hint { margin-top: 14px; color: var(--dim); font-size: 11px; line-height: 1.5; }
+
+/* Timeline extras */
+.tl-clip .wave { position: absolute; left: 0; top: 1px; height: calc(100% - 2px); pointer-events: none; }
+.tl-clip .name { position: relative; }
+.tl-clip.disabled { opacity: .4; filter: grayscale(1); }
+.tl-trans { position: absolute; top: 0; bottom: 0; pointer-events: none; background: linear-gradient(to top right, rgba(232, 232, 242, .28) 49%, transparent 51%); }
+.tl-trans.in { left: 0; }
+.tl-trans.out { right: 0; background: linear-gradient(to top left, rgba(232, 232, 242, .28) 49%, transparent 51%); }
+.tl-trans.cross { background: linear-gradient(to top right, rgba(62, 230, 200, .35) 49%, transparent 51%); border-left: 1px solid var(--accent-2); }
+.tl-range { position: absolute; top: 0; bottom: 0; background: rgba(139, 124, 255, .25); pointer-events: none; }
+.tl-marker { position: absolute; bottom: 2px; width: 9px; height: 9px; margin-left: -4px; background: #3ee6c8; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); pointer-events: none; }
+.tl-razor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text); pointer-events: none; z-index: 3; }
+.scrub .range { position: absolute; top: 6px; height: 7px; background: rgba(139, 124, 255, .3); border-radius: 2px; display: none; }
+.mark { background: none; border: 1px solid var(--line); border-radius: 5px; padding: 2px 9px; cursor: pointer; color: var(--dim); font-family: "Cascadia Mono", Consolas, monospace; }
+.mark:hover { color: var(--text); border-color: var(--dim); }
+.tl-bar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 6px; }
+.tool.on:not(.toggle) { color: var(--accent-2); border-color: var(--line); background: var(--panel-2); }
+
+/* Shortcut sheet */
+.sheet { position: fixed; inset: 0; background: rgba(11, 11, 18, .78); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.sheet[hidden] { display: none; }
+.sheet-card { width: min(1100px, 92vw); max-height: 84vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.sheet-head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
+.sheet-head span { color: var(--dim); font-weight: 400; flex: 1; }
+.sheet-cols { columns: 3 280px; column-gap: 28px; }
+.sheet-cols > div { break-inside: avoid; margin-bottom: 12px; }
+.sheet-cols h4 { margin: 0 0 6px; color: var(--accent-2); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.sheet-row { display: flex; gap: 10px; align-items: baseline; padding: 2px 0; font-size: 12px; }
+.sheet-row kbd { min-width: 96px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; color: var(--text); }
+.sheet-row span { color: var(--dim); }

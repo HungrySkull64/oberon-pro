@@ -23,9 +23,13 @@
 
   <main class="workspace">
     <section class="panel bin" id="bin">
-      <div class="panel-title">Media</div>
+      <div class="panel-title viewer-tabs">
+        <button class="tab active" id="panel-media" title="Media (Shift+1)">Media</button>
+        <button class="tab" id="panel-fx" title="Effect Controls (Shift+5)">Effect Controls</button>
+      </div>
       <ul id="bin-list"></ul>
       <div class="drop-hint" id="drop-hint">Drop clips here<br><span>or press Ctrl+I</span><br><span>then drag them down onto the timeline</span></div>
+      <div class="fx-body" id="fx-body"></div>
     </section>
 
     <section class="panel viewer">
@@ -41,12 +45,16 @@
           <div class="empty" id="viewer-empty">Drag clips onto the timeline</div>
         </div>
       </div>
-      <div class="scrub" id="scrub" title="Drag to scrub"><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
+      <div class="scrub" id="scrub" title="Drag to scrub"><div class="range" id="scrub-range"></div><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
+        <button class="mark" id="mark-in" title="Mark In (I)">{</button>
         <button class="icon" id="back" title="Previous frame (←)">⏮</button>
         <button class="icon" id="play" title="Play / pause (Space)">▶</button>
         <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
+        <button class="mark" id="mark-out" title="Mark Out (O)">}</button>
+        <button class="mark" id="do-insert" title="Insert (,)">Insert</button>
+        <button class="mark" id="do-overwrite" title="Overwrite (.)">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
     </section>
@@ -54,11 +62,16 @@
 
   <section class="timeline" id="timeline">
     <div class="tl-bar">
-      <button class="tool" id="t-split" title="Split at playhead (Ctrl+K)">Split</button>
-      <button class="tool" id="t-delete" title="Delete (Del) · Ripple delete (Shift+Del)">Delete</button>
+      <button class="tool" id="tool-select" title="Selection tool (V)">▸ Select</button>
+      <button class="tool" id="tool-razor" title="Razor tool (C) · Shift+click cuts every track">✂︎ Razor</button>
+      <button class="tool" id="tool-ripple" title="Ripple Edit tool (B): trim and slide what follows">⇤ Ripple</button>
+      <button class="tool" id="tool-track" title="Track Select Forward tool (A) · Shift: one track">⇥ Track</button>
+      <button class="tool" id="tool-hand" title="Hand tool (H)">Hand</button>
+      <span class="sep"></span>
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
       <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
+      <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
       <button class="tool" id="t-fit" title="Fit to window (\)">Fit</button>
@@ -78,13 +91,22 @@
     </div>
   </section>
 
-  <footer class="status"><span id="engine">Engine: loading…</span><span id="hint">Space play · Ctrl+K split · Del delete · Shift+Del ripple delete · Ctrl+Z undo</span></footer>
+  <footer class="status"><span id="engine">Engine: loading…</span><span id="hint">Premiere shortcuts work here · press ? to see them all</span></footer>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">Keyboard shortcuts <span>(Premiere Pro defaults)</span><button class="tool" id="sheet-close">Close</button></div>
+      <div class="sheet-cols" id="sheet-cols"></div>
+    </div>
+  </div>
 
   <script src="app/core.js"></script>
   <script src="app/viewer.js"></script>
   <script src="app/source.js"></script>
   <script src="app/timeline.js"></script>
   <script src="app/program.js"></script>
+  <script src="app/edit.js"></script>
+  <script src="app/effects.js"></script>
   <script src="app/media.js"></script>
   <script src="app/input.js"></script>
 </body>

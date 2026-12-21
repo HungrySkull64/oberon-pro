@@ -1,50 +1,91 @@
 'use strict';
 // Timeline mode: plays the edit. Each clip gets its own engine players (one for
-// picture, one for sound) started just before they're needed. The top video
-// track wins where clips stack; all sound is mixed. The clock is the sound
+// picture, one for sound) started just before they're needed. Video tracks
+// are layered bottom (V1) to top (V2) with each clip's motion and opacity;
+// transitions blend neighbours; all sound is mixed. The clock is the sound
 // card's, so picture follows sound.
 
 const prog = {
   playing: false,
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
-  video: new Map(), // clip id -> { player, clip }
+  video: new Map(), // clip id -> { player, clip, key }
   audio: new Map(), // clip id -> { player, clip, next }  (next = timeline time of the next sample)
   sources: [],
   gain: null,
-  shown: null, // id of the clip on screen, or 'black'
   token: 0,
   size: { w: 2, h: 2 },
 };
 const PREROLL = 0.6; // start the next clip's players this many seconds early
 
 function progSize() { return previewSize(project.w, project.h); }
-// Where in its media a clip is at timeline time t.
-const srcTime = (c, t) => c.in + (t - c.start);
-
-// The clip seen at time t: the highest video track with a clip there.
-function videoClipAt(t) {
-  for (const tr of TRACKS) {
-    if (tr.kind !== 'video') continue;
-    const c = tl.clips.find((x) => x.track === tr.id && x.start <= t + 1e-9 && clipEnd(x) > t + 1e-9);
-    if (c) return c;
-  }
-  return null;
+// Where in its media a clip is at timeline time t (held at the media's ends).
+function srcTime(c, t) {
+  const s = c.in + (t - c.start);
+  const len = mediaLength(c.m);
+  return Math.max(0, Math.min(s, Number.isFinite(len) ? len - 0.5 / mediaFps(c.m) : s));
 }
 
-const hasSound = (c) => !!(c.m.info && c.m.info.audio);
+// ---------- Transitions ----------
+
+// How far a clip reaches beyond its edges to overlap a crossfade.
+function reachBefore(c) { return c.tin > 0 && prevAdjacent(c) ? c.tin / 2 : 0; }
+function reachAfter(c) { const n = nextAdjacent(c); return n && n.tin > 0 ? n.tin / 2 : 0; }
+function visibleFrom(c) { return c.start - reachBefore(c); }
+function visibleTo(c) { return clipEnd(c) + reachAfter(c); }
+
+// 0..1: how strongly a clip is seen or heard at t, from its transitions.
+// For a crossfade the incoming clip (drawn on top) ramps up while the outgoing
+// one stays at full picture strength under it; for sound both use equal-power curves.
+function transitionMix(c, t, forSound) {
+  let k = 1;
+  const p = c.tin > 0 && prevAdjacent(c);
+  if (c.tin > 0) {
+    const a = p ? (t - (c.start - c.tin / 2)) / c.tin : (t - c.start) / c.tin;
+    if (a < 1) k *= forSound ? Math.sin((Math.max(0, a) * Math.PI) / 2) : Math.max(0, a);
+  }
+  const n = nextAdjacent(c);
+  if (n && n.tin > 0) {
+    if (forSound) {
+      const a = (t - (clipEnd(c) - n.tin / 2)) / n.tin;
+      if (a > 0) k *= Math.cos((Math.min(1, a) * Math.PI) / 2);
+    }
+  } else if (c.tout > 0) {
+    const a = (clipEnd(c) - t) / c.tout;
+    if (a < 1) k *= forSound ? Math.sin((Math.max(0, a) * Math.PI) / 2) : Math.max(0, a);
+  }
+  return k;
+}
+
+// Every picture visible at t, bottom first, with how strongly it shows.
+function layersAt(t) {
+  const out = [];
+  for (const tr of [...TRACKS].reverse()) {
+    if (tr.kind !== 'video') continue;
+    const here = tl.clips.filter((c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9);
+    // Outgoing before incoming, so the incoming one fades in on top.
+    here.sort((a, b) => a.start - b.start);
+    for (const c of here) out.push({ clip: c, mix: transitionMix(c, t, false) });
+  }
+  return out;
+}
+
+const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;
 
 function progClock() {
   if (!prog.playing) return tl.playhead;
   return prog.origin + Math.max(0, heardTime() - prog.clockStart);
 }
 
+// ---------- Players ----------
+
 function startVideo(c, t) {
   let v = prog.video.get(c.id);
   if (v) return v;
   const player = makePlayer(c.m, prog.size, { audio: false });
-  player.start(srcTime(c, Math.max(t, c.start)));
-  v = { player, clip: c };
+  player.start(srcTime(c, Math.max(t, visibleFrom(c))));
+  v = { player, clip: c, key: `clip${c.id}` };
+  forgetLayer(v.key);
   prog.video.set(c.id, v);
   return v;
 }
@@ -52,9 +93,10 @@ function startVideo(c, t) {
 function startAudio(c, t) {
   let a = prog.audio.get(c.id);
   if (a) return a;
-  const from = Math.max(t, c.start);
+  // Sound before the media's start (a crossfade reaching back) is silence.
+  const from = Math.max(t, visibleFrom(c), c.start - c.in);
   const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
-  player.start(srcTime(c, from));
+  player.start(c.in + (from - c.start));
   a = { player, clip: c, next: from };
   prog.audio.set(c.id, a);
   return a;
@@ -68,25 +110,32 @@ function stopAll() {
   stopSources(prog.sources);
 }
 
+// ---------- Sound ----------
+
 // Queues sound for every clip that plays in the next AUDIO_AHEAD seconds.
 function progPump(t) {
   const until = t + AUDIO_AHEAD;
   for (const c of tl.clips) {
-    if (!hasSound(c) || clipEnd(c) <= t || c.start >= until + PREROLL) continue;
-    // Muted where a higher video clip covers it? No: like most editors, all tracks' sound plays.
+    if (!hasSound(c) || visibleTo(c) <= t || visibleFrom(c) >= until + PREROLL) continue;
     startAudio(c, t);
   }
   for (const [id, a] of prog.audio) {
-    const end = clipEnd(a.clip);
-    if (a.next >= end - 1e-6) { a.player.stop(); prog.audio.delete(id); continue; }
+    const c = a.clip;
+    const end = visibleTo(c);
+    if (a.next >= end - 1e-6 || !tl.clips.includes(c)) { a.player.stop(); prog.audio.delete(id); continue; }
+    const vol = Math.pow(10, (c.fx.volume || 0) / 20);
     while (a.next < until && a.next < end) {
       const s = a.player.readAudio(AUDIO_RATE / 4);
       if (!s.length) {
         if (a.player.ended()) a.next = end;
         break;
       }
-      let frames = s.length / 2;
-      frames = Math.min(frames, Math.ceil((end - a.next) * AUDIO_RATE));
+      const frames = Math.min(s.length / 2, Math.ceil((end - a.next) * AUDIO_RATE));
+      // Volume and transitions, worked out every 256 samples.
+      for (let i = 0; i < frames; i += 256) {
+        const g = vol * transitionMix(c, a.next + i / AUDIO_RATE, true);
+        for (let j = i; j < Math.min(frames, i + 256); j++) { s[2 * j] *= g; s[2 * j + 1] *= g; }
+      }
       const when = prog.clockStart + (a.next - prog.origin);
       if (when >= audioCtx.currentTime) scheduleSamples(s, frames, when, prog.gain, prog.sources);
       a.next += frames / AUDIO_RATE;
@@ -94,28 +143,33 @@ function progPump(t) {
   }
 }
 
-function showProgramFrameNow(t) {
-  const c = videoClipAt(t);
-  if (!c) { if (prog.shown !== 'black') { drawBlack(); prog.shown = 'black'; } return; }
-  const v = startVideo(c, t);
-  const f = v.player.frameAt(srcTime(c, t));
-  if (f) { draw(f); prog.shown = c.id; }
+// ---------- Picture ----------
+
+function drawLayers(layers) {
+  composite(layers.map((l) => {
+    const v = prog.video.get(l.clip.id);
+    return { canvas: v && layerCanvas(v.key), alpha: l.mix, fx: l.clip.fx };
+  }));
 }
 
-async function progPlay() {
+function progPlay() {
+  return progPlayFrom(tl.playhead);
+}
+
+async function progPlayFrom(start) {
   if (prog.playing || !tl.clips.length) return;
   const token = ++prog.token;
-  if (tl.playhead >= tlDuration() - frameDur()) tl.playhead = 0;
-  const t = tl.playhead;
+  if (start >= tlDuration() - frameDur()) start = 0;
+  tl.playhead = start;
+  const t = start;
   await audioOut();
   if (!prog.gain) { prog.gain = audioCtx.createGain(); prog.gain.connect(audioCtx.destination); }
   stopAll();
-  const c = videoClipAt(t);
-  if (c) startVideo(c, t);
-  for (const x of tl.clips) if (hasSound(x) && x.start <= t + PREROLL && clipEnd(x) > t) startAudio(x, t);
-  // Wait for the first frame so the picture is there when sound starts.
+  const first = layersAt(t);
+  for (const l of first) startVideo(l.clip, t);
+  // Wait for the first frames so the picture is there when sound starts.
   const t0 = performance.now();
-  while (c && performance.now() - t0 < 1500 && !prog.video.get(c.id).player.videoReady()) {
+  while (performance.now() - t0 < 1500 && first.some((l) => !prog.video.get(l.clip.id).player.videoReady())) {
     if (token !== prog.token) return;
     await new Promise((r) => setTimeout(r, 4));
   }
@@ -142,12 +196,17 @@ function progTick() {
   const t = progClock();
   tl.playhead = t;
   progPump(t);
-  // Picture: the clip on top now, with the next one warming up.
-  showProgramFrameNow(t);
-  const next = videoClipAt(t + PREROLL);
-  if (next) startVideo(next, t + PREROLL);
+  // Picture: every layer now, with the next ones warming up.
+  const layers = layersAt(t);
+  for (const l of layers) {
+    const v = startVideo(l.clip, t);
+    const f = v.player.frameAt(srcTime(l.clip, t));
+    if (f) putFrame(v.key, f);
+  }
+  drawLayers(layers);
+  for (const l of layersAt(t + PREROLL)) startVideo(l.clip, t + PREROLL);
   for (const [id, v] of prog.video) {
-    if (clipEnd(v.clip) < t - 0.05 || v.clip.start > t + PREROLL + 0.05) { v.player.stop(); prog.video.delete(id); }
+    if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + PREROLL + 0.05) { v.player.stop(); prog.video.delete(id); }
   }
   renderPlayhead();
   followPlayhead();
@@ -155,24 +214,38 @@ function progTick() {
   if (t >= tlDuration()) progPause();
 }
 
-// Paused: show the exact frame under the playhead.
-const stillPlayers = new Map(); // media path -> player at the program size
-function showProgramExact() {
-  if (view.mode !== 'timeline') return;
-  const t = tl.playhead;
-  const c = videoClipAt(t);
-  if (!c) { drawBlack(); prog.shown = 'black'; return; }
-  const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
-  if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
-  const fps = mediaFps(c.m);
-  requestExact(stillPlayers.get(key), Math.floor(srcTime(c, t) * fps + 1e-6), (f) => {
-    if (!prog.playing && view.mode === 'timeline') { if (f) draw(f); else drawBlack(); }
-  });
+// Paused: decode the exact frames under the playhead and layer them.
+// One render at a time; the newest request wins.
+const stillPlayers = new Map(); // media path + size -> player
+const exactProg = { busy: false, again: false };
+async function showProgramExact() {
+  if (view.mode !== 'timeline' || prog.playing) return;
+  if (exactProg.busy) { exactProg.again = true; return; }
+  exactProg.busy = true;
+  do {
+    exactProg.again = false;
+    const t = tl.playhead;
+    const layers = layersAt(t);
+    const frames = await Promise.all(layers.map(async (l) => {
+      const c = l.clip;
+      const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
+      if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
+      try {
+        return await stillPlayers.get(key).exactFrame(Math.floor(srcTime(c, t) * mediaFps(c.m) + 1e-6));
+      } catch (e) {
+        setStatus(`Could not decode frame: ${e.message}`);
+        return null;
+      }
+    }));
+    if (!exactProg.again && !prog.playing && view.mode === 'timeline') {
+      composite(layers.map((l, i) => ({ canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null, alpha: l.mix, fx: l.clip.fx })));
+    }
+  } while (exactProg.again);
+  exactProg.busy = false;
 }
 
 function programSeek(t) {
-  const playing = prog.playing;
-  if (playing) progPause();
+  if (prog.playing) progPause();
   tl.playhead = Math.max(0, t);
   renderPlayhead();
   refreshTransport();
@@ -206,6 +279,9 @@ view.modes.timeline = {
   duration: tlDuration,
   fps: () => project.fps,
   tick: progTick,
+  markIn: () => { tl.markIn = snapFrame(tl.playhead); if (tl.markOut !== null && tl.markOut <= tl.markIn) tl.markOut = null; renderRuler(); },
+  markOut: () => { tl.markOut = snapFrame(tl.playhead); if (tl.markIn !== null && tl.markIn >= tl.markOut) tl.markIn = null; renderRuler(); },
+  clearMarks: () => { tl.markIn = null; tl.markOut = null; renderRuler(); },
   enter: () => {
     sizeCanvas(prog.size.w, prog.size.h);
     $('clip-info').textContent = `${project.w}×${project.h} · ${project.fps} fps`;

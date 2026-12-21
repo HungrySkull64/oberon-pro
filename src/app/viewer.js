@@ -12,16 +12,55 @@ function sizeCanvas(w, h) {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
 }
 
-function draw(frame) {
-  if (frame.data.byteLength !== canvas.width * canvas.height * 4) return; // from before a size change
-  const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
-  ctx2d.putImageData(new ImageData(px, canvas.width, canvas.height), 0, 0);
+// Each picture is first put on its own small canvas, then layered onto the
+// viewer with its opacity and motion (position, scale, rotation).
+const layerCanvases = new Map();
+function layerCanvas(key) {
+  let c = layerCanvases.get(key);
+  if (!c) { c = document.createElement('canvas'); layerCanvases.set(key, c); }
+  if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; c.hasFrame = false; }
+  return c;
 }
+function putFrame(key, frame) {
+  const c = layerCanvas(key);
+  if (frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
+  const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
+  c.getContext('2d').putImageData(new ImageData(px, c.width, c.height), 0, 0);
+  c.hasFrame = true;
+  return c;
+}
+function forgetLayer(key) { layerCanvases.delete(key); }
 
-function drawBlack() {
+const NO_FX = { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100 };
+// layers: [{ canvas, alpha (0..1), fx }], bottom first.
+function composite(layers) {
+  ctx2d.globalAlpha = 1;
+  ctx2d.setTransform(1, 0, 0, 1, 0, 0);
   ctx2d.fillStyle = '#000';
   ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+  const k = canvas.width / project.w; // project pixels to preview pixels
+  for (const l of layers) {
+    if (!l.canvas || !l.canvas.hasFrame) continue;
+    const fx = l.fx || NO_FX;
+    const a = Math.max(0, Math.min(1, l.alpha * (fx.opacity / 100)));
+    if (a <= 0) continue;
+    ctx2d.globalAlpha = a;
+    ctx2d.setTransform(1, 0, 0, 1, 0, 0);
+    ctx2d.translate(canvas.width / 2 + fx.x * k, canvas.height / 2 + fx.y * k);
+    ctx2d.rotate((fx.rotation * Math.PI) / 180);
+    ctx2d.scale(fx.scale / 100, fx.scale / 100);
+    ctx2d.drawImage(l.canvas, -canvas.width / 2, -canvas.height / 2);
+  }
+  ctx2d.globalAlpha = 1;
+  ctx2d.setTransform(1, 0, 0, 1, 0, 0);
 }
+
+// The Source viewer's single picture.
+function draw(frame) {
+  composite([{ canvas: putFrame('source', frame), alpha: 1 }]);
+}
+
+function drawBlack() { composite([]); }
 
 // What the frame box shows: 'video' (the canvas), 'image', 'audio-only' or '' (empty text).
 function viewerShow(what, emptyText) {
@@ -54,6 +93,16 @@ function refreshTransport() {
   $('scrub-fill').style.width = `${pct}%`;
   $('scrub-handle').style.left = `${pct}%`;
   $('scrub').classList.toggle('disabled', !d);
+  // The marked in/out range, shaded on the scrub bar.
+  const mk = m.marks ? m.marks() : { in: tl.markIn, out: tl.markOut };
+  const range = $('scrub-range');
+  if (d && (mk.in !== null || mk.out !== null)) {
+    const a = (mk.in ?? 0) / d;
+    const b = (mk.out ?? d) / d;
+    range.style.left = `${a * 100}%`;
+    range.style.width = `${Math.max(0, b - a) * 100}%`;
+    range.style.display = 'block';
+  } else range.style.display = 'none';
   $('play').textContent = m.playing() ? '❚❚' : '▶';
 }
 

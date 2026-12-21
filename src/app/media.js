@@ -11,7 +11,12 @@ function addMedia(paths) {
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null };
     media.push(m);
-    wc.probe(p).then((info) => { m.info = info; renderBin(); }, (e) => { m.error = e.message; renderBin(); });
+    wc.probe(p).then((info) => {
+      m.info = info;
+      renderBin();
+      // Waveform for anything with sound; the timeline redraws when it arrives.
+      if (info.audio) wc.peaks(p, WAVE_PER_SECOND).then((peaks) => { m.peaks = peaks; renderClips(); }, () => {});
+    }, (e) => { m.error = e.message; renderBin(); });
   }
   renderBin();
 }
@@ -31,7 +36,7 @@ function renderBin() {
       meta.textContent = "can't read";
       li.title = m.error;
     } else {
-      li.title = `${m.path}\nClick to preview · drag onto the timeline · double-click or E to add at the end`;
+      li.title = `${m.path}\nClick to preview · drag onto the timeline · double-click to add at the end`;
       if (!m.info) meta.textContent = '…';
       else if (m.kind === 'image') meta.textContent = 'still';
       else if (m.info.duration) meta.textContent = timecode(m.info.duration).slice(3, 8);

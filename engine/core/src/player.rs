@@ -63,8 +63,9 @@ pub struct Player {
 }
 
 fn scale_filter(w: u32, h: u32) -> String {
-    // Fit inside w x h, keep the shape, pad the rest black: frames are always w x h.
-    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags=bilinear,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=rgba")
+    // Fit inside w x h, keep the shape. The rest is see-through, so a picture
+    // on a higher track shows the one below around its edges.
+    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
 }
 
 impl Player {

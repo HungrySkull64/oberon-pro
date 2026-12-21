@@ -82,5 +82,9 @@ fn probe_exact_frames_and_playback() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert!(samples >= 48_000);
+    // FFmpeg's test tone is at 1/8 volume: about 3 s of peaks near 0.125.
+    let peaks = wavecut_core::waveform::peaks(&ff, path.to_str().unwrap(), 100).unwrap();
+    assert!((295..=305).contains(&peaks.len()), "{} peaks", peaks.len());
+    assert!((0.1..0.15).contains(&peaks[100]), "peak {}", peaks[100]);
     let _ = std::fs::remove_file(path);
 }

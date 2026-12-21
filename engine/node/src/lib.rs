@@ -216,3 +216,30 @@ impl Player {
         AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), index })
     }
 }
+
+// ---- Waveforms ----
+
+pub struct PeaksTask {
+    ffmpeg: String,
+    path: String,
+    per_second: u32,
+}
+
+impl Task for PeaksTask {
+    type Output = Vec<f32>;
+    type JsValue = Float32Array;
+
+    fn compute(&mut self) -> Result<Vec<f32>> {
+        wavecut_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err)
+    }
+
+    fn resolve(&mut self, _env: Env, peaks: Vec<f32>) -> Result<Float32Array> {
+        Ok(Float32Array::new(peaks))
+    }
+}
+
+/// Loudest point (0..1) in each 1/per_second slice of the sound. Runs off the main thread.
+#[napi]
+pub fn peaks(ffmpeg: String, path: String, per_second: u32) -> AsyncTask<PeaksTask> {
+    AsyncTask::new(PeaksTask { ffmpeg, path, per_second })
+}

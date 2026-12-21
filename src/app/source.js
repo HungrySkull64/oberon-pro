@@ -129,7 +129,25 @@ function openSource(m) {
   refreshTransport();
 }
 
+// In and out points marked on a clip in the Source viewer (I and O), used when
+// it goes onto the timeline.
+function sourceMarksFor(m) {
+  return { in: m.markIn ?? null, out: m.markOut ?? null };
+}
+function srcMark(which) {
+  if (!src.m || src.m.kind === 'image') return;
+  const t = Math.round(src.time * src.fps) / src.fps;
+  if (which === 'in') { src.m.markIn = t; if (src.m.markOut != null && src.m.markOut <= t) src.m.markOut = null; }
+  if (which === 'out') { src.m.markOut = t; if (src.m.markIn != null && src.m.markIn >= t) src.m.markIn = null; }
+  if (which === 'clear') { src.m.markIn = null; src.m.markOut = null; }
+  refreshTransport();
+}
+
 view.modes.source = {
+  markIn: () => srcMark('in'),
+  markOut: () => srcMark('out'),
+  clearMarks: () => srcMark('clear'),
+  marks: () => (src.m ? { in: src.m.markIn ?? null, out: src.m.markOut ?? null } : { in: null, out: null }),
   play: srcPlay,
   pause: srcPause,
   toggle: () => (src.playing ? srcPause() : srcPlay()),
