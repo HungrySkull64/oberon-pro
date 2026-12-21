@@ -42,7 +42,11 @@ pub fn probe(ffmpeg_path: &str, path: &str) -> Result<MediaInfo, String> {
     let text = String::from_utf8_lossy(&out.stderr);
     parse(&text).ok_or_else(|| {
         let last = text.lines().last().unwrap_or("").trim().to_string();
-        if last.is_empty() { "FFmpeg could not read this file".into() } else { last }
+        if last.is_empty() {
+            "FFmpeg could not read this file".into()
+        } else {
+            last
+        }
     })
 }
 
@@ -60,15 +64,17 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
     static HZ: OnceLock<Regex> = OnceLock::new();
     static ROTATION: OnceLock<Regex> = OnceLock::new();
 
-    let duration = re(&DURATION, r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
-        .captures(text)
-        .map(|c| c[1].parse::<f64>().unwrap() * 3600.0 + c[2].parse::<f64>().unwrap() * 60.0 + c[3].parse::<f64>().unwrap());
+    let duration = re(&DURATION, r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)").captures(text).map(|c| {
+        c[1].parse::<f64>().unwrap() * 3600.0 + c[2].parse::<f64>().unwrap() * 60.0 + c[3].parse::<f64>().unwrap()
+    });
 
     let mut video = None;
     let mut audio = None;
     let lines: Vec<&str> = text.lines().collect();
     for (i, line) in lines.iter().enumerate() {
-        let Some(c) = re(&STREAM, r"Stream #\d+:\d+.*?: (Video|Audio): ([A-Za-z0-9_]+)").captures(line) else { continue };
+        let Some(c) = re(&STREAM, r"Stream #\d+:\d+.*?: (Video|Audio): ([A-Za-z0-9_]+)").captures(line) else {
+            continue;
+        };
         let codec = c[2].to_string();
         if &c[1] == "Video" && video.is_none() {
             // Cover art inside music files is a "video" stream too; skip it.
@@ -78,7 +84,8 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             let Some(size) = re(&SIZE, r", (\d{2,5})x(\d{2,5})").captures(line) else { continue };
             let (mut width, mut height): (u32, u32) = (size[1].parse().ok()?, size[2].parse().ok()?);
             let fps = re(&FPS, r"([\d.]+) fps").captures(line).or_else(|| re(&TBR, r"([\d.]+)k? tbr").captures(line));
-            let rate = fps.and_then(|f| f[1].parse::<f64>().ok()).map(rate_from_fps).unwrap_or(Rate { num: 30, den: 1 });
+            let rate =
+                fps.and_then(|f| f[1].parse::<f64>().ok()).map(rate_from_fps).unwrap_or(Rate { num: 30, den: 1 });
             // Rotation sits in the stream's side data, on the lines after it.
             let mut rotation = 0;
             for next in lines.iter().skip(i + 1).take(12) {
@@ -97,7 +104,8 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             video = Some(VideoInfo { codec, width, height, rate, rotation });
         } else if &c[1] == "Audio" && audio.is_none() {
             let sample_rate = re(&HZ, r"(\d+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
-            let channels = line.split(" Hz, ").nth(1).and_then(|s| s.split(',').next()).unwrap_or("").trim().to_string();
+            let channels =
+                line.split(" Hz, ").nth(1).and_then(|s| s.split(',').next()).unwrap_or("").trim().to_string();
             audio = Some(AudioInfo { codec, sample_rate, channels });
         }
     }

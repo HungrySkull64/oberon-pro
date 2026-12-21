@@ -1,0 +1,52 @@
+# Code guide
+
+How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
+
+## The rules
+
+1. **One job per file.** The comment at the top says what that job is. If it needs an "and" too many, split the file.
+2. **Small enough to read in one go.** At most 300 lines a file and 60 a function, not counting comments. Lint stops anything bigger: split it or name a step, don't raise the limit.
+3. **Sums apart from the screen.** What the app works out (`timeline/timeline.js`, `panels/dock.js`, `media/bin-tree.js`, `export/plan.js`, `fx/catalog.js`) has no page elements in it, and has tests. Drawing and mouse handling sit in other files and call it.
+4. **Say it once.** Before writing a helper, look in `core/helpers.js` and the area's own files. The preview and the export share the same drawing and mixing code, so they can't drift apart.
+5. **Plain names and plain comments.** Names say what a thing is. Comments say why, or what a caller needs to know, never what the next line plainly does.
+6. **Nothing left lying around.** Code that nothing uses is deleted, not kept for later.
+7. **Behaviour changes on purpose only.** Tidying and new behaviour go in separate commits, and the walkthrough (below) must agree.
+8. **Formatting isn't up for discussion.** `npm run format` does it.
+
+## Where things are
+
+| Folder | What's in it |
+| --- | --- |
+| `src/main.js`, `src/main/` | The app process: window, dialogs, saving exports, finding the engine and FFmpeg |
+| `src/preload.js` | The only bridge between the window and the engine |
+| `src/index.html`, `src/styles/` | The window's page, and one stylesheet per area |
+| `src/app/core/` | Helpers, the sound output and pop-up menus, used everywhere |
+| `src/app/panels/` | The movable panels: `dock.js` the layout as data, `layout-view.js` drawing it, `tab-drag.js` moving them |
+| `src/app/viewer/` | The viewer: transport buttons, pictures on canvases, zoom, playing a source clip |
+| `src/app/timeline/` | The edit: `timeline.js` the data and undo, `edits.js` the basic edits, `commands.js` what keys and buttons do, then drawing, snapping, tools, dragging and dropping |
+| `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused |
+| `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `catalog.js` lists them, `keys.js` works out keyframes, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
+| `src/app/media/` | The media bin |
+| `src/app/export/` | The Export window and rendering to a file |
+| `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
+| `engine/core/` | The Rust engine, with no ties to Node or the window, so Driftwave can share it |
+| `engine/node/` | The thin layer that lets JavaScript call it |
+| `test/` | Tests. `test/app/` uses the real app |
+| `scripts/` | Building, packaging and checking |
+
+The window's scripts are classic scripts sharing one scope, loaded in the order `index.html` lists them. A new file must be added there. `npm run check` finds one that is missing, a name used before it is loaded, and a name used twice.
+
+## Checking that everything still works
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Load order and names |
+| `npm run lint` | Mistakes, and files or functions that got too big |
+| `npm test`, `npm run test:engine` | The sums, and the engine |
+| `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording |
+
+If you changed behaviour on purpose, record again with `npm run test:app -- --update` and check that the difference in `test/app/walkthrough.json` is only what you meant. Add a step to `test/app/steps/` for each new feature.
+
+To compare two versions down to the pixels, save both with `npm run test:app -- --keep DIR` and compare the folders. Only the fading hint at the bottom right may differ.
+
+The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app`. The first time, run `node node_modules/electron/install.js`.

@@ -11566,7 +11566,7 @@
    "timeline"
   ]
  },
- "zoom the timeline": {
+ "change a setting over time": {
   "clips": [
    {
     "file": "one.mp4",
@@ -11609,6 +11609,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -11908,7 +11922,7 @@
   "selected": [
    1
   ],
-  "playhead": 14.43333,
+  "playhead": 0.16667,
   "markers": [
    0.66667
   ],
@@ -11917,7 +11931,440 @@
    null
   ],
   "steps": [
-   49,
+   51,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "16:9",
+  "time": "00:00:00:05",
+  "hint": "Wipe added to one.mp4",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "viewer",
+   "fx",
+   "media",
+   "timeline"
+  ]
+ },
+ "zoom the timeline": {
+  "clips": [
+   {
+    "file": "one.mp4",
+    "id": 1,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 0.66667,
+    "out": 1.26667,
+    "effects": [
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 151.704073150457,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     }
+    ],
+    "tin": 0.6,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "wipe",
+    "tinDir": "up"
+   },
+   {
+    "file": "song.wav",
+    "id": 3,
+    "track": "A2",
+    "start": 0.76667,
+    "in": 0,
+    "out": 0.16667,
+    "effects": [],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "photo.png",
+    "id": 4,
+    "track": "V1",
+    "start": 9.53333,
+    "in": 1.3,
+    "out": 5,
+    "effects": [
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 151.704073150457,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 5,
+    "track": "V1",
+    "start": 3.06667,
+    "in": 3.33333,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 6,
+    "track": "A1",
+    "start": 3.06667,
+    "in": 3.33333,
+    "out": 4.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 7,
+    "track": "V1",
+    "start": 2.4,
+    "in": 1,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 9,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 0.16667,
+    "effects": [],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 22,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 0.5,
+    "out": 1.26667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 10,
+    "track": "V1",
+    "start": 1.26667,
+    "in": 2.2,
+    "out": 3.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 11,
+    "track": "V1",
+    "start": 5.23333,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 320,
+       "repeat": 40,
+       "mix": 35
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 12,
+    "track": "A1",
+    "start": 5.56667,
+    "in": 4.33333,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.93333,
+    "in": 1.26667,
+    "out": 1.43333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 14,
+    "track": "A2",
+    "start": 0.93333,
+    "in": 0.16667,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 16,
+    "track": "V1",
+    "start": 1.1,
+    "in": 1.6,
+    "out": 1.76667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 1.26667,
+    "in": 2.2,
+    "out": 2.2,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 17,
+    "track": "A2",
+    "start": 1.1,
+    "in": 0.5,
+    "out": 0.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 21,
+    "track": "A2",
+    "start": 1.26667,
+    "in": 1.1,
+    "out": 3.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 18,
+    "track": "A1",
+    "start": 1.1,
+    "in": 1.6,
+    "out": 1.76667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "song.wav",
+    "id": 20,
+    "track": "A1",
+    "start": 1.26667,
+    "in": 2.2,
+    "out": 2.23333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 24,
+    "track": "V1",
+    "start": 13.83333,
+    "in": 0.66667,
+    "out": 1.26667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.6,
+    "disabled": false,
+    "toutKind": "dissolve"
+   }
+  ],
+  "selected": [],
+  "playhead": 0.16667,
+  "markers": [
+   0.66667
+  ],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   51,
    0
   ],
   "tool": "select",
@@ -11925,7 +12372,7 @@
   "zoom": 72.54042,
   "viewer": "timeline",
   "shape": "16:9",
-  "time": "00:00:14:13",
+  "time": "00:00:00:05",
   "hint": "Wipe added to one.mp4",
   "bin": [
    [
@@ -12030,6 +12477,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -12326,10 +12787,8 @@
     "toutKind": "dissolve"
    }
   ],
-  "selected": [
-   1
-  ],
-  "playhead": 14.43333,
+  "selected": [],
+  "playhead": 0.16667,
   "markers": [
    0.66667
   ],
@@ -12338,7 +12797,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -12346,7 +12805,7 @@
   "zoom": 72.54042,
   "viewer": "timeline",
   "shape": "16:9",
-  "time": "00:00:14:13",
+  "time": "00:00:00:05",
   "hint": "Wipe added to one.mp4",
   "bin": [
    [
@@ -12451,6 +12910,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -12747,9 +13220,7 @@
     "toutKind": "dissolve"
    }
   ],
-  "selected": [
-   1
-  ],
+  "selected": [],
   "playhead": 0.2,
   "markers": [
    0.66667
@@ -12759,7 +13230,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -12872,6 +13343,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -13168,9 +13653,7 @@
     "toutKind": "dissolve"
    }
   ],
-  "selected": [
-   1
-  ],
+  "selected": [],
   "playhead": 0.2,
   "markers": [
    0.66667
@@ -13180,7 +13663,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -13293,6 +13776,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -13599,7 +14096,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -13712,6 +14209,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -14018,7 +14529,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -14131,6 +14642,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -14437,7 +14962,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -14548,6 +15073,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -14854,7 +15393,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -14965,6 +15504,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -15271,7 +15824,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -15382,6 +15935,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -15688,7 +16255,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -15799,6 +16366,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -16105,7 +16686,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -16218,6 +16799,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -16524,7 +17119,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -16637,6 +17232,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -16943,7 +17552,7 @@
    null
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -17056,6 +17665,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -17362,7 +17985,7 @@
    0.66667
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",
@@ -17476,6 +18099,20 @@
        "areaTurn": 0,
        "areaSoft": 30,
        "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0.6666666666666667,
+         "v": 40
+        },
+        {
+         "t": 1.2333333333333332,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
       }
      }
     ],
@@ -17782,7 +18419,7 @@
    0.66667
   ],
   "steps": [
-   49,
+   51,
    0
   ],
   "tool": "select",

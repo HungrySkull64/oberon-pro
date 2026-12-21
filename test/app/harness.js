@@ -79,7 +79,7 @@ function readState(page) {
       const c = { file: m.name };
       for (const [k, v] of Object.entries(rest)) c[k] = typeof v === 'number' ? round(v) : v;
       // Effect ids depend on how long the library's thumbnails moved: leave them out.
-      c.effects = rest.effects.map(({ type, on, params }) => ({ type, on, params }));
+      c.effects = rest.effects.map(({ type, on, params, keys }) => ({ type, on, params, ...(keys && { keys }) }));
       return c;
     };
     const text = (id) => document.getElementById(id).textContent;

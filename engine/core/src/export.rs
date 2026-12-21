@@ -106,11 +106,27 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     let sound_rate = c.quality.pick("160k", "256k", "320k");
     match c.format {
         Format::H264 => {
-            add(&["-c:v", "libx264", "-preset", c.quality.pick("medium", "fast", "medium"), "-crf", c.quality.pick("25", "19", "15")]);
+            add(&[
+                "-c:v",
+                "libx264",
+                "-preset",
+                c.quality.pick("medium", "fast", "medium"),
+                "-crf",
+                c.quality.pick("25", "19", "15"),
+            ]);
             add(&["-profile:v", "high", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
         Format::Hevc => {
-            add(&["-c:v", "libx265", "-preset", "fast", "-crf", c.quality.pick("28", "22", "18"), "-x265-params", "log-level=error"]);
+            add(&[
+                "-c:v",
+                "libx265",
+                "-preset",
+                "fast",
+                "-crf",
+                c.quality.pick("28", "22", "18"),
+                "-x265-params",
+                "log-level=error",
+            ]);
             // Apple players only open HEVC marked hvc1.
             add(&["-tag:v", "hvc1", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
@@ -175,7 +191,11 @@ impl Exporter {
     /// Ends the file and waits for it to be complete.
     pub fn finish(&mut self) -> io::Result<()> {
         self.stdin = None;
-        if self.proc.0.wait()?.success() { Ok(()) } else { Err(self.failure()) }
+        if self.proc.0.wait()?.success() {
+            Ok(())
+        } else {
+            Err(self.failure())
+        }
     }
 
     /// Stops right away, leaving an unfinished file for the caller to delete.
@@ -215,7 +235,12 @@ mod tests {
     #[test]
     fn mp4_takes_pictures_then_sound() {
         let a = args(&cfg(Format::H264)).join(" ");
-        assert!(a.contains("-video_size 1080x1920 -framerate 30000/1001 -i pipe:0 -f f32le -ar 48000 -ac 2 -i mix.f32 -map 0:v"), "{a}");
+        assert!(
+            a.contains(
+                "-video_size 1080x1920 -framerate 30000/1001 -i pipe:0 -f f32le -ar 48000 -ac 2 -i mix.f32 -map 0:v"
+            ),
+            "{a}"
+        );
         assert!(a.contains("-color_range tv -map 1:a"), "{a}");
         assert!(a.contains("+faststart") && a.ends_with("out.mp4"));
     }

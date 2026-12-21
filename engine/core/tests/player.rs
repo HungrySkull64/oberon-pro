@@ -16,8 +16,32 @@ fn ffmpeg() -> Option<String> {
 fn clip(ffmpeg: &str) -> PathBuf {
     let path = std::env::temp_dir().join(format!("wavecut-test-{}.mp4", std::process::id()));
     let ok = Command::new(ffmpeg)
-        .args(["-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=320x180:r=25:d=3,geq=r='if(lt(X,32)*lt(Y,32),N*3,0)':g=0:b=0"])
-        .args(["-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:v", "libx264", "-qp", "0", "-g", "50", "-pix_fmt", "yuv444p", "-c:a", "aac", "-shortest"])
+        .args([
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=320x180:r=25:d=3,geq=r='if(lt(X,32)*lt(Y,32),N*3,0)':g=0:b=0",
+        ])
+        .args([
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=440:duration=3",
+            "-c:v",
+            "libx264",
+            "-qp",
+            "0",
+            "-g",
+            "50",
+            "-pix_fmt",
+            "yuv444p",
+            "-c:a",
+            "aac",
+            "-shortest",
+        ])
         .arg(&path)
         .status()
         .unwrap()

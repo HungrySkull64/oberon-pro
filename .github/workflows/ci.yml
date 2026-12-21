@@ -72,12 +72,18 @@ jobs:
           node-version: 22
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: engine
       - run: npm ci
       - name: Formatting
-        run: npm run format:check
+        run: |
+          npm run format:check
+          cargo fmt --all --check --manifest-path engine/Cargo.toml
+      - name: Engine lint
+        run: cargo clippy --all-targets --manifest-path engine/Cargo.toml -- -D warnings
       - name: Fetch Electron and FFmpeg, build the engine
         run: |
           node node_modules/electron/install.js

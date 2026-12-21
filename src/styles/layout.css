@@ -1,4 +1,5 @@
-/* The movable panels (layout.js), pop-up menus (menu.js) and the media bin (media.js). */
+/* The movable panels (app/panels/), pop-up menus (app/core/menu.js) and the media
+   bin (app/media/). */
 .dock {
   display: flex;
   min-height: 0;
@@ -147,13 +148,6 @@ body.dock-moving * {
   min-height: 0;
   overflow: auto;
 }
-.panel-empty {
-  color: var(--dim);
-  text-align: center;
-  padding: 40px 16px;
-  line-height: 1.6;
-}
-
 /* The preview keeps its shape in a panel of any size. */
 .screen {
   container-type: size;

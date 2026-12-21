@@ -70,6 +70,19 @@ const effects = [
       await page.fill('.lib-find', 'blur');
     },
   ],
+  [
+    'change a setting over time',
+    async ({ click, type, key }) => {
+      const radius = '.fx-card:has-text("Blur") .fx-row:has-text("Radius")';
+      await click(clip(0));
+      await key('Home');
+      await click(`${radius} .fx-key`, { button: 'right' });
+      await click('.menu >> text=0px to 200px');
+      await key('Shift+ArrowRight');
+      await type(`${radius} .fx-val`, '40');
+      await key('Control+ArrowLeft');
+    },
+  ],
 ];
 
 module.exports = [...effects];

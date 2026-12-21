@@ -1,0 +1,134 @@
+/* Keyframe buttons, their curve, and their marks on clips. */
+.fx-key {
+  width: 9px;
+  height: 9px;
+  margin: 0 1px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--dim);
+  transform: rotate(45deg);
+  opacity: 0.45;
+  cursor: pointer;
+}
+.fx-key:hover,
+.fx-key.keyed {
+  opacity: 1;
+}
+.fx-key.keyed {
+  border-color: var(--accent-2);
+}
+.fx-key.here {
+  background: var(--accent-2);
+}
+.fx-lane {
+  position: relative;
+  height: 48px;
+  margin: 3px 5px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.fx-lane.color,
+.fx-lane.choice {
+  height: 20px;
+}
+.fx-lane svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fx-lane polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.fx-card.audio .fx-lane polyline {
+  stroke: var(--accent-2);
+}
+.fx-lane-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--accent-2);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.fx-dot-key {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: var(--text);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px var(--bg);
+  cursor: grab;
+  touch-action: none;
+}
+.fx-dot-key::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.fx-dot-key:hover {
+  background: var(--accent-2);
+}
+.fx-dot-key.outside {
+  display: none;
+}
+.fx-area {
+  margin-top: 2px;
+}
+.fx-area-title {
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  color: var(--dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+.fx-area-title::before {
+  content: '▸ ';
+}
+.fx-area.open .fx-area-title::before {
+  content: '▾ ';
+}
+.fx-area-title:hover {
+  color: var(--text);
+}
+.fx-area:not(.open) .fx-row,
+.fx-area:not(.open) .fx-lane {
+  display: none;
+}
+
+/* On the timeline */
+.tl-clip .fx-mark {
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  font-size: 9px;
+  color: var(--accent-2);
+  pointer-events: none;
+}
+.tl-clip.fx-drop {
+  box-shadow: inset 0 0 0 2px var(--accent-2);
+}
+.tl-clip.fx-drop-tin {
+  box-shadow: inset 14px 0 0 var(--accent-2);
+}
+.tl-clip.fx-drop-tout {
+  box-shadow: inset -14px 0 0 var(--accent-2);
+}
+.tl-clip .key-mark {
+  position: absolute;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--accent-2);
+  transform: rotate(45deg);
+  opacity: 0.8;
+  pointer-events: none;
+}

@@ -1,0 +1,76 @@
+/* The keyboard shortcut sheet. */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+.sheet-card {
+  width: min(1100px, 92vw);
+  max-height: 84vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.sheet-head span {
+  color: var(--dim);
+  font-weight: 400;
+  flex: 1;
+}
+
+.sheet-cols {
+  columns: 3 280px;
+  column-gap: 28px;
+}
+
+.sheet-cols > div {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+
+.sheet-cols h4 {
+  margin: 0 0 6px;
+  color: var(--accent-2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sheet-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 2px 0;
+  font-size: 12px;
+}
+
+.sheet-row kbd {
+  min-width: 96px;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.sheet-row span {
+  color: var(--dim);
+}
