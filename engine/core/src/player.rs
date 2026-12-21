@@ -8,7 +8,7 @@
 use crate::ffmpeg::{self, Running};
 use crate::time::Rate;
 use std::io::{self, Read};
-use std::sync::mpsc::{sync_channel, Receiver, TryRecvError};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, TryRecvError};
 use std::thread;
 
 /// Sound always comes out as 48 kHz stereo 32-bit float, interleaved.
@@ -49,6 +49,9 @@ pub struct PlayerConfig {
 struct VideoStream {
     _proc: Running,
     frames: Receiver<Frame>,
+    /// Used-up frames go back to the reading thread to be filled again: asking
+    /// the system for fresh memory for every big frame is slow.
+    spare: Sender<Vec<u8>>,
     /// A frame read but not yet due.
     next: Option<Frame>,
     /// A due frame `frame_ready` found, waiting to be taken.
@@ -127,10 +130,11 @@ impl Player {
         let mut out = proc.0.stdout.take().unwrap();
         let size = self.frame_bytes();
         let (tx, rx) = sync_channel((VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD));
+        let (spare, spares) = channel::<Vec<u8>>();
         thread::Builder::new().name("wavecut-video".into()).spawn(move || {
             let mut index = first;
             loop {
-                let mut data = vec![0u8; size];
+                let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
                 if out.read_exact(&mut data).is_err() {
                     break;
                 }
@@ -140,7 +144,7 @@ impl Player {
                 index += 1;
             }
         })?;
-        Ok(VideoStream { _proc: proc, frames: rx, next: None, due: None, last: first - 1, ended: false })
+        Ok(VideoStream { _proc: proc, frames: rx, spare, next: None, due: None, last: first - 1, ended: false })
     }
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
@@ -194,13 +198,29 @@ impl Player {
             };
             if f.time <= time {
                 v.last = f.index;
-                due = Some(f);
+                if let Some(late) = due.replace(f) {
+                    let _ = v.spare.send(late.data);
+                }
             } else {
                 v.next = Some(f);
                 break;
             }
         }
         due
+    }
+
+    /// Like `frame_at`, but copies the picture into `target` (the same size as a
+    /// frame) and says whether there was a new one.
+    pub fn copy_frame_at(&mut self, time: f64, target: &mut [u8]) -> bool {
+        let Some(f) = self.frame_at(time) else { return false };
+        if target.len() != f.data.len() {
+            return false;
+        }
+        target.copy_from_slice(&f.data);
+        if let Some(v) = &self.video {
+            let _ = v.spare.send(f.data);
+        }
+        true
     }
 
     /// True once `frame_at(time)` is sure to give the right frame (or None because
@@ -222,7 +242,9 @@ impl Player {
             };
             if f.index <= want {
                 v.last = f.index;
-                v.due = Some(f);
+                if let Some(late) = v.due.replace(f) {
+                    let _ = v.spare.send(late.data);
+                }
             } else {
                 v.next = Some(f);
             }

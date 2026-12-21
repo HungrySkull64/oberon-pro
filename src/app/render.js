@@ -99,24 +99,19 @@ function openClipPicture(c, t, size) {
   return { c, player, ...renderCanvas(dim.w, dim.h) };
 }
 
-function putClipFrame(p, f) {
-  const px = new Uint8ClampedArray(f.data.buffer, f.data.byteOffset, f.data.byteLength);
-  p.ctx.putImageData(new ImageData(px, p.canvas.width, p.canvas.height), 0, 0);
-  p.canvas.hasFrame = true;
-}
-
 // Brings a clip's canvas to the picture that belongs at time t.
 async function clipPictureAt(p, t, job) {
   if (p.c.m.kind === 'image') {
-    if (!p.canvas.hasFrame) {
-      const f = await p.player.exactFrame(0);
-      if (f) putClipFrame(p, f);
+    const f = !p.canvas.hasFrame && await p.player.exactFrame(0);
+    if (f) {
+      const px = new Uint8ClampedArray(f.data.buffer, f.data.byteOffset, f.data.byteLength);
+      p.ctx.putImageData(new ImageData(px, p.canvas.width, p.canvas.height), 0, 0);
+      p.canvas.hasFrame = true;
     }
   } else {
     const s = srcTime(p.c, t) + 1e-6;
     await waitFor(() => p.player.frameReady(s), p.c.m, job);
-    const f = p.player.frameAt(s);
-    if (f) putClipFrame(p, f);
+    if (p.player.drawFrameAt(s, p.canvas)) p.canvas.hasFrame = true;
   }
   if (!p.canvas.hasFrame) throw new Error(`Could not read a picture from ${p.c.m.name}`);
   return p.canvas;
@@ -138,10 +133,9 @@ async function renderPicture(exporter, from, frames, rate, size, job) {
       for (const l of layersAt(t + PREROLL)) get(l.clip, t); // the next clips warm up
       for (const l of layers) l.canvas = await clipPictureAt(get(l.clip, t), t, job);
       composite(layers, out);
-      const px = out.ctx.getImageData(0, 0, size.w, size.h).data;
       // One frame is written while the next is drawn.
       await writing;
-      writing = exporter.write(px);
+      writing = exporter.writeCanvas(out.canvas);
       writing.catch(() => {}); // reported by the await above, next time round
       for (const [id, p] of open) if (visibleTo(p.c) <= t) { p.player.stop(); open.delete(id); }
       job.progress((n + 1) / frames, 'Exporting', out.canvas);

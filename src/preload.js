@@ -20,11 +20,21 @@ contextBridge.exposeInMainWorld('wavecut', {
   // A player for one clip. Methods only: the page never touches the engine object.
   createPlayer: (opts) => {
     const p = new (need().Player)({ ...opts, ffmpeg });
+    let picture = null; // reused for every frame drawAt puts on a canvas
     return {
       start: (t) => p.start(t),
       stop: () => p.stop(),
       frameAt: (t) => p.frameAt(t),
       frameReady: (t) => p.frameReady(t),
+      // Puts the picture for time t straight onto a canvas the player's size;
+      // false when there is no new one. Much faster than handing big frames to
+      // the page.
+      drawFrameAt: (t, canvas) => {
+        picture ||= new ImageData(opts.width, opts.height);
+        if (!p.copyFrameAt(t, new Uint8Array(picture.data.buffer))) return false;
+        canvas.getContext('2d').putImageData(picture, 0, 0);
+        return true;
+      },
       videoReady: () => p.videoReady(),
       readAudio: (max) => p.readAudio(max),
       ended: () => p.ended(),
@@ -39,7 +49,11 @@ contextBridge.exposeInMainWorld('wavecut', {
   createExporter: (opts) => {
     const x = new (need().Exporter)({ ...opts, ffmpeg });
     return {
-      write: (px) => x.write(new Uint8Array(px.buffer, px.byteOffset, px.byteLength)),
+      // Reads the canvas right away; the promise settles once the frame is written.
+      writeCanvas: (canvas) => {
+        const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        return x.write(new Uint8Array(px.buffer));
+      },
       finish: () => x.finish(),
       cancel: () => x.cancel(),
     };

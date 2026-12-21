@@ -89,8 +89,8 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     }
     if let Some(sound) = &c.audio {
         add(&["-f", "f32le", "-ar", &AUDIO_RATE.to_string(), "-ac", &AUDIO_CHANNELS.to_string(), "-i", sound]);
-        add(&["-map", if video { "1:a" } else { "0:a" }]);
     }
+    // Picture first: some sites expect it to be the file's first track.
     if video {
         // HD colour (BT.709), and say so in the file, so players show the same colours.
         let pixels = if c.format == Format::ProRes { "yuv422p10le" } else { "yuv420p" };
@@ -99,6 +99,9 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
         );
         add(&["-map", "0:v", "-vf", &colour]);
         add(&["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]);
+    }
+    if c.audio.is_some() {
+        add(&["-map", if video { "1:a" } else { "0:a" }]);
     }
     let sound_rate = c.quality.pick("160k", "256k", "320k");
     match c.format {
@@ -186,7 +189,9 @@ impl Exporter {
         let text = self.errors.take().and_then(|t| t.join().ok()).unwrap_or_default();
         let text = text.trim();
         // The first line is the cause; the rest is what followed from it.
-        io::Error::other(text.lines().next().unwrap_or("FFmpeg stopped unexpectedly").to_string())
+        let first = text.lines().next().unwrap_or("FFmpeg stopped unexpectedly");
+        // Drop its "[mp4 @ 0x55d0]" labels.
+        io::Error::other(first.rsplit_once("] ").map_or(first, |(_, words)| words).to_string())
     }
 }
 
@@ -210,7 +215,8 @@ mod tests {
     #[test]
     fn mp4_takes_pictures_then_sound() {
         let a = args(&cfg(Format::H264)).join(" ");
-        assert!(a.contains("-video_size 1080x1920 -framerate 30000/1001 -i pipe:0 -f f32le -ar 48000 -ac 2 -i mix.f32 -map 1:a -map 0:v"), "{a}");
+        assert!(a.contains("-video_size 1080x1920 -framerate 30000/1001 -i pipe:0 -f f32le -ar 48000 -ac 2 -i mix.f32 -map 0:v"), "{a}");
+        assert!(a.contains("-color_range tv -map 1:a"), "{a}");
         assert!(a.contains("+faststart") && a.ends_with("out.mp4"));
     }
 

@@ -31,6 +31,8 @@ module.exports = [
     files: ['src/main.js', 'src/main/**/*.js', 'src/preload.js', 'scripts/**/*.js', 'test/**/*.js', 'eslint.config.js'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },
   },
+  // The preload runs in the window, so it has the browser's drawing tools too.
+  { files: ['src/preload.js'], languageOptions: { globals: { ImageData: 'readonly' } } },
   {
     files: windowScripts,
     languageOptions: { sourceType: 'script', globals: { ...globals.browser, module: 'readonly', ...shared } },

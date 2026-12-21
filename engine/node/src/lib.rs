@@ -198,6 +198,13 @@ impl Player {
         self.inner.frame_at(time).map(js_frame)
     }
 
+    /// Copies the newest frame due at `time` into `target`; false if there is none.
+    #[napi]
+    pub fn copy_frame_at(&mut self, time: f64, mut target: Uint8Array) -> bool {
+        // Safe: called on the window's own thread, which is the only user of `target`.
+        self.inner.copy_frame_at(time, unsafe { target.as_mut() })
+    }
+
     /// True once `frameAt(time)` is sure to be right (for export).
     #[napi]
     pub fn frame_ready(&mut self, time: f64) -> bool {
