@@ -15,6 +15,7 @@ document.addEventListener('dragstart', (e) => {
 
 const ghost = document.createElement('div');
 ghost.className = 'tl-ghost';
+const soundGhost = document.createElement('div'); // where a video's sound lands
 
 // Where media m would land for a pointer at (clientX, clientY): its left edge
 // sits under the pointer, and either edge snaps.
@@ -36,20 +37,29 @@ function buttAgainstLast(track, start) {
 
 function showGhost(m, e) {
   const d = dropTarget(m, e.clientX, e.clientY);
-  const lane = lanesEl.querySelector(`[data-track="${d.track}"]`);
-  ghost.className = `tl-ghost ${trackKind(d.track)}${e.ctrlKey ? ' insert' : ''}`;
-  ghost.textContent = e.ctrlKey ? `Insert ${m.name}` : m.name;
-  ghost.style.left = `${xOf(d.start)}px`;
-  ghost.style.width = `${Math.max(4, xOf(d.len))}px`;
-  ghost.style.top = `${lanesEl.offsetTop + lane.offsetTop + 4}px`;
-  ghost.style.height = `${TRACK_H - 8}px`;
-  if (ghost.parentNode !== contentEl) contentEl.append(ghost);
+  placeGhost(ghost, d, d.track, e.ctrlKey ? `Insert ${m.name}` : m.name, e.ctrlKey);
+  const soundTrack = hasPictureAndSound(m) && trackKind(d.track) === 'video' ? SOUND_TRACK_FOR[d.track] : null;
+  if (soundTrack) placeGhost(soundGhost, d, soundTrack, m.name, e.ctrlKey);
+  else soundGhost.remove();
   showSnap(d.line);
-  for (const l of lanesEl.children) l.classList.toggle('drop', l.dataset.track === d.track);
+  for (const l of lanesEl.children)
+    l.classList.toggle('drop', l.dataset.track === d.track || l.dataset.track === soundTrack);
+}
+
+function placeGhost(el, d, track, text, insert) {
+  const lane = lanesEl.querySelector(`[data-track="${track}"]`);
+  el.className = `tl-ghost ${trackKind(track)}${insert ? ' insert' : ''}`;
+  el.textContent = text;
+  el.style.left = `${xOf(d.start)}px`;
+  el.style.width = `${Math.max(4, xOf(d.len))}px`;
+  el.style.top = `${lanesEl.offsetTop + lane.offsetTop + 4}px`;
+  el.style.height = `${TRACK_H - 8}px`;
+  if (el.parentNode !== contentEl) contentEl.append(el);
 }
 
 function hideGhost() {
   ghost.remove();
+  soundGhost.remove();
   showSnap(null);
   for (const l of lanesEl.children) l.classList.remove('drop');
 }

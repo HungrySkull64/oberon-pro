@@ -37,18 +37,29 @@ function pressEmptySpace(e) {
 
 function grabClip(el, e) {
   const c = clipById(+el.dataset.id);
-  selectClip(c, e.shiftKey || e.ctrlKey);
+  selectClip(c, e.shiftKey || e.ctrlKey, e.altKey);
   const edge = edgeAt(el, e.clientX);
-  if (edge) startDrag(edge === 'in' ? 'trim-in' : 'trim-out', c, [c], e);
+  if (edge) startDrag(edge === 'in' ? 'trim-in' : 'trim-out', c, trimmedWith(c, edge, e.altKey), e);
   else startMove(c, e, e.altKey);
   renderTimeline();
   renderEffects();
 }
 
-// Selects a clip; with `toggle` it is added to the selection or taken out.
-function selectClip(c, toggle) {
-  if (!tl.selected.has(c.id)) tl.selected = new Set(toggle ? [...tl.selected, c.id] : [c.id]);
-  else if (toggle) tl.selected.delete(c.id);
+// Selects a clip and its linked half (`alone`: just this one); with `toggle`
+// they are added to the selection or taken out.
+function selectClip(c, toggle, alone) {
+  tl.focus = c.id; // the half the Adjust panel shows
+  const ids = (alone ? [c] : withLinked([c])).map((x) => x.id);
+  if (alone && !toggle) tl.selected = new Set(ids);
+  else if (!tl.selected.has(c.id)) tl.selected = new Set(toggle ? [...tl.selected, ...ids] : ids);
+  else if (toggle) for (const id of ids) tl.selected.delete(id);
+}
+
+// A trimmed clip, plus its linked half if that half's edge is in the same place.
+function trimmedWith(c, edge, alone) {
+  const p = alone ? null : withLinked([c]).find((x) => x !== c);
+  const at = (x) => (edge === 'in' ? x.start : clipEnd(x));
+  return p && Math.abs(at(p) - at(c)) < 1e-6 ? [c, p] : [c];
 }
 
 function startMove(c, e, duplicate) {
@@ -111,7 +122,9 @@ function dragClips(o, dt, e) {
   for (const [id, orig] of drag.orig) {
     const c = clipById(id);
     c.start = snapFrame(Math.max(0, orig.start + (start - o.start)));
-    c.track = trackBelow(orig.track, down);
+    // Only clips of the grabbed kind change track: a picture moved up to V2
+    // leaves its sound on A1.
+    c.track = trackKind(orig.track) === trackKind(o.track) ? trackBelow(orig.track, down) : orig.track;
   }
 }
 
@@ -131,8 +144,13 @@ function dragStartEdge(o, dt) {
   showSnap(h.hit ? h.t : null);
   const earliest = o.m.kind === 'image' ? 0 : o.start - o.in; // the media's first frame
   const start = Math.max(0, Math.min(Math.max(h.t, earliest), clipEnd(o) - frameDur()));
-  drag.clip.start = start;
-  drag.clip.in = o.in + (start - o.start);
+  for (const [id, was] of drag.orig) {
+    const c = clipById(id);
+    const first = was.m.kind === 'image' ? 0 : was.start - was.in;
+    const s = Math.max(first, Math.min(start, clipEnd(was) - frameDur()));
+    c.start = s;
+    c.in = was.in + (s - was.start);
+  }
 }
 
 function dragEndEdge(o, dt) {
@@ -140,7 +158,10 @@ function dragEndEdge(o, dt) {
   showSnap(h.hit ? h.t : null);
   const latest = o.start + (mediaLength(o.m) - o.in); // the media's last frame
   const end = Math.max(Math.min(h.t, latest), o.start + frameDur());
-  drag.clip.out = o.in + (end - o.start);
+  for (const [id, was] of drag.orig) {
+    const e = Math.max(Math.min(end, was.start + (mediaLength(was.m) - was.in)), was.start + frameDur());
+    clipById(id).out = was.in + (e - was.start);
+  }
 }
 
 // ---------- Letting go ----------

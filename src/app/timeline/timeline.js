@@ -10,18 +10,23 @@ const TRACKS = [
 ];
 
 const tl = {
-  clips: [], // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled } (effects: see fx/catalog.js)
+  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link }
+  // (effects: see fx/catalog.js; use and link: see links.js)
+  clips: [],
   selected: new Set(),
   playhead: 0,
   zoom: 60, // pixels per second
   snap: true,
+  linked: true, // Linked Selection: picking a picture also picks its sound
   tool: 'select',
+  focus: null, // id of the clip clicked last
   markIn: null,
   markOut: null,
   markers: [],
   undo: [],
   redo: [],
   nextId: 1,
+  nextLink: 1,
 };
 
 const frameDur = () => 1 / project.fps;
@@ -89,8 +94,16 @@ function fitTransitions() {
   }
 }
 
+// Rounding can leave a clip a tiny fraction of a frame long after a cut that
+// lands on an edge; such a clip can't be seen or used, so it goes.
+function dropSlivers() {
+  tl.clips = tl.clips.filter((c) => clipLen(c) >= frameDur() / 2);
+}
+
 // Called after every edit: redraw, and let the viewer and the Adjust panel catch up.
 function timelineChanged() {
+  dropSlivers();
+  repairLinks();
   fitTransitions();
   renderTimeline();
   programEdited();

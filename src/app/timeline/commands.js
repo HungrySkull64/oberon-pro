@@ -10,8 +10,9 @@ const DEFAULT_TRANSITION = 1; // seconds, Premiere's default
 function editPoints() {
   const pts = new Set([0]);
   for (const c of tl.clips) {
-    pts.add(+c.start.toFixed(6));
-    pts.add(+clipEnd(c).toFixed(6));
+    // On whole frames, so a trim to an edit point lands exactly on clip edges.
+    pts.add(snapFrame(c.start));
+    pts.add(snapFrame(clipEnd(c)));
   }
   return [...pts].sort((a, b) => a - b);
 }

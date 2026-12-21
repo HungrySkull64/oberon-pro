@@ -4,8 +4,13 @@
 // the Effects panel (library.js). Each change is one undo step, and changing a
 // look never stops playback.
 
+// The clip the panel shows: the one selected, or, when a linked picture and
+// sound pair is selected, the half that was clicked.
 function selectedClip() {
-  return tl.selected.size === 1 ? clipById([...tl.selected][0]) : null;
+  const sel = selectedClips();
+  if (sel.length === 1) return sel[0];
+  if (sel.length === 2 && linkedClip(sel[0]) === sel[1]) return sel.find((c) => c.id === tl.focus) || sel[0];
+  return null;
 }
 
 // After a change to how clips look or sound: redraw, but keep playing.

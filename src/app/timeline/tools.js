@@ -43,7 +43,7 @@ function cutAt(e) {
   const el = e.target.closest('.tl-clip');
   if (!el) return;
   const t = snapTime(timeAtX(e.clientX), snapPoints(new Set()));
-  const hit = (e.shiftKey ? tl.clips : [clipById(+el.dataset.id)]).filter((c) => crosses(c, t));
+  const hit = (e.shiftKey ? tl.clips : withLinked([clipById(+el.dataset.id)])).filter((c) => crosses(c, t));
   if (!hit.length) return;
   commit();
   for (const c of hit) splitClip(c, t);
@@ -105,6 +105,7 @@ for (const name of Object.keys(TOOLS)) $(`tool-${name}`).addEventListener('click
 $('t-undo').addEventListener('click', undo);
 $('t-redo').addEventListener('click', redo);
 $('t-snap').addEventListener('click', () => toggleSnap());
+$('t-link').addEventListener('click', toggleLinkedSelection);
 $('t-zoom-in').addEventListener('click', () => zoomBy(1.5));
 $('t-zoom-out').addEventListener('click', () => zoomBy(1 / 1.5));
 $('t-fit').addEventListener('click', zoomFit);

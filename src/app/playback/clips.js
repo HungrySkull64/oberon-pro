@@ -59,4 +59,5 @@ function layersAt(t) {
 // at a bigger size so they stay sharp.
 const clipZoom = (c) => largestScale(c) / 100;
 
-const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;
+// Is the clip heard? Not if it is only the picture of a video whose sound was split off.
+const hasSound = (c) => !!(c.m.info && c.m.info.audio) && c.use !== 'video' && !c.disabled;

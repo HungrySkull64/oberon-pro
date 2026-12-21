@@ -71,7 +71,7 @@ function renderClips() {
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;
     el.dataset.id = c.id;
-    if (c.m.peaks) el.append(waveCanvas(c, w));
+    if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = c.m.name;
@@ -126,6 +126,7 @@ function renderPlayhead() {
 
 function renderTools() {
   for (const name of Object.keys(TOOLS)) $(`tool-${name}`).classList.toggle('on', tl.tool === name);
+  $('t-link').classList.toggle('on', tl.linked);
   lanesEl.style.cursor = TOOLS[tl.tool].cursor;
 }
 

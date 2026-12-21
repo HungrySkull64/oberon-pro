@@ -19,13 +19,17 @@ function clearRange(track, a, b, keep = new Set()) {
   tl.clips = out;
 }
 
+// The track media goes on: the one asked for if it fits, else V1 or A1. A video
+// with sound may go on an audio track too, as its sound alone.
 function trackFor(m, wanted) {
   const kind = m.kind === 'audio' ? 'audio' : 'video';
-  if (wanted && trackKind(wanted) === kind) return wanted;
+  if (wanted && (trackKind(wanted) === kind || (trackKind(wanted) === 'audio' && hasPictureAndSound(m)))) return wanted;
   return kind === 'audio' ? 'A1' : 'V1';
 }
 
 // Puts media on the timeline (overwriting), using [inPt, outPt) of it if given.
+// A video with sound goes on as a linked picture and sound pair (see links.js);
+// returns the picture (or the only clip).
 function addClip(m, track, start, inPt, outPt, noCommit) {
   const len = m.kind === 'image' ? STILL_SECONDS : snapFrame(mediaLength(m));
   const a = inPt === undefined || inPt === null ? 0 : inPt;
@@ -45,11 +49,16 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
     tout: 0,
     disabled: false,
   };
-  clearRange(c.track, c.start, clipEnd(c));
-  tl.clips.push(c);
-  tl.selected = new Set([c.id]);
+  let added = [c];
+  if (hasPictureAndSound(m) && trackKind(c.track) === 'video') added = linkedPair(c, SOUND_TRACK_FOR[c.track]);
+  else if (hasPictureAndSound(m)) c.use = 'audio';
+  for (const x of added) {
+    clearRange(x.track, x.start, clipEnd(x));
+    tl.clips.push(x);
+  }
+  tl.selected = new Set(added.map((x) => x.id));
   timelineChanged();
-  return c;
+  return added[0];
 }
 
 function splitClip(c, t) {
@@ -65,7 +74,7 @@ function splitClip(c, t) {
 function splitAt(t, allTracks) {
   t = snapFrame(t);
   const useSel = !allTracks && tl.selected.size > 0;
-  const hit = tl.clips.filter((c) => crosses(c, t) && (!useSel || tl.selected.has(c.id)));
+  const hit = withLinked(tl.clips.filter((c) => !useSel || tl.selected.has(c.id))).filter((c) => crosses(c, t));
   if (!hit.length) return;
   commit();
   for (const c of hit) splitClip(c, t);
@@ -88,15 +97,9 @@ function deleteSelected(ripple) {
   const gone = selectedClips();
   if (!gone.length) return;
   commit();
+  const partners = new Map(gone.map((g) => [g.id, linkedClip(g)]));
   tl.clips = tl.clips.filter((c) => !tl.selected.has(c.id));
-  if (ripple) {
-    // Close each gap on its own track, last first so earlier shifts stay right.
-    for (const g of gone.sort((a, b) => b.start - a.start)) {
-      const len = clipLen(g);
-      for (const c of tl.clips)
-        if (c.track === g.track && c.start >= clipEnd(g) - 1e-9) c.start = snapFrame(c.start - len);
-    }
-  }
+  if (ripple) closeGaps(gone, partners);
   tl.selected.clear();
   timelineChanged();
 }
