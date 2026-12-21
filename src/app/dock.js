@@ -1,0 +1,122 @@
+'use strict';
+// How the window is divided into panels, as plain data. No page elements here,
+// so it can be tested on its own (test/dock.test.js); layout.js draws it.
+//
+// A layout is a tree. A split holds other parts side by side ('row') or
+// stacked ('col') with their share of the space; a group holds one or more
+// panels as tabs:
+//   { split: 'row', sizes: [0.2, 0.8], kids: [ ... ] }
+//   { tabs: ['media', 'effects'], active: 'media' }
+
+const dockGroup = (...tabs) => ({ tabs, active: tabs[0] });
+const dockSplit = (split, sizes, ...kids) => ({ split, sizes, kids });
+
+// The layouts that come with the app.
+const DOCK_LAYOUTS = {
+  Edit: () => dockSplit('col', [0.62, 0.38],
+    dockSplit('row', [0.2, 0.6, 0.2], dockGroup('effects'), dockGroup('viewer'), dockGroup('fx')),
+    dockSplit('row', [0.2, 0.8], dockGroup('media'), dockGroup('timeline'))),
+  Vertical: () => dockSplit('row', [0.7, 0.3],
+    dockSplit('col', [0.55, 0.45],
+      dockSplit('row', [0.4, 0.3, 0.3], dockGroup('media'), dockGroup('effects'), dockGroup('fx')),
+      dockGroup('timeline')),
+    dockGroup('viewer')),
+  Simple: () => dockSplit('col', [0.62, 0.38],
+    dockGroup('viewer'),
+    dockSplit('row', [0.22, 0.78], dockGroup('media', 'effects', 'fx'), dockGroup('timeline'))),
+};
+
+const dockCopy = (node) => JSON.parse(JSON.stringify(node));
+const dockPanels = (node) => (node.tabs ? [...node.tabs] : node.kids.flatMap(dockPanels));
+
+// The group that holds a panel, or null.
+function dockFind(node, panel) {
+  if (node.tabs) return node.tabs.includes(panel) ? node : null;
+  for (const k of node.kids) { const g = dockFind(k, panel); if (g) return g; }
+  return null;
+}
+
+// Drops empty groups, unwraps splits with one part left, folds a row inside a
+// row (or a column inside a column) into it, and makes the sizes add up to 1.
+function dockTidy(node) {
+  if (node.tabs) {
+    if (!node.tabs.length) return null;
+    return { tabs: [...node.tabs], active: node.tabs.includes(node.active) ? node.active : node.tabs[0] };
+  }
+  const kids = [];
+  const sizes = [];
+  node.kids.forEach((k, i) => {
+    const t = dockTidy(k);
+    if (!t) return;
+    if (t.split === node.split) t.kids.forEach((g, j) => { kids.push(g); sizes.push(node.sizes[i] * t.sizes[j]); });
+    else { kids.push(t); sizes.push(node.sizes[i]); }
+  });
+  if (!kids.length) return null;
+  if (kids.length === 1) return kids[0];
+  const total = sizes.reduce((a, b) => a + b, 0);
+  return { split: node.split, sizes: sizes.map((s) => s / total), kids };
+}
+
+function dockRemove(tree, panel) {
+  const t = dockCopy(tree);
+  const g = dockFind(t, panel);
+  if (g) g.tabs = g.tabs.filter((p) => p !== panel);
+  return dockTidy(t);
+}
+
+// Moves (or adds) a panel. `target` is a panel already in the layout, or null
+// for the whole window. `side` is 'center' (join target's tabs), 'left',
+// 'right', 'top' or 'bottom'. `share` is how much of the space it takes.
+function dockPlace(tree, panel, target, side, share = target ? 0.5 : 0.25) {
+  if (target === panel) {
+    // Dropped on its own group: only splitting off from other tabs means anything.
+    const others = dockFind(tree, panel).tabs.filter((p) => p !== panel);
+    if (side === 'center' || !others.length) return tree;
+    target = others[0];
+  }
+  const rest = dockRemove(tree, panel);
+  if (!rest) return dockGroup(panel);
+  if (side === 'center') {
+    const g = dockFind(rest, target);
+    g.tabs.push(panel);
+    g.active = panel;
+    return rest;
+  }
+  const split = side === 'left' || side === 'right' ? 'row' : 'col';
+  const first = side === 'left' || side === 'top';
+  const wrap = (node) => (first
+    ? dockSplit(split, [share, 1 - share], dockGroup(panel), node)
+    : dockSplit(split, [1 - share, share], node, dockGroup(panel)));
+  if (!target) return dockTidy(wrap(rest));
+  const swap = (node) => {
+    if (node.tabs) return node.tabs.includes(target) ? wrap(node) : node;
+    return { ...node, kids: node.kids.map(swap) };
+  };
+  return dockTidy(swap(rest));
+}
+
+// Puts a hidden panel back: beside the panels it usually sits with.
+function dockRestore(tree, panel) {
+  if (dockFind(tree, panel)) return tree;
+  const near = ['media', 'effects', 'fx'].find((p) => p !== panel && dockFind(tree, p));
+  return near ? dockPlace(tree, panel, near, 'center') : dockPlace(tree, panel, null, panel === 'fx' ? 'right' : 'left', 0.2);
+}
+
+// A saved layout may be from another version or damaged: keep it only if it
+// makes sense, dropping panels this version doesn't know. Returns null if not.
+function dockCheck(node, known, required) {
+  const seen = new Set();
+  const clean = (n) => {
+    if (n && Array.isArray(n.tabs)) {
+      const tabs = n.tabs.filter((p) => known.includes(p) && !seen.has(p) && seen.add(p));
+      return { tabs, active: n.active };
+    }
+    if (!n || !['row', 'col'].includes(n.split) || !Array.isArray(n.kids) || !Array.isArray(n.sizes)
+      || n.kids.length !== n.sizes.length || !n.sizes.every((s) => Number.isFinite(s) && s > 0)) throw new Error('bad layout');
+    return { split: n.split, sizes: n.sizes, kids: n.kids.map(clean) };
+  };
+  try {
+    const t = dockTidy(clean(node));
+    return t && required.every((p) => dockFind(t, p)) ? t : null;
+  } catch { return null; }
+}

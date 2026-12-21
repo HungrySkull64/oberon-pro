@@ -31,11 +31,10 @@ const reverseHint = () => setStatusHint('Playing backwards (J) is coming soon. H
 
 // [keys, what it does, group, action]. Keys are written as Premiere shows them.
 const KEYMAP = [
-  ['V', 'Selection tool', 'Tools', () => setTool('select')],
-  ['C', 'Razor tool', 'Tools', () => setTool('razor')],
-  ['B', 'Ripple Edit tool', 'Tools', () => setTool('ripple')],
-  ['A', 'Track Select Forward tool', 'Tools', () => setTool('track')],
-  ['H', 'Hand tool', 'Tools', () => setTool('hand')],
+  ['V', 'Select tool', 'Tools', () => setTool('select')],
+  ['C', 'Cut tool', 'Tools', () => setTool('cut')],
+  ['A', 'Push tool (slide everything after)', 'Tools', () => setTool('push')],
+  ['H', 'Fit the picture in the viewer', 'Tools', () => viewZoom.fit()],
 
   ['Space', 'Play / stop', 'Playback', () => viewerMode().toggle()],
   ['L', 'Play', 'Playback', () => (kHeld ? viewerMode().step(1) : viewerMode().play())],
@@ -60,19 +59,20 @@ const KEYMAP = [
   ['.', 'Overwrite (Source In-Out at the playhead)', 'Editing', () => sourceToTimeline(false)],
   [';', 'Lift (remove In-Out, leave a gap)', 'Editing', () => liftExtract(false)],
   ["'", 'Extract (remove In-Out, close the gap)', 'Editing', () => liftExtract(true)],
-  ['Q', 'Ripple trim previous edit to playhead', 'Editing', () => rippleTrimToPlayhead(-1)],
-  ['W', 'Ripple trim next edit to playhead', 'Editing', () => rippleTrimToPlayhead(1)],
+  ['Q', 'Trim the start of this clip to the playhead, close the gap', 'Editing', () => rippleTrimToPlayhead(-1)],
+  ['W', 'Trim the end of this clip to the playhead, close the gap', 'Editing', () => rippleTrimToPlayhead(1)],
   ['Ctrl+K', 'Add edit (cut) at playhead', 'Editing', () => splitAt(tl.playhead, false)],
   ['Ctrl+Shift+K', 'Add edit to all tracks', 'Editing', () => splitAt(tl.playhead, true)],
   ['Delete', 'Clear (leave a gap)', 'Editing', () => deleteSelected(false)],
   ['Backspace', 'Clear (leave a gap)', null, () => deleteSelected(false)],
-  ['Shift+Delete', 'Ripple delete', 'Editing', () => deleteSelected(true)],
-  ['Shift+Backspace', 'Ripple delete', null, () => deleteSelected(true)],
+  ['Shift+Delete', 'Delete and close the gap', 'Editing', () => deleteSelected(true)],
+  ['Shift+Backspace', 'Delete and close the gap', null, () => deleteSelected(true)],
   ['Ctrl+D', 'Cross dissolve (default video transition)', 'Editing', () => addTransitions(['video'])],
   ['Ctrl+Shift+D', 'Constant power (default audio transition)', 'Editing', () => addTransitions(['audio'])],
   ['Shift+D', 'Default transitions on video and audio', 'Editing', () => addTransitions(['video', 'audio'])],
   ['Shift+E', 'Enable / disable clip', 'Editing', () => toggleEnable()],
   ['Alt+drag', 'Duplicate clip', 'Editing', null],
+  ['Ctrl+drop', 'Drop from Media as an insert (pushes the rest right)', 'Editing', null],
 
   ['Ctrl+C', 'Copy', 'Clipboard', () => copySelected()],
   ['Ctrl+X', 'Cut', 'Clipboard', () => cutSelected()],
@@ -89,7 +89,9 @@ const KEYMAP = [
   ['\\', 'Zoom to whole sequence', 'View', () => zoomFit()],
   ['S', 'Snapping on / off', 'View', () => toggleSnap()],
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
-  ['Shift+5', 'Effect Controls panel', 'View', () => showPanel('fx')],
+  ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
+  ['Shift+7', 'Effects panel', 'View', () => showPanel('effects')],
+  ['`', 'Fill the window with the panel under the mouse', 'View', () => fillWindow(layout.full || panelUnderMouse)],
   ['Shift+2', 'Source viewer', 'View', () => setMode('source')],
   ['Shift+4', 'Timeline viewer', 'View', () => setMode('timeline')],
   ['Ctrl+I', 'Import media', 'View', () => importMedia()],
@@ -102,7 +104,7 @@ const KEYMAP = [
 const CODE_NAMES = {
   Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Home: 'Home', End: 'End',
   Delete: 'Delete', Backspace: 'Backspace', Escape: 'Escape', Comma: ',', Period: '.', Semicolon: ';', Quote: "'",
-  Equal: '=', Minus: '-', Backslash: '\\', NumpadAdd: '=', NumpadSubtract: '-',
+  Equal: '=', Minus: '-', Backslash: '\\', NumpadAdd: '=', NumpadSubtract: '-', Backquote: '`',
 };
 function comboOf(e) {
   let key = CODE_NAMES[e.code];

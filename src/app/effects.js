@@ -130,16 +130,7 @@ function fxRow(c, row) {
   return r;
 }
 
-// Left panel tabs: Media / Effect Controls (Shift+1 / Shift+5, as in Premiere).
-function showPanel(name) {
-  $('panel-media').classList.toggle('active', name === 'media');
-  $('panel-fx').classList.toggle('active', name === 'fx');
-  $('bin').classList.toggle('show-fx', name === 'fx');
-}
-$('panel-media').addEventListener('click', () => showPanel('media'));
-$('panel-fx').addEventListener('click', () => showPanel('fx'));
-
 // Clicking a clip on the timeline brings up its Effect Controls.
 lanesEl.addEventListener('pointerdown', (e) => {
-  if (tl.tool === 'select' && e.target.closest('.tl-clip') && !e.shiftKey && !e.ctrlKey) showPanel('fx');
+  if (tl.tool === 'select' && e.target.closest('.tl-clip') && !e.shiftKey && !e.ctrlKey) revealPanel('fx');
 });

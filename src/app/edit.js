@@ -5,7 +5,13 @@
 
 const DEFAULT_TRANSITION = 1; // seconds, Premiere's default
 
-function setStatusHint(text) { $('hint').textContent = text; }
+function setStatusHint(text) {
+  const h = $('hint');
+  h.textContent = text;
+  h.classList.remove('flash');
+  void h.offsetWidth; // restart the animation
+  h.classList.add('flash');
+}
 
 // Every clip edge on the timeline, sorted.
 function editPoints() {
@@ -43,9 +49,16 @@ function sourceToTimeline(insert) {
   const b = mk.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m));
   if (!(b > a)) return;
   const t = snapFrame(tl.playhead);
+  const len = snapFrame(b - a);
+  const track = trackFor(m);
+  const after = tl.clips.filter((c) => clipEnd(c) > t + 1e-9);
+  const covered = tl.clips.filter((c) => c.track === track && c.start < t + len - 1e-9 && clipEnd(c) > t + 1e-9);
   commit();
-  if (insert) openGap(t, snapFrame(b - a));
+  if (insert) openGap(t, len);
   addClip(m, null, t, a, b, true);
+  const secs = `${len.toFixed(1)} s`;
+  if (insert) setStatusHint(after.length ? `Insert: added ${secs} at the playhead and pushed ${after.length} clip${after.length > 1 ? 's' : ''} to the right` : `Insert: added ${secs} at the playhead (nothing after it to push)`);
+  else setStatusHint(covered.length ? `Overwrite: laid ${secs} over what was there; nothing moved` : `Overwrite: added ${secs} at the playhead (nothing underneath to replace)`);
   setMode('timeline');
   programSeek(t + (b - a));
   followPlayhead();

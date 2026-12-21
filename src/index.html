@@ -6,6 +6,7 @@
   <title>Wave Cut Pro</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="export.css">
+  <link rel="stylesheet" href="layout.css">
 </head>
 <body>
   <header class="topbar">
@@ -17,27 +18,40 @@
         <option value="9:16">9:16 Vertical</option>
         <option value="1:1">1:1 Square</option>
       </select>
+      <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
       <button id="import" class="btn">Import</button>
       <button id="do-export" class="btn primary" title="Export the finished video (Ctrl+M)">Export</button>
     </div>
   </header>
 
-  <main class="workspace">
+  <!-- layout.js arranges these panels; each keeps its own id. -->
+  <main class="dock" id="dock">
     <section class="panel bin" id="bin">
-      <div class="panel-title viewer-tabs">
-        <button class="tab active" id="panel-media" title="Media (Shift+1)">Media</button>
-        <button class="tab" id="panel-fx" title="Effect Controls (Shift+5)">Effect Controls</button>
+      <div class="bin-tools" id="bin-tools" hidden>
+        <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
+        <button class="tool" id="bin-new" title="New folder">+ Folder</button>
       </div>
-      <ul id="bin-list"></ul>
-      <div class="drop-hint" id="drop-hint">Drop clips here<br><span>or press Ctrl+I</span><br><span>then drag them down onto the timeline</span></div>
+      <ul id="bin-list" tabindex="0"></ul>
+      <div class="drop-hint" id="drop-hint">Drop clips or folders here<br><span>or press Ctrl+I</span><br><span>then drag them onto the timeline</span></div>
+    </section>
+
+    <section class="panel" id="effects">
+      <div class="panel-body" id="fx-library"><div class="panel-empty">Effects are on their way</div></div>
+    </section>
+
+    <section class="panel" id="adjust">
       <div class="fx-body" id="fx-body"></div>
     </section>
 
-    <section class="panel viewer">
-      <div class="panel-title viewer-tabs">
+    <section class="panel viewer" id="viewer">
+      <div class="viewer-tabs" id="viewer-tabs">
         <button class="tab" id="tab-source">Source</button>
         <button class="tab active" id="tab-timeline">Timeline</button>
         <span class="clip-info" id="clip-info"></span>
+        <span class="spacer"></span>
+        <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
+        <button class="tool v-zoom" id="v-zoom" title="Scroll on the picture to zoom in, drag it to look around, double-click to fit (H)">Fit</button>
+        <button class="tool" id="v-zoom-in" title="Zoom the picture in">+</button>
       </div>
       <div class="screen" id="screen">
         <div class="frame" id="frame">
@@ -54,20 +68,17 @@
         <button class="icon" id="play" title="Play / pause (Space)">▶</button>
         <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
         <button class="mark" id="mark-out" title="Mark Out (O)">}</button>
-        <button class="mark" id="do-insert" title="Insert (,)">Insert</button>
-        <button class="mark" id="do-overwrite" title="Overwrite (.)">Overwrite</button>
+        <button class="mark" id="do-insert" title="Insert (,): puts the Source clip in at the playhead and pushes everything after it to the right">Insert</button>
+        <button class="mark" id="do-overwrite" title="Overwrite (.): lays the Source clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
     </section>
-  </main>
 
   <section class="timeline" id="timeline">
-    <div class="tl-bar">
-      <button class="tool" id="tool-select" title="Selection tool (V)">▸ Select</button>
-      <button class="tool" id="tool-razor" title="Razor tool (C) · Shift+click cuts every track">✂︎ Razor</button>
-      <button class="tool" id="tool-ripple" title="Ripple Edit tool (B): trim and slide what follows">⇤ Ripple</button>
-      <button class="tool" id="tool-track" title="Track Select Forward tool (A) · Shift: one track">⇥ Track</button>
-      <button class="tool" id="tool-hand" title="Hand tool (H)">Hand</button>
+    <div class="tl-bar" id="tl-bar">
+      <button class="tool" id="tool-select" title="Select (V): move clips, drag their edges to trim">▸ Select</button>
+      <button class="tool" id="tool-cut" title="Cut (C): click a clip to cut it in two · Shift+click cuts every track">✂︎ Cut</button>
+      <button class="tool" id="tool-push" title="Push (A): grab everything from here on and slide it along · Shift: one track only">⇥ Push</button>
       <span class="sep"></span>
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -91,12 +102,16 @@
       </div>
     </div>
   </section>
+  </main>
+
+  <!-- Panels that are hidden or behind another tab wait here. -->
+  <div id="parked" hidden></div>
 
   <footer class="status"><span id="engine">Engine: loading…</span><span id="hint">Premiere shortcuts work here · press ? to see them all</span></footer>
 
   <div class="sheet" id="sheet" hidden>
     <div class="sheet-card">
-      <div class="sheet-head">Keyboard shortcuts <span>(Premiere Pro defaults)</span><button class="tool" id="sheet-close">Close</button></div>
+      <div class="sheet-head">Keyboard shortcuts <span>(same keys as Premiere Pro, so your habits carry over)</span><button class="tool" id="sheet-close">Close</button></div>
       <div class="sheet-cols" id="sheet-cols"></div>
     </div>
   </div>
@@ -132,6 +147,9 @@
   </div>
 
   <script src="app/core.js"></script>
+  <script src="app/dock.js"></script>
+  <script src="app/menu.js"></script>
+  <script src="app/layout.js"></script>
   <script src="app/viewer.js"></script>
   <script src="app/source.js"></script>
   <script src="app/timeline.js"></script>

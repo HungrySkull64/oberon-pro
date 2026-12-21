@@ -13,15 +13,13 @@ const TRACKS = [
 const TRACK_H = 54;
 const RULER_H = 26;
 const EDGE = 7; // px from a clip's edge that trims instead of moves
-const SNAP_PX = 9;
+const SNAP_PX = 12; // how close (in px) an edge must come before it snaps
 const WAVE_PER_SECOND = 100;
 
 const TOOLS = {
-  select: { key: 'v', label: 'Selection', cursor: '' },
-  razor: { key: 'c', label: 'Razor', cursor: 'crosshair' },
-  ripple: { key: 'b', label: 'Ripple Edit', cursor: '' },
-  track: { key: 'a', label: 'Track Select Forward', cursor: 'e-resize' },
-  hand: { key: 'h', label: 'Hand', cursor: 'grab' },
+  select: { key: 'v', label: 'Select', cursor: '' },
+  cut: { key: 'c', label: 'Cut', cursor: 'crosshair' },
+  push: { key: 'a', label: 'Push', cursor: 'e-resize' },
 };
 
 const tl = {
@@ -307,8 +305,9 @@ function timelineChanged() {
 
 // ---------- Snapping ----------
 
-function snapPoints(skipIds) {
-  const pts = [0, tl.playhead, ...tl.markers];
+function snapPoints(skipIds, noPlayhead) {
+  const pts = [0, ...tl.markers];
+  if (!noPlayhead) pts.push(tl.playhead);
   if (tl.markIn !== null) pts.push(tl.markIn);
   if (tl.markOut !== null) pts.push(tl.markOut);
   for (const c of tl.clips) if (!skipIds.has(c.id)) pts.push(c.start, clipEnd(c));
@@ -320,7 +319,22 @@ function snapTime(t, pts) {
   if (!tl.snap) return snapFrame(t);
   let best = null;
   for (const p of pts) if (Math.abs(xOf(p) - xOf(t)) <= SNAP_PX && (best === null || Math.abs(p - t) < Math.abs(best - t))) best = p;
-  return snapFrame(best === null ? t : best);
+  return best === null ? snapFrame(t) : best;
+}
+
+// Like snapTime, but also says whether it snapped (for the snap line).
+function snapHit(t, pts) {
+  const s = snapTime(t, pts);
+  return { t: s, hit: tl.snap && pts.some((p) => Math.abs(p - s) < 1e-9) };
+}
+
+// The bright line that shows where something snapped.
+const snapLine = document.createElement('div');
+snapLine.className = 'tl-snap';
+function showSnap(t) {
+  if (t === null || t === undefined) { snapLine.remove(); return; }
+  snapLine.style.left = `${xOf(t)}px`;
+  if (snapLine.parentNode !== contentEl) contentEl.append(snapLine);
 }
 
 // ---------- Mouse ----------
@@ -345,12 +359,12 @@ function edgeAt(el, clientX) {
 }
 
 let drag = null;
-const razorLine = document.createElement('div');
-razorLine.className = 'tl-razor';
+const cutLine = document.createElement('div');
+cutLine.className = 'tl-razor';
 
 function setTool(name) {
   tl.tool = name;
-  razorLine.remove();
+  cutLine.remove();
   renderTools();
 }
 
@@ -358,11 +372,10 @@ lanesEl.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   setMode('timeline');
   lanesEl.setPointerCapture(e.pointerId);
-  if (tl.tool === 'hand') { drag = { kind: 'hand', x0: e.clientX, scroll0: scrollEl.scrollLeft }; return; }
   const el = e.target.closest('.tl-clip');
   const t = timeAtX(e.clientX);
 
-  if (tl.tool === 'razor') {
+  if (tl.tool === 'cut') {
     if (!el) return;
     const cut = snapTime(t, snapPoints(new Set()));
     const c = clipById(+el.dataset.id);
@@ -375,7 +388,7 @@ lanesEl.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  if (tl.tool === 'track') {
+  if (tl.tool === 'push') {
     // Selects everything from here on, on every track (Shift: just this track), then moves it.
     const lane = laneAt(e.clientY);
     tl.selected = new Set(tl.clips.filter((c) => clipEnd(c) > t && (!e.shiftKey || c.track === lane)).map((c) => c.id));
@@ -402,7 +415,7 @@ lanesEl.addEventListener('pointerdown', (e) => {
   if (edge) {
     drag = {
       kind: edge === 'in' ? 'trim-in' : 'trim-out',
-      ripple: tl.tool === 'ripple',
+      ripple: false,
       clip: c,
       x0: e.clientX,
       t0: t,
@@ -440,8 +453,12 @@ lanesEl.addEventListener('pointermove', (e) => {
     hoverCursor(e);
     return;
   }
-  if (drag.kind === 'hand') { scrollEl.scrollLeft = drag.scroll0 - (e.clientX - drag.x0); return; }
-  if (drag.kind === 'playhead') { programSeek(snapFrame(timeAtX(e.clientX))); return; }
+  if (drag.kind === 'playhead') {
+    const h = snapHit(timeAtX(e.clientX), snapPoints(new Set(), true));
+    showSnap(h.hit ? h.t : null);
+    programSeek(snapFrame(h.t));
+    return;
+  }
   if (!drag.moved && Math.abs(e.clientX - drag.x0) < 3 && (drag.kind !== 'move' || Math.abs(e.clientY - drag.y0) < 6)) return;
   if (!drag.moved && drag.duplicate) {
     // Alt+drag: leave copies behind, move the originals.
@@ -454,9 +471,13 @@ lanesEl.addEventListener('pointermove', (e) => {
   if (drag.kind === 'move') {
     // Snap whichever edge of the grabbed clip lands nearest a snap point.
     let start = Math.max(0, o.start + dt);
-    const sStart = snapTime(start, drag.pts);
-    const sEnd = snapTime(start + clipLen(o), drag.pts) - clipLen(o);
-    start = Math.abs(sStart - start) <= Math.abs(sEnd - start) ? sStart : snapFrame(sEnd);
+    const a = snapHit(start, drag.pts);
+    const b = snapHit(start + clipLen(o), drag.pts);
+    let line = null;
+    if (a.hit && (!b.hit || Math.abs(a.t - start) <= Math.abs(b.t - clipLen(o) - start))) { start = a.t; line = a.t; }
+    else if (b.hit) { start = snapFrame(b.t - clipLen(o)); line = b.t; }
+    else start = snapFrame(start);
+    showSnap(line);
     const shift = start - o.start;
     const lane = laneAt(e.clientY);
     const laneShift = lane && trackKind(lane) === trackKind(o.track) ? TRACKS.findIndex((t) => t.id === lane) - TRACKS.findIndex((t) => t.id === o.track) : 0;
@@ -467,7 +488,9 @@ lanesEl.addEventListener('pointermove', (e) => {
       x.track = TRACKS[ti] && TRACKS[ti].kind === trackKind(orig.track) ? TRACKS[ti].id : orig.track;
     }
   } else if (drag.kind === 'trim-in') {
-    let start = snapTime(o.start + dt, drag.pts);
+    const h = snapHit(o.start + dt, drag.pts);
+    showSnap(h.hit ? h.t : null);
+    let start = h.t;
     if (c.m.kind !== 'image') start = Math.max(start, o.start - o.in); // can't go before the media's first frame
     start = Math.max(0, Math.min(start, clipEnd(o) - frameDur()));
     if (drag.ripple) {
@@ -481,7 +504,9 @@ lanesEl.addEventListener('pointermove', (e) => {
       c.in = o.in + (start - o.start);
     }
   } else {
-    let end = snapTime(clipEnd(o) + dt, drag.pts);
+    const h = snapHit(clipEnd(o) + dt, drag.pts);
+    showSnap(h.hit ? h.t : null);
+    let end = h.t;
     end = Math.min(end, o.start + (mediaLength(o.m) - o.in));
     end = Math.max(end, o.start + frameDur());
     c.out = o.in + (end - o.start);
@@ -491,27 +516,27 @@ lanesEl.addEventListener('pointermove', (e) => {
 });
 
 function hoverCursor(e) {
-  if (tl.tool === 'razor') {
+  if (tl.tool === 'cut') {
     const el = e.target.closest('.tl-clip');
-    if (!el) { razorLine.remove(); return; }
-    const t = snapTime(timeAtX(e.clientX), snapPoints(new Set()));
-    razorLine.style.left = `${xOf(t)}px`;
-    contentEl.append(razorLine);
+    if (!el) { cutLine.remove(); return; }
+    const t = snapTime(timeAtX(e.clientX), snapPoints(new Set(), true));
+    cutLine.style.left = `${xOf(t)}px`;
+    contentEl.append(cutLine);
     return;
   }
-  if (tl.tool !== 'select' && tl.tool !== 'ripple') return;
+  if (tl.tool !== 'select') return;
   const el = e.target.closest('.tl-clip');
   if (!el) { lanesEl.style.cursor = ''; return; }
   const edge = edgeAt(el, e.clientX);
-  lanesEl.style.cursor = edge ? (tl.tool === 'ripple' ? (edge === 'in' ? 'w-resize' : 'e-resize') : 'ew-resize') : 'grab';
+  lanesEl.style.cursor = edge ? 'ew-resize' : 'grab';
 }
-lanesEl.addEventListener('pointerleave', () => razorLine.remove());
+lanesEl.addEventListener('pointerleave', () => cutLine.remove());
 
 function endDrag() {
   if (!drag) return;
   const d = drag;
   drag = null;
-  if (d.kind === 'hand') return;
+  showSnap(null);
   if (d.kind === 'playhead' || !d.moved) { renderTimeline(); return; }
   // Keep the edit, overwriting whatever the moved clips now cover.
   tl.undo.push(d.before);
@@ -532,11 +557,15 @@ lanesEl.addEventListener('pointercancel', endDrag);
 rulerEl.addEventListener('pointerdown', (e) => {
   setMode('timeline');
   rulerEl.setPointerCapture(e.pointerId);
-  programSeek(snapTime(timeAtX(e.clientX), snapPoints(new Set())));
+  rulerSeek(e);
 });
-rulerEl.addEventListener('pointermove', (e) => {
-  if (rulerEl.hasPointerCapture(e.pointerId)) programSeek(snapTime(timeAtX(e.clientX), snapPoints(new Set())));
-});
+rulerEl.addEventListener('pointermove', (e) => { if (rulerEl.hasPointerCapture(e.pointerId)) rulerSeek(e); });
+rulerEl.addEventListener('pointerup', () => showSnap(null));
+function rulerSeek(e) {
+  const h = snapHit(timeAtX(e.clientX), snapPoints(new Set(), true));
+  showSnap(h.hit ? h.t : null);
+  programSeek(snapFrame(h.t));
+}
 
 // Wheel: scroll sideways; Ctrl+wheel (or Alt+wheel, as in Premiere) zooms around the pointer.
 scrollEl.addEventListener('wheel', (e) => {
@@ -576,27 +605,89 @@ function followPlayhead() {
 
 // ---------- Dropping media from the bin ----------
 
+// A drop target can't read the dragged data until the drop itself, so note
+// which media item is being dragged as soon as the drag starts.
+let binDrag = null;
+document.addEventListener('dragstart', (e) => {
+  const idx = e.dataTransfer && e.dataTransfer.getData('application/x-wavecut-media');
+  binDrag = idx ? +idx : null;
+});
+const ghost = document.createElement('div');
+ghost.className = 'tl-ghost';
+
+// Where media m would land for a pointer at (clientX, clientY): its left edge
+// sits under the pointer, and either edge snaps.
+function dropTarget(m, clientX, clientY) {
+  const track = trackFor(m, laneAt(clientY));
+  const marks = sourceMarksFor(m);
+  const a = marks.in ?? 0;
+  const len = (marks.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m))) - a;
+  const pts = snapPoints(new Set());
+  let start = Math.max(0, timeAtX(clientX));
+  const s1 = snapHit(start, pts);
+  const s2 = snapHit(start + len, pts);
+  let line = null;
+  if (s1.hit && (!s2.hit || Math.abs(s1.t - start) <= Math.abs(s2.t - len - start))) { start = s1.t; line = s1.t; }
+  else if (s2.hit && s2.t - len >= 0) { start = s2.t - len; line = s2.t; }
+  else if (tl.snap) {
+    // Just past the end of the track's last clip: butt it up against it.
+    const end = tl.clips.filter((c) => c.track === track).reduce((d, c) => Math.max(d, clipEnd(c)), 0);
+    if (start > end && xOf(start - end) < 48) { start = end; line = end; }
+  }
+  return { track, start: snapFrame(start), len, line, marks };
+}
+
+function showGhost(m, e) {
+  const d = dropTarget(m, e.clientX, e.clientY);
+  const lane = lanesEl.querySelector(`[data-track="${d.track}"]`);
+  ghost.className = `tl-ghost ${trackKind(d.track)}${e.ctrlKey ? ' insert' : ''}`;
+  ghost.textContent = e.ctrlKey ? `Insert ${m.name}` : m.name;
+  ghost.style.left = `${xOf(d.start)}px`;
+  ghost.style.width = `${Math.max(4, xOf(d.len))}px`;
+  ghost.style.top = `${lanesEl.offsetTop + lane.offsetTop + 4}px`;
+  ghost.style.height = `${TRACK_H - 8}px`;
+  if (ghost.parentNode !== contentEl) contentEl.append(ghost);
+  showSnap(d.line);
+  for (const l of lanesEl.children) l.classList.toggle('drop', l.dataset.track === d.track);
+}
+
+function hideGhost() {
+  ghost.remove();
+  showSnap(null);
+  for (const l of lanesEl.children) l.classList.remove('drop');
+}
+
 lanesEl.addEventListener('dragover', (e) => {
   if (!e.dataTransfer.types.includes('application/x-wavecut-media')) return;
   e.preventDefault();
   e.stopPropagation();
   e.dataTransfer.dropEffect = 'copy';
-  for (const lane of lanesEl.children) lane.classList.toggle('drop', lane.dataset.track === laneAt(e.clientY));
+  const m = binDrag !== null ? media[binDrag] : null;
+  if (m && m.info) showGhost(m, e);
 });
-lanesEl.addEventListener('dragleave', () => { for (const lane of lanesEl.children) lane.classList.remove('drop'); });
+lanesEl.addEventListener('dragleave', (e) => { if (!lanesEl.contains(e.relatedTarget)) hideGhost(); });
+document.addEventListener('dragend', () => { binDrag = null; hideGhost(); });
 lanesEl.addEventListener('drop', (e) => {
   const idx = e.dataTransfer.getData('application/x-wavecut-media');
   if (idx === '') return;
   e.preventDefault();
   e.stopPropagation();
-  for (const lane of lanesEl.children) lane.classList.remove('drop');
+  hideGhost();
+  binDrag = null;
   const m = media[+idx];
-  if (!m || !m.info) return;
-  setMode('timeline');
-  const start = snapTime(timeAtX(e.clientX), snapPoints(new Set()));
-  const marks = sourceMarksFor(m);
-  addClip(m, laneAt(e.clientY), start, marks.in, marks.out);
+  if (m && m.info) dropMedia(m, e.clientX, e.clientY, e.ctrlKey);
 });
+
+// Overwrites what's under it; with Ctrl held, inserts instead (everything
+// from that point on moves right to make room).
+function dropMedia(m, clientX, clientY, insert) {
+  setMode('timeline');
+  const d = dropTarget(m, clientX, clientY);
+  commit();
+  if (insert) openGap(d.start, snapFrame(d.len));
+  addClip(m, d.track, d.start, d.marks.in, d.marks.out, true);
+  setStatusHint(insert ? `Inserted ${m.name}: everything after it moved right` : `Placed ${m.name}`);
+}
 
 // Adds a clip to the end of its track (double-click in the bin).
 function appendToTimeline(m) {
