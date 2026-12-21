@@ -26,7 +26,8 @@ function pictureTransitions(c, t) {
 // How see-through the dissolves among them make the layer.
 function dissolveAlpha(transitions) {
   let a = 1;
-  for (const tr of transitions) if (tr.type === 'dissolve') a *= Math.max(0, Math.min(1, tr.arriving ? tr.p : 1 - tr.p));
+  for (const tr of transitions) if (tr.type === 'dissolve') a *= Math.max(0,
+    Math.min(1, tr.arriving ? tr.p : 1 - tr.p));
   return a;
 }
 
@@ -59,11 +60,13 @@ function drawPlaced(g, picture, at, width, height) {
 // even all over, also where one of them doesn't fill the frame.
 function stackLayers(layers, g, width, height) {
   const joined = (a, b) => b && a.clip?.track === b.clip?.track
-    && (a.transitions || []).some((tr) => !tr.alone && !tr.arriving) && (b.transitions || []).some((tr) => !tr.alone && tr.arriving);
+    && (a.transitions || []).some((tr) => !tr.alone && !tr.arriving)
+      && (b.transitions || []).some((tr) => !tr.alone && tr.arriving);
   for (let i = 0; i < layers.length; i++) {
-    if (!joined(layers[i], layers[i + 1])) { drawLayer(layers[i], g, width, height, clipPlacement(layers[i].clip).blend); continue; }
+    if (!joined(layers[i], layers[i + 1])) { drawLayer(layers[i], g, width, height,
+      clipPlacement(layers[i].clip, layers[i].t).blend); continue; }
     const pair = scratchCanvas('pair', width, height);
-    const blend = clipPlacement(layers[i].clip).blend;
+    const blend = clipPlacement(layers[i].clip, layers[i].t).blend;
     drawLayer(layers[i], pair, width, height, 'lighter');
     while (joined(layers[i], layers[i + 1])) drawLayer(layers[++i], pair, width, height, 'lighter');
     g.globalCompositeOperation = blend;
@@ -74,14 +77,17 @@ function stackLayers(layers, g, width, height) {
 
 function drawLayer(l, g, width, height, blend) {
   const c = l.clip;
-  const at = clipPlacement(c);
+  const at = clipPlacement(c, l.t);
   const alpha = Math.max(0, Math.min(1, l.alpha * at.opacity));
   if (alpha <= 0) return;
   let picture = l.canvas;
-  const effects = c ? clipEffects(c, 'video').filter((e) => FX_PASSES[e.type]) : [];
+  const effects = c ? clipEffects(c, 'video').filter((e) => EFFECT_BY_TYPE.get(e.type).passes) : [];
   // Effects run on the clip's own time, so moving effects carry on across a cut.
-  if (effects.length) picture = runFxSteps(picture, effects.map(effectStep), picture.width / project.w, c.in + (l.t - c.start));
-  const moves = (l.transitions || []).filter((tr) => tr.type !== 'dissolve' && TRANSITION_PASSES[tr.type]);
+  if (effects.length) {
+    const t = mediaTime(c, l.t);
+    picture = runFxSteps(picture, effects.map((e) => effectStep(e, t)), picture.width / project.w, t);
+  }
+  const moves = (l.transitions || []).filter((tr) => TRANSITION_BY_TYPE.get(tr.type)?.pass);
   g.globalAlpha = alpha;
   g.globalCompositeOperation = blend;
   if (moves.length) {

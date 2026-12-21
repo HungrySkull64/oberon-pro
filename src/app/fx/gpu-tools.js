@@ -1,0 +1,101 @@
+'use strict';
+// What gpu.js is built from: compiled shaders, and the textures passes draw into.
+// Both keep what they make, so nothing is built twice.
+
+const FX_VERTEX = `#version 300 es
+in vec2 at;
+out vec2 uv;
+uniform float flip;
+void main() { uv = at; gl_Position = vec4(at.x * 2.0 - 1.0, (at.y * 2.0 - 1.0) * flip, 0.0, 1.0); }`;
+
+
+// Compiles shaders. Returns program(shader text) -> { p, where(variable name) }.
+function shaderStore(gl) {
+  function compile(kind, src) {
+    const s = gl.createShader(kind);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const vertex = compile(gl.VERTEX_SHADER, FX_VERTEX);
+
+  const programs = new Map(); // shader text -> { p, where(name) }
+  function program(src) {
+    let e = programs.get(src);
+    if (e) return e;
+    const p = gl.createProgram();
+    gl.attachShader(p, vertex);
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, src));
+    gl.bindAttribLocation(p, 0, 'at');
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+    const at = new Map();
+    e = { p, where: (n) => { if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n)); return at.get(n); } };
+    programs.set(src, e);
+    return e;
+  }
+  return program;
+}
+
+function newTexture(gl) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return t;
+}
+
+// Textures to draw into, reused between calls while the size stays the same.
+// `deep`: 16-bit float where possible, so stacked color changes don't band.
+function targetStore(gl, deep) {
+  const store = { all: [], input: null, target, resize };
+  let size = '';
+  function target(w, h) {
+    const free = store.all.find((x) => !x.used);
+    if (free) { free.used = true; return free; }
+    const tex = newTexture(gl);
+    if (deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const x = { tex, fbo, used: true };
+    store.all.push(x);
+    return x;
+  }
+  // Returns whether the size changed.
+  function resize(w, h) {
+    if (size === `${w}x${h}`) return false;
+    size = `${w}x${h}`;
+    for (const x of store.all) {
+      gl.deleteTexture(x.tex);
+      gl.deleteFramebuffer(x.fbo);
+    }
+    store.all = [];
+    if (store.input) gl.deleteTexture(store.input.tex);
+    store.input = { tex: newTexture(gl) };
+    return true;
+  }
+  return store;
+}
+
+function bindTexture(gl, prog, unit, name, tex, mip) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.uniform1i(prog.where(name), unit);
+}
+
+// values: { name: number | [x, y] | [r, g, b] }
+function setValues(gl, prog, values) {
+  for (const [name, v] of Object.entries(values)) {
+    const at = prog.where(name);
+    if (!at) continue;
+    if (!Array.isArray(v)) gl.uniform1f(at, v);
+    else if (v.length === 2) gl.uniform2fv(at, v);
+    else gl.uniform3fv(at, v);
+  }
+}

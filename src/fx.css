@@ -20,7 +20,7 @@
 .fx-title { font-weight: 600; padding: 0 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx-card { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px 6px; margin-bottom: 8px; }
 .fx-card.closed { padding-bottom: 4px; }
-.fx-card.closed .fx-row { display: none; }
+.fx-card.closed .fx-row, .fx-card.closed .fx-lane, .fx-card.closed .fx-area { display: none; }
 .fx-card.off .fx-row, .fx-card.off .fx-name { opacity: .45; }
 .fx-card.drop-above::before, .fx-card.drop-below::before { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: var(--accent-2); }
 .fx-card.drop-above::before { top: -5px; }
@@ -34,8 +34,10 @@
 .fx-card.audio .fx-dot { background: var(--audio); }
 .fx-card.off .fx-dot { background: none; box-shadow: inset 0 0 0 1px var(--dim); }
 
-.fx-row { display: grid; grid-template-columns: 84px minmax(30px, 1fr) 74px; align-items: center; gap: 8px; min-height: 24px; }
-.fx-row.choice, .fx-row.color { grid-template-columns: 84px minmax(0, 1fr); }
+.fx-row { display: grid; grid-template-columns: 11px 82px minmax(30px, 1fr) 74px; align-items: center; gap: 8px; min-height: 24px; }
+.fx-row.choice, .fx-row.color { grid-template-columns: 11px 82px minmax(0, 1fr); }
+.fx-card.trans .fx-row { grid-template-columns: 82px minmax(30px, 1fr) 74px; }
+.fx-card.trans .fx-row.choice { grid-template-columns: 82px minmax(0, 1fr); }
 .fx-label { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fx-value { display: flex; align-items: center; gap: 3px; }
 .fx-val { flex: 1; min-width: 0; width: 0; background: none; border: 1px solid transparent; border-radius: 4px; color: var(--text); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; padding: 1px 3px; cursor: ew-resize; }
@@ -52,8 +54,31 @@
 .fx-color::-webkit-color-swatch-wrapper { padding: 0; }
 .fx-color::-webkit-color-swatch { border: 0; border-radius: 3px; }
 
+/* Keyframes */
+.fx-key { width: 9px; height: 9px; margin: 0 1px; padding: 0; background: none; border: 1px solid var(--dim); transform: rotate(45deg); opacity: .45; cursor: pointer; }
+.fx-key:hover, .fx-key.keyed { opacity: 1; }
+.fx-key.keyed { border-color: var(--accent-2); }
+.fx-key.here { background: var(--accent-2); }
+.fx-lane { position: relative; height: 48px; margin: 3px 5px 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
+.fx-lane.color, .fx-lane.choice { height: 20px; }
+.fx-lane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-lane polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.fx-card.audio .fx-lane polyline { stroke: var(--accent-2); }
+.fx-lane-head { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent-2); opacity: .7; pointer-events: none; }
+.fx-dot-key { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: var(--text); transform: rotate(45deg); box-shadow: 0 0 0 1px var(--bg); cursor: grab; touch-action: none; }
+.fx-dot-key::before { content: ""; position: absolute; inset: -5px; }
+.fx-dot-key:hover { background: var(--accent-2); }
+.fx-dot-key.outside { display: none; }
+.fx-area { margin-top: 2px; }
+.fx-area-title { background: none; border: 0; padding: 3px 0; color: var(--dim); font-size: 11px; cursor: pointer; }
+.fx-area-title::before { content: "▸ "; }
+.fx-area.open .fx-area-title::before { content: "▾ "; }
+.fx-area-title:hover { color: var(--text); }
+.fx-area:not(.open) .fx-row, .fx-area:not(.open) .fx-lane { display: none; }
+
 /* On the timeline */
 .tl-clip .fx-mark { position: absolute; right: 6px; bottom: 3px; font-size: 9px; color: var(--accent-2); pointer-events: none; }
 .tl-clip.fx-drop { box-shadow: inset 0 0 0 2px var(--accent-2); }
 .tl-clip.fx-drop-tin { box-shadow: inset 14px 0 0 var(--accent-2); }
 .tl-clip.fx-drop-tout { box-shadow: inset -14px 0 0 var(--accent-2); }
+.tl-clip .key-mark { position: absolute; bottom: 2px; width: 6px; height: 6px; margin-left: -3px; background: var(--accent-2); transform: rotate(45deg); opacity: .8; pointer-events: none; }

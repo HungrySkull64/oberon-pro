@@ -1,0 +1,179 @@
+'use strict';
+// The Adjust panel: the effects added to the selected clip, top to bottom in
+// the order they run, and its transitions. A new clip has none; they come from
+// the Effects panel (library.js). Each change is one undo step, and changing a
+// look never stops playback.
+
+function selectedClip() {
+  return tl.selected.size === 1 ? clipById([...tl.selected][0]) : null;
+}
+
+// After a change to how clips look or sound: redraw, but keep playing.
+function lookChanged() {
+  renderTimeline();
+  renderEffects();
+  redrawProgram();
+}
+
+function changeEffects(c, effects) {
+  commit();
+  c.effects = effects;
+  lookChanged();
+}
+
+const adjust = {
+  closed: new Set(), // ids of effects folded shut
+  areaOpen: new Set(), // ids of effects whose Blend & area part is open
+  live: [], // things in the panel that follow the playhead; each has show()
+};
+
+function renderEffects() {
+  const box = $('fx-body');
+  const top = box.scrollTop;
+  box.replaceChildren();
+  adjust.live = [];
+  const c = selectedClip();
+  if (!c) {
+    const many = tl.selected.size > 1;
+    box.append(make('div', 'fx-empty',
+      many ? 'Select one clip to adjust its effects' : 'Select a clip on the timeline'));
+    return;
+  }
+  box.append(make('div', 'fx-title', c.m.name), ...c.effects.map((e) => effectCard(c, e)));
+  if (!c.effects.length) box.append(make('div', 'fx-empty',
+    'No effects yet. Drag one here from Effects, or double-click it.'));
+  const trans = transitionCards(c);
+  if (trans.length) box.append(make('div', 'fx-section', 'Transitions'), ...trans);
+  box.scrollTop = top;
+}
+
+// Called whenever the playhead moves: keyframed controls show their value there.
+function refreshAdjust() {
+  for (const x of adjust.live) x.show();
+}
+
+// ---------- One effect ----------
+
+const iconButton = (text, title, action, cls = '') => {
+  const b = make('button', `fx-icon ${cls}`, text);
+  b.title = title;
+  b.addEventListener('click', action);
+  return b;
+};
+
+function effectCard(c, e) {
+  const def = EFFECT_BY_TYPE.get(e.type);
+  const card = make('div', `fx-card ${def.kind}${e.on ? '' : ' off'}`);
+  const head = effectHeader(c, e, def, card);
+  dragToReorder(card, head, c, e);
+  card.classList.toggle('closed', adjust.closed.has(e.id));
+  card.append(head);
+  const shown = def.params.filter((p) => !p.shown || p.shown(e.params));
+  for (const p of shown.filter((x) => !x.extra)) card.append(...effectControl(c, e, p));
+  const extra = shown.filter((x) => x.extra);
+  if (extra.length) card.append(areaPart(c, e, extra));
+  return card;
+}
+
+function effectHeader(c, e, def, card) {
+  const head = make('div', 'fx-head');
+  const name = make('span', 'fx-name', def.name);
+  name.title = `${def.about}\nClick to fold · drag to change the order`;
+  name.addEventListener('click', () => {
+    if (!adjust.closed.delete(e.id)) adjust.closed.add(e.id);
+    card.classList.toggle('closed', adjust.closed.has(e.id));
+  });
+  const swap = (change) => changeEffects(c, c.effects.map((x) => (x.id === e.id ? change(x) : x)));
+  head.append(
+    iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot'),
+    name,
+    iconButton('↺', 'Back to its starting values', () => {
+      swap((x) => ({ ...makeEffect(e.type), id: x.id, on: x.on }));
+    }),
+    iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id))),
+  );
+  return head;
+}
+
+// A control with its keyframe button and, once it has keyframes, its lane.
+function effectControl(c, e, p) {
+  const key = keyButton(c, e.id, p);
+  let lane = null;
+  const live = () => {
+    if (e.type === 'volume') renderClips();
+    redrawProgram();
+  };
+  const row = controlRow(p, {
+    get: () => valueAt(effectOf(c, e.id), p, adjustTime(c)),
+    set: (v) => {
+      c.effects = withValue(c.effects, e.id, p.key, v, adjustTime(c));
+      live();
+    },
+    done: lookChanged,
+  });
+  row.prepend(key);
+  row.addEventListener('contextmenu', (ev) => keyMenu(ev, c, e.id, p));
+  if (!isKeyed(e, p.key)) return [row];
+  lane = keyLane(c, e.id, p, () => {
+    row.show();
+    key.show();
+    live();
+  });
+  adjust.live.push(row, key, lane);
+  return [row, lane];
+}
+
+// Blend and area: folded away until wanted.
+function areaPart(c, e, params) {
+  const used = params.some((p) => isKeyed(e, p.key) || (e.params[p.key] ?? p.v) !== p.v);
+  const part = make('div', `fx-area${used || adjust.areaOpen.has(e.id) ? ' open' : ''}`);
+  const title = make('button', 'fx-area-title', 'Blend & area');
+  title.title = 'Soften this effect, or keep it to one part of the picture';
+  title.addEventListener('click', () => {
+    const open = part.classList.toggle('open');
+    if (open) adjust.areaOpen.add(e.id); else adjust.areaOpen.delete(e.id);
+  });
+  part.append(title, ...params.flatMap((p) => effectControl(c, e, p)));
+  return part;
+}
+
+// ---------- Changing the order ----------
+
+const CARD_DRAG = 'application/x-wavecut-card';
+
+function dragToReorder(card, head, c, e) {
+  head.draggable = true;
+  head.addEventListener('dragstart', (ev) => {
+    ev.dataTransfer.setData(CARD_DRAG, String(e.id));
+    ev.dataTransfer.effectAllowed = 'move';
+  });
+  const below = (ev) => {
+    const r = card.getBoundingClientRect();
+    return ev.clientY > r.top + r.height / 2;
+  };
+  const mark = (at) => {
+    card.classList.toggle('drop-above', at === 'above');
+    card.classList.toggle('drop-below', at === 'below');
+  };
+  card.addEventListener('dragover', (ev) => {
+    if (!ev.dataTransfer.types.includes(CARD_DRAG)) return;
+    ev.preventDefault();
+    mark(below(ev) ? 'below' : 'above');
+  });
+  card.addEventListener('dragleave', () => mark(null));
+  card.addEventListener('drop', (ev) => {
+    const id = +ev.dataTransfer.getData(CARD_DRAG);
+    if (!id) return;
+    ev.preventDefault();
+    mark(null);
+    const i = c.effects.findIndex((x) => x.id === e.id) + (below(ev) ? 1 : 0);
+    const before = c.effects[i];
+    if (id === e.id || (before && before.id === id)) return;
+    changeEffects(c, reordered(c.effects, id, before && before.id));
+  });
+}
+
+// Clicking a clip on the timeline brings its effects up.
+lanesEl.addEventListener('pointerdown', (e) => {
+  if (tl.tool === 'select' && e.target.closest('.tl-clip') && !e.shiftKey && !e.ctrlKey) revealPanel('fx');
+});

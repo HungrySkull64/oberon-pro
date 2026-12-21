@@ -46,6 +46,8 @@ const KEYMAP = [
   ['Shift+→', 'Forward five frames', 'Playback', () => viewerMode().step(5)],
   ['↑', 'Previous edit point', 'Playback', () => goToEdit(-1)],
   ['↓', 'Next edit point', 'Playback', () => goToEdit(1)],
+  ['Ctrl+←', 'Previous keyframe of the selected clip', 'Playback', () => goToKey(-1)],
+  ['Ctrl+→', 'Next keyframe of the selected clip', 'Playback', () => goToKey(1)],
   ['Home', 'Go to start', 'Playback', () => viewerMode().seek(0)],
   ['End', 'Go to end', 'Playback', () => viewerMode().seek(viewerMode().duration())],
 

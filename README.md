@@ -4,7 +4,7 @@
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
-> Early days. Import, preview, export to MP4, ProRes, MP3 or WAV, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click.
+> Early days. Import, preview, export to MP4, ProRes, MP3 or WAV, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Every effect setting can be keyframed over the clip and limited to part of the picture.
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Wave Cut Pro"></p>
 
@@ -72,6 +72,7 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 | Delete / Shift+Delete | Delete / delete and close the gap |
 | Ctrl+D / Ctrl+Shift+D / Shift+D | Cross dissolve / audio crossfade / both |
 | Shift+E, M | Enable or disable clip, add marker |
+| Ctrl+← / → | Previous / next keyframe |
 | Ctrl+C / X / V, Ctrl+Alt+V | Copy / cut / paste, paste effects |
 | Alt+drag | Duplicate a clip |
 | Ctrl+drop | Drop from Media as an insert |

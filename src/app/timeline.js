@@ -228,7 +228,7 @@ function renderClips() {
     name.className = 'name';
     name.textContent = c.m.name;
     el.append(name);
-    if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'));
+    if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
     // Transitions: a slanted tab at each faded edge.
     if (c.tin > 0) el.append(transitionTab('in', c.tin, !!prevAdjacent(c)));
     if (c.tout > 0 && !nextAdjacent(c)) el.append(transitionTab('out', c.tout, false));
@@ -256,7 +256,6 @@ function waveCanvas(c, w) {
   const g = cv.getContext('2d');
   g.fillStyle = audio ? 'rgba(62, 230, 200, .6)' : 'rgba(232, 232, 242, .25)';
   const p = c.m.peaks;
-  const gain = clipGain(c);
   const mid = audio ? h / 2 : h - 2;
   const amp = audio ? h / 2 - 2 : h / 2.4;
   for (let x = 0; x < width; x++) {
@@ -264,7 +263,7 @@ function waveCanvas(c, w) {
     const t1 = c.in + ((x + 1) / w) * clipLen(c);
     let v = 0;
     for (let i = Math.floor(t0 * WAVE_PER_SECOND); i <= Math.floor(t1 * WAVE_PER_SECOND) && i < p.length; i++) v = Math.max(v, p[i] || 0);
-    const y = Math.min(1, v * gain) * amp;
+    const y = Math.min(1, v * clipGain(c, t0)) * amp;
     if (audio) g.fillRect(x, mid - y, 1, Math.max(1, 2 * y));
     else g.fillRect(x, mid - y, 1, Math.max(1, y));
   }
@@ -273,6 +272,7 @@ function waveCanvas(c, w) {
 
 function renderPlayhead() {
   playheadEl.style.left = `${xOf(tl.playhead)}px`;
+  refreshAdjust();
 }
 
 function renderTools() {

@@ -64,7 +64,7 @@ function layersAt(t) {
 
 // How much a clip is enlarged (1 = fits the frame). Export decodes enlarged clips
 // at a bigger size so they stay sharp.
-const clipZoom = (c) => clipPlacement(c).scale / 100;
+const clipZoom = (c) => largestScale(c) / 100;
 
 const hasSound = (c) => !!(c.m.info && c.m.info.audio) && !c.disabled;
 
@@ -112,7 +112,7 @@ function stopAll() {
 // `frames` stereo samples starting at timeline time t. Preview and export both
 // use it. `state` lasts as long as the clip plays, for anything needing memory.
 function mixClipSound(c, s, frames, t, state) {
-  applySoundEffects(clipEffects(c, 'audio'), s, frames, c.in + (t - c.start), state);
+  applySoundEffects(clipEffects(c, 'audio'), s, frames, mediaTime(c, t), state);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {
     const g = transitionMix(c, t + i / AUDIO_RATE);
