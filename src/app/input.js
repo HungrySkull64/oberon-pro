@@ -20,7 +20,7 @@ window.addEventListener('drop', (e) => {
   dragDepth = 0;
   $('bin').classList.remove('dragging');
   showPanel('media');
-  addMedia([...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean));
+  dropIntoBin([...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean), e.target);
 });
 
 // ---------- Keyboard ----------
@@ -186,6 +186,6 @@ setStatus(info.error ? `Engine not loaded: run "npm run engine" (${info.error})`
 
 // For tests and debugging from the dev tools.
 window.__wavecut = {
-  addMedia, selectMedia, appendToTimeline, addClip, splitAt, deleteSelected, undo, redo, programSeek, media, tl, prog, src, view, setMode,
+  addMedia, dropIntoBin, binFolders, selectMedia, appendToTimeline, addClip, splitAt, deleteSelected, undo, redo, programSeek, media, tl, prog, src, view, setMode,
   addTransitions, sourceToTimeline, liftExtract, rippleTrimToPlayhead, setTool, showPanel, layersAt, toggleSheet,
 };

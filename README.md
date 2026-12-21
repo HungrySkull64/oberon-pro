@@ -42,13 +42,17 @@ npm start         # opens Wave Cut Pro
 
 It works like Premiere Pro, with Premiere's default shortcuts.
 
-1. Drop clips, music and pictures into the Media panel (or Ctrl+I).
+1. Drop clips, music and pictures into **Media** at the bottom left (or Ctrl+I). Drop a whole folder and it stays a folder. **+ Folder** makes your own, and **Sort** files loose clips into Videos, Photos and Audio.
 2. Click one to open it in the **Source** viewer, mark In (I) and Out (O), then press `,` to insert or `.` to overwrite at the playhead. You can also drag it onto the timeline or double-click it.
 3. Cut with the Cut tool (C) or Ctrl+K. Move clips and trim their edges with the Select tool (V); they snap to edges, the playhead and markers, and a bright line shows the snap. The Push tool (A) grabs everything from where you click onwards and slides it. Q and W trim the clip under the playhead to it. Hold Ctrl while dropping from Media to insert instead of overwrite.
 4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
 5. Scroll on the picture to zoom in, drag to look around, double-click (or H) to fit.
-6. Click a clip and open **Effect Controls** (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
+6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
 7. Press `?` in the app for the full list of shortcuts.
+
+## Arrange the window
+
+Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple), shows and hides panels, and saves your own. Your arrangement is kept between launches.
 
 ## Keys
 
@@ -72,7 +76,8 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 | Ctrl+drop | Drop from Media as an insert |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | = / - / \, S | Zoom in / out / fit, snapping |
-| Shift+1 / Shift+5 | Media / Effect Controls panel |
+| Shift+1 / Shift+5 / Shift+7 | Media / Adjust / Effects panel |
+| ` | Fill the window with the panel under the mouse |
 
 ## Download
 
