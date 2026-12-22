@@ -19,20 +19,10 @@ function fileDropTarget(kinds, x, y) {
 }
 
 function showFileGhost(kinds, e) {
-  const d = fileDropTarget(kinds, e.clientX, e.clientY);
   const { len, known } = dropGuessLength(kinds.length ? kinds : ['video']);
-  const span = { start: d.start, len };
-  placeGhost(ghost, span, d.track, kinds.length ? dropLabel(kinds) : '', false);
-  ghost.classList.toggle('guess', !known);
-  const withSound = kinds[0] === 'video' && trackKind(d.track) === 'video';
-  const soundTrack = withSound ? soundTrackFor(d.track) : null;
-  if (soundTrack) {
-    placeGhost(soundGhost, span, soundTrack, '', false);
-    soundGhost.classList.toggle('guess', !known);
-  } else soundGhost.remove();
-  showSnap(d.line);
-  for (const l of lanesEl.children)
-    l.classList.toggle('drop', l.dataset.track === d.track || l.dataset.track === soundTrack);
+  const label = kinds.length ? dropLabel(kinds) : '';
+  const place = fileDropTarget(kinds, e.clientX, e.clientY);
+  showLanding({ ...place, len, label, soundLabel: '', withSound: kinds[0] === 'video', guess: !known });
 }
 
 lanesEl.addEventListener('dragover', (e) => {

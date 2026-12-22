@@ -35,22 +35,39 @@ function buttAgainstLast(track, start) {
 }
 
 function showGhost(m, e) {
-  const d = dropTarget(m, e.clientX, e.clientY);
-  placeGhost(ghost, d, d.track, e.ctrlKey ? `Insert ${m.name}` : m.name, e.ctrlKey);
-  const soundTrack = hasPictureAndSound(m) && trackKind(d.track) === 'video' ? soundTrackFor(d.track) : null;
-  if (soundTrack) placeGhost(soundGhost, d, soundTrack, m.name, e.ctrlKey);
+  const { track, start, len, line } = dropTarget(m, e.clientX, e.clientY);
+  const label = e.ctrlKey ? `Insert ${m.name}` : m.name;
+  showLanding({
+    track,
+    start,
+    len,
+    line,
+    label,
+    soundLabel: m.name,
+    withSound: hasPictureAndSound(m),
+    insert: e.ctrlKey,
+  });
+}
+
+// Shows where a drop lands, on its track and, if it brings its own sound, on the
+// sound's. Also used for files from the computer (file-drop.js).
+function showLanding(d) {
+  placeGhost(ghost, d, d.track, d.label);
+  const soundTrack = d.withSound && trackKind(d.track) === 'video' ? soundTrackFor(d.track) : null;
+  if (soundTrack) placeGhost(soundGhost, d, soundTrack, d.soundLabel);
   else soundGhost.remove();
   showSnap(d.line);
   for (const l of lanesEl.children)
     l.classList.toggle('drop', l.dataset.track === d.track || l.dataset.track === soundTrack);
 }
 
-function placeGhost(el, d, track, text, insert) {
+// `insert`: what follows moves out of the way. `guess`: the length isn't known yet.
+function placeGhost(el, { start, len, insert, guess }, track, text) {
   const lane = lanesEl.querySelector(`[data-track="${track}"]`);
-  el.className = `tl-ghost ${trackKind(track)}${insert ? ' insert' : ''}`;
+  el.className = `tl-ghost ${trackKind(track)}${insert ? ' insert' : ''}${guess ? ' guess' : ''}`;
   el.textContent = text;
-  el.style.left = `${xOf(d.start)}px`;
-  el.style.width = `${Math.max(4, xOf(d.len))}px`;
+  el.style.left = `${xOf(start)}px`;
+  el.style.width = `${Math.max(4, xOf(len))}px`;
   // Measured on screen, so it sits on its lane whatever is above it.
   el.style.top = `${lane.getBoundingClientRect().top - contentEl.getBoundingClientRect().top + 4}px`;
   el.style.height = `${lane.offsetHeight - 8}px`;

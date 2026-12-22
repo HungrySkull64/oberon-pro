@@ -2,8 +2,9 @@
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
 // { app, format, shape, media, folders, tracks, clips, luts, markers, marks, view }.
-// A clip names its media by its place in the media list; text and shapes have none (null). src/main/project-files.js
-// puts it on disk and adds where the media is, seen from the project file.
+// A clip names its media by its place in the media list;
+// text and shapes have none (null). src/main/project-files.js puts it on disk and
+// adds where the media is, seen from the project file.
 //
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.

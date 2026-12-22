@@ -8,8 +8,8 @@
 // A song's beats are kept on its media: m.beat = { bpm, first, sure, mine },
 // first being the seconds to the start of a bar (see tempo.js).
 // The blend itself is only the arriving clip's transition: tinKind 'beat' and
-// its length, tin, and its way of mixing, tinMix (mixes.js). Everything else is worked out from there each time, so it
-// stays in step when clips are moved or trimmed.
+// its length, tin, and its way of mixing, tinMix (mixes.js). Everything else is
+// worked out from there each time, so it stays in step when clips are moved or trimmed.
 
 const BLEND_BEATS = [32, 16, 8, 4]; // lengths a new blend is given, the longest that fits
 const LONGEST_NEW_BLEND = 16; // seconds
