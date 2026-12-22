@@ -1,4 +1,4 @@
-//! Node/Electron bindings for the Wave Cut Pro engine. Keep this file thin:
+//! Node/Electron bindings for the WaveCut Pro engine. Keep this file thin:
 //! the real work lives in `wavecut-core`.
 
 use napi::bindgen_prelude::*;

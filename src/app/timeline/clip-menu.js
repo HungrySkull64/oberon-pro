@@ -25,7 +25,7 @@ function clipMenuItems(c, t) {
   const sel = selectedClips();
   const n = sel.length > 1 ? ` (${sel.length} clips)` : '';
   return [
-    { heading: c.m.name },
+    { heading: clipName(c) },
     ...linkItems(c, sel),
     { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => cutClipAt(c, t) },
     { line: true },
@@ -44,10 +44,13 @@ function clipMenuItems(c, t) {
     },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
-    { label: 'Touch up…', keys: 'Shift+T', disabled: locked, action: () => openTouchup(c) },
+    { label: 'Touch up…', keys: 'Shift+T', disabled: locked || isMade(c), action: () => openTouchup(c) },
     ...soundItems(c),
+    ...(takesEffects(clipForEffect(c, 'video'), 'video')
+      ? [{ label: 'Cut to a shape', disabled: locked, action: cutToAShape }]
+      : []),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
-    { label: 'Show in Media', action: () => showInMedia(c) },
+    ...(isMade(c) ? [] : [{ label: 'Show in Media', action: () => showInMedia(c) }]),
   ];
 }
 

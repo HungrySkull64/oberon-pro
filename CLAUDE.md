@@ -1,4 +1,4 @@
-# Wave Cut Pro
+# WaveCut Pro
 
 A desktop video editor: Electron and plain JavaScript, with a Rust engine.
 

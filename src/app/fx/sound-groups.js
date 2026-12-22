@@ -10,7 +10,7 @@ const SOUND_GROUPS = [
   ['Phones, radios & old gear', ['phone', 'speaker', 'vinyl', 'drive', 'crush', 'cut']],
   ['Movement', ['sweep', 'wah', 'chorus', 'phaser', 'tremble', 'wobble', 'orbit']],
   ['On the beat', ['pump', 'chop', 'stutter', 'backwards', 'tapestop']],
-  ['Wave Cut Originals', ['submerge', 'tide', 'whirlpool', 'siren', 'shoreline']],
+  ['WaveCut Originals', ['submerge', 'tide', 'whirlpool', 'siren', 'shoreline']],
 ];
 const SOUND_PLACE = new Map(
   SOUND_GROUPS.flatMap(([group, types]) => types.map((type) => [type, group])).map(([type, group], i) => [

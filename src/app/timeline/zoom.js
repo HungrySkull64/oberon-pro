@@ -43,4 +43,3 @@ scrollEl.addEventListener(
 );
 
 scrollEl.addEventListener('scroll', renderRuler);
-window.addEventListener('resize', renderRuler);

@@ -35,7 +35,7 @@ const soundTypes = cat.EFFECTS.filter((e) => e.kind === 'audio').map((e) => e.ty
 test('every effect has its code, and names and controls are not repeated', () => {
   const placed = ['transform', 'opacity', 'blend']; // done when layers are stacked
   for (const e of cat.EFFECTS) {
-    assert.ok(e.kind === 'audio' ? e.run : e.passes || placed.includes(e.type), e.type);
+    assert.ok(e.kind === 'audio' ? e.run : e.passes || e.frame || placed.includes(e.type), e.type);
     assert.strictEqual(new Set(e.params.map((p) => p.key)).size, e.params.length, e.type);
     for (const p of e.params)
       if (p.type === 'choice')

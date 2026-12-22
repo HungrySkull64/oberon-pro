@@ -9,12 +9,13 @@ const path = require('path');
 const { load, plain } = require('./window-script');
 const disk = require('../src/main/project-files');
 
-const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load(
-  ['export/plan.js', 'project/settings.js', 'project/project-file.js'],
-  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT'],
+const { packProject, unpackProject, projectWork, PROJECT_FORMAT, MADE_MEDIA, isMade } = load(
+  ['export/plan.js', 'project/settings.js', 'shapes/made.js', 'project/project-file.js'],
+  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade'],
 );
 const known = {
-  effect: (t) => t === 'blur',
+  effect: (t) => ['blur', 'text'].includes(t),
+  layer: (t) => t === 'text',
   transition: (t) => t === 'wipe',
 };
 
@@ -116,7 +117,7 @@ test('damaged parts are left out, and the rest opens', () => {
 });
 
 test('other files and newer projects say why they do not open', () => {
-  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a Wave Cut Pro project/);
+  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a WaveCut Pro project/);
   assert.throws(() => unpackProject({ ...packed(), format: PROJECT_FORMAT + 1 }, known), /newer version/);
   assert.throws(() => unpackProject({ ...packed(), tracks: [] }, known), /damaged/);
 });
@@ -165,4 +166,24 @@ test('a song keeps its tempo, and only one set by hand counts as work', () => {
   assert.strictEqual(unpackProject(mine, known).media[0].beat.mine, true);
   assert.notStrictEqual(projectWork(mine), projectWork(found));
   assert.strictEqual(unpackProject(pack({ bpm: 'fast' }), known).media[0].beat, null);
+});
+
+test('text and shapes are saved without a file, and older apps are told', () => {
+  const s = sample();
+  assert.strictEqual(packed().format, 1, 'a project without them still opens in older apps');
+  const effects = [{ id: 9, type: 'text', on: true, params: { words: 'Hello' } }];
+  s.tl.clips.push({ ...s.tl.clips[0], id: 8, m: MADE_MEDIA, start: 0, in: 0, out: 5, link: null, effects });
+  const data = plain(packProject(s));
+  assert.deepStrictEqual([data.format, data.media.length, data.clips[1].media], [2, 1, null]);
+  const p = unpackProject(data, known);
+  assert.ok(isMade(p.clips[1]));
+  assert.strictEqual(p.clips[1].effects[0].params.words, 'Hello');
+  data.clips[1].effects = [];
+  assert.strictEqual(unpackProject(data, known).lost, 1, 'one that says nothing about what it is goes');
+});
+
+test('projects saved before the name became one word still open', () => {
+  const data = packed();
+  data.app = 'Wave Cut Pro';
+  assert.doesNotThrow(() => unpackProject(data, known));
 });

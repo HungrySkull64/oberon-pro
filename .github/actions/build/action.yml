@@ -1,8 +1,8 @@
 name: Build and zip the app
-description: Checks, tests and packages Wave Cut Pro on one system, and uploads the zip.
+description: Checks, tests and packages WaveCut Pro on one system, and uploads the zip.
 inputs:
   artifact:
-    description: Name of the zip, before the version is added (Wave-Cut-Pro-win-x64)
+    description: Name of the zip, before the version is added (WaveCut-Pro-win-x64)
     required: true
   folder:
     description: The packaged app's folder in dist/
@@ -30,22 +30,21 @@ runs:
       run: npm run test:engine
       shell: bash
     - name: Package the app (fetches FFmpeg, builds the engine)
-      # On Windows, use Windows' own tar (it opens zips), not Git's.
-      run: |
-        if [ "$RUNNER_OS" = Windows ]; then export PATH="/c/Windows/System32:$PATH"; fi
-        npm run package
-      shell: bash
+      # PowerShell, so that on Windows the scripts find Windows' own tar (it
+      # opens zips), not Git's.
+      run: npm run package
+      shell: pwsh
     - name: App tests
       run: npm test
-      shell: bash
+      shell: pwsh
     - name: Zip the app
       shell: bash
       working-directory: dist
-      # The version from package.json goes in the name: Wave-Cut-Pro-0.7.0-win-x64.zip
+      # The version from package.json goes in the name: WaveCut-Pro-0.7.0-win-x64.zip
       run: |
         version=$(node -p "require('../package.json').version")
         artifact="${{ inputs.artifact }}"
-        zipfile="../${artifact/Wave-Cut-Pro-/Wave-Cut-Pro-$version-}.zip"
+        zipfile="../${artifact/WaveCut-Pro-/WaveCut-Pro-$version-}.zip"
         case "$RUNNER_OS" in
           Windows) 7z a -tzip -mx=7 "$zipfile" "${{ inputs.folder }}" > /dev/null ;;
           macOS) ditto -c -k --keepParent "${{ inputs.folder }}" "$zipfile" ;;
@@ -54,6 +53,6 @@ runs:
     - uses: actions/upload-artifact@v4
       with:
         name: ${{ inputs.artifact }}
-        path: Wave-Cut-Pro-*.zip
+        path: WaveCut-Pro-*.zip
         compression-level: 0
         retention-days: 30

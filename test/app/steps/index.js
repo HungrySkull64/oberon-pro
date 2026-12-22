@@ -14,6 +14,7 @@ module.exports = [
   ...require('./sound'),
   ...require('./touchup'),
   ...require('./settings'),
+  ...require('./shapes'),
   ...require('./project'),
   ...require('./locked'),
 ];

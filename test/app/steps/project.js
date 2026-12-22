@@ -74,8 +74,8 @@ module.exports = [
     },
   ],
   [
-    'find media that was moved',
-    async ({ page, dir, click, answer, wait }) => {
+    'stop before a missing file has started',
+    async ({ page, dir, click, wait }) => {
       const moved = path.join(dir, 'moved');
       fs.mkdirSync(moved);
       for (const f of ['one.mp4', 'song.wav']) fs.renameSync(path.join(dir, f), path.join(moved, f));
@@ -86,7 +86,15 @@ module.exports = [
       await page.keyboard.press('Space');
       await page.waitForTimeout(500);
       await page.keyboard.press('Space');
+      await page.waitForTimeout(1500); // as long as playing waits for a file
+      assert.ok(!(await page.evaluate(() => window.__wavecut.view.modes.timeline.playing())), 'it stayed stopped');
       await page.keyboard.press('Home');
+    },
+  ],
+  [
+    'find media that was moved',
+    async ({ page, dir, click, answer, wait }) => {
+      const moved = path.join(dir, 'moved');
       await answer({ open: path.join(moved, 'one.mp4') });
       await click('#bin-missing');
       await wait(() => window.__wavecut.media.every((m) => !m.missing && !m.error));

@@ -12,6 +12,7 @@ const exactProg = { shown: null, wanted: 0, moved: -Infinity };
 const SETTLE = 120; // ms the playhead must rest before exact frames are worth decoding
 
 async function exactPicture(c, t) {
+  if (isMade(c)) return null; // composite() draws it
   const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
   if (stillImages.has(key)) return stillImages.get(key);
   if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
@@ -32,7 +33,7 @@ const showsStill = () => !prog.playing && view.mode === 'timeline';
 
 // Can the pictures made ahead (strips.js) show these layers? With expectsStrip: now or soon?
 const stripsCover = (layers, t, test = hasStrip) =>
-  layers.every((l) => l.clip.m.kind === 'image' || test(l.clip.m, srcTime(l.clip, t)));
+  layers.every((l) => isStill(l.clip.m) || test(l.clip.m, srcTime(l.clip, t)));
 
 // At once: the pictures made ahead, if every layer has one.
 const showProgramStrips = newestWins(async () => {
@@ -40,9 +41,7 @@ const showProgramStrips = newestWins(async () => {
   const layers = layersAt(t);
   if (!stripsCover(layers, t)) return;
   const pictures = await Promise.all(
-    layers.map(({ clip }) =>
-      clip.m.kind === 'image' ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)),
-    ),
+    layers.map(({ clip }) => (isStill(clip.m) ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)))),
   );
   // Not over the exact frame, if that got there first.
   if (!showsStill() || (exactProg.shown && exactProg.shown.t === tl.playhead)) return;
@@ -105,7 +104,7 @@ function redrawProgram() {
 }
 
 function programSeek(t) {
-  if (prog.playing) progPause();
+  if (progOn()) progPause();
   tl.playhead = Math.max(0, t);
   exactProg.moved = performance.now();
   playheadMovedTo(tl.playhead);
@@ -116,7 +115,7 @@ function programSeek(t) {
 
 // After an edit: what's on screen may have changed.
 function programEdited() {
-  if (prog.playing) {
+  if (progOn()) {
     progPause();
     return;
   }
@@ -138,7 +137,7 @@ function programResize() {
 view.modes.timeline = {
   play: progPlay,
   pause: progPause,
-  toggle: () => (prog.playing ? progPause() : progPlay()),
+  toggle: () => (progOn() ? progPause() : progPlay()),
   playing: () => prog.playing,
   seek: (t) => programSeek(snapFrame(t)),
   step: (n) => programSeek(snapFrame(tl.playhead + n * frameDur())),

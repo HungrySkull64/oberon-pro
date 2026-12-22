@@ -43,6 +43,8 @@ const KEYMAP = [
   ["'", 'Extract (remove In-Out, close the gap)', 'Editing', () => liftExtract(true)],
   ['Q', 'Trim the start of this clip to the playhead, close the gap', 'Editing', () => rippleTrimToPlayhead(-1)],
   ['W', 'Trim the end of this clip to the playhead, close the gap', 'Editing', () => rippleTrimToPlayhead(1)],
+  ['T', 'Add text at the playhead', 'Editing', () => addText()],
+  ['U', 'Add a shape at the playhead', 'Editing', () => openShapeMenu()],
   ['Ctrl+K', 'Add edit (cut) at playhead', 'Editing', () => splitAt(tl.playhead, false)],
   ['Ctrl+Shift+K', 'Add edit to all tracks', 'Editing', () => splitAt(tl.playhead, true)],
   ['Delete', 'Clear (leave a gap)', 'Editing', () => deleteSelected(false)],
@@ -156,7 +158,7 @@ const KEY_ACTIONS = new Map(KEYMAP.filter((k) => k[3]).map((k) => [k[0], k[3]]))
 const KEYS_ANYWHERE = new Set(['Ctrl+S', 'Ctrl+Shift+S', 'Ctrl+O']);
 
 window.addEventListener('keydown', (e) => {
-  if (['SELECT', 'INPUT'].includes(e.target.tagName) && !KEYS_ANYWHERE.has(comboOf(e))) return;
+  if (['SELECT', 'INPUT', 'TEXTAREA'].includes(e.target.tagName) && !KEYS_ANYWHERE.has(comboOf(e))) return;
   if (e.code === 'KeyK' && !e.ctrlKey) kHeld = true;
   const combo = comboOf(e);
   const action = combo && KEY_ACTIONS.get(combo);
