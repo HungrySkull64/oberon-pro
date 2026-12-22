@@ -60,6 +60,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 | --- | --- |
 | `npm run check` | Load order and names |
 | `npm run lint` | Mistakes, and files or functions that got too big |
+| `npm run lint:engine` | The same for the engine (Rust) |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
 | `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work |
 
