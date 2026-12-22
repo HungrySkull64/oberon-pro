@@ -20,7 +20,8 @@ async function waitFor(ready, m, job) {
 }
 
 // Renders [from, to) of the timeline. `o`: { format, quality, size: { w, h }, rate,
-// part, sound } with the two paths from the app. `job`: { stopped, progress(0..1, what, canvas) }.
+// encoder, part, sound } with the two paths from the app. `job`: { stopped, progress(0..1, what, canvas) },
+// and is told which encoder made it, and gaveUp if a card failed on the way.
 async function renderToFile(o, from, to, job) {
   const f = EXPORT_FORMATS[o.format];
   const frames = frameCount(to - from, o.rate);
@@ -36,7 +37,7 @@ async function renderToFile(o, from, to, job) {
       progress: (p, what) => job.progress(p * share, what),
     });
   }
-  const exporter = wc.createExporter({
+  const options = {
     output: o.part,
     format: o.format,
     quality: o.quality,
@@ -46,9 +47,24 @@ async function renderToFile(o, from, to, job) {
     fpsDen: o.rate.den,
     audio: clips.length ? o.sound : undefined,
     audioRate: project.soundRate,
-  });
+  };
+  const encoder = await chooseEncoder(options, o.encoder, `${o.sound}.mp4`, job);
+  if (f.card) job.encoder = encoder;
   try {
-    if (f.video) {
+    await renderVideo({ ...options, encoder }, from, frames, o, job, share);
+  } catch (e) {
+    if (!(e instanceof CardFailed)) throw e;
+    // Start over without the card, rather than lose the export.
+    giveUpOnCard(job);
+    await renderVideo({ ...options, encoder: 'processor' }, from, frames, o, job, share);
+  }
+}
+
+// Draws and writes the whole file with one encoder. Sound only: just writes it.
+async function renderVideo(options, from, frames, o, job, share) {
+  const exporter = openExporter(options, job);
+  try {
+    if (EXPORT_FORMATS[o.format].video) {
       await renderPicture(exporter, from, frames, o.rate, o.size, {
         get stopped() {
           return job.stopped;
@@ -57,9 +73,9 @@ async function renderToFile(o, from, to, job) {
       });
     }
     job.progress(1, 'Finishing the file');
-    await exporter.finish();
+    await exporter.finish((frames * o.rate.den) / o.rate.num);
   } catch (e) {
-    await exporter.cancel();
+    exporter.cancel();
     throw e;
   }
 }

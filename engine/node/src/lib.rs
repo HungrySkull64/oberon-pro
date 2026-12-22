@@ -5,11 +5,13 @@ use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::sync::{Arc, Mutex};
 use wavecut_core::beats::{self, Beats};
-use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality};
+use wavecut_core::encoders::Encoder;
+use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality, Stopper};
 use wavecut_core::player::{self, PlayerConfig};
 use wavecut_core::probe::{self, MediaInfo};
 use wavecut_core::strip::{self, StripConfig};
 use wavecut_core::time::{Rate, TICKS_PER_SECOND};
+use wavecut_core::trial;
 
 fn err(e: impl std::fmt::Display) -> Error {
     Error::from_reason(e.to_string())
@@ -370,6 +372,8 @@ pub struct ExportOptions {
     pub format: String,
     /// "small", "high" or "best".
     pub quality: String,
+    /// "processor", or the graphics card `pickEncoder` answered.
+    pub encoder: Option<String>,
     pub width: u32,
     pub height: u32,
     pub fps_num: i64,
@@ -380,10 +384,54 @@ pub struct ExportOptions {
     pub audio_rate: u32,
 }
 
+fn export_config(o: ExportOptions) -> Result<ExportConfig> {
+    Ok(ExportConfig {
+        ffmpeg: o.ffmpeg,
+        output: o.output,
+        format: Format::parse(&o.format).ok_or_else(|| err("unknown export format"))?,
+        quality: Quality::parse(&o.quality).ok_or_else(|| err("unknown export quality"))?,
+        encoder: match &o.encoder {
+            Some(name) => Encoder::parse(name).ok_or_else(|| err("unknown encoder"))?,
+            None => Encoder::Processor,
+        },
+        width: o.width,
+        height: o.height,
+        rate: rate(o.fps_num, o.fps_den)?,
+        audio: o.audio,
+        audio_rate: o.audio_rate,
+    })
+}
+
+pub struct PickTask {
+    cfg: ExportConfig,
+    scratch: String,
+}
+
+impl Task for PickTask {
+    type Output = Encoder;
+    type JsValue = String;
+
+    fn compute(&mut self) -> Result<Encoder> {
+        Ok(trial::pick_encoder(&self.cfg, &self.scratch))
+    }
+
+    fn resolve(&mut self, _env: Env, e: Encoder) -> Result<String> {
+        Ok(e.name().into())
+    }
+}
+
+/// The graphics card that can make this video, or "processor". Tries it for real,
+/// off the main thread, writing (and deleting) the file `scratch`.
+#[napi]
+pub fn pick_encoder(options: ExportOptions, scratch: String) -> Result<AsyncTask<PickTask>> {
+    Ok(AsyncTask::new(PickTask { cfg: export_config(options)?, scratch }))
+}
+
 /// Writes a finished video, one frame at a time. Wait for each call before the next.
 #[napi]
 pub struct Exporter {
     inner: Arc<Mutex<CoreExporter>>,
+    stopper: Stopper,
 }
 
 pub struct ExportTask {
@@ -394,7 +442,6 @@ pub struct ExportTask {
 enum ExportStep {
     Write(Uint8Array),
     Finish,
-    Cancel,
 }
 
 impl Task for ExportTask {
@@ -406,10 +453,6 @@ impl Task for ExportTask {
         match &self.step {
             ExportStep::Write(frame) => e.write(frame).map_err(err),
             ExportStep::Finish => e.finish().map_err(err),
-            ExportStep::Cancel => {
-                e.cancel();
-                Ok(())
-            }
         }
     }
 
@@ -422,18 +465,8 @@ impl Task for ExportTask {
 impl Exporter {
     #[napi(constructor)]
     pub fn new(o: ExportOptions) -> Result<Self> {
-        let cfg = ExportConfig {
-            ffmpeg: o.ffmpeg,
-            output: o.output,
-            format: Format::parse(&o.format).ok_or_else(|| err("unknown export format"))?,
-            quality: Quality::parse(&o.quality).ok_or_else(|| err("unknown export quality"))?,
-            width: o.width,
-            height: o.height,
-            rate: rate(o.fps_num, o.fps_den)?,
-            audio: o.audio,
-            audio_rate: o.audio_rate,
-        };
-        Ok(Exporter { inner: Arc::new(Mutex::new(CoreExporter::start(&cfg).map_err(err)?)) })
+        let inner = CoreExporter::start(&export_config(o)?).map_err(err)?;
+        Ok(Exporter { stopper: inner.stopper(), inner: Arc::new(Mutex::new(inner)) })
     }
 
     fn task(&self, step: ExportStep) -> AsyncTask<ExportTask> {
@@ -452,9 +485,10 @@ impl Exporter {
         self.task(ExportStep::Finish)
     }
 
-    /// Stops and leaves an unfinished file to delete.
+    /// Stops right away, even while a frame is stuck, and leaves an unfinished
+    /// file to delete.
     #[napi]
-    pub fn cancel(&self) -> AsyncTask<ExportTask> {
-        self.task(ExportStep::Cancel)
+    pub fn cancel(&self) {
+        self.stopper.stop();
     }
 }
