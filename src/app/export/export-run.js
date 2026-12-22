@@ -38,7 +38,7 @@ async function startExport() {
   exp.job = job; // also keeps the window from closing under the Save dialog
   let begun = false;
   try {
-    const file = await wc.chooseExport({ name: work.file ? work.name : 'My edit', ext: f.ext });
+    const file = await wc.chooseExport({ name: exp.name || (work.file ? work.name : 'My edit'), ext: f.ext });
     if (!file) {
       exp.job = null;
       return;

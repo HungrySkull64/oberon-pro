@@ -3,3 +3,4 @@ dist/
 engine/target/
 engine/*.node
 build/ffmpeg/
+build/speech/

@@ -15,26 +15,38 @@ const BELOW_NORMAL_PRIORITY: u32 = 0x0000_4000;
 /// A command for the FFmpeg program at `ffmpeg`, quiet and with no console window.
 pub fn command(ffmpeg: &str) -> Command {
     let mut cmd = Command::new(ffmpeg);
-    cmd.args(["-hide_banner", "-nostdin"]);
-    cmd.stdin(Stdio::null());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
+    quiet(&mut cmd);
     cmd
 }
 
 /// Like `command`, for work done ahead of time, which must not slow the app down.
 pub fn background_command(ffmpeg: &str) -> Command {
-    #[cfg_attr(not(windows), allow(unused_mut))]
-    let mut cmd = command(ffmpeg);
     #[cfg(windows)]
-    {
+    let mut cmd = {
         use std::os::windows::process::CommandExt;
+        let mut cmd = Command::new(ffmpeg);
         cmd.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY);
-    }
+        cmd
+    };
+    // `nice` turns into the program it starts, so stopping it stops FFmpeg.
+    #[cfg(not(windows))]
+    let mut cmd = {
+        let mut cmd = Command::new("nice");
+        cmd.args(["-n", "10", ffmpeg]);
+        cmd
+    };
+    quiet(&mut cmd);
     cmd
+}
+
+fn quiet(cmd: &mut Command) {
+    cmd.args(["-hide_banner", "-nostdin"]);
+    cmd.stdin(Stdio::null());
 }
 
 /// Seconds as FFmpeg reads them, precise to the microsecond.

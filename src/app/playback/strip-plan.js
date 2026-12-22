@@ -1,8 +1,8 @@
 'use strict';
-// Which small pictures to have ready for scrubbing (strips.js makes and shows
-// them). A clip's pictures are made in parts of a few seconds, the ones nearest
-// the playhead first. Long clips also get an overview: single pictures spread over
-// all of it, so dragging far shows something right away. No page elements here.
+// Which pictures to have ready for scrubbing (strips.js makes and shows them).
+// Near the playhead that is every frame, made in parts of a few seconds. Long
+// clips also get an overview: single pictures spread over all of it, so dragging
+// far shows something right away. No page elements here.
 const STRIP_PART = 150; // pictures in a part
 const STRIP_FPS = 30; // at most this many pictures a second
 
@@ -13,6 +13,8 @@ const canStrip = (m) => {
   const v = m.info && m.info.video;
   return !!v && m.kind !== 'image' && !m.missing && !SEE_THROUGH.has(v.codec);
 };
+
+// ---------- Every frame, near the playhead ----------
 
 // Pictures a second, as a fraction: every frame, or every second one at 60 fps.
 function stripRate(m) {
@@ -29,50 +31,20 @@ function stripPlace(m, t) {
 
 const stripKey = (m, part) => `${m.path}|${part}`;
 
-const NEAR = 10; // seconds: parts this near the playhead come before the overview
-const OVERVIEW_FROM = 30; // seconds a clip must last to get an overview
-const OVERVIEW_MOST = 300; // pictures in one
-
-// Whole seconds between a clip's overview pictures.
-const overviewStep = (m) => Math.max(2, Math.ceil(mediaLength(m) / OVERVIEW_MOST));
-const overviewKey = (m, n) => `${m.path}|overview${n}`;
-
-// A clip's overview pictures from `from` to `to`, wanted right after the parts near
-// the playhead. Each round halves the gaps, so the whole clip is covered soon.
-function overviewParts({ m, from, to }) {
-  const out = [];
-  if (mediaLength(m) < OVERVIEW_FROM) return out;
-  const step = overviewStep(m);
-  for (let n = Math.floor(from / step); n * step < to; n++) {
-    const round = n ? 1 / (n & -n) : 0;
-    const make = { fpsNum: 1, fpsDen: step, first: n, count: 1, rough: true };
-    out.push({ key: overviewKey(m, n), m, away: NEAR + round, make });
-  }
-  return out;
-}
-
-// A clip's parts from `from` to `to`, with how many seconds each is from `at`.
-function nearParts({ m, from, to, at }) {
-  const out = [];
-  const rate = stripRate(m);
-  const length = (STRIP_PART * rate.fpsDen) / rate.fpsNum;
-  const last = stripPlace(m, Math.max(from, to - 0.5 / STRIP_FPS)).part;
-  for (let part = stripPlace(m, from).part; part <= last; part++) {
-    const away = Math.max(0, part * length - at, at - (part + 1) * length);
-    out.push({ key: stripKey(m, part), m, away, make: { ...rate, first: part * STRIP_PART, count: STRIP_PART } });
-  }
-  return out;
-}
-
-// Everything the wants cover, by key: { key, m, away, make }, the lowest `away`
-// first, `make` being what the engine is asked for.
+// Every part the wants cover, by key: { key, m, part, away }, away being how many
+// seconds it is from the playhead.
 // wants: [{ m, from, to, at }], the stretch of media used and where the playhead
 // is in it (outside the stretch when it is elsewhere), all in media time.
 function wantedParts(wants) {
   const out = new Map();
-  for (const want of wants) {
-    for (const p of [...nearParts(want), ...overviewParts(want)]) {
-      if (!out.has(p.key) || out.get(p.key).away > p.away) out.set(p.key, p);
+  for (const { m, from, to, at } of wants) {
+    const { fpsNum, fpsDen } = stripRate(m);
+    const length = (STRIP_PART * fpsDen) / fpsNum;
+    const last = stripPlace(m, Math.max(from, to - 0.5 / STRIP_FPS)).part;
+    for (let part = stripPlace(m, from).part; part <= last; part++) {
+      const away = Math.max(0, part * length - at, at - (part + 1) * length);
+      const key = stripKey(m, part);
+      if (!out.has(key) || out.get(key).away > away) out.set(key, { key, m, part, away });
     }
   }
   return out;
@@ -96,4 +68,35 @@ function planStrips(wants, held, limit) {
     drop.push(key);
   }
   return bytes < limit ? { next, drop } : { next: null, drop: [] };
+}
+
+// ---------- The overview ----------
+
+const OVERVIEW_FROM = 6; // seconds a clip must last to get one
+const OVERVIEW_MOST = 900; // pictures in one
+const OVERVIEW_BATCH = 4; // made at the same time
+
+// Whole seconds between a clip's overview pictures.
+const overviewStep = (m) => Math.max(2, Math.ceil(mediaLength(m) / OVERVIEW_MOST));
+const overviewKey = (m, n) => `${m.path}|overview${n}`;
+
+// The next overview pictures to make, all of one clip: { m, at: [picture numbers] }, or
+// null. First those around the playhead; then each round halves the gaps, so the
+// whole clip is covered soon.
+function planOverview(wants, held) {
+  const missing = [];
+  for (const { m, from, to, at } of wants) {
+    if (mediaLength(m) < OVERVIEW_FROM) continue;
+    const step = overviewStep(m);
+    for (let n = Math.floor(from / step); n * step < to; n++) {
+      if (held.has(overviewKey(m, n))) continue;
+      const round = n ? 1 / (n & -n) : 0;
+      missing.push({ m, n, order: Math.abs(n * step - at) <= step ? -1 : round });
+    }
+  }
+  if (!missing.length) return null;
+  missing.sort((a, b) => a.order - b.order);
+  const { m } = missing[0];
+  const same = missing.filter((p) => p.m.path === m.path).map((p) => p.n);
+  return { m, at: [...new Set(same)].slice(0, OVERVIEW_BATCH) };
 }

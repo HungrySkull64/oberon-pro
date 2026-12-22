@@ -85,6 +85,7 @@ $('bin').addEventListener('contextmenu', (e) => {
       { label: 'Import…', action: importMedia },
     );
   }
+  if (x && things.length === 1 && canTouchUp(x)) items.push({ label: 'Touch up…', action: () => openTouchup(null, x) });
   if (x && x.missing) items.push({ label: 'Find file…', action: () => findMissing(x) });
   if (things.length) items.push({ label: 'Remove from Media', action: () => removeFromBin(things) });
   openMenu(e.clientX, e.clientY, items);

@@ -12,6 +12,7 @@ const files = [
   'sound-parts',
   ...[
     'frame',
+    'backdrop',
     'color',
     'blur',
     'distort',

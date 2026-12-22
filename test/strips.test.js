@@ -4,9 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
 
-const { canStrip, stripRate, stripPlace, planStrips } = load(
+const { canStrip, stripRate, stripPlace, planStrips, planOverview, overviewKey } = load(
   'playback/strip-plan.js',
-  ['canStrip', 'stripRate', 'stripPlace', 'planStrips'],
+  ['canStrip', 'stripRate', 'stripPlace', 'planStrips', 'planOverview', 'overviewKey'],
   { mediaLength: (m) => m.length },
 );
 
@@ -45,7 +45,7 @@ test('parts nearest the playhead come first, and only those in use', () => {
   const wants = [{ m: media('a'), from: 6, to: 20, at: 12 }];
   const held = new Map();
   const order = [];
-  for (let p; (p = planStrips(wants, held, 100).next); held.set(p.key, MB)) order.push(p.make.first / 150);
+  for (let p; (p = planStrips(wants, held, 100).next); held.set(p.key, MB)) order.push(p.part);
   assert.deepStrictEqual(order, [2, 1, 3]);
 });
 
@@ -55,7 +55,7 @@ test('when memory is full, the farthest makes room, but never for something fart
   const held = new Map([0, 1].map((part) => [`a|${part}`, MB]));
   assert.strictEqual(planStrips(wants(1), held, 2).next, null);
   const { next, drop } = planStrips(wants(24), held, 2);
-  assert.strictEqual(next.make.first / 150, 4);
+  assert.strictEqual(next.part, 4);
   assert.deepStrictEqual(plain(drop), ['a|0']);
 });
 
@@ -65,28 +65,21 @@ test('clips no longer used make room first', () => {
     ['a|0', MB],
   ]);
   const { next, drop } = planStrips([{ m: media('a'), from: 0, to: 10, at: 0 }], held, 2);
-  assert.strictEqual(next.make.first / 150, 1);
+  assert.strictEqual(next.part, 1);
   assert.deepStrictEqual(plain(drop), ['gone|0']);
 });
 
-test('a long clip gets an overview after the parts near the playhead, in ever finer rounds', () => {
+test('a long clip gets an overview, around the playhead first, then in ever finer rounds', () => {
   const m = { ...media('film'), length: 3600 };
   const held = new Map();
-  const made = [];
-  for (let i = 0; i < 9; i++) {
-    const { next } = planStrips([{ m, from: 0, to: 3600, at: 2 }], held, 100);
-    held.set(next.key, MB);
-    made.push([next.make.rough ? 'overview' : 'near', (next.make.first * next.make.fpsDen) / next.make.fpsNum]);
-  }
-  assert.deepStrictEqual(made, [
-    ['near', 0],
-    ['near', 5],
-    ['near', 10],
-    ['overview', 0],
-    ['overview', 256 * 12],
-    ['overview', 128 * 12],
-    ['overview', 64 * 12],
-    ['overview', 192 * 12],
-    ['overview', 32 * 12],
-  ]);
+  const batch = (at) => {
+    const next = planOverview([{ m, from: 0, to: 3600, at }], held);
+    for (const n of next.at) held.set(overviewKey(m, n), null);
+    return plain(next.at);
+  };
+  // One every 4 seconds: 900 in all.
+  assert.deepStrictEqual(batch(2002), [500, 501, 0, 512]);
+  assert.deepStrictEqual(batch(2002), [256, 768, 128, 384]);
+  assert.deepStrictEqual(batch(40), [9, 10, 11, 640]);
+  assert.strictEqual(planOverview([{ m: { ...media('short'), length: 5 }, from: 0, to: 5, at: 0 }], held), null);
 });

@@ -148,7 +148,7 @@ module.exports = [
       assert.ok(peak > 40, `the peak line is ${peak}% up`);
       await key('Space');
       await key('Control+z');
-      await key('Home'); // where it stopped depends on the computer
+      await key('Home'); // where it stopped depends on the computer's speed
     },
   ],
   [
