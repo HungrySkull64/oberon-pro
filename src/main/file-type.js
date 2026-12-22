@@ -1,0 +1,70 @@
+'use strict';
+// Opening .wavecut files with a double-click in Windows. The app has no
+// installer, so this is off until the user turns it on in the project menu. It
+// writes a few entries in the registry for this Windows user only (no
+// administrator needed), and turning it off takes them all out again.
+const { execFile } = require('child_process');
+
+const CLASSES = 'HKCU\\Software\\Classes';
+const ENDING = `${CLASSES}\\.wavecut`;
+const TYPE = 'WaveCutPro.Project';
+const TYPE_KEY = `${CLASSES}\\${TYPE}`;
+const COMMAND_KEY = `${TYPE_KEY}\\shell\\open\\command`;
+
+const commandFor = (exe) => `"${exe}" "%1"`;
+
+function reg(...args) {
+  return new Promise((resolve, reject) => {
+    execFile('reg.exe', args, { windowsHide: true }, (e, out, err) =>
+      e ? reject(new Error(`Windows didn't allow it. ${err.trim()}`)) : resolve(out),
+    );
+  });
+}
+
+// A key's main value, or null if the key isn't there. reg.exe prints
+// "    (Default)    REG_SZ    value", with "(Default)" in Windows' own language.
+async function readKey(key) {
+  try {
+    const found = /\sREG_SZ\s+(.*?)\r?\n/.exec(await reg('query', key, '/ve'));
+    return found ? found[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+const writeKey = (key, value) => reg('add', key, '/ve', '/t', 'REG_SZ', '/d', value, '/f');
+const isOn = async () => (await readKey(COMMAND_KEY)) !== null;
+
+async function turnOn(exe) {
+  await writeKey(TYPE_KEY, 'WaveCut Pro project');
+  await writeKey(`${TYPE_KEY}\\DefaultIcon`, `"${exe}",0`);
+  await writeKey(COMMAND_KEY, commandFor(exe));
+  await writeKey(ENDING, TYPE);
+}
+
+// Another app may have taken the ending since; then that part stays.
+async function turnOff() {
+  if ((await readKey(ENDING)) === TYPE) await reg('delete', ENDING, '/f');
+  if (await isOn()) await reg('delete', TYPE_KEY, '/f');
+}
+
+// Every new version is a new folder, so if this is on, files follow the copy of
+// the app that was started last.
+async function followApp(exe) {
+  const command = await readKey(COMMAND_KEY);
+  if (command !== null && command !== commandFor(exe)) await turnOn(exe);
+}
+
+// Only the packaged Windows app can do this.
+function registerFileType(ipcMain, app) {
+  const possible = process.platform === 'win32' && app.isPackaged;
+  const exe = process.execPath;
+  if (possible) followApp(exe).catch(() => {});
+  // null: not possible here, so it isn't offered.
+  ipcMain.handle('file-type:get', () => (possible ? isOn() : null));
+  ipcMain.handle('file-type:set', async (e, on) => {
+    if (possible) await (on ? turnOn(exe) : turnOff());
+  });
+}
+
+module.exports = { registerFileType, isOn, turnOn, turnOff, followApp, readKey, COMMAND_KEY, ENDING };
