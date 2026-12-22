@@ -1,12 +1,15 @@
 //! Writing the finished video. The app draws each frame and hands it over; this
 //! feeds them to FFmpeg along with the mixed sound and makes the file.
 
+use crate::encoders::Encoder;
 use crate::ffmpeg::{self, Running};
 use crate::player::{AUDIO_CHANNELS, AUDIO_RATE};
 use crate::time::Rate;
 use std::io::{self, Read, Write};
-use std::process::{ChildStdin, Stdio};
+use std::process::{ChildStdin, ExitStatus, Stdio};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -55,7 +58,7 @@ impl Quality {
         })
     }
 
-    fn pick<T>(self, small: T, high: T, best: T) -> T {
+    pub(crate) fn pick<T>(self, small: T, high: T, best: T) -> T {
         match self {
             Quality::Small => small,
             Quality::High => high,
@@ -70,6 +73,8 @@ pub struct ExportConfig {
     pub output: String,
     pub format: Format,
     pub quality: Quality,
+    /// What makes the H.264 or HEVC; the other formats don't use it.
+    pub encoder: Encoder,
     pub width: u32,
     pub height: u32,
     pub rate: Rate,
@@ -95,7 +100,7 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     // Picture first: some sites expect it to be the file's first track.
     if video {
         // HD colour (BT.709), and say so in the file, so players show the same colours.
-        let pixels = if c.format == Format::ProRes { "yuv422p10le" } else { "yuv420p" };
+        let pixels = if c.format == Format::ProRes { "yuv422p10le" } else { c.encoder.pixels() };
         let colour = format!(
             "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format={pixels},setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
         );
@@ -108,27 +113,11 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     let sound_rate = c.quality.pick("160k", "256k", "320k");
     match c.format {
         Format::H264 => {
-            add(&[
-                "-c:v",
-                "libx264",
-                "-preset",
-                c.quality.pick("medium", "fast", "medium"),
-                "-crf",
-                c.quality.pick("25", "19", "15"),
-            ]);
+            add(&c.encoder.args(c.format, c.quality));
             add(&["-profile:v", "high", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
         Format::Hevc => {
-            add(&[
-                "-c:v",
-                "libx265",
-                "-preset",
-                "fast",
-                "-crf",
-                c.quality.pick("28", "22", "18"),
-                "-x265-params",
-                "log-level=error",
-            ]);
+            add(&c.encoder.args(c.format, c.quality));
             // Apple players only open HEVC marked hvc1.
             add(&["-tag:v", "hvc1", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
@@ -140,9 +129,36 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     a
 }
 
+/// Stops an export from anywhere, also while a frame is stuck on its way in.
+#[derive(Clone)]
+pub struct Stopper(Arc<Mutex<Running>>);
+
+impl Stopper {
+    fn proc(&self) -> MutexGuard<'_, Running> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Stops right away, leaving an unfinished file for the caller to delete.
+    pub fn stop(&self) {
+        let mut proc = self.proc();
+        let _ = proc.0.kill();
+        let _ = proc.0.wait();
+    }
+
+    /// Waits for FFmpeg to end by itself, leaving room for `stop`.
+    fn wait(&self) -> io::Result<ExitStatus> {
+        loop {
+            if let Some(status) = self.proc().0.try_wait()? {
+                return Ok(status);
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+}
+
 /// An export in progress. Dropping it before `finish` stops FFmpeg.
 pub struct Exporter {
-    proc: Running,
+    proc: Stopper,
     stdin: Option<ChildStdin>,
     errors: Option<JoinHandle<String>>,
     frame_bytes: usize,
@@ -170,6 +186,7 @@ impl Exporter {
             let _ = err.read_to_end(&mut text);
             String::from_utf8_lossy(&text).into_owned()
         })?;
+        let proc = Stopper(Arc::new(Mutex::new(proc)));
         Ok(Exporter { proc, stdin, errors: Some(errors), frame_bytes: cfg.width as usize * cfg.height as usize * 4 })
     }
 
@@ -184,7 +201,7 @@ impl Exporter {
         if pipe.write_all(frame).is_err() {
             // FFmpeg stopped early (a full disk, say): its own words explain why.
             self.stdin = None;
-            let _ = self.proc.0.wait();
+            let _ = self.proc.wait();
             return Err(self.failure());
         }
         Ok(())
@@ -193,18 +210,15 @@ impl Exporter {
     /// Ends the file and waits for it to be complete.
     pub fn finish(&mut self) -> io::Result<()> {
         self.stdin = None;
-        if self.proc.0.wait()?.success() {
+        if self.proc.wait()?.success() {
             Ok(())
         } else {
             Err(self.failure())
         }
     }
 
-    /// Stops right away, leaving an unfinished file for the caller to delete.
-    pub fn cancel(&mut self) {
-        self.stdin = None;
-        let _ = self.proc.0.kill();
-        let _ = self.proc.0.wait();
+    pub fn stopper(&self) -> Stopper {
+        self.proc.clone()
     }
 
     fn failure(&mut self) -> io::Error {
@@ -227,6 +241,7 @@ mod tests {
             output: "out.mp4".into(),
             format,
             quality: Quality::High,
+            encoder: Encoder::Processor,
             width: 1080,
             height: 1920,
             rate: Rate { num: 30000, den: 1001 },

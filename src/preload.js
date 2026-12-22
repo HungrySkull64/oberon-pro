@@ -70,6 +70,8 @@ contextBridge.exposeInMainWorld('wavecut', {
       close: () => fs.closeSync(fd),
     };
   },
+  // The graphics card that can make this export, or "processor".
+  pickEncoder: (opts, scratch) => need().pickEncoder({ ...opts, ffmpeg }, scratch),
   createExporter: (opts) => {
     const x = new (need().Exporter)({ ...opts, ffmpeg });
     return {
