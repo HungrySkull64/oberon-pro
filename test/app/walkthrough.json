@@ -51962,6 +51962,8 @@
        "line": 0,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -52834,6 +52836,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -53706,6 +53710,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -54618,6 +54624,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -55530,6 +55538,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -56462,6 +56472,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -57394,6 +57406,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -57638,6 +57652,3688 @@
    "timeline"
   ],
   "frames": 15
+ },
+ "make captions of what is said": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.125,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "cutout",
+      "on": true,
+      "params": {
+       "keep": "in",
+       "shape": "oval",
+       "x": 0,
+       "y": 0,
+       "w": 600,
+       "h": 800,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 5,
+       "depth": 55,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "wipe",
+    "toutDir": "up"
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.125,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.75,
+    "in": 0,
+    "out": 2.70833,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.08333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.06667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.125,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.125,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 2.99167,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.95833,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.95833,
+    "in": 2.73333,
+    "out": 6.025,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.95833,
+    "in": 3.83333,
+    "out": 4.91667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.58333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.125,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve",
+    "tinAt": 40,
+    "tinPace": "soft"
+   },
+   {
+    "file": "song.wav",
+    "id": 24,
+    "track": "A3",
+    "start": 30,
+    "in": 0,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 25,
+    "track": "V1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 26,
+    "track": "A1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 27,
+    "track": "V1",
+    "start": 0.25,
+    "in": 1.06667,
+    "out": 1.10833,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 28,
+    "track": "V1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 9
+   },
+   {
+    "file": "two.mp4",
+    "id": 29,
+    "track": "A1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 9
+   },
+   {
+    "file": "slow.wav",
+    "id": 30,
+    "track": "A1",
+    "start": 36,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "fast.wav",
+    "id": 31,
+    "track": "A1",
+    "start": 57,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "slow.wav",
+    "id": 33,
+    "track": "A1",
+    "start": 40,
+    "in": 7,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 44,
+    "track": "V2",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "Big news\ntoday",
+       "use": "show",
+       "x": 0,
+       "y": 0,
+       "size": 140,
+       "wide": 918,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "upper",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffe14d",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 10,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 45,
+    "track": "V3",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "shape",
+      "on": true,
+      "params": {
+       "use": "keep",
+       "shape": "star",
+       "x": 0,
+       "y": 0,
+       "w": 480,
+       "h": 480,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 7,
+       "depth": 55,
+       "fill": "gradient",
+       "tone": "#8b7cff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 20,
+       "middle": 50,
+       "slant": 90,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 48,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 49,
+    "track": "V2",
+    "start": 83.20833,
+    "in": 0,
+    "out": 0.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "the",
+       0
+      ],
+      [
+       "plan.",
+       0.3916666666666657
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 50,
+    "track": "V2",
+    "start": 84,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "We start small,",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "We",
+       0
+      ],
+      [
+       "start",
+       0.4000000000000057
+      ],
+      [
+       "small,",
+       0.7999999999999972
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 51,
+    "track": "V2",
+    "start": 85.20833,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "and then we",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "and",
+       0
+      ],
+      [
+       "then",
+       0.3916666666666657
+      ],
+      [
+       "we",
+       0.7916666666666714
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 52,
+    "track": "V2",
+    "start": 86.41667,
+    "in": 0,
+    "out": 1.08333,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "grow",
+       0
+      ],
+      [
+       "it.",
+       0.38333333333332575
+      ]
+     ]
+    }
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V4",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "Main",
+    "h": 70,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 36,
+    "mute": false,
+    "solo": true,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": true,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A4",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A5",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0.83333,
+  "markers": [
+   0.45833
+  ],
+  "marks": [
+   0.20833,
+   0.83333
+  ],
+  "steps": [
+   98,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 26.11111,
+  "viewer": "timeline",
+  "shape": "custom",
+  "time": "00:00:00:20",
+  "hint": "Made 5 captions. Click one in the list to correct it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "captions",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
+ },
+ "correct, divide and join captions": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.125,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "cutout",
+      "on": true,
+      "params": {
+       "keep": "in",
+       "shape": "oval",
+       "x": 0,
+       "y": 0,
+       "w": 600,
+       "h": 800,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 5,
+       "depth": 55,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "wipe",
+    "toutDir": "up"
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.125,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.75,
+    "in": 0,
+    "out": 2.70833,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.08333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.06667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.125,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.125,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 2.99167,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.95833,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.95833,
+    "in": 2.73333,
+    "out": 6.025,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.95833,
+    "in": 3.83333,
+    "out": 4.91667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.58333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.125,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve",
+    "tinAt": 40,
+    "tinPace": "soft"
+   },
+   {
+    "file": "song.wav",
+    "id": 24,
+    "track": "A3",
+    "start": 30,
+    "in": 0,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 25,
+    "track": "V1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 26,
+    "track": "A1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 27,
+    "track": "V1",
+    "start": 0.25,
+    "in": 1.06667,
+    "out": 1.10833,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 28,
+    "track": "V1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 9
+   },
+   {
+    "file": "two.mp4",
+    "id": 29,
+    "track": "A1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 9
+   },
+   {
+    "file": "slow.wav",
+    "id": 30,
+    "track": "A1",
+    "start": 36,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "fast.wav",
+    "id": 31,
+    "track": "A1",
+    "start": 57,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "slow.wav",
+    "id": 33,
+    "track": "A1",
+    "start": 40,
+    "in": 7,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 44,
+    "track": "V2",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "Big news\ntoday",
+       "use": "show",
+       "x": 0,
+       "y": 0,
+       "size": 140,
+       "wide": 918,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "upper",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffe14d",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 10,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 45,
+    "track": "V3",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "shape",
+      "on": true,
+      "params": {
+       "use": "keep",
+       "shape": "star",
+       "x": 0,
+       "y": 0,
+       "w": 480,
+       "h": 480,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 7,
+       "depth": 55,
+       "fill": "gradient",
+       "tone": "#8b7cff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 20,
+       "middle": 50,
+       "slant": 90,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 48,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 49,
+    "track": "V2",
+    "start": 83.20833,
+    "in": 0,
+    "out": 0.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "the plan. folks",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "the",
+       0
+      ],
+      [
+       "plan.",
+       0.3916666666666657
+      ],
+      [
+       "folks",
+       0.5916666666666686
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 50,
+    "track": "V2",
+    "start": 84,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "We start small,",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "We",
+       0
+      ],
+      [
+       "start",
+       0.4000000000000057
+      ],
+      [
+       "small,",
+       0.7999999999999972
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 51,
+    "track": "V2",
+    "start": 85.20833,
+    "in": 0,
+    "out": 1.20833,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "and then we",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "and",
+       0
+      ],
+      [
+       "then",
+       0.3916666666666657
+      ],
+      [
+       "we",
+       0.7916666666666714
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 52,
+    "track": "V2",
+    "start": 86.41667,
+    "in": 0,
+    "out": 1.08333,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 108,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 12,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "light",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "grow",
+       0
+      ],
+      [
+       "it.",
+       0.38333333333332575
+      ]
+     ]
+    }
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V4",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "Main",
+    "h": 70,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 36,
+    "mute": false,
+    "solo": true,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": true,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A4",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A5",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   49
+  ],
+  "playhead": 83.79167,
+  "markers": [
+   0.45833
+  ],
+  "marks": [
+   0.20833,
+   0.83333
+  ],
+  "steps": [
+   101,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 26.11111,
+  "viewer": "timeline",
+  "shape": "custom",
+  "time": "00:01:23:19",
+  "hint": "Made 5 captions. Click one in the list to correct it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "captions",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
+ },
+ "show two lines at once, in another look": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.125,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "cutout",
+      "on": true,
+      "params": {
+       "keep": "in",
+       "shape": "oval",
+       "x": 0,
+       "y": 0,
+       "w": 600,
+       "h": 800,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 5,
+       "depth": 55,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "wipe",
+    "toutDir": "up"
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.125,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.75,
+    "in": 0,
+    "out": 2.70833,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.08333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.06667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.125,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.125,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 7,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 2.99167,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.95833,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.95833,
+    "in": 2.73333,
+    "out": 6.025,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.95833,
+    "in": 3.83333,
+    "out": 4.91667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.25,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.58333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.125,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve",
+    "tinAt": 40,
+    "tinPace": "soft"
+   },
+   {
+    "file": "song.wav",
+    "id": 24,
+    "track": "A3",
+    "start": 30,
+    "in": 0,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 25,
+    "track": "V1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 26,
+    "track": "A1",
+    "start": 0.29167,
+    "in": 1.13333,
+    "out": 1.175,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 8,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 27,
+    "track": "V1",
+    "start": 0.25,
+    "in": 1.06667,
+    "out": 1.10833,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 28,
+    "track": "V1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 9
+   },
+   {
+    "file": "two.mp4",
+    "id": 29,
+    "track": "A1",
+    "start": 0.41667,
+    "in": 1.23333,
+    "out": 1.31667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 9
+   },
+   {
+    "file": "slow.wav",
+    "id": 30,
+    "track": "A1",
+    "start": 36,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "fast.wav",
+    "id": 31,
+    "track": "A1",
+    "start": 57,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "slow.wav",
+    "id": 33,
+    "track": "A1",
+    "start": 40,
+    "in": 7,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 44,
+    "track": "V2",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "Big news\ntoday",
+       "use": "show",
+       "x": 0,
+       "y": 0,
+       "size": 140,
+       "wide": 918,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "upper",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffe14d",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 10,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 45,
+    "track": "V3",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "shape",
+      "on": true,
+      "params": {
+       "use": "keep",
+       "shape": "star",
+       "x": 0,
+       "y": 0,
+       "w": 480,
+       "h": 480,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 7,
+       "depth": 55,
+       "fill": "gradient",
+       "tone": "#8b7cff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 20,
+       "middle": 50,
+       "slant": 90,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V4",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "Main",
+    "h": 70,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 36,
+    "mute": false,
+    "solo": true,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": true,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A4",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A5",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 83.79167,
+  "markers": [
+   0.45833
+  ],
+  "marks": [
+   0.20833,
+   0.83333
+  ],
+  "steps": [
+   103,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 26.11111,
+  "viewer": "timeline",
+  "shape": "custom",
+  "time": "00:01:23:19",
+  "hint": "Made 5 captions. Click one in the list to correct it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "captions",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
  },
  "save the project": {
   "clips": [
@@ -58327,6 +62023,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -58377,6 +62075,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -58471,10 +62359,8 @@
     "hide": false
    }
   ],
-  "selected": [
-   3
-  ],
-  "playhead": 0.83333,
+  "selected": [],
+  "playhead": 83.79167,
   "markers": [
    0.45833
   ],
@@ -58483,7 +62369,7 @@
    0.83333
   ],
   "steps": [
-   96,
+   103,
    0
   ],
   "tool": "select",
@@ -58491,7 +62377,7 @@
   "zoom": 26.11111,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:20",
+  "time": "00:01:23:19",
   "hint": "Saved My film",
   "bin": [
    [
@@ -58564,7 +62450,7 @@
    }
   ],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -58656,7 +62542,7 @@
   "bin": [],
   "folders": [],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -59351,6 +63237,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -59401,6 +63289,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -59496,7 +63574,7 @@
    }
   ],
   "selected": [],
-  "playhead": 0.83333,
+  "playhead": 83.79167,
   "markers": [
    0.45833
   ],
@@ -59513,7 +63591,7 @@
   "zoom": 26.11111,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:20",
+  "time": "00:01:23:19",
   "hint": "Opened My film",
   "bin": [
    [
@@ -59586,7 +63664,7 @@
    }
   ],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -60281,6 +64359,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -60331,6 +64411,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -60426,7 +64696,7 @@
    }
   ],
   "selected": [],
-  "playhead": 0.83333,
+  "playhead": 83.79167,
   "markers": [
    0.45833
   ],
@@ -60443,7 +64713,7 @@
   "zoom": 26.11111,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:20",
+  "time": "00:01:23:19",
   "hint": "Opened My film",
   "bin": [
    [
@@ -60516,7 +64786,7 @@
    }
   ],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -61211,6 +65481,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -61261,6 +65533,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -61446,7 +65908,7 @@
    }
   ],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -62141,6 +66603,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -62191,6 +66655,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -62376,7 +67030,7 @@
    }
   ],
   "panels": [
-   "effects",
+   "captions",
    "fx",
    "viewer",
    "media",
@@ -63071,6 +67725,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -63121,6 +67777,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -63241,7 +68087,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
@@ -64028,6 +68878,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -64078,6 +68930,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -64198,7 +69240,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
@@ -64985,6 +70031,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -65035,6 +70083,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -65155,7 +70393,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
@@ -65942,6 +71184,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -65992,6 +71236,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -66112,7 +71546,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
@@ -66899,6 +72337,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -66949,6 +72389,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -67069,7 +72699,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
@@ -67862,6 +73496,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -67912,6 +73548,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -68032,7 +73858,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
