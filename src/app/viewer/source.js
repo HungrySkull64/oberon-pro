@@ -77,6 +77,7 @@ function srcSeek(t) {
   if (!src.player) return;
   if (src.playing) srcPause();
   src.time = Math.max(0, Math.min(t, src.duration || t));
+  playheadMovedTo(src.time);
   refreshTransport();
   if (src.m.info.video) {
     src.shown = null;
@@ -135,7 +136,7 @@ function openSource(m) {
   src.fps = mediaFps(m);
   src.duration = m.info.duration || 0;
   src.time = 0;
-  const size = v ? previewSize(v.width, v.height) : { w: 2, h: 2 };
+  const size = v ? previewSize(v.width, v.height, quality.still()) : { w: 2, h: 2 };
   sizeCanvas(size.w, size.h);
   src.size = size;
   src.player = makePlayer(m, size);
@@ -149,6 +150,17 @@ function openSource(m) {
   }
   $('clip-info').textContent = src.infoText;
   refreshTransport();
+}
+
+// The preview's quality changed: the same clip and time, at the new size.
+function resizeSource() {
+  if (!src.player || !src.m.info.video) return;
+  srcPause();
+  const { width, height } = src.m.info.video;
+  src.size = previewSize(width, height, quality.still());
+  sizeCanvas(src.size.w, src.size.h);
+  src.player = makePlayer(src.m, src.size);
+  srcSeek(src.time);
 }
 
 // Empties the Source viewer.

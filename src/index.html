@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles/project.css">
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/sound.css">
+  <link rel="stylesheet" href="styles/touchup.css">
   <link rel="stylesheet" href="styles/meter.css">
 </head>
 <body>
@@ -65,6 +66,7 @@
         <button class="tool back-to-edit" id="back-to-edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
         <span class="clip-info" id="clip-info"></span>
         <span class="spacer"></span>
+        <button class="tool" id="v-quality" title="How sharp the preview is. Lower is easier on your computer. Exports are always full quality."></button>
         <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
         <button class="tool v-zoom" id="v-zoom" title="Scroll on the picture to zoom in, drag it to look around, double-click to fit (H)">Fit</button>
         <button class="tool" id="v-zoom-in" title="Zoom the picture in">+</button>
@@ -126,6 +128,7 @@
       <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
+      <button class="tool" id="t-touchup" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and bring up the voice (Shift+T)">✦ Touch up</button>
       <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
@@ -216,6 +219,25 @@
     </div>
   </div>
 
+  <div class="export" id="touchup" role="dialog" aria-modal="true" aria-labelledby="tu-title" hidden>
+    <div class="ex-card tu-card">
+      <h3 id="tu-title">Touch up</h3>
+      <canvas class="tu-wave" id="tu-wave"></canvas>
+      <div class="tu-listening" id="tu-listening"><div class="ex-bar"><div id="tu-fill"></div></div><span id="tu-doing"></span></div>
+      <div class="tu-list" id="tu-list"></div>
+      <div class="tu-options">
+        <label><input type="checkbox" id="tu-ends"> Trim the loose start and end</label>
+        <label><input type="checkbox" id="tu-slips"> Take out slips and restarts</label>
+        <label class="tu-pick"><span>Pauses</span><select id="tu-pause"><option value="0">Leave them</option><option value="1.5">Shorten long ones</option><option value="0.7">Keep it tight</option></select></label>
+        <label id="tu-frame-row"><input type="checkbox" id="tu-frame"> <span>Frame it over a blurred copy</span></label>
+        <label id="tu-voice-row"><input type="checkbox" id="tu-voice"> <span id="tu-voice-text">Bring up the voice</span></label>
+        <label><input type="checkbox" id="tu-fade"> Fade out at the end</label>
+      </div>
+      <p class="ex-note" id="tu-note"></p>
+      <div class="ex-actions"><button class="btn" id="tu-cancel">Cancel</button><button class="btn" id="tu-export">Touch up and export…</button><button class="btn primary" id="tu-go">Touch up</button></div>
+    </div>
+  </div>
+
   <script src="app/core/helpers.js"></script>
   <script src="app/core/speakers.js"></script>
   <script src="app/core/menu.js"></script>
@@ -233,6 +255,7 @@
   <script src="app/fx/mend.js"></script>
   <script src="app/fx/sound-check.js"></script>
   <script src="app/fx/effects/frame.js"></script>
+  <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
   <script src="app/fx/effects/gradient.js"></script>
   <script src="app/fx/effects/blur.js"></script>
@@ -262,6 +285,7 @@
   <script src="app/fx/gpu.js"></script>
   <script src="app/fx/layers.js"></script>
   <script src="app/viewer/picture.js"></script>
+  <script src="app/viewer/preview-size.js"></script>
   <script src="app/viewer/viewer.js"></script>
   <script src="app/viewer/zoom.js"></script>
   <script src="app/playback/strip-plan.js"></script>
@@ -284,6 +308,7 @@
   <script src="app/timeline/zoom.js"></script>
   <script src="app/timeline/cut-tool.js"></script>
   <script src="app/timeline/tools.js"></script>
+  <script src="app/timeline/scrub.js"></script>
   <script src="app/timeline/box-select.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/transition-drag.js"></script>
@@ -296,6 +321,7 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/viewer/quality-menu.js"></script>
   <script src="app/sound/song-shape.js"></script>
   <script src="app/sound/blend-math.js"></script>
   <script src="app/sound/mixes.js"></script>
@@ -340,6 +366,12 @@
   <script src="app/viewer/preview-menu.js"></script>
   <script src="app/export/export-window.js"></script>
   <script src="app/export/export-run.js"></script>
+  <script src="app/touchup/slips.js"></script>
+  <script src="app/touchup/plan.js"></script>
+  <script src="app/touchup/apply.js"></script>
+  <script src="app/touchup/listen.js"></script>
+  <script src="app/touchup/found.js"></script>
+  <script src="app/touchup/window.js"></script>
   <script src="app/project/shape.js"></script>
   <script src="app/project/project-file.js"></script>
   <script src="app/project/load.js"></script>

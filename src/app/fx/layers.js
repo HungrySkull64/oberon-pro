@@ -90,7 +90,8 @@ function drawLayer(l, g, width, height, blend) {
   const alpha = Math.max(0, Math.min(1, l.alpha * at.opacity));
   if (alpha <= 0) return;
   let picture = l.canvas;
-  const effects = c ? clipEffects(c, 'video').filter((e) => EFFECT_BY_TYPE.get(e.type).passes) : [];
+  // plain: the user turned effects off in the preview.
+  const effects = c && !l.plain ? clipEffects(c, 'video').filter((e) => EFFECT_BY_TYPE.get(e.type).passes) : [];
   // Effects run on the clip's own time, so moving effects carry on across a cut.
   if (effects.length) {
     const t = mediaTime(c, l.t);

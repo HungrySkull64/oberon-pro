@@ -20,7 +20,8 @@
     "test": "node --test test/*.test.js",
     "test:app": "node test/app/walkthrough.js",
     "test:engine": "cargo test --manifest-path engine/Cargo.toml",
-    "package": "node scripts/package.js"
+    "package": "node scripts/package.js",
+    "speech": "node scripts/fetch-speech.js"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
@@ -31,5 +32,8 @@
     "globals": "^17.15.0",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "^2.0.4"
   }
 }

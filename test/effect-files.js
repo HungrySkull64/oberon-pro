@@ -11,6 +11,7 @@ const files = [
   'sound-check',
   ...[
     'frame',
+    'backdrop',
     'color',
     'blur',
     'distort',

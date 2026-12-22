@@ -63,6 +63,22 @@ const mouse = [
       await page.mouse.up();
     },
   ],
+  [
+    'the timeline scrolls when the playhead is dragged to its edge',
+    async ({ page, placeOn, drag, wait }) => {
+      const ruler = await page.locator('#tl-ruler').boundingBox();
+      const edge = await page.locator('#tl-scroll').boundingBox();
+      await page.mouse.move((await placeOn(['V1', 3])).x, ruler.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(edge.x + edge.width - 2, ruler.y + 5, { steps: 4 });
+      await wait(() => document.getElementById('tl-scroll').scrollLeft > 100);
+      await page.mouse.up();
+      await page.evaluate(() => {
+        document.getElementById('tl-scroll').scrollLeft = 0;
+      });
+      await drag('#tl-ruler', ['V1', 3]);
+    },
+  ],
   ['click empty space', ({ clickAt }) => clickAt(['V2', 9])],
 ];
 

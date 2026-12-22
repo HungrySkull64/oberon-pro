@@ -1,6 +1,6 @@
 'use strict';
 // Builds a ready-to-run Wave Cut Pro for this computer's system into dist/:
-// fetches FFmpeg, builds the Rust engine, packages the app, and adds the
+// fetches FFmpeg and the speech model, builds the Rust engine, packages the app, and adds the
 // license files. On Windows the result has "Wave Cut Pro.exe" to double-click.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -11,6 +11,7 @@ const run = (cmd, args) =>
   execFileSync(cmd, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 
 run('node', ['scripts/fetch-ffmpeg.js']);
+run('node', ['scripts/fetch-speech.js']);
 run('node', ['scripts/build-engine.js']);
 
 const { packager } = require('@electron/packager');
@@ -37,7 +38,11 @@ const { packager } = require('@electron/packager');
       /^\/\.prettier/,
       /^\/CLAUDE\.md/,
     ],
-    extraResource: [path.join(root, 'build', 'ffmpeg'), path.join(root, 'engine', 'wavecut_engine.node')],
+    extraResource: [
+      path.join(root, 'build', 'ffmpeg'),
+      path.join(root, 'build', 'speech'),
+      path.join(root, 'engine', 'wavecut_engine.node'),
+    ],
     appCopyright: 'Copyright (c) 2026 HungrySkull Media',
     win32metadata: { CompanyName: 'HungrySkull Media', ProductName: 'Wave Cut Pro', FileDescription: 'Wave Cut Pro' },
     appBundleId: 'io.github.blurp64.wavecut',
@@ -49,6 +54,7 @@ const { packager } = require('@electron/packager');
     ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'],
     ['build/ffmpeg/LICENSE.txt', 'FFmpeg-LICENSE.txt'],
     ['build/ffmpeg/SOURCE.txt', 'FFmpeg-SOURCE.txt'],
+    ['build/speech/LICENSE.txt', 'Speech-model-LICENSE.txt'],
   ])
     fs.copyFileSync(path.join(root, from), path.join(out, to));
   console.log(`Packaged: ${path.relative(root, out)}`);
