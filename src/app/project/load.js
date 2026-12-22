@@ -5,6 +5,7 @@ const packWork = () => packProject({ project, tl, media, folders: binFolders, tr
 
 const KNOWN_PARTS = {
   effect: (type) => EFFECT_BY_TYPE.has(type),
+  layer: (type) => EFFECT_BY_TYPE.get(type)?.kind === 'layer',
   transition: (type) => TRANSITION_BY_TYPE.has(type) || type === 'beat',
 };
 

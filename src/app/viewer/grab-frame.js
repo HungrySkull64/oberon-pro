@@ -7,10 +7,11 @@ async function editFrame(t) {
   const size = { w: project.w, h: project.h };
   const out = renderCanvas(size.w, size.h);
   const layers = layersAt(t);
-  const pictures = layers.map((l) => openClipPicture(l.clip, t, size));
+  const decoded = fromFiles(layers);
+  const pictures = decoded.map((l) => openClipPicture(l.clip, t, size));
   fxFailed = false;
   try {
-    for (const [i, l] of layers.entries()) l.canvas = await clipPictureAt(pictures[i], t, { stopped: false });
+    for (const [i, l] of decoded.entries()) l.canvas = await clipPictureAt(pictures[i], t, { stopped: false });
     composite(layers, out);
   } finally {
     for (const p of pictures) p.player.stop();

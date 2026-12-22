@@ -57,9 +57,10 @@ const spots = {
     this.dot.title = `${EFFECT_BY_TYPE.get(e.type).name}: drag to move it`;
     if (spot.area) this.drawArea(p, at, place);
   },
-  // Puts something on the picture, wherever zooming has taken it.
-  put(el, [u, v]) {
-    const box = $('frame').getBoundingClientRect();
+  // Puts something on the picture, wherever zooming has taken it. `within`: what it
+  // is in on the page.
+  put(el, [u, v], within = $('frame')) {
+    const box = within.getBoundingClientRect();
     const r = canvas.getBoundingClientRect();
     el.style.left = `${r.left - box.left + u * r.width}px`;
     el.style.top = `${r.top - box.top + v * r.height}px`;
@@ -111,4 +112,3 @@ const letSpotGo = () => {
 spots.dot.addEventListener('pointerup', letSpotGo);
 spots.dot.addEventListener('pointercancel', letSpotGo);
 spots.dot.addEventListener('dblclick', (ev) => ev.stopPropagation());
-new ResizeObserver(() => spots.show()).observe($('frame'));

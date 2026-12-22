@@ -54,7 +54,7 @@ function valueAt(e, p, t) {
   if (i < 0) return keys[keys.length - 1].v;
   const a = keys[i - 1];
   const b = keys[i];
-  if (p.type === 'choice') return a.v;
+  if (p.type !== 'number' && p.type !== 'color') return a.v;
   const x = (EASE_BY_NAME.get(a.ease) || EASE_BY_NAME.get('linear'))((t - a.t) / (b.t - a.t));
   if (p.type === 'color') return mixColors(a.v, b.v, x);
   if (!p.log) return clampParam(p, a.v + (b.v - a.v) * x);

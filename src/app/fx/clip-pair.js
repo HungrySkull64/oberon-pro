@@ -4,6 +4,7 @@
 
 // Can this clip take effects of this kind ('video' or 'audio')?
 function takesEffects(c, kind) {
+  if (kind === 'layer') return false; // a made clip has its own, and only that
   if (kind === 'video') return trackKind(c.track) === 'video' && c.use !== 'audio';
   return !!(c.m.info && c.m.info.audio) && c.use !== 'video';
 }

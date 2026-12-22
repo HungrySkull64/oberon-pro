@@ -19,7 +19,7 @@ function fxRefusal(c, item) {
   if (item.kind === 'video') return `${name} works on pictures, not sound`;
   return c.use === 'video'
     ? `${name} goes on the sound, and this clip is only the picture`
-    : `${c.m.name} has no sound`;
+    : `${clipName(c)} has no sound`;
 }
 
 // Puts something on the clips given, or on those selected. A transition restyles
@@ -100,7 +100,7 @@ function putOnClips(clips, item, end) {
   }
   revealPanel('fx');
   const count = countClips(ok);
-  setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : ok[0].m.name}`);
+  setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : clipName(ok[0])}`);
   if (item.kind === 'transition') return;
   const cards = $('fx-body').querySelectorAll(`.fx-card.${item.kind}`);
   cards[cards.length - 1]?.scrollIntoView({ block: 'nearest' });

@@ -16,6 +16,9 @@ const num = (key, label, v, [min, max], unit = '', more = {}) => ({
   ...more,
 });
 const color = (key, label, v) => ({ key, label, type: 'color', v });
+// Text that is typed, and a font by name.
+const words = (key, label, v) => ({ key, label, type: 'words', v });
+const font = (key, label, v) => ({ key, label, type: 'font', v });
 const pick = (key, label, v, options) => ({ key, label, type: 'choice', v, options });
 
 // How far along its slider a value sits (0..1; a soft slider's can lie beyond),

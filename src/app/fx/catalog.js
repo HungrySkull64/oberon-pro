@@ -4,9 +4,11 @@
 // (shaders, see glsl.js) or `run` (sound, see sound.js). The library, the
 // controls, keyframes, the preview and the export all follow from that.
 //
-//   kind     'video' or 'audio'
+//   kind     'video' or 'audio'; 'layer' for what a clip made in the app is (shapes/made.js)
 //   demo     values that make the library's thumbnail show what it does
 //   demoOn   an effect the thumbnail puts underneath first: [type, values]
+//   cuts     cuts the picture to a shape (layers.js), instead of having passes
+//   frame    which controls hold its place and size, for the frame on the picture (shapes/frame.js)
 //   single   a clip only ever needs one
 //   words    more words to find it by
 //   delay    for sound: how many samples late it comes out, if it has to hear ahead
@@ -56,7 +58,10 @@ const SOUND_EFFECTS = [
   .sort((a, b) => SOUND_PLACE.get(a.type).i - SOUND_PLACE.get(b.type).i);
 
 const EFFECTS = [
+  SHAPE_LAYER,
+  TEXT_LAYER,
   ...FRAME_EFFECTS,
+  CUTOUT_EFFECT,
   ...BACKDROP_EFFECTS,
   ...COLOR_EFFECTS,
   ...GRADIENT_EFFECTS,

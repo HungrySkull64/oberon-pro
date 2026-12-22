@@ -19,8 +19,8 @@ function transitionPanel(holders) {
   const [first] = holders;
   const { clip, side } = first;
   const between = joinsClips(first)
-    ? `Between ${prevAdjacent(clip).m.name} and ${clip.m.name}`
-    : `At the ${side === 'tin' ? 'start' : 'end'} of ${clip.m.name}`;
+    ? `Between ${clipName(prevAdjacent(clip))} and ${clipName(clip)}`
+    : `At the ${side === 'tin' ? 'start' : 'end'} of ${clipName(clip)}`;
   const card = transitionCard(holders, holders.length > 1 ? 'Picture and sound' : 'Transition');
   return [make('div', 'fx-title', transitionName(first)), make('div', 'fx-under-title', between), card];
 }
