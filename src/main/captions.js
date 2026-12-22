@@ -3,11 +3,11 @@
 const { app, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { freeName } = require('./export-files');
+const { freeName, plainName } = require('./export-files');
 
 // Gives the file's name, or null if the user changed their mind.
 async function saveCaptions(win, text, name) {
-  const plain = name.replace(/[<>:"/\\|?*]/g, '-'); // not allowed in file names
+  const plain = plainName(name);
   const res = await dialog.showSaveDialog(win, {
     title: 'Save the captions',
     defaultPath: freeName(app.getPath('videos'), plain, 'srt'),
