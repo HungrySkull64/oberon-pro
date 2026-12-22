@@ -36,6 +36,7 @@ You need [Node.js 22](https://nodejs.org) and [Rust](https://rustup.rs). On Wind
 ```
 npm install
 npm run ffmpeg    # downloads FFmpeg into build/ffmpeg (or put ffmpeg on your PATH)
+npm run speech    # downloads the speech model into build/speech (Touch up uses it)
 npm run engine    # builds the Rust engine (npm run engine:debug for a faster build)
 npm start         # opens Wave Cut Pro
 ```
@@ -53,8 +54,9 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
 7. For music and voices, double-click a sound on the timeline to open it big in the **Sound** panel (Shift+6). Drag across it to pick a part, then cut it out, keep only it, silence it, fade it, or drag **Volume** up and down. Space plays the part, and **Remove pauses** tightens up talking. The song's tempo shows at the right, with a line on each beat to snap to.
 8. To mix two songs, put one after the other and press **Blend into next**. They overlap with their beats in step, gliding from the first tempo to the second.
-9. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
-10. Press `?` in the app for the full list of shortcuts.
+9. To tidy up a talk in one go, click it and press **✦ Touch up** (Shift+T). It listens to the clip and lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear any of them with ▶ and untick what should stay. It can also frame a small picture over a blurred copy of itself, bring up the voice and fade out at the end. The listening happens on your computer (English only), and the result is ordinary clips and effects you can change.
+10. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
+11. Press `?` in the app for the full list of shortcuts.
 
 ## Arrange the window
 

@@ -89,10 +89,11 @@ jobs:
           cargo fmt --all --check --manifest-path engine/Cargo.toml
       - name: Engine lint
         run: cargo clippy --all-targets --manifest-path engine/Cargo.toml -- -D warnings
-      - name: Fetch Electron and FFmpeg, build the engine
+      - name: Fetch Electron, FFmpeg and the speech model, build the engine
         run: |
           node node_modules/electron/install.js
           npm run ffmpeg
+          npm run speech
           npm run engine
       - name: Use the app and compare with the recording
         run: xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app

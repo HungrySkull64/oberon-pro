@@ -27,6 +27,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which |
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
 | `src/app/sound/` | The Sound panel and mixing songs. `room.js` says what the panel shows, `part-edits.js` and `volume-line.js` make its edits, `blend-math.js` and `stretch.js` keep two songs in step |
+| `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
 | `src/app/media/` | The media bin |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work |
 | `src/app/export/` | The Export window and rendering to a file |
@@ -61,7 +62,7 @@ If you changed behaviour on purpose, record again with `npm run test:app -- --up
 
 To compare two versions down to the pixels, save both with `npm run test:app -- --keep DIR` and compare the folders. Only the fading hint at the bottom right may differ.
 
-The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app`. The first time, run `node node_modules/electron/install.js`.
+The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app`. The first time, run `node node_modules/electron/install.js` and `npm run speech`.
 
 ## Version numbers
 

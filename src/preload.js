@@ -22,6 +22,10 @@ contextBridge.exposeInMainWorld('wavecut', {
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
   beats: (file) => need().beats(ffmpeg, file),
+  // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
+  readWords: (file) => ipcRenderer.invoke('words:read', file),
+  stopWords: () => ipcRenderer.send('words:stop'),
+  onWordsProgress: (fn) => ipcRenderer.on('words:progress', (e, seconds) => fn(seconds)),
   // Small JPEGs of a stretch of a clip, for scrubbing.
   strip: (opts) => need().strip({ ...opts, ffmpeg }),
   // A player for one clip. Methods only: the page never touches the engine object.

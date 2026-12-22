@@ -54,6 +54,7 @@ const KEYMAP = [
   ['Shift+D', 'Default transitions on video and audio', 'Editing', () => addTransitions(['video', 'audio'])],
   ['Shift+E', 'Enable / disable clip', 'Editing', () => toggleEnable()],
   ['Ctrl+L', 'Link / unlink picture and sound', 'Editing', () => toggleLink()],
+  ['Shift+T', 'Touch up the selected clip', 'Editing', () => openTouchup()],
   ['Alt+click', 'Pick only the picture or only the sound of a linked clip', 'Editing', null],
   ['Alt+drag', 'Duplicate clip', 'Editing', null],
   ['Ctrl+drop', 'Drop from Media as an insert (pushes the rest right)', 'Editing', null],
