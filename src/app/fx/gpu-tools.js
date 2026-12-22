@@ -8,6 +8,14 @@ out vec2 uv;
 uniform float flip;
 void main() { uv = at; gl_Position = vec4(at.x * 2.0 - 1.0, (at.y * 2.0 - 1.0) * flip, 0.0, 1.0); }`;
 
+// The one shape ever drawn: a rectangle over the whole picture.
+function coverAll(gl) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+}
+
 // Compiles shaders. Returns program(shader text) -> { p, where(variable name) }.
 function shaderStore(gl) {
   function compile(kind, src) {
@@ -87,6 +95,41 @@ function targetStore(gl, deep) {
     return true;
   }
   return store;
+}
+
+const TABLE_UNIT = 3; // after the pictures T, O and S
+const TABLES_KEPT = 12;
+
+// Tables for shaders, as { id, size: [w, h, d], data() }, kept while they are in use.
+// Returns use(prog, table), which hands a table to a shader (TABLE_HEAD in glsl.js).
+function tableStore(gl) {
+  const kept = new Map(); // id -> texture, the latest used last
+  return (prog, { id, size, data }) => {
+    gl.activeTexture(gl.TEXTURE0 + TABLE_UNIT);
+    let tex = kept.get(id);
+    if (tex) {
+      kept.delete(id);
+      gl.bindTexture(gl.TEXTURE_3D, tex);
+    } else {
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_3D, tex);
+      for (const way of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R])
+        gl.texParameteri(gl.TEXTURE_3D, way, gl.CLAMP_TO_EDGE);
+      for (const at of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, at, gl.LINEAR);
+      // Tables aren't pictures: their colors must not be changed on the way in.
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, ...size, 0, gl.RGBA, gl.FLOAT, data());
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    }
+    kept.set(id, tex);
+    if (kept.size > TABLES_KEPT) {
+      const [oldest] = kept.keys();
+      gl.deleteTexture(kept.get(oldest));
+      kept.delete(oldest);
+    }
+    gl.uniform1i(prog.where('L'), TABLE_UNIT);
+    gl.uniform3fv(prog.where('uTable'), size);
+  };
 }
 
 function bindTexture(gl, prog, unit, name, tex, mip) {

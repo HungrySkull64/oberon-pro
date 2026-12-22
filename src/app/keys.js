@@ -96,6 +96,7 @@ const KEYMAP = [
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
   ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
   ['Shift+6', 'Sound panel, on the selected clip', 'View', () => openSoundPanel(selectedClips()[0])],
+  ['Shift+8', 'Scopes panel', 'View', () => showPanel('scopes')],
   ['Shift+7', 'Effects panel', 'View', () => showPanel('effects')],
   ['`', 'Fill the window with the panel under the mouse', 'View', () => fillWindow(layout.full || panelUnderMouse)],
   ['Shift+2', 'Look at the clip picked in Media', 'View', () => src.m && setMode('source')],

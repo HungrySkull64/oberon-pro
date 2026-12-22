@@ -29,10 +29,11 @@ function toggleKey(c, id, p) {
   );
 }
 
-function keyButton(c, id, p) {
+// `toggle`: what a click does, if it isn't this control alone.
+function keyButton(c, id, p, toggle = () => toggleKey(c, id, p)) {
   const b = make('button', 'fx-key');
   b.title = 'Keyframe: click to set or remove one at the playhead · right-click for more';
-  b.addEventListener('click', () => toggleKey(c, id, p));
+  b.addEventListener('click', toggle);
   b.show = () => {
     const e = effectOf(c, id);
     b.classList.toggle('keyed', isKeyed(e, p.key));
