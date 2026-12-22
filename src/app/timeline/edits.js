@@ -74,6 +74,7 @@ function splitClip(c, t) {
   c.out = right.in;
   c.tout = 0;
   tl.clips.push(right);
+  if (c.caption) shareWords(c, right);
   return right;
 }
 

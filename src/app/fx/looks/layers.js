@@ -19,5 +19,8 @@ const LAYER_LOOKS = {
     'Only an outline': { fill: 'none', line: 5, lineTone: '#ffffff', weight: '900' },
     'Wide title': { weight: '300', caps: 'upper', spacing: 35 },
     Sticker: { tone: '#0b0b12', back: 100, backTone: '#3ee6c8', backRound: 100, weight: '900' },
+    'Word lights up': { line: 12, weight: '900', say: 'light' },
+    'Word in a box': { line: 8, weight: '900', say: 'box', sayTone: '#8b7cff' },
+    'Word by word': { line: 12, weight: '900', say: 'come' },
   },
 };

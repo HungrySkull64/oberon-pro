@@ -1,0 +1,165 @@
+'use strict';
+// Turns the speech on the timeline into captions. The words come from the speech
+// recognition Touch up uses too (touchup/listen.js), which runs on this computer.
+
+const CAPTION_LENGTHS = {
+  // size: of the letters, as a share of the picture's shorter side
+  short: { label: 'A few words', most: 3, lines: 1, size: 0.1 },
+  line: { label: 'One line', most: 12, lines: 1, size: 0.065 },
+  two: { label: 'Two lines', most: 24, lines: 1.8, size: 0.065 }, // not quite 2 lines, as they never fill up evenly
+};
+// The looks to choose from: a later one of the same name is the user's own.
+const captionLooks = () => looksOf('text').filter((l) => l.name !== PLAIN_LOOK);
+const captionLookNamed = (name) => captionLooks().findLast((l) => l.name === name);
+
+const CAPTION_KEY = 'captions';
+// ums: leave them out
+const captionHow = { length: 'short', look: 'Word lights up', ums: true, ...savedCaptionHow() };
+const captionJob = { on: false, share: 0 };
+
+function savedCaptionHow() {
+  try {
+    const { length, look, ums } = JSON.parse(localStorage.getItem(CAPTION_KEY)) || {};
+    return {
+      ...(CAPTION_LENGTHS[length] && { length }),
+      ...(captionLookNamed(look) && { look }),
+      ...(typeof ums === 'boolean' && { ums }),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function setCaptionHow(change) {
+  Object.assign(captionHow, change);
+  localStorage.setItem(CAPTION_KEY, JSON.stringify(captionHow));
+}
+
+// What to listen to: the sound of the selected clips, or else of every video on the
+// timeline, or else every sound (music has words too, but rarely ones to caption).
+function clipsToCaption() {
+  const sounds = (clips) => clips.filter((c) => hasSound(c) && !c.m.missing);
+  const picked = sounds(withLinked(selectedClips()));
+  if (picked.length) return picked;
+  const all = sounds(tl.clips);
+  const videos = all.filter((c) => c.m.kind === 'video');
+  return videos.length ? videos : all;
+}
+
+function captionSize(length) {
+  const { w, h } = unitFrame(project);
+  return Math.round(Math.min(w, h) * CAPTION_LENGTHS[length].size);
+}
+
+// How new captions look: big and low in the picture, but above where phone apps
+// put their buttons.
+function newCaptionStyle() {
+  const { w, h } = unitFrame(project);
+  const tall = h > w;
+  const plain = makeEffect('text');
+  const look = captionLookNamed(captionHow.look);
+  return {
+    ...(look ? withLook(plain, look) : plain).params,
+    size: captionSize(captionHow.length),
+    wide: Math.round(w * 0.8),
+    y: Math.round(h * (tall ? 0.18 : 0.33)),
+  };
+}
+
+// Puts these words on the timeline as captions, in place of the captions there
+// between `from` and `to`. They look like the others there are, with `change` put
+// on that. One undo step. Gives how many there are.
+function putCaptions(words, from, to, change) {
+  const old = captionClips().filter((c) => unlocked(c) && c.start < to - 1e-6 && clipEnd(c) > from + 1e-6);
+  const like = captionClips().find(sharesStyle);
+  const style = like ? { ...madeEffect(like).params, ...change } : newCaptionStyle();
+  const { most, lines } = CAPTION_LENGTHS[captionHow.length];
+  const room = { most, wide: style.wide * lines, widthOf: (texts) => textWidth(style, texts.join(' ')) };
+  const spans = timeCaptions(groupWords(words, room));
+  if (!spans.length) return 0;
+  const before = snapshot();
+  tl.clips = tl.clips.filter((c) => !old.includes(c));
+  const track = trackOnTop(spans[0].from, spans[spans.length - 1].to);
+  if (!track) {
+    restore(before);
+    return 0;
+  }
+  commit(before);
+  tl.clips.push(...spans.map((s) => captionClip(s, track, style)));
+  tl.selected.clear();
+  timelineChanged();
+  return spans.length;
+}
+
+function captionClip({ words, from, to }, track, style) {
+  const text = makeEffect('text', { ...style, words: words.map((w) => w.text).join(' ') });
+  const said = words.map((w) => [w.text, Math.max(0, w.from - from)]);
+  return { ...newClip(MADE_MEDIA, track, from, 0, to - from), effects: [text], caption: { said } };
+}
+
+async function makeCaptions() {
+  const ids = clipsToCaption().map((c) => c.id);
+  if (!ids.length) {
+    setStatusHint('Put a video with someone talking on the timeline first');
+    return;
+  }
+  const heard = await listenToAll([...new Set(ids.map((id) => clipById(id).m))]);
+  if (!heard) return;
+  const clips = ids.map(clipById).filter(Boolean); // some may have gone meanwhile
+  const words = wordsOnTimeline(clips, heard).filter((w) => !captionHow.ums || !FILLERS.has(plainWord(w)));
+  if (!words.length) {
+    setStatusHint('No words were heard. It understands English only, for now');
+    return;
+  }
+  const n = putCaptions(words, Math.min(...clips.map((c) => c.start)), Math.max(...clips.map(clipEnd)));
+  setStatusHint(
+    n ? `Made ${n} captions. Click one in the list to correct it` : 'There is no free video track for them',
+  );
+}
+
+// The words in each of these media, as a map; null if stopped or it went wrong.
+async function listenToAll(all) {
+  const heard = new Map();
+  Object.assign(captionJob, { on: true, share: 0 });
+  showCaptionListening();
+  try {
+    for (const m of all) {
+      const words = await wordsOf(m, (share) => {
+        captionJob.share = (heard.size + share) / all.length;
+        showCaptionListening();
+      });
+      if (!words || !captionJob.on) return null;
+      heard.set(m, words);
+    }
+    return heard;
+  } catch (e) {
+    setStatusHint(`The words could not be read: ${errorText(e)}`);
+    return null;
+  } finally {
+    captionJob.on = false;
+    showCaptionListening();
+  }
+}
+
+function stopListeningForCaptions() {
+  captionJob.on = false;
+  stopWords();
+}
+
+// Divides the captions there are again, keeping every correction and its time.
+// Letters still at their first size get the one that suits the new length.
+function setCaptionLength(length) {
+  const first = captionSize(captionHow.length);
+  setCaptionHow({ length });
+  const clips = captionClips().filter(unlocked);
+  if (!clips.length) return;
+  const { size } = madeEffect(styledCaption(clips)).params;
+  const change = size === first ? { size: captionSize(length) } : {};
+  putCaptions(captionWords(clips), clips[0].start, Math.max(...clips.map(clipEnd)), change);
+}
+
+async function saveCaptionFile() {
+  const captions = captionClips().map((c) => ({ text: captionText(c), from: c.start, to: clipEnd(c) }));
+  const name = await wc.saveCaptions(srtText(captions), $('project-name').textContent);
+  if (name) setStatusHint(`Saved ${name}`);
+}

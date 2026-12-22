@@ -137,4 +137,3 @@ function buildLibrary() {
 }
 
 buildLibrary();
-renderEffects();

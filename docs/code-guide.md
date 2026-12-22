@@ -31,6 +31,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/app/shapes/` | Text and shapes, which are clips without a file (`made.js`). Their controls are in `fx/effects/` with the effects. `outline.js`, `text-lines.js` and `box.js` are the sums, `stacks.js` says what a shape cuts, `paint.js` draws them, `frame.js` is the frame to drag on the picture, `add.js` the buttons |
 | `src/app/sound/` | The Sound panel and mixing songs. `room.js` says what the panel shows, `part-edits.js` and `volume-line.js` make its edits, `blend-math.js` and `stretch.js` keep two songs in step, `mixes.js` has the ways to mix them and `song-shape.js` finds where. `levels.js` and `meter.js` are the loudness meter. `voice.js`, `mic.js` and `voice-bar.js` record a voice |
 | `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
+| `src/app/captions/` | Captions, which are text clips that know when each word was said. `group.js` divides the words into captions, `captions.js` corrects, divides, joins and styles them, `make.js` puts them on the timeline and `panel.js` is their panel. `shapes/word-times.js` says which word is being said |
 | `src/app/media/` | The media bin |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
@@ -60,6 +61,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 | --- | --- |
 | `npm run check` | Load order and names |
 | `npm run lint` | Mistakes, and files or functions that got too big |
+| `npm run lint:engine` | The same for the engine (Rust) |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
 | `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work |
 

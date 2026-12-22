@@ -17,11 +17,14 @@ function setLetters(g, p) {
 }
 
 let ruler = null; // a context to measure letters with
-function textLayout(p) {
+// Gives measure(text), for this text's letters.
+function letterRuler(p) {
   ruler ||= document.createElement('canvas').getContext('2d');
   setLetters(ruler, p);
-  return layOutText(p, (text) => ruler.measureText(text).width);
+  return (text) => ruler.measureText(text).width;
 }
+const textLayout = (p) => layOutText(p, letterRuler(p));
+const textWidth = (p, words) => letterRuler(p)(shownWords({ ...p, words }));
 
 function shapePath(p) {
   const path = new Path2D();
@@ -71,8 +74,27 @@ function paintShape(g, p, part) {
   if (part !== 'stencil' && p.line > 0) g.stroke(path);
 }
 
+// What to draw of a text laid out in lines: the lines, or its words as far as they
+// show at word p.now (see wordNow), with `lit` on those in the other color.
+function textPieces(p, lines) {
+  if (!byWord(p)) return lines;
+  const words = placeWords(lines, p.align, letterRuler(p));
+  if (p.say === 'come') return words.slice(0, p.now + 1);
+  const lit = (i) => (p.say === 'light' && i === p.now) || (p.say === 'fill' && i <= p.now);
+  return words.map((word, i) => ({ ...word, lit: lit(i), boxed: p.say === 'box' && i === p.now }));
+}
+
+function paintWordBox(g, p, { x, y, w }) {
+  const [room, h] = [p.size * 0.16, p.size * 1.15];
+  g.fillStyle = p.sayTone;
+  g.beginPath();
+  g.roundRect(x - room, y - h / 2, w + 2 * room, h, p.size * 0.2);
+  g.fill();
+}
+
 function paintText(g, p, part) {
   const { lines, w, h } = textLayout(p);
+  const pieces = textPieces(p, lines);
   setLetters(g, p);
   if (part === 'all' && p.back > 0) {
     const [bw, bh] = [w + 2 * p.backRoom, h + 2 * p.backRoom];
@@ -82,11 +104,16 @@ function paintText(g, p, part) {
     g.roundRect(left, -bh / 2, bw, bh, (Math.min(bw, bh) / 2) * (p.backRound / 100));
     g.fill();
   }
+  if (byWord(p)) g.textAlign = 'left';
+  if (part === 'all') for (const l of pieces) if (l.boxed) paintWordBox(g, p, l);
   // Under the letters, so a thick outline doesn't eat into them.
-  if (part !== 'stencil' && p.line > 0) for (const l of lines) g.strokeText(l.text, l.x, l.y);
+  if (part !== 'stencil' && p.line > 0) for (const l of pieces) g.strokeText(l.text, l.x, l.y);
   if (part === 'line') return;
-  g.fillStyle = part === 'stencil' ? '#fff' : fillStyle(g, p, w, h);
-  for (const l of lines) g.fillText(l.text, l.x, l.y);
+  const fill = part === 'stencil' ? '#fff' : fillStyle(g, p, w, h);
+  for (const l of pieces) {
+    g.fillStyle = l.lit && part === 'all' ? p.sayTone : fill;
+    g.fillText(l.text, l.x, l.y);
+  }
 }
 
 // Draws a text or shape (`type`, with the values `p`) on a picture. `how` is the

@@ -102,6 +102,7 @@ function waveCanvas(c, w) {
 function renderPlayhead() {
   playheadEl.style.left = `${xOf(tl.playhead)}px`;
   refreshAdjust();
+  followCaptions();
 }
 
 function renderTools() {
@@ -122,6 +123,7 @@ function renderTimeline() {
   renderTools();
   $('t-undo').disabled = !tl.undo.length;
   $('t-redo').disabled = !tl.redo.length;
+  renderCaptions();
 }
 
 document.documentElement.style.setProperty('--ruler-h', `${RULER_H}px`);

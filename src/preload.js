@@ -138,6 +138,8 @@ contextBridge.exposeInMainWorld('wavecut', {
     onStatus: (fn) => ipcRenderer.on('driftwave:status', (e, status) => fn(status)),
   },
   savePicture: (png, name) => ipcRenderer.invoke('picture:save', png, name),
+  // Gives the saved file's name, or null.
+  saveCaptions: (text, name) => ipcRenderer.invoke('captions:save', text, name),
   copyPicture: (png) => ipcRenderer.invoke('picture:copy', png),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // What's in a dropped folder, or null if it's a file.

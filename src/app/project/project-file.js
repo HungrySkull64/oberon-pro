@@ -162,6 +162,19 @@ function readTracks(list) {
   );
 }
 
+// When a caption's words were said (shapes/word-times.js).
+function readCaption(caption) {
+  const said = isList(caption.said) ? caption.said : [];
+  const makesSense = (w) => isList(w) && typeof w[0] === 'string' && isNumber(w[1]);
+  return { ...caption, said: said.filter(makesSense) };
+}
+
+// What only some clips have.
+function readExtras(clip) {
+  if (!isSpeed(clip.speed)) delete clip.speed;
+  if (clip.caption) clip.caption = readCaption(clip.caption);
+}
+
 function readClip({ media: place, ...c }, media, tracks, known) {
   const m = place === null ? MADE_MEDIA : media[place];
   if (!m || !m.info || !tracks.some((t) => t.id === c.track)) return null;
@@ -179,7 +192,7 @@ function readClip({ media: place, ...c }, media, tracks, known) {
     tout: numberOr(c.tout, 0),
     ...(unknownEffects.length && { unknownEffects }),
   };
-  if (!isSpeed(clip.speed)) delete clip.speed;
+  readExtras(clip);
   for (const kind of ['tinKind', 'toutKind']) if (clip[kind] && !known.transition(clip[kind])) clip[kind] = 'dissolve';
   return clip;
 }

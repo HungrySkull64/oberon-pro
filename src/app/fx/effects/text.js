@@ -43,6 +43,16 @@ const TEXT_LAYER = {
     ...PAINT_PARAMS.map((p) => (p.key === 'tone' ? { ...p, v: '#ffffff' } : p)),
     ...OUTLINE_PARAMS.map((p) => (p.key === 'lineTone' ? { ...p, v: '#000000' } : p)),
     ...[
+      pick('say', 'Words show', 'all', [
+        ['all', 'All at once'],
+        ['light', 'All, the one being said lights up'],
+        ['box', 'All, with a box behind the one being said'],
+        ['fill', 'All, and light up one by one'],
+        ['come', 'One by one'],
+      ]),
+      { ...color('sayTone', 'Lit color', '#ffe14d'), shown: (now) => ['light', 'box', 'fill'].includes(now.say) },
+    ].map((p) => ({ ...p, fold: 'Word by word' })),
+    ...[
       num('back', 'Box opacity', 0, [0, 100], '%'),
       color('backTone', 'Box color', '#0b0b12'),
       num('backRoom', 'Room around', 30, [0, 200], 'px'),

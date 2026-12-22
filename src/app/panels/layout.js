@@ -10,6 +10,7 @@ const PANELS = {
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },
   scopes: { title: 'Scopes', el: $('scopes') },
+  captions: { title: 'Captions', el: $('captions') },
 };
 
 const FIXED_PANELS = Object.keys(PANELS).filter((p) => PANELS[p].fixed);

@@ -1,0 +1,122 @@
+/* The Captions panel (app/captions/). */
+.cap-tools {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#cap-make {
+  max-width: none;
+}
+.cap-pick {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  color: var(--dim);
+}
+.cap-pick select {
+  max-width: none;
+  padding: 3px 8px;
+  color: var(--text);
+}
+.cap-check,
+.cap-same {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.cap-same {
+  padding: 0 10px 8px;
+}
+.cap-check input,
+.cap-same input {
+  margin: 0;
+  accent-color: var(--accent);
+  color-scheme: dark;
+}
+.cap-listening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cap-listening[hidden] {
+  display: none;
+}
+.cap-listening .ex-bar {
+  grid-column: 1 / -1;
+}
+#cap-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.3s linear;
+}
+.cap-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.cap-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 20px;
+  align-items: start;
+  padding: 1px 8px 1px 6px;
+  border-left: 2px solid transparent;
+}
+.cap-row.now {
+  border-left-color: var(--accent-2);
+  background: var(--panel-2);
+}
+.cap-time {
+  padding: 5px 4px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.cap-time:hover {
+  color: var(--text);
+}
+.cap-words {
+  width: 100%;
+  padding: 3px 6px;
+  resize: none;
+  field-sizing: content;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--text);
+  font: inherit;
+}
+.cap-words:hover {
+  border-color: var(--line);
+}
+.cap-words:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.cap-row .fx-icon {
+  visibility: hidden;
+  margin-top: 4px;
+}
+.cap-row:hover .fx-icon {
+  visibility: visible;
+}
+.cap-empty {
+  padding: 14px 12px;
+  color: var(--dim);
+  line-height: 1.5;
+}

@@ -220,6 +220,17 @@ test('a clip keeps its speed, but not one that makes no sense', () => {
   ]);
 });
 
+test("a caption's word times are saved, and ones that make no sense are left out", () => {
+  const s = sample();
+  const effects = [{ id: 9, type: 'text', on: true, params: { words: 'Hi you' } }];
+  const caption = { said: [['Hi', 0.2], ['you', null], 'x'], own: true };
+  s.tl.clips = [{ ...s.tl.clips[0], m: MADE_MEDIA, link: null, effects, caption }];
+  const opened = () => plain(unpackProject(plain(packProject(s)), known).clips[0].caption);
+  assert.deepStrictEqual(opened(), { said: [['Hi', 0.2]], own: true });
+  s.tl.clips[0].caption = 7;
+  assert.deepStrictEqual(opened(), { said: [] });
+});
+
 test('projects saved before the name became one word still open', () => {
   const data = packed();
   data.app = 'Wave Cut Pro';

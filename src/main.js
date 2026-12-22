@@ -26,6 +26,7 @@ if (!app.commandLine.hasSwitch('user-data-dir')) {
 const { createWindow, getWin, focusWindow } = require('./main/window');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
+const { registerCaptions } = require('./main/captions');
 const { registerCollect } = require('./main/collect');
 const { registerFileType } = require('./main/file-type');
 const { registerPicture } = require('./main/picture');
@@ -38,6 +39,7 @@ ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
 registerCollect(ipcMain, getWin);
 registerPicture(ipcMain, getWin);
+registerCaptions(ipcMain, getWin);
 registerProject(ipcMain, getWin);
 registerVoice(ipcMain);
 registerWords(ipcMain);
