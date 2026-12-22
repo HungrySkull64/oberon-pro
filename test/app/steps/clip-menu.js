@@ -50,7 +50,7 @@ module.exports = [
     async ({ click, key, page }) => {
       await key('Escape');
       const pic = await linkedPicture(page);
-      await click(pic, { button: 'right', position: { x: 12, y: 10 } });
+      await click(pic, { button: 'right', position: { x: 12, y: 34 } }); // below any fade's handle
       await click(menu('Cut here'));
     },
   ],

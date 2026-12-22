@@ -18,8 +18,11 @@ function renderRuler() {
   const width = Math.max(scrollEl.clientWidth, xOf(tlDuration() + 30));
   contentEl.style.width = `${width}px`;
   // A label roughly every 90 px, at a round number of seconds (or frames).
-  const steps = [1 / project.fps, 5 / project.fps, 10 / project.fps, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
-  const step = steps.find((s) => s * tl.zoom >= 90) || 600;
+  // At 29.97 fps a second of timecode is 30 frames, so a little over a second.
+  const second = Math.round(project.fps) / project.fps;
+  const seconds = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].map((s) => s * second);
+  const steps = [...[1, 5, 10].map((n) => n / project.fps), ...seconds];
+  const step = steps.find((s) => s * tl.zoom >= 90) || 600 * second;
   const first = Math.floor(tOf(scrollEl.scrollLeft) / step) * step;
   const last = tOf(scrollEl.scrollLeft + scrollEl.clientWidth) + step;
   for (let t = first; t <= last; t += step) {

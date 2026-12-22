@@ -16,6 +16,7 @@ function twoClips() {
     renderTimeline: nothing,
     renderEffects: nothing,
     programEdited: nothing,
+    useSettings: nothing,
   };
   const names = [
     ...['tl', 'undo', 'deleteSelected', 'setTransition', 'transitionHolder', 'transitionSpan', 'transitionProgress'],
@@ -31,7 +32,8 @@ function twoClips() {
     ...['transitionMix', 'visibleFrom', 'visibleTo'],
   ];
   const files = ['tracks', 'timeline', 'links', 'edits'].map((f) => `timeline/${f}.js`);
-  const t = load([...files, 'fx/transition-span.js', 'playback/clips.js'], names, window);
+  const sound = ['sound/mixes.js', 'sound/sound-transitions.js'];
+  const t = load([...files, 'fx/transition-span.js', ...sound, 'playback/clips.js'], names, window);
   const clip = (id, track, start, link) => {
     const m = { name: `${id}`, kind: 'video', info: { duration: 20, audio: {} } };
     return { id, m, track, start, in: 5, out: 9, effects: [], tin: 0, tout: 0, link };

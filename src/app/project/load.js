@@ -4,9 +4,8 @@
 const packWork = () => packProject({ project, tl, media, folders: binFolders, tracks: TRACKS });
 
 const KNOWN_PARTS = {
-  shape: (preset) => Object.hasOwn(PRESETS, preset),
   effect: (type) => EFFECT_BY_TYPE.has(type),
-  transition: (type) => TRANSITION_BY_TYPE.has(type) || SOUND_TRANSITIONS.some(([t]) => t === type),
+  transition: (type) => TRANSITION_BY_TYPE.has(type) || type === 'beat',
 };
 
 // Shows a project. Throws, with nothing changed, if the data isn't one.
@@ -26,7 +25,8 @@ function loadWork(data) {
   Object.assign(tl, { clips, markers, markIn, markOut, playhead, zoom, nextId, nextLink });
   Object.assign(tl, { selected: new Set(), undo: [], redo: [] });
   setMode('timeline');
-  useShape(p.preset);
+  Object.assign(project, p.settings);
+  showSettings();
   timelineChanged();
   renderBin();
   followPlayhead();

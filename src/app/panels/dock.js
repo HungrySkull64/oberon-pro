@@ -11,14 +11,16 @@
 const dockGroup = (...tabs) => ({ tabs, active: tabs[0] });
 const dockSplit = (split, sizes, ...kids) => ({ split, sizes, kids });
 
-// The layouts that come with the app.
+// The layouts that come with the app. Adjust sits right beside Effects, so an
+// effect is added and set in the same corner. After moving panels around here,
+// see dockRenew.
 const DOCK_LAYOUTS = {
   Edit: () =>
     dockSplit(
       'col',
       [0.62, 0.38],
-      dockSplit('row', [0.2, 0.6, 0.2], dockGroup('effects'), dockGroup('viewer'), dockGroup('fx')),
-      dockSplit('row', [0.2, 0.8], dockGroup('media'), dockGroup('timeline')),
+      dockSplit('row', [0.17, 0.2, 0.63], dockGroup('effects'), dockGroup('fx'), dockGroup('viewer')),
+      dockSplit('row', [0.17, 0.83], dockGroup('media'), dockGroup('timeline')),
     ),
   Vertical: () =>
     dockSplit(
@@ -43,16 +45,16 @@ const DOCK_LAYOUTS = {
     dockSplit(
       'col',
       [0.45, 0.55],
-      dockSplit('row', [0.3, 0.45, 0.25], dockGroup('media'), dockGroup('viewer'), dockGroup('fx', 'effects')),
+      dockSplit('row', [0.24, 0.22, 0.54], dockGroup('media', 'effects'), dockGroup('fx'), dockGroup('viewer')),
       dockGroup('timeline'),
     ),
   Effects: () =>
     dockSplit(
       'row',
-      [0.24, 0.5, 0.26],
+      [0.24, 0.24, 0.52],
       dockGroup('effects', 'media'),
-      dockSplit('col', [0.66, 0.34], dockGroup('viewer'), dockGroup('timeline')),
       dockGroup('fx'),
+      dockSplit('col', [0.66, 0.34], dockGroup('viewer'), dockGroup('timeline')),
     ),
   Gather: () =>
     dockSplit(
@@ -67,10 +69,10 @@ const DOCK_LAYOUTS = {
       [0.64, 0.36],
       dockSplit(
         'row',
-        [0.2, 0.56, 0.24],
+        [0.18, 0.22, 0.6],
         dockGroup('effects', 'media'),
+        dockSplit('col', [0.36, 0.64], dockGroup('viewer'), dockGroup('fx')),
         dockGroup('sound'),
-        dockSplit('col', [0.4, 0.6], dockGroup('viewer'), dockGroup('fx')),
       ),
       dockGroup('timeline'),
     ),
@@ -82,7 +84,7 @@ const LAYOUT_ABOUT = {
   Vertical: 'A tall preview down the side, for vertical video',
   Simple: 'A big preview, with the other panels tucked together',
   Cutting: 'A tall timeline, for many tracks and fine cuts',
-  Effects: 'Effects and their settings at full height on each side',
+  Effects: 'Effects and their settings at full height, side by side',
   Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
   Sound: 'A big waveform, for music, voices and mixing songs together',
 };
@@ -173,9 +175,7 @@ function dockRestore(tree, panel) {
   // The waveform wants width: a tab beside the preview.
   if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
   const near = ['media', 'effects', 'fx'].find((p) => p !== panel && dockFind(tree, p));
-  return near
-    ? dockPlace(tree, panel, near, 'center')
-    : dockPlace(tree, panel, null, panel === 'fx' ? 'right' : 'left', 0.2);
+  return near ? dockPlace(tree, panel, near, 'center') : dockPlace(tree, panel, null, 'left', 0.2);
 }
 
 // A saved layout may be from another version or damaged: keep it only if it
@@ -204,4 +204,32 @@ function dockCheck(node, known, required) {
   } catch {
     return null;
   }
+}
+
+// ---------- When a layout that comes with the app changes ----------
+
+// Raise this when panels move in DOCK_LAYOUTS, and add how they were to DOCK_WAS.
+const DOCK_VERSION = 2;
+const DOCK_WAS = {
+  Edit: ['col(row(effects|viewer|fx)|row(media|timeline))'],
+  Cutting: ['col(row(media|viewer|fx+effects)|timeline)'],
+  Effects: ['row(effects+media|col(viewer|timeline)|fx)'],
+  Sound: ['col(row(effects+media|sound|col(viewer|fx))|timeline)'],
+};
+
+// Which panel is where, leaving sizes out.
+const dockShape = (node) => (node.tabs ? node.tabs.join('+') : `${node.split}(${node.kids.map(dockShape).join('|')})`);
+
+// What to open with when `tree`, last used as layout `name`, was kept by an
+// earlier version: the new form of that layout, unless its panels were moved
+// around by hand. Resizing, or opening the Sound panel, doesn't count as moving.
+function dockRenew(tree, name) {
+  if (!Object.hasOwn(DOCK_WAS, name)) return tree;
+  const opened = name !== 'Sound' && dockFind(tree, 'sound');
+  if (!DOCK_WAS[name].includes(dockShape(opened ? dockRemove(tree, 'sound') : tree))) return tree;
+  const fresh = DOCK_LAYOUTS[name]();
+  if (!opened) return fresh;
+  const t = dockRestore(fresh, 'sound');
+  dockFind(t, 'viewer').active = 'viewer';
+  return t;
 }

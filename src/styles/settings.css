@@ -1,0 +1,75 @@
+/* The Project settings window (app/project/settings-window.js). It borrows the
+   Export window's card, rows and chips. */
+.ps-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-bottom: 12px;
+}
+.ps-title h3 {
+  margin: 0;
+}
+#ps-frame {
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: rgba(139, 124, 255, 0.22);
+  transition:
+    width 0.15s,
+    height 0.15s;
+}
+.ps-group {
+  margin: 14px 0 4px;
+  color: var(--accent-2);
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.ps-pixels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ps-pixels input {
+  width: 84px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+}
+.ps-volume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ps-volume input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+#ps-volume-text {
+  width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#ps-match {
+  max-width: 100%;
+  margin: 8px 0 0 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#format {
+  padding: 4px 6px;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+}
+#format:hover {
+  background: rgba(139, 124, 255, 0.22);
+  color: var(--text);
+}

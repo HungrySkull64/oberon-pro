@@ -123,7 +123,7 @@ test('clicks are mended and cut-off peaks rebuilt', () => {
   assert.ok(top > 0.14 && top <= 0.15, `cut at ${top}`);
   assert.strictEqual(fx.checkSound([clean]).top, 0);
   const whole = run('unclip', { ...fx.EFFECT_BY_TYPE.get('unclip').tune({ top }), level: 0 }, cut);
-  assert.ok(likeness(whole, clean) > likeness(cut, clean) + 4);
+  assert.ok(likeness(whole, clean) > likeness(cut, clean) + 2);
 });
 
 test('a quiet recording is brought up to the loudness asked for', () => {

@@ -30,8 +30,16 @@ function visibleTo(c) {
 function transitionMix(c, t) {
   let k = 1;
   const ramp = (a) => Math.sin((a * Math.PI) / 2);
-  if (c.tin > 0) k *= ramp(transitionProgress({ clip: c, side: 'tin' }, t));
+  const blends = blendsOf(c);
+  for (const b of blends) {
+    const { from, to } = transitionSpan(b.holder);
+    if (t < to && t >= from) k *= mixLevel(b, t) * matchedLoudness(b, c, t);
+    else if (b.side === 'arriving' ? t < from : t >= to) k = 0;
+  }
+  const [mixedIn, mixedOut] = ['arriving', 'leaving'].map((side) => blends.some((b) => b.side === side));
+  if (c.tin > 0 && !mixedIn) k *= ramp(transitionProgress({ clip: c, side: 'tin' }, t));
   const n = nextAdjacent(c);
+  if (mixedOut) return k;
   if (n && n.tin > 0) k *= ramp(1 - transitionProgress({ clip: n, side: 'tin' }, t));
   else if (c.tout > 0) k *= ramp(1 - transitionProgress({ clip: c, side: 'tout' }, t));
   return k;

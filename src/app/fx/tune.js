@@ -45,7 +45,7 @@ async function tuneEffect(c, id, ownStep) {
   const now = tl.clips.find((x) => x.id === c.id);
   if (!now?.effects.some((e) => e.id === id) || !heard) {
     renderEffects();
-    if (!heard) setStatusHint(`${def.name}: nothing to hear in this clip`);
+    if (!heard) setStatusHint(`${def.name}: too short or too quiet to go by, so it keeps its standard settings`);
     return;
   }
   if (ownStep) commit();

@@ -13,12 +13,18 @@ let draggedFx = null; // what is being dragged: a drag's data can't be read unti
 
 // ---------- Putting effects on clips ----------
 
-const fxDef = (kind, type) => (kind === 'transition' ? TRANSITION_BY_TYPE : EFFECT_BY_TYPE).get(type);
+function fxDef({ kind, type, sound }) {
+  if (kind !== 'transition') return EFFECT_BY_TYPE.get(type);
+  return (sound ? SOUND_TRANSITION_BY_TYPE : TRANSITION_BY_TYPE).get(type);
+}
+// Where something dropped on c goes: the half of a linked pair that can take it.
+const fxTarget = (c, item) => clipForEffect(c, item.sound ? 'audio' : item.kind);
 
 // Why this can't go on that clip, or null if it can.
 function fxRefusal(c, item) {
+  const name = fxDef(item).name;
+  if (item.sound) return takesEffects(c, 'audio') ? null : `${name} goes between two sounds`;
   if (item.kind === 'transition' || takesEffects(c, item.kind)) return null;
-  const name = fxDef(item.kind, item.type).name;
   if (item.kind === 'video') return `${name} works on pictures, not sound`;
   return c.use === 'video'
     ? `${name} goes on the sound, and this clip is only the picture`
@@ -29,8 +35,37 @@ function fxRefusal(c, item) {
 // the one picked on the timeline, if there is one.
 function addFx(item, clips) {
   const picked = item.kind === 'transition' ? pickedTransitions() : [];
-  if (picked.length) restyleTransitions(picked, item);
+  if (item.sound) addSoundTransition(item, picked, clips || clipsForFx(item));
+  else if (picked.length) restyleTransitions(picked, item);
   else putOnClips(clips || clipsForFx(item), item);
+}
+
+// Between two sounds: restyles the one picked, or mixes a clip with the next one
+// (end 'tin': with the one before).
+function addSoundTransition(item, picked, clips, end) {
+  const own = picked.find((h) => trackKind(h.clip.track) === 'audio' && joinsClips(h));
+  const c = own ? own.clip : clips.map((x) => fxTarget(x, item)).find((x) => !fxRefusal(x, item));
+  if (!c) {
+    setStatusHint('Select a sound on the timeline first');
+    return;
+  }
+  const before = tl.clips.filter((x) => nextOnTrack(x) === c).sort((a, b) => b.start - a.start)[0];
+  const first = own || end === 'tin' || (!end && !nextOnTrack(c)) ? before : c;
+  revealPanel('fx');
+  if (item.type !== 'dissolve') blendWithNext(first || c, item.type);
+  else if (own) restyleSound(c, item);
+  else {
+    commit();
+    putTransitions([c], 'dissolve', end || 'tout');
+    setStatusHint('Crossfade added. Drag its edges on the timeline to make it longer or shorter');
+  }
+}
+
+function restyleSound(c, item) {
+  commit();
+  setSoundStyle(c, item.type);
+  timelineChanged();
+  setStatusHint(`Changed to ${item.name}`);
 }
 
 // Gives the transition picked on the timeline another style.
@@ -38,7 +73,7 @@ function restyleTransitions(holders, item) {
   commit();
   for (const { clip, side } of holders) if (trackKind(clip.track) === 'video') clip[`${side}Kind`] = item.type;
   timelineChanged();
-  setStatusHint(`Changed to ${fxDef(item.kind, item.type).name}`);
+  setStatusHint(`Changed to ${fxDef(item).name}`);
 }
 
 // On one end of the clips, which then is the transition picked, or on both ends.
@@ -53,14 +88,14 @@ function putTransitions(clips, style, end) {
 
 // end: which end of the clip a transition goes on ('tin' or 'tout'); both if not given.
 function putOnClips(clips, item, end) {
-  const targets = [...new Set(clips.map((c) => clipForEffect(c, item.kind)))];
+  const targets = [...new Set(clips.map((c) => fxTarget(c, item)))];
   const ok = targets.filter((c) => !fxRefusal(c, item));
   if (!ok.length) {
     setStatusHint(targets.length ? fxRefusal(targets[0], item) : 'Select a clip on the timeline first');
     return;
   }
   commit();
-  const name = fxDef(item.kind, item.type).name;
+  const name = fxDef(item).name;
   if (item.kind === 'transition') {
     putTransitions(ok, item.type, end);
   } else {
@@ -70,7 +105,7 @@ function putOnClips(clips, item, end) {
       adjust.focus = e.id;
     }
     lookChanged();
-    for (const c of ok) if (fxDef(item.kind, item.type).tune) tuneEffect(c, c.effects.at(-1).id);
+    for (const c of ok) if (fxDef(item).tune) tuneEffect(c, c.effects.at(-1).id);
   }
   revealPanel('fx');
   const count = countClips(ok);
@@ -101,13 +136,23 @@ function clipsForFx(item) {
 
 const libraryItems = () =>
   library.tab === 'transition'
-    ? TRANSITIONS.map((t) => ({
-        kind: 'transition',
-        type: t.type,
-        name: t.name,
-        about: t.about,
-        group: t.own ? 'Wave Cut Originals' : 'Between clips, or fades at the ends',
-      }))
+    ? [
+        ...TRANSITIONS.map((t) => ({
+          kind: 'transition',
+          type: t.type,
+          name: t.name,
+          about: t.about,
+          group: t.own ? 'Wave Cut Originals' : 'Between clips, or fades at the ends',
+        })),
+        ...SOUND_TRANSITIONS.map(({ type, name, about }) => ({
+          kind: 'transition',
+          sound: true,
+          type,
+          name,
+          about,
+          group: 'Between two sounds or songs',
+        })),
+      ]
     : EFFECTS.filter((e) => e.kind === library.tab).map((e) => ({
         kind: e.kind,
         type: e.type,
@@ -120,7 +165,7 @@ const libraryItems = () =>
 const tiles = new Map(); // kind/type -> tile, kept so thumbnails are drawn once
 let hovered = null;
 function tileFor(item) {
-  const key = `${item.kind}/${item.type}`;
+  const key = `${item.sound ? 'sound-' : ''}${item.kind}/${item.type}`;
   if (tiles.has(key)) return tiles.get(key);
   const el = make('div', 'lib-tile');
   el.title = item.about;
@@ -231,7 +276,7 @@ function dropEnd(el, e) {
 lanesEl.addEventListener('dragover', (e) => {
   if (!draggedFx) return;
   const el = e.target.closest('.tl-clip');
-  const c = el && clipForEffect(clipById(+el.dataset.id), draggedFx.kind);
+  const c = el && fxTarget(clipById(+el.dataset.id), draggedFx);
   const no = c && fxRefusal(c, draggedFx);
   if (no) setStatusHint(no);
   if (!el || no) {
@@ -253,9 +298,10 @@ lanesEl.addEventListener('drop', (e) => {
   const end = dropEnd(el, e);
   markDrop(null);
   setMode('timeline');
-  const clips = withLinked([clipForEffect(c, draggedFx.kind)]);
+  const clips = withLinked([fxTarget(c, draggedFx)]);
   tl.selected = new Set(clips.map((x) => x.id));
-  putOnClips(clips, draggedFx, end);
+  if (draggedFx.sound) addSoundTransition(draggedFx, [], clips, end);
+  else putOnClips(clips, draggedFx, end);
 });
 // The Adjust panel takes them too, for the clip it shows.
 $('fx-body').addEventListener('dragover', (e) => {

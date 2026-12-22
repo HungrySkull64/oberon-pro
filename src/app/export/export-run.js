@@ -33,7 +33,7 @@ async function startExport() {
   const { from, to } = exportRange();
   if (exp.job || !(to > from)) return;
   const f = EXPORT_FORMATS[exp.set.format];
-  localStorage.setItem('export', JSON.stringify(exp.set));
+  localStorage.setItem('export-settings', JSON.stringify(exp.set));
   const job = { stopped: false, started: performance.now(), shown: 0, progress: exportProgress };
   exp.job = job; // also keeps the window from closing under the Save dialog
   let begun = false;
@@ -46,7 +46,7 @@ async function startExport() {
     const paths = await wc.beginExport([...new Set(tl.clips.map((c) => c.m.path))]);
     begun = true;
     job.started = performance.now();
-    const size = exportSize(project.w, project.h, +exp.set.size);
+    const size = exportSize(project.w, project.h, exp.set.size);
     const pic = $('ex-picture');
     const k = 200 / Math.max(size.w, size.h);
     pic.hidden = !f.video;
@@ -56,7 +56,12 @@ async function startExport() {
     $('ex-left').textContent = '';
     $('ex-what').textContent = 'Starting…';
     exportStage('busy');
-    await renderToFile({ ...exp.set, ...paths, size, rate: parseRate(exp.set.rate) }, from, to, job);
+    await renderToFile(
+      { ...exp.set, ...paths, size, rate: parseRate(exp.set.rate === 'project' ? project.rate : exp.set.rate) },
+      from,
+      to,
+      job,
+    );
     begun = false;
     const done = await wc.endExport(true);
     $('ex-result').textContent = `${done.name} · ${fileSize(done.bytes)}`;

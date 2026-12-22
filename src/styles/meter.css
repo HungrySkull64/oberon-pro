@@ -1,0 +1,85 @@
+/* The loudness meter beside the timeline. Each side is a dark column with a cover
+   that slides up as it gets louder, so the colours stay where they are. */
+
+.meter {
+  position: sticky;
+  top: 0;
+  flex: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) 20px / 1fr 24px;
+  gap: 4px 5px;
+  width: 76px;
+  height: 100%;
+  padding: 10px 5px 4px 8px;
+  border-left: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.meter-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.meter-bars > div {
+  --bar: 0%;
+  --line-at: 0%;
+  position: relative;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--accent-2) 80%, var(--accent) 94%);
+  overflow: hidden;
+}
+
+.meter-bars > div::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 var(--bar);
+  background: var(--line);
+}
+
+.meter-bars > div::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: min(var(--line-at), calc(100% - 2px));
+  height: 2px;
+  background: var(--text);
+}
+
+.meter-scale {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-scale span {
+  position: absolute;
+  left: 0;
+  transform: translateY(50%);
+}
+
+.meter-word {
+  grid-column: 1 / -1;
+  align-self: center;
+  margin: 0 -4px 0 -7px;
+  padding: 2px 0;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.meter-word:empty::before {
+  content: 'L  R';
+  white-space: pre;
+}
+
+.meter[data-word='Good'] .meter-word {
+  color: var(--accent-2);
+}
+
+.meter[data-word='Too loud'] .meter-word {
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}

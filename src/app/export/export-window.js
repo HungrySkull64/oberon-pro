@@ -6,11 +6,11 @@ const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null };
 
 function loadExportSettings() {
   try {
-    const s = JSON.parse(localStorage.getItem('export') || '{}');
+    const s = JSON.parse(localStorage.getItem('export-settings') || '{}');
     for (const [key, list] of [
       ['format', EXPORT_FORMATS],
       ['size', EXPORT_SIZES],
-      ['rate', EXPORT_RATES],
+      ['rate', { project: true, ...EXPORT_RATES }],
       ['quality', EXPORT_QUALITIES],
     ]) {
       if (Object.hasOwn(list, s[key])) exp.set[key] = s[key];
@@ -56,13 +56,13 @@ function renderExport() {
   const f = EXPORT_FORMATS[s.format];
   const sizes = Object.fromEntries(
     Object.entries(EXPORT_SIZES).map(([k, name]) => {
-      const { w, h } = exportSize(project.w, project.h, +k);
+      const { w, h } = exportSize(project.w, project.h, k);
       return [k, `${name} (${w}×${h})`];
     }),
   );
   fillSelect('ex-format', EXPORT_FORMATS, s.format);
   fillSelect('ex-size', sizes, s.size);
-  fillSelect('ex-rate', EXPORT_RATES, s.rate);
+  fillSelect('ex-rate', { project: `Same as project (${rateLabel(project.fps)})`, ...EXPORT_RATES }, s.rate);
   fillSelect('ex-quality', EXPORT_QUALITIES, s.quality);
   $('ex-size-row').hidden = $('ex-rate-row').hidden = !f.video;
   $('ex-quality-row').hidden = !f.quality;
@@ -107,15 +107,14 @@ function openExport() {
   exportStage('setup');
   renderExport();
   $('export').hidden = false;
-  // Nothing behind the window can be clicked, tabbed to or edited meanwhile.
-  for (const el of document.body.children) if (el !== $('export')) el.inert = true;
+  blockBehind($('export'), true);
   $('ex-go').focus();
 }
 
 function closeExport() {
   if (exp.job) return;
   $('export').hidden = true;
-  for (const el of document.body.children) el.inert = false;
+  blockBehind($('export'), false);
 }
 
 // ---------- Controls ----------

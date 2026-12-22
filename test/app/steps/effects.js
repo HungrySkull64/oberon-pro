@@ -159,16 +159,18 @@ const effects = [
   ['delete only the transition', ({ key }) => key('Delete')],
   [
     'rescue a recording, set up by listening to it',
-    async ({ page, click, doubleClick }) => {
-      await click('.tl-clip.audio >> nth=0');
+    async ({ page, click, doubleClick, key }) => {
+      await click('.tl-clip.audio:has-text("song.wav") >> nth=-1');
       await click('.lib-tabs button:has-text("Sound")');
       await doubleClick(effect('Rescue Recording'));
       await page.waitForFunction(() =>
         document.getElementById('hint').textContent.startsWith('Rescue Recording set up'),
       );
+      // What it hears depends a little on the FFmpeg that reads the sound, so it is
+      // taken off again before the edit is written down.
+      await key('Control+z');
     },
   ],
-  ['take it off again', ({ key }) => key('Control+z')],
 ];
 
 module.exports = [...effects];

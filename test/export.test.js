@@ -13,6 +13,7 @@ test('sizes follow the project shape', () => {
   assert.deepStrictEqual(plan.exportSize(1080, 1920, 2160), { w: 2160, h: 3840 });
   assert.deepStrictEqual(plan.exportSize(1080, 1080, 720), { w: 720, h: 720 });
   assert.deepStrictEqual(plan.exportSize(1920, 1080, 720), { w: 1280, h: 720 });
+  assert.deepStrictEqual(plan.exportSize(1280, 544, 'project'), { w: 1280, h: 544 });
 });
 
 test('enlarged clips are decoded at their real size, not blown up', () => {
@@ -32,7 +33,7 @@ test('presets only use choices that exist', () => {
     assert.ok(
       plan.EXPORT_FORMATS[p.set.format] &&
         plan.EXPORT_SIZES[p.set.size] &&
-        plan.EXPORT_RATES[p.set.rate] &&
+        (p.set.rate === 'project' || plan.EXPORT_RATES[p.set.rate]) &&
         plan.EXPORT_QUALITIES[p.set.quality],
       p.id,
     );

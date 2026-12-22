@@ -16,17 +16,23 @@
   <link rel="stylesheet" href="styles/keyframes.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/project.css">
+  <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/sound.css">
+  <link rel="stylesheet" href="styles/meter.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> Wave Cut Pro</div>
-    <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button> · <span id="format">1920×1080 · 30 fps</span></div>
+    <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button><button id="format" title="Project settings">1920×1080 · 30 fps</button></div>
     <div class="actions">
       <select id="preset" title="Project format">
         <option value="16:9">16:9 Landscape</option>
         <option value="9:16">9:16 Vertical</option>
         <option value="1:1">1:1 Square</option>
+        <option value="4:5">4:5 Portrait</option>
+        <option value="4:3">4:3 Classic</option>
+        <option value="21:9">21:9 Cinema</option>
+        <option value="custom" hidden>Custom size</option>
       </select>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
       <button id="import" class="btn">Import</button>
@@ -137,6 +143,11 @@
           <div class="tl-playhead" id="tl-playhead"><div class="cap"></div></div>
         </div>
       </div>
+      <div class="meter" id="meter" title="How loud it is, left and right. The line rests at the latest peak">
+        <div class="meter-bars" id="meter-bars"><div></div><div></div></div>
+        <div class="meter-scale" id="meter-scale"></div>
+        <div class="meter-word" id="meter-word"></div>
+      </div>
     </div>
   </section>
   </main>
@@ -150,6 +161,24 @@
     <div class="sheet-card">
       <div class="sheet-head">Keyboard shortcuts <span>(same keys as Premiere Pro, so your habits carry over)</span><button class="tool" id="sheet-close">Close</button></div>
       <div class="sheet-cols" id="sheet-cols"></div>
+    </div>
+  </div>
+
+  <div class="export" id="settings" role="dialog" aria-modal="true" aria-labelledby="ps-title" hidden>
+    <div class="ex-card">
+      <div class="ps-title"><h3 id="ps-title">Project settings</h3><div id="ps-frame"></div></div>
+      <div class="ex-presets" id="ps-presets"></div>
+      <div class="ps-group">Picture</div>
+      <label class="ex-row"><span>Shape</span><select id="ps-shape"></select></label>
+      <label class="ex-row"><span>Size</span><select id="ps-size"></select></label>
+      <div class="ex-row"><span>Pixels</span><div class="ps-pixels"><input id="ps-w" type="number" min="64" max="7680" step="2" aria-label="Width"> × <input id="ps-h" type="number" min="64" max="7680" step="2" aria-label="Height"><button class="tool" id="ps-swap" title="Turn it on its side">⇄</button></div></div>
+      <label class="ex-row"><span>Frame rate</span><select id="ps-rate"></select></label>
+      <button class="btn" id="ps-match" title="Use this video's own size and frame rate"></button>
+      <div class="ps-group">Sound</div>
+      <label class="ex-row"><span>Volume</span><div class="ps-volume"><input id="ps-volume" type="range" min="-30" max="12" step="0.5" title="The whole edit, louder or quieter. Double-click for 0."><span id="ps-volume-text"></span></div></label>
+      <label class="ex-row"><span>Channels</span><select id="ps-mono"></select></label>
+      <label class="ex-row"><span>Sample rate</span><select id="ps-sound-rate" title="Of the files you export"></select></label>
+      <div class="ex-actions"><button class="btn" id="ps-cancel">Cancel</button><button class="btn primary" id="ps-apply">Apply</button></div>
     </div>
   </div>
 
@@ -190,6 +219,7 @@
   <script src="app/core/helpers.js"></script>
   <script src="app/core/speakers.js"></script>
   <script src="app/core/menu.js"></script>
+  <script src="app/project/settings.js"></script>
   <script src="app/panels/dock.js"></script>
   <script src="app/panels/layout.js"></script>
   <script src="app/panels/layout-view.js"></script>
@@ -264,7 +294,10 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/sound/song-shape.js"></script>
   <script src="app/sound/blend-math.js"></script>
+  <script src="app/sound/mixes.js"></script>
+  <script src="app/sound/sound-transitions.js"></script>
   <script src="app/fx/controls.js"></script>
   <script src="app/fx/key-lane.js"></script>
   <script src="app/fx/transition-cards.js"></script>
@@ -288,6 +321,8 @@
   <script src="app/sound/room-draw.js"></script>
   <script src="app/sound/room-mouse.js"></script>
   <script src="app/sound/actions.js"></script>
+  <script src="app/sound/room-loop.js"></script>
+  <script src="app/sound/levels.js"></script>
   <script src="app/sound/meter.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>
@@ -307,6 +342,7 @@
   <script src="app/project/project-file.js"></script>
   <script src="app/project/load.js"></script>
   <script src="app/project/save.js"></script>
+  <script src="app/project/settings-window.js"></script>
   <script src="app/project/project-menu.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>
