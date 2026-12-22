@@ -104,7 +104,7 @@ function redrawProgram() {
 }
 
 function programSeek(t) {
-  if (prog.playing) progPause();
+  if (progOn()) progPause();
   tl.playhead = Math.max(0, t);
   exactProg.moved = performance.now();
   playheadMovedTo(tl.playhead);
@@ -115,7 +115,7 @@ function programSeek(t) {
 
 // After an edit: what's on screen may have changed.
 function programEdited() {
-  if (prog.playing) {
+  if (progOn()) {
     progPause();
     return;
   }
@@ -137,7 +137,7 @@ function programResize() {
 view.modes.timeline = {
   play: progPlay,
   pause: progPause,
-  toggle: () => (prog.playing ? progPause() : progPlay()),
+  toggle: () => (progOn() ? progPause() : progPlay()),
   playing: () => prog.playing,
   seek: (t) => programSeek(snapFrame(t)),
   step: (n) => programSeek(snapFrame(tl.playhead + n * frameDur())),
