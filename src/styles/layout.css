@@ -345,3 +345,35 @@ body.dock-moving * {
   outline-offset: -4px;
   background: rgba(139, 124, 255, 0.08);
 }
+
+/* The little drawing of each layout in the Layout menu */
+.layout-picture {
+  flex: none;
+  width: 36px;
+  height: 22px;
+  margin: 2px 10px 2px 2px;
+}
+.layout-picture,
+.layout-picture i {
+  display: flex;
+  gap: 1px;
+  min-width: 0;
+  min-height: 0;
+}
+.layout-picture i {
+  flex: 1 1 0;
+}
+.layout-picture.col,
+.layout-picture .col {
+  flex-direction: column;
+}
+.layout-picture i:not(.row, .col) {
+  background: var(--line);
+  border-radius: 1px;
+}
+.layout-picture i.viewer {
+  background: var(--accent);
+}
+.layout-picture i.timeline {
+  background: var(--accent-2);
+}

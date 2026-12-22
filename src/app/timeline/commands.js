@@ -35,7 +35,7 @@ function goToEdit(dir) {
 function sourceToTimeline(insert) {
   const m = src.m;
   if (!m || !m.info) {
-    setStatusHint('Open a clip in the Source viewer first (click it in the media bin)');
+    setStatusHint('Click a clip in Media first, then insert it');
     return;
   }
   const mk = sourceMarksFor(m);
@@ -142,7 +142,10 @@ function endNearest(t, track) {
 function markClip() {
   const t = tl.playhead;
   const c = TRACKS.map((tr) => tl.clips.find((x) => x.track === tr.id && isAt(x, t))).find(Boolean);
-  if (!c) return;
+  if (c) markAround(c);
+}
+
+function markAround(c) {
   tl.markIn = c.start;
   tl.markOut = clipEnd(c);
   renderRuler();

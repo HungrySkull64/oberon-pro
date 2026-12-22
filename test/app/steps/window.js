@@ -1,6 +1,15 @@
 'use strict';
 // Zooming, the shortcut list, project shapes, and moving panels around.
-const { press } = require('./places');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { press, row } = require('./places');
+
+// Right-clicks the preview and picks something from the menu.
+const previewMenu = async ({ click }, label) => {
+  await click('#frame', { button: 'right' });
+  await click(`.menu-item:has-text("${label}")`);
+};
 
 const view = [
   ['zoom the timeline', press('Escape', '=', '=', '-', '\\')],
@@ -16,6 +25,36 @@ const view = [
   ['shortcut list', press('?')],
   ['close the list', press('Escape')],
   ['vertical video', ({ choose }) => choose('#preset', '9:16')],
+  ['fill the frame from the preview menu', (user) => previewMenu(user, 'Fill the frame')],
+  ['fit it again', (user) => previewMenu(user, 'Fit in the frame')],
+  ['undo both', press('Control+z', 'Control+z', 'Escape')],
+  [
+    'show and hide a guide',
+    async (user) => {
+      await previewMenu(user, 'Safe area');
+      await user.wait(() => document.querySelector('.guide.safe'));
+      await previewMenu(user, 'Safe area');
+      await user.wait(() => !document.querySelector('.guide'));
+    },
+  ],
+  [
+    'save a picture of the edit',
+    async (user) => {
+      const file = path.join(user.dir, 'frame.png');
+      await user.saveExportTo(file);
+      await previewMenu(user, 'Save this picture');
+      await user.wait(() => document.getElementById('hint').textContent === 'Saved frame.png');
+      const png = fs.readFileSync(file);
+      assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1920]);
+    },
+  ],
+  [
+    'look at a clip and go back with Escape',
+    async ({ click, key }) => {
+      await click(row('two.mp4'));
+      await key('Escape');
+    },
+  ],
   [
     'another layout',
     async ({ click }) => {

@@ -1,6 +1,7 @@
 'use strict';
-// Small pop-up menus (right-click in the media bin, the Layout button).
-// Items: { label, action, checked, disabled, keys, title }, { heading }, { line: true } or
+// Small pop-up menus (right-clicks, the Layout button). `picture` is an element
+// shown before the label.
+// Items: { label, action, checked, disabled, keys, title, picture }, { heading }, { line: true } or
 // { input: placeholder, action(text) }.
 
 let menuEl = null;
@@ -55,7 +56,7 @@ function menuItem(it) {
   const tick = document.createElement('span');
   tick.className = 'tick';
   tick.textContent = it.checked ? '✓' : '';
-  b.append(tick, document.createTextNode(it.label));
+  b.append(tick, ...(it.picture ? [it.picture] : []), document.createTextNode(it.label));
   if (it.title) b.title = it.title;
   if (it.keys) {
     const k = document.createElement('kbd');

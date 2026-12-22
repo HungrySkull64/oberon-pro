@@ -158,23 +158,6 @@
   gap: 2px;
 }
 
-.tab {
-  background: none;
-  border: 0;
-  color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.tab.active {
-  color: var(--text);
-  background: var(--panel-2);
-}
-
 .scrub .range {
   position: absolute;
   top: 6px;
@@ -219,4 +202,70 @@
 .tool.v-zoom {
   min-width: 48px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Looking at one clip from Media instead of the edit */
+.back-to-edit {
+  flex: none;
+  white-space: nowrap;
+  color: var(--accent-2);
+}
+.viewer-tabs:not(.one-clip) .back-to-edit,
+.viewer:not(.one-clip) #do-insert,
+.viewer:not(.one-clip) #do-overwrite {
+  display: none;
+}
+
+/* Guides over the picture */
+.guides {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.guide {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
+}
+.guide.thirds::before,
+.guide.thirds::after,
+.guide.middle::before,
+.guide.middle::after {
+  content: '';
+  position: absolute;
+}
+.guide.thirds::before {
+  inset: 0 33.333%;
+}
+.guide.thirds::after {
+  inset: 33.333% 0;
+}
+.guide.thirds::before {
+  border: solid rgba(232, 232, 242, 0.5);
+  border-width: 0 1px;
+}
+.guide.thirds::after {
+  border: solid rgba(232, 232, 242, 0.5);
+  border-width: 1px 0;
+}
+.guide.middle::before {
+  inset: 0 auto 0 50%;
+  border-left: 1px solid rgba(62, 230, 200, 0.7);
+}
+.guide.middle::after {
+  inset: 50% 0 auto;
+  border-top: 1px solid rgba(62, 230, 200, 0.7);
+}
+.guide.safe {
+  border: 1px dashed rgba(232, 232, 242, 0.85);
+}
+
+/* The preview over the whole screen */
+:fullscreen body {
+  grid-template-rows: minmax(0, 1fr);
+}
+:fullscreen .topbar,
+:fullscreen .status,
+:fullscreen .dock-tabs {
+  display: none;
 }

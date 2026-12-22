@@ -22,6 +22,7 @@ const viewZoom = {
     for (const id of ['canvas', 'still']) $(id).style.transform = tf;
     f.classList.toggle('zoomed', this.z > 1);
     spots.show();
+    guides.show();
     $('v-zoom').textContent = this.z === 1 ? 'Fit' : `${Math.round(this.z * 100)}%`;
   },
   // Zoom by factor k, keeping the point under (cx, cy) still.

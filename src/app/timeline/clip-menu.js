@@ -1,0 +1,100 @@
+'use strict';
+// Right-clicking a clip on the timeline: a menu of what can be done to it (and
+// to the other selected clips), with each item's shortcut beside it. The
+// clicked clip is selected first if it wasn't, the way a file manager does it.
+
+lanesEl.addEventListener('contextmenu', (e) => {
+  const el = e.target.closest('.tl-clip');
+  e.preventDefault();
+  const t = snapFrame(timeAtX(e.clientX));
+  if (!el) {
+    openMenu(e.clientX, e.clientY, laneMenuItems(t));
+    return;
+  }
+  const c = clipById(+el.dataset.id);
+  if (!tl.selected.has(c.id)) {
+    tl.selected = new Set(withLinked([c]).map((x) => x.id));
+    renderTimeline();
+    renderEffects();
+  }
+  openMenu(e.clientX, e.clientY, clipMenuItems(c, t));
+});
+
+// Everything for the clip right-clicked at time t.
+function clipMenuItems(c, t) {
+  const locked = trackLocked(c.track);
+  const sel = selectedClips();
+  const n = sel.length > 1 ? ` (${sel.length} clips)` : '';
+  return [
+    { heading: c.m.name },
+    { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => splitAt(t, false) },
+    ...linkItems(c, sel),
+    { line: true },
+    { label: `Copy${n}`, keys: 'Ctrl+C', action: copySelected },
+    { label: `Cut out${n}`, keys: 'Ctrl+X', disabled: locked, action: cutSelected },
+    { label: 'Paste effects onto it', keys: 'Ctrl+Alt+V', disabled: locked, action: pasteAttributes },
+    { label: `Delete${n}`, keys: 'Delete', disabled: locked, action: () => deleteSelected(false) },
+    { label: 'Delete and close the gap', keys: 'Shift+Delete', disabled: locked, action: () => deleteSelected(true) },
+    { line: true },
+    { label: c.disabled ? 'Turn on' : 'Turn off', keys: 'Shift+E', disabled: locked, action: toggleEnable },
+    {
+      label: 'Add fades at both ends',
+      keys: 'Shift+D',
+      disabled: locked,
+      action: () => addTransitions(['video', 'audio']),
+    },
+    { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
+    { line: true },
+    { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
+    { label: 'Show in Media', action: () => showInMedia(c) },
+  ];
+}
+
+// Linking: split picture and sound apart, join them, or pick just one half.
+function linkItems(c, sel) {
+  const other = linkedClip(c);
+  if (other) {
+    const half = (x) => (trackKind(x.track) === 'video' ? 'picture' : 'sound');
+    return [
+      { label: 'Unlink picture and sound', keys: 'Ctrl+L', action: toggleLink },
+      { label: `Select only the ${half(c)}`, keys: 'Alt+click', action: () => selectOnly(c) },
+      { label: `Select only the ${half(other)}`, action: () => selectOnly(other) },
+    ];
+  }
+  const canLink = sel.length === 2 && sel[0].m === sel[1].m && trackKind(sel[0].track) !== trackKind(sel[1].track);
+  return canLink ? [{ label: 'Link picture and sound', keys: 'Ctrl+L', action: toggleLink }] : [];
+}
+
+function laneMenuItems(t) {
+  return [
+    { label: 'Paste here', keys: 'Ctrl+V', action: () => pasteAt(t) },
+    { label: 'Select all', keys: 'Ctrl+A', action: () => selectWhere(() => true) },
+    { label: 'Select everything after this point', action: () => selectWhere((c) => clipEnd(c) > t) },
+    { line: true },
+    { label: 'Add video track', action: () => addTrackOf('video') },
+    { label: 'Add audio track', action: () => addTrackOf('audio') },
+  ];
+}
+
+function selectOnly(c) {
+  tl.selected = new Set([c.id]);
+  renderTimeline();
+  renderEffects();
+}
+
+function selectWhere(test) {
+  tl.selected = new Set(tl.clips.filter((c) => unlocked(c) && test(c)).map((c) => c.id));
+  renderTimeline();
+  renderEffects();
+}
+
+function pasteAt(t) {
+  programSeek(t);
+  paste();
+}
+
+function showInMedia(c) {
+  showPanel('media');
+  const i = media.indexOf(c.m);
+  if (i >= 0) selectMedia(i);
+}
