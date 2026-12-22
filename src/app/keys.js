@@ -55,6 +55,7 @@ const KEYMAP = [
   ['Shift+E', 'Enable / disable clip', 'Editing', () => toggleEnable()],
   ['Ctrl+L', 'Link / unlink picture and sound', 'Editing', () => toggleLink()],
   ['Ctrl+R', 'Speed of the selected clips', 'Editing', () => openSpeed()],
+  ['Shift+R', 'Record your voice from the playhead on', 'Editing', () => openVoice()],
   ['Shift+T', 'Touch up the selected clip', 'Editing', () => openTouchup()],
   ['Alt+click', 'Pick only the picture or only the sound of a linked clip', 'Editing', null],
   ['Alt+drag', 'Duplicate clip', 'Editing', null],

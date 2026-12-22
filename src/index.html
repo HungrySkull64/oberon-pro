@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="styles/project.css">
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/speed.css">
+  <link rel="stylesheet" href="styles/voice.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
   <link rel="stylesheet" href="styles/meter.css">
@@ -133,6 +134,7 @@
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
       <button class="tool" id="t-touchup" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
+      <button class="tool" id="t-voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Record voice</button>
       <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
@@ -168,6 +170,18 @@
     <div class="sheet-card">
       <div class="sheet-head">Keyboard shortcuts <span>(same keys as Premiere Pro, so your habits carry over)</span><button class="tool" id="sheet-close">Close</button></div>
       <div class="sheet-cols" id="sheet-cols"></div>
+    </div>
+  </div>
+
+  <div class="voice" id="voice" role="dialog" aria-modal="true" aria-label="Record your voice" hidden>
+    <div class="vo-card" id="vo-card">
+      <div class="vo-hearing"><div class="vo-says" id="vo-says" role="status"></div><div class="vo-bar"><i id="vo-level"></i></div></div>
+      <select class="vo-ready" id="vo-mic" title="Which microphone"></select>
+      <label class="vo-ready" title="Wear headphones, or the microphone picks it up"><input type="checkbox" id="vo-hear">Hear the edit</label>
+      <button class="btn vo-ready" id="vo-cancel">Cancel</button>
+      <button class="btn primary vo-ready" id="vo-start">● Record</button>
+      <button class="btn vo-busy" id="vo-drop" title="Stop and throw this take away">Discard</button>
+      <button class="btn primary vo-busy" id="vo-stop" title="Stop and keep it (Space)">■ Stop</button>
     </div>
   </div>
 
@@ -374,6 +388,9 @@
   <script src="app/sound/room-loop.js"></script>
   <script src="app/sound/levels.js"></script>
   <script src="app/sound/meter.js"></script>
+  <script src="app/sound/voice.js"></script>
+  <script src="app/sound/mic.js"></script>
+  <script src="app/sound/voice-bar.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>
   <script src="app/media/missing.js"></script>

@@ -66,9 +66,13 @@ async function openApp({ root = ROOT, again, answers } = {}) {
       '--no-sandbox',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
+      // A made-up microphone that beeps, and no question whether it may be used.
+      '--use-fake-device-for-media-stream',
+      '--use-fake-ui-for-media-stream',
       `--user-data-dir=${path.join(dir, 'profile')}`,
     ],
   });
+  await app.evaluate((electron, documents) => electron.app.setPath('documents', documents), dir);
   if (answers) await answerDialogs(app, answers);
   const page = await app.firstWindow();
   const errors = [];
