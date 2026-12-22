@@ -15,6 +15,7 @@
 
 pub mod beats;
 pub mod encoders;
+pub mod exact;
 pub mod export;
 pub mod ffmpeg;
 pub mod player;

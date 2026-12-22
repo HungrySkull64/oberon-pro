@@ -4,8 +4,9 @@
 //! which is then read back and compared.
 
 use crate::encoders::Encoder;
+use crate::exact::{exact_frame, Stop};
 use crate::export::{ExportConfig, Exporter, Format};
-use crate::player::{exact_frame, PlayerConfig};
+use crate::player::PlayerConfig;
 use std::io;
 use std::sync::mpsc::channel;
 use std::thread;
@@ -77,7 +78,7 @@ fn reads_back(cfg: &ExportConfig) -> io::Result<bool> {
     };
     let (width, height) = (cfg.width as usize, cfg.height as usize);
     for n in [0, FRAMES - 1] {
-        let Some(f) = exact_frame(&file, n as i64)? else { return Ok(false) };
+        let Some(f) = exact_frame(&file, n as i64, &Stop::default())? else { return Ok(false) };
         for (side, want) in colours(n).iter().enumerate() {
             let at = (height / 2 * width + width / 4 + side * width / 2) * 4;
             if (0..3).any(|i| f.data[at + i].abs_diff(want[i]) > 14) {

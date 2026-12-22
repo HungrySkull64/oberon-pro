@@ -4,9 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
 
-const { canStrip, stripRate, stripPlace, planStrips, planOverview, overviewKey } = load(
+const { canStrip, stripRate, stripPlace, planStrips, planOverview, overviewKey, firstPace, nextPace } = load(
   'playback/strip-plan.js',
-  ['canStrip', 'stripRate', 'stripPlace', 'planStrips', 'planOverview', 'overviewKey'],
+  ['canStrip', 'stripRate', 'stripPlace', 'planStrips', 'planOverview', 'overviewKey', 'firstPace', 'nextPace'],
   { mediaLength: (m) => m.length },
 );
 
@@ -69,7 +69,7 @@ test('clips no longer used make room first', () => {
   assert.deepStrictEqual(plain(drop), ['gone|0']);
 });
 
-test('a long clip gets an overview, around the playhead first, then in ever finer rounds', () => {
+test('a long clip gets an overview, around the playhead first, then a rough one everywhere', () => {
   const m = { ...media('film'), length: 3600 };
   const held = new Map();
   const batch = (at) => {
@@ -81,5 +81,25 @@ test('a long clip gets an overview, around the playhead first, then in ever fine
   assert.deepStrictEqual(batch(2002), [500, 501, 0, 512]);
   assert.deepStrictEqual(batch(2002), [256, 768, 128, 384]);
   assert.deepStrictEqual(batch(40), [9, 10, 11, 640]);
+  assert.strictEqual(planOverview([{ m, from: 0, to: 3600, at: 40 }], held).run, 1);
   assert.strictEqual(planOverview([{ m: { ...media('short'), length: 5 }, from: 0, to: 5, at: 0 }], held), null);
+});
+
+test('once there is a rough overview, runs fill it in from the playhead outwards', () => {
+  const m = { ...media('film'), length: 3600 };
+  const held = new Map();
+  for (let n = 0; n < 900; n += 32) held.set(overviewKey(m, n), null);
+  for (const n of [499, 500, 501]) held.set(overviewKey(m, n), null);
+  const plan = (run) => plain(planOverview([{ m, from: 0, to: 3600, at: 2002 }], held, () => ({ run })));
+  assert.deepStrictEqual({ ...plan(8), m: null }, { m: null, at: [496, 504, 488, 512], run: 8 });
+  // A file for which runs don't pay off: one by one, the gaps halved each round.
+  assert.deepStrictEqual({ ...plan(1), m: null }, { m: null, at: [16, 48, 80, 112], run: 1 });
+});
+
+test('runs get longer as long as they are quicker than single pictures', () => {
+  const single = nextPace(firstPace(), 1, 4, 300);
+  assert.deepStrictEqual(plain(single), { run: 4, single: 75 });
+  assert.strictEqual(nextPace(single, 4, 16, 400).run, 8);
+  assert.strictEqual(nextPace({ ...single, run: 32 }, 32, 128, 1000).run, 32);
+  assert.strictEqual(nextPace(single, 4, 16, 2500).run, 1);
 });

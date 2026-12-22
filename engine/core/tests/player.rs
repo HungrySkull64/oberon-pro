@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};
-use wavecut_core::player::{exact_frame, Player, PlayerConfig};
+use wavecut_core::exact::{exact_frame, Stop};
+use wavecut_core::player::{Player, PlayerConfig};
 use wavecut_core::probe::probe;
 use wavecut_core::time::Rate;
 
@@ -82,11 +83,14 @@ fn probe_exact_frames_and_playback() {
 
     // Exact frames, including ones between keyframes.
     for n in [0, 1, 7, 13, 24, 37] {
-        let f = exact_frame(&cfg, n).unwrap().unwrap();
+        let f = exact_frame(&cfg, n, &Stop::default()).unwrap().unwrap();
         assert_eq!(f.index, n);
         assert!((red(&f.data) as i32 - n as i32 * 3).abs() <= 2, "frame {n}: red {}", red(&f.data));
     }
-    assert!(exact_frame(&cfg, 500).unwrap().is_none(), "past the end");
+    assert!(exact_frame(&cfg, 500, &Stop::default()).unwrap().is_none(), "past the end");
+    let stopped = Stop::default();
+    stopped.stop();
+    assert!(exact_frame(&cfg, 20, &stopped).unwrap().is_none(), "no longer wanted");
 
     // Playback from 1 s: frames arrive in order and audio flows.
     let mut p = Player::new(cfg);

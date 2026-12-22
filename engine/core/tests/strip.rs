@@ -24,7 +24,7 @@ fn pictures_start_at_the_frame_asked_for() {
             "-i",
             "color=c=black:s=320x180:r=25:d=2,geq=lum=16+N*4:cb=128:cr=128",
         ])
-        .args(["-c:v", "libx264", "-qp", "0", "-g", "50"])
+        .args(["-c:v", "libx264", "-qp", "0", "-g", "25", "-bf", "2"])
         .arg(&path)
         .status()
         .unwrap();
@@ -48,10 +48,23 @@ fn pictures_start_at_the_frame_asked_for() {
     }
     assert_eq!(shades(45, 50).len(), 5, "stops at the clip's end");
     assert!(shades(500, 5).is_empty(), "past the end");
-    // Keyframes are 50 frames apart here, so the one before frame 30 is the first.
-    let rough = overview(&cfg, &[0, 30]).unwrap();
+    // Keyframes are 25 frames apart here, so the one before frame 20 is the first.
+    let rough = overview(&cfg, &[0, 20], 1).unwrap();
     assert_eq!(rough.len(), 2);
     assert!(rough.iter().all(|jpeg| shade(&ff, jpeg) < 2.3), "the keyframe");
+    // In runs: before each picture's time, also from the middle on and past the end.
+    let runs = |rate, at: &[i64], run| -> Vec<f32> {
+        let cfg = StripConfig { rate, ..cfg.clone() };
+        overview(&cfg, at, run).unwrap().iter().map(|jpeg| shade(&ff, jpeg).round()).collect()
+    };
+    let (dark, light) = (0.0, (25.0 * 4.0 * 255.0 / 219.0_f32).round());
+    let near = |got: Vec<f32>, want: &[f32]| {
+        assert_eq!(got.len(), want.len());
+        assert!(got.iter().zip(want).all(|(g, w)| (g - w).abs() < 2.3), "{got:?}, not {want:?}");
+    };
+    let every = |num, den| Rate { num, den };
+    near(runs(every(4, 1), &[2, 5], 3), &[dark, dark, light, light, light, light]);
+    near(runs(every(4, 1), &[6], 4), &[light; 4]);
     let _ = std::fs::remove_file(path);
 }
 
