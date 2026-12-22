@@ -50,6 +50,8 @@ function clipClasses(c) {
   return ['tl-clip', trackKind(c.track), ...Object.keys(is).filter((name) => is[name])].join(' ');
 }
 
+const TINY_CLIP_PX = 24; // narrower than this, a clip is drawn as a bare sliver
+
 function renderClips() {
   for (const lane of lanesEl.children) lane.replaceChildren();
   for (const c of tl.clips) {
@@ -58,6 +60,8 @@ function renderClips() {
     el.style.left = `${xOf(c.start)}px`;
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;
+    // Its padding would otherwise make a short clip look longer than it is.
+    if (w < TINY_CLIP_PX) el.classList.add('tiny');
     el.dataset.id = c.id;
     if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
     const name = make('span', 'name', clipName(c));

@@ -12,6 +12,7 @@ module.exports = [
   ...require('./clip-menu'),
   ...require('./drop-and-cut'),
   ...require('./ruler-pin'),
+  ...require('./short-clips'),
   ...require('./sound'),
   ...require('./speed'),
   ...require('./voice'),

@@ -14,6 +14,16 @@
   box-sizing: border-box;
 }
 
+/* A short clip seen from far out: exactly as wide as it lasts, with no room
+   for its name or marks. */
+.tl-clip.tiny {
+  padding: 0;
+  border-radius: 2px;
+}
+.tl-clip.tiny > :not(canvas) {
+  display: none;
+}
+
 .tl-clip.video {
   background: rgba(139, 124, 255, 0.28);
   border: 1px solid rgba(139, 124, 255, 0.55);
