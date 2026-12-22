@@ -89,7 +89,7 @@ function unpackProject(data, known) {
     markIn: numberOr(data.marks?.in, null),
     markOut: numberOr(data.marks?.out, null),
     playhead: Math.max(0, numberOr(data.view?.playhead, 0)),
-    zoom: Math.max(2, numberOr(data.view?.zoom, 60)),
+    zoom: Math.max(0.01, numberOr(data.view?.zoom, 60)),
     nextId: most('id') + 1,
     nextLink: most('link') + 1,
   };

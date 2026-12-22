@@ -1,18 +1,21 @@
 'use strict';
 // Scrolling and zooming the timeline, and keeping the playhead in view.
+// Zoomed out as far as it goes: the whole edit fits, however long it is.
+const fitZoom = () => (scrollEl.clientWidth - 40) / Math.max(1, tlDuration());
+const minZoom = () => Math.max(0.01, Math.min(2, fitZoom()));
+
 function zoomBy(f, clientX) {
   const r = scrollEl.getBoundingClientRect();
   const x = clientX === undefined ? xOf(tl.playhead) - scrollEl.scrollLeft : clientX - r.left;
   const t = tOf(scrollEl.scrollLeft + x);
-  tl.zoom = Math.max(2, Math.min(project.fps * 40, tl.zoom * f));
+  tl.zoom = Math.max(minZoom(), Math.min(project.fps * 40, tl.zoom * f));
   renderTimeline();
   scrollEl.scrollLeft = xOf(t) - x;
 }
 
 function zoomFit() {
-  const d = tlDuration();
-  if (!d) return;
-  tl.zoom = Math.max(2, (scrollEl.clientWidth - 40) / d);
+  if (!tlDuration()) return;
+  tl.zoom = Math.max(minZoom(), fitZoom());
   scrollEl.scrollLeft = 0;
   renderTimeline();
 }

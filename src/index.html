@@ -58,6 +58,7 @@
         <button class="tool back-to-edit" id="back-to-edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
         <span class="clip-info" id="clip-info"></span>
         <span class="spacer"></span>
+        <button class="tool" id="v-quality" title="How sharp the preview is. Lower is easier on your computer. Exports are always full quality."></button>
         <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
         <button class="tool v-zoom" id="v-zoom" title="Scroll on the picture to zoom in, drag it to look around, double-click to fit (H)">Fit</button>
         <button class="tool" id="v-zoom-in" title="Zoom the picture in">+</button>
@@ -224,6 +225,7 @@
   <script src="app/fx/gpu.js"></script>
   <script src="app/fx/layers.js"></script>
   <script src="app/viewer/picture.js"></script>
+  <script src="app/viewer/preview-size.js"></script>
   <script src="app/viewer/viewer.js"></script>
   <script src="app/viewer/zoom.js"></script>
   <script src="app/playback/strip-plan.js"></script>
@@ -245,6 +247,7 @@
   <script src="app/timeline/clipboard.js"></script>
   <script src="app/timeline/zoom.js"></script>
   <script src="app/timeline/tools.js"></script>
+  <script src="app/timeline/scrub.js"></script>
   <script src="app/timeline/box-select.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/transition-drag.js"></script>
@@ -255,6 +258,7 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/viewer/quality-menu.js"></script>
   <script src="app/sound/blend-math.js"></script>
   <script src="app/fx/controls.js"></script>
   <script src="app/fx/key-lane.js"></script>

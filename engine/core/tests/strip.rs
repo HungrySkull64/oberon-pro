@@ -2,7 +2,7 @@
 //! FFmpeg isn't installed.
 
 use std::process::Command;
-use wavecut_core::strip::{strip, StripConfig};
+use wavecut_core::strip::{overview, strip, StripConfig};
 use wavecut_core::time::Rate;
 
 #[test]
@@ -29,17 +29,15 @@ fn pictures_start_at_the_frame_asked_for() {
         .status()
         .unwrap();
     assert!(made.success(), "could not make the test clip");
-    let cfg = |first, count| StripConfig {
+    let cfg = StripConfig {
         ffmpeg: ff.clone(),
         path: path.to_string_lossy().into(),
+        longest: 160,
         rate: Rate { num: 25, den: 1 },
-        first,
-        count,
-        rough: false,
     };
 
     let shades =
-        |first, count| -> Vec<f32> { strip(&cfg(first, count)).unwrap().iter().map(|jpeg| shade(&ff, jpeg)).collect() };
+        |first, count| -> Vec<f32> { strip(&cfg, first, count).unwrap().iter().map(|jpeg| shade(&ff, jpeg)).collect() };
     let got = shades(30, 5);
     assert_eq!(got.len(), 5);
     for (i, shade) in got.iter().enumerate() {
@@ -51,9 +49,9 @@ fn pictures_start_at_the_frame_asked_for() {
     assert_eq!(shades(45, 50).len(), 5, "stops at the clip's end");
     assert!(shades(500, 5).is_empty(), "past the end");
     // Keyframes are 50 frames apart here, so the one before frame 30 is the first.
-    let rough = strip(&StripConfig { rough: true, ..cfg(30, 1) }).unwrap();
-    assert_eq!(rough.len(), 1);
-    assert!(shade(&ff, &rough[0]) < 2.3, "the keyframe");
+    let rough = overview(&cfg, &[0, 30]).unwrap();
+    assert_eq!(rough.len(), 2);
+    assert!(rough.iter().all(|jpeg| shade(&ff, jpeg) < 2.3), "the keyframe");
     let _ = std::fs::remove_file(path);
 }
 

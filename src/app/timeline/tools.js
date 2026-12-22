@@ -84,25 +84,6 @@ function hoverCursor(e) {
 
 lanesEl.addEventListener('pointerleave', () => cutLine.remove());
 
-// ---------- The ruler moves the playhead ----------
-
-// Puts the playhead under the mouse, snapping to edges and markers.
-function seekToMouse(e) {
-  const h = snapHit(timeAtX(e.clientX), snapPoints(new Set(), true));
-  showSnap(h.hit ? h.t : null);
-  programSeek(snapFrame(h.t));
-}
-
-rulerEl.addEventListener('pointerdown', (e) => {
-  setMode('timeline');
-  rulerEl.setPointerCapture(e.pointerId);
-  if (!grabMark(e)) seekToMouse(e);
-});
-rulerEl.addEventListener('pointermove', (e) => {
-  if (rulerEl.hasPointerCapture(e.pointerId) && !markDrag) seekToMouse(e);
-});
-rulerEl.addEventListener('pointerup', () => showSnap(null));
-
 // ---------- Buttons ----------
 
 for (const name of Object.keys(TOOLS)) $(`tool-${name}`).addEventListener('click', () => setTool(name));

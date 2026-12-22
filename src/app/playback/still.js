@@ -9,7 +9,7 @@ window.addEventListener('focus', () => stillImages.clear());
 
 // shown: the exact frames on screen, if that is what's there. moved: when the playhead last did.
 const exactProg = { shown: null, wanted: 0, moved: -Infinity };
-const SETTLE = 60; // ms the playhead must rest before exact frames are worth decoding
+const SETTLE = 120; // ms the playhead must rest before exact frames are worth decoding
 
 async function exactPicture(c, t) {
   const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
@@ -30,11 +30,11 @@ async function exactPicture(c, t) {
 
 const showsStill = () => !prog.playing && view.mode === 'timeline';
 
-// Can the small pictures (strips.js) show these layers?
-const stripsCover = (layers, t) =>
-  layers.every((l) => l.clip.m.kind === 'image' || hasStrip(l.clip.m, srcTime(l.clip, t)));
+// Can the pictures made ahead (strips.js) show these layers? With expectsStrip: now or soon?
+const stripsCover = (layers, t, test = hasStrip) =>
+  layers.every((l) => l.clip.m.kind === 'image' || test(l.clip.m, srcTime(l.clip, t)));
 
-// At once: the small pictures, if every layer has one.
+// At once: the pictures made ahead, if every layer has one.
 const showProgramStrips = newestWins(async () => {
   const t = tl.playhead;
   const layers = layersAt(t);
@@ -47,6 +47,7 @@ const showProgramStrips = newestWins(async () => {
   // Not over the exact frame, if that got there first.
   if (!showsStill() || (exactProg.shown && exactProg.shown.t === tl.playhead)) return;
   exactProg.shown = null;
+  sizeCanvas(prog.size.w, prog.size.h);
   composite(
     layers.map((l, i) => {
       const [key, picture] = [`strip${i}`, pictures[i]];
@@ -55,11 +56,11 @@ const showProgramStrips = newestWins(async () => {
   );
 });
 
-// Waits until the playhead rests, as long as the small pictures can follow it.
+// Waits until the playhead rests, unless only exact frames can follow it.
 async function playheadRests() {
   for (;;) {
     const left = exactProg.moved + SETTLE - performance.now();
-    if (left <= 0 || !stripsCover(layersAt(tl.playhead), tl.playhead)) return;
+    if (left <= 0 || !stripsCover(layersAt(tl.playhead), tl.playhead, expectsStrip)) return;
     await new Promise((r) => setTimeout(r, left));
   }
 }
@@ -76,6 +77,7 @@ const showProgramFrames = newestWins(async () => {
   // Late: worth showing only if the playhead moved on and nothing better follows it.
   const late = wanted !== exactProg.wanted;
   if (late && (t === tl.playhead || stripsCover(layersAt(tl.playhead), tl.playhead))) return;
+  sizeCanvas(prog.size.w, prog.size.h);
   const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null }));
   exactProg.shown = { t, canvases: new Map(shown.map((l) => [l.clip.id, l.canvas])) };
   composite(shown);
@@ -106,6 +108,7 @@ function programSeek(t) {
   if (prog.playing) progPause();
   tl.playhead = Math.max(0, t);
   exactProg.moved = performance.now();
+  playheadMovedTo(tl.playhead);
   renderPlayhead();
   refreshTransport();
   showProgramExact();
@@ -125,13 +128,11 @@ function programEdited() {
 }
 
 function programResize() {
-  prog.size = progSize();
+  sizeProgram();
+  exactProg.shown = null;
   stillPlayers.clear();
   stillImages.clear();
-  if (view.mode === 'timeline') {
-    sizeCanvas(prog.size.w, prog.size.h);
-    programEdited();
-  }
+  if (view.mode === 'timeline') programEdited(); // the picture there stays until the new one is ready
 }
 
 view.modes.timeline = {
@@ -167,4 +168,4 @@ view.modes.timeline = {
   },
 };
 
-prog.size = progSize();
+sizeProgram();
