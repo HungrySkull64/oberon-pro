@@ -6,7 +6,9 @@
 // Says how many it was.
 async function dragAndListen({ page, placeOn }, heard, moves) {
   const clip = await page.evaluate(() => {
-    document.getElementById('tl-body').scrollTop = 0; // the ruler in view
+    const body = document.getElementById('tl-body');
+    body.scrollTop = 0; // the ruler in view
+    body.dispatchEvent(new Event('scroll')); // and pinned there now, not a frame later
     const { tl } = window.__wavecut;
     const c = tl.clips.find((x) => hasSound(x) && x.out - x.in > 1);
     document.getElementById('tl-scroll').scrollLeft = c.start * tl.zoom - 200;

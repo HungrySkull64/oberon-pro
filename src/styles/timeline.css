@@ -44,6 +44,8 @@
 
 .tl-ruler {
   position: relative;
+  z-index: 4; /* above the lanes when pinned while scrolling (ruler-pin.js) */
+  background: var(--panel);
   height: var(--ruler-h);
   border-bottom: 1px solid var(--line);
   cursor: text;
@@ -64,6 +66,7 @@
 
 .tl-playhead {
   position: absolute;
+  z-index: 5; /* its head shows over the pinned ruler */
   top: 0;
   bottom: 0;
   width: 1px;

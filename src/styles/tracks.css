@@ -7,6 +7,9 @@
 }
 
 .tl-corner {
+  position: relative;
+  z-index: 4; /* pinned at the top while scrolling, like the ruler */
+  background: var(--panel);
   height: var(--ruler-h);
   border-bottom: 1px solid var(--line);
   display: flex;
