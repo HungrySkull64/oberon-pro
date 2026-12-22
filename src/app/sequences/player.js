@@ -36,6 +36,9 @@ const plainCanvas = ({ w, h }) => {
   return { canvas, ctx: canvas.getContext('2d') };
 };
 
+// `fine`: for a file, so kept in ordinary memory like the export's own canvases.
+const sequenceCanvas = (size, fine) => (fine ? renderCanvas(size.w, size.h) : plainCanvas(size));
+
 // Draws layers of sequence m (with their pictures) onto `out`, see-through where
 // there is nothing. Call it inside inSequence.
 function drawSequence(layers, out, fine) {
@@ -107,7 +110,7 @@ function openParts(m, size, fine) {
 
 function sequencePicture(m, size, fine) {
   const own = frameWithin(m, size);
-  const out = plainCanvas(own);
+  const out = sequenceCanvas(own, fine);
   const parts = openParts(m, own, fine);
   let first = 0; // where it was started
   let shown = null; // the time of the picture on `out`
@@ -157,7 +160,7 @@ function openPart(c, t, size, fine) {
   const v = c.m.info.video;
   const dim = fine && v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
   const player = makePlayer(c.m, dim, { audio: false, fine });
-  const { canvas } = plainCanvas(dim);
+  const { canvas } = sequenceCanvas(dim, fine);
   const fail = () => {
     // The preview does without; a finished video must not.
     if (fine) throw new Error(`Could not read a picture from ${c.m.name}`);
