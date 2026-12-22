@@ -1,10 +1,9 @@
 'use strict';
-// The keyboard: every shortcut in one list (Premiere Pro's defaults), and the
-// sheet that shows them.
+// The keyboard: every shortcut in one list, and the sheet that shows them.
 let kHeld = false;
 const reverseHint = () => setStatusHint('Playing backwards (J) is coming soon. Hold K and tap J to step back a frame.');
 
-// [keys, what it does, group, action]. Keys are written as Premiere shows them.
+// [keys, what it does, group, action]. Keys are written as the sheet shows them.
 const KEYMAP = [
   ['Ctrl+S', 'Save the project', 'Project', () => saveProject()],
   ['Ctrl+Shift+S', 'Save as a new file', 'Project', () => saveProject(true)],

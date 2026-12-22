@@ -27,15 +27,10 @@
 .sheet-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   font-weight: 600;
   margin-bottom: 10px;
-}
-
-.sheet-head span {
-  color: var(--dim);
-  font-weight: 400;
-  flex: 1;
 }
 
 .sheet-cols {

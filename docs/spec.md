@@ -4,7 +4,7 @@ The living version of this spec is a shared doc; this copy is kept in the repo f
 
 ## What it is
 
-A free desktop video editor. It starts as a fast, slick, lightweight alternative to Premiere or DaVinci Resolve (a full timeline editor that also works as a quick clipper) and grows into pro-grade software. Short-form vertical video is a first-class use case. It shares one engine with the Driftwave media player, so over time the two become one app that both plays and edits.
+A free desktop video editor. It starts as a fast, slick, lightweight timeline editor that also works as a quick clipper, and grows into pro-grade software. Short-form vertical video is a first-class use case. It shares one engine with the Driftwave media player, so over time the two become one app that both plays and edits.
 
 ## Principles
 

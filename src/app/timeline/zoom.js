@@ -27,7 +27,7 @@ function followPlayhead() {
     scrollEl.scrollLeft = Math.max(0, x - 60);
 }
 
-// Wheel: scroll sideways; Ctrl+wheel (or Alt+wheel, as in Premiere) zooms around the pointer.
+// Wheel: scroll sideways; Ctrl+wheel (or Alt+wheel) zooms around the pointer.
 scrollEl.addEventListener(
   'wheel',
   (e) => {

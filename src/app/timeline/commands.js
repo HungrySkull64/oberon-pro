@@ -1,8 +1,8 @@
 'use strict';
-// What the editing keys and buttons do, in Premiere's way: insert and overwrite
-// from the Source viewer, lift and extract, trims to the playhead, transitions,
-// markers, and jumping between edit points.
-const DEFAULT_TRANSITION = 1; // seconds, Premiere's default
+// What the editing keys and buttons do: insert and overwrite from the
+// Source viewer, lift and extract, trims to the playhead, transitions, markers,
+// and jumping between edit points.
+const DEFAULT_TRANSITION = 1; // seconds
 
 // ---------- Edit points ----------
 

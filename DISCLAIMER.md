@@ -6,7 +6,7 @@ Copyright (c) 2026 HungrySkull Media. This disclaimer applies to WaveCut Pro (th
 The Software is a video editor. It works on files the user already has. It does not host, provide, index, recommend or endorse any content. The user is solely responsible for ensuring that any content they edit or export with the Software is used lawfully, including compliance with applicable copyright law. Users should use only content they own, content in the public domain, or content whose license permits it.
 
 ## 2. No affiliation
-The Software is not affiliated with, endorsed by or sponsored by Adobe, Blackmagic Design, TikTok, YouTube, Google, Instagram, Meta or any other company or service named in it, for example in export presets. All trademarks are the property of their respective owners.
+The Software is not affiliated with, endorsed by or sponsored by TikTok, YouTube, Google, Instagram, Meta or any other company or service named in it, for example in export presets. All trademarks are the property of their respective owners.
 
 ## 3. Copy protection
 The Software does not circumvent, and is not designed to circumvent, digital rights management (DRM) or any other technological protection measure.
