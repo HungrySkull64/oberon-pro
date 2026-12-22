@@ -70476,6 +70476,129 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [
+     {
+      "type": "wheels",
+      "on": true,
+      "params": {
+       "shL": 0,
+       "mdL": 0,
+       "hlL": 0,
+       "alL": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "shX": 100,
+       "shY": 0,
+       "mdX": 0,
+       "mdY": 0,
+       "hlX": 0,
+       "hlY": 0,
+       "alX": 0,
+       "alY": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "curves",
+      "on": true,
+      "params": {
+       "all": "0 100, 100 100",
+       "red": "0 0, 100 100",
+       "green": "0 0, 100 100",
+       "blue": "0 0, 100 100",
+       "keep": "grow",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "lut",
+      "on": true,
+      "params": {
+       "look": "6975bb8d-2x2x2",
+       "amount": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 10
+   },
+   {
+    "file": "one.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 10
+   },
+   {
+    "file": "two.mp4",
+    "id": 48,
+    "track": "V1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 11
+   },
+   {
+    "file": "two.mp4",
+    "id": 49,
+    "track": "A1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 11
    }
   ],
   "tracks": [
@@ -70596,7 +70719,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   48,
+   49
   ],
   "playhead": 0,
   "markers": [
@@ -70607,7 +70734,7 @@
    0.83333
   ],
   "steps": [
-   8,
+   16,
    1
   ],
   "tool": "select",
@@ -70691,6 +70818,7 @@
    "effects",
    "fx",
    "viewer",
+   "scopes",
    "media",
    "timeline"
   ]
@@ -71433,6 +71561,129 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [
+     {
+      "type": "wheels",
+      "on": true,
+      "params": {
+       "shL": 0,
+       "mdL": 0,
+       "hlL": 0,
+       "alL": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "shX": 100,
+       "shY": 0,
+       "mdX": 0,
+       "mdY": 0,
+       "hlX": 0,
+       "hlY": 0,
+       "alX": 0,
+       "alY": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "curves",
+      "on": true,
+      "params": {
+       "all": "0 100, 100 100",
+       "red": "0 0, 100 100",
+       "green": "0 0, 100 100",
+       "blue": "0 0, 100 100",
+       "keep": "grow",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "lut",
+      "on": true,
+      "params": {
+       "look": "6975bb8d-2x2x2",
+       "amount": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 10
+   },
+   {
+    "file": "one.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 10
+   },
+   {
+    "file": "two.mp4",
+    "id": 48,
+    "track": "V1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 11
+   },
+   {
+    "file": "two.mp4",
+    "id": 49,
+    "track": "A1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 11
    }
   ],
   "tracks": [
@@ -71553,7 +71804,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   48,
+   49
   ],
   "playhead": 0,
   "markers": [
@@ -71564,7 +71819,7 @@
    0.83333
   ],
   "steps": [
-   8,
+   16,
    1
   ],
   "tool": "select",
@@ -71648,6 +71903,7 @@
    "effects",
    "fx",
    "viewer",
+   "scopes",
    "media",
    "timeline"
   ]
@@ -72390,6 +72646,129 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [
+     {
+      "type": "wheels",
+      "on": true,
+      "params": {
+       "shL": 0,
+       "mdL": 0,
+       "hlL": 0,
+       "alL": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "shX": 100,
+       "shY": 0,
+       "mdX": 0,
+       "mdY": 0,
+       "hlX": 0,
+       "hlY": 0,
+       "alX": 0,
+       "alY": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "curves",
+      "on": true,
+      "params": {
+       "all": "0 100, 100 100",
+       "red": "0 0, 100 100",
+       "green": "0 0, 100 100",
+       "blue": "0 0, 100 100",
+       "keep": "grow",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "lut",
+      "on": true,
+      "params": {
+       "look": "6975bb8d-2x2x2",
+       "amount": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 10
+   },
+   {
+    "file": "one.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 10
+   },
+   {
+    "file": "two.mp4",
+    "id": 48,
+    "track": "V1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 11
+   },
+   {
+    "file": "two.mp4",
+    "id": 49,
+    "track": "A1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 11
    }
   ],
   "tracks": [
@@ -72510,7 +72889,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   48,
+   49
   ],
   "playhead": 0,
   "markers": [
@@ -72521,7 +72904,7 @@
    0.83333
   ],
   "steps": [
-   8,
+   16,
    1
   ],
   "tool": "select",
@@ -72611,6 +72994,7 @@
    "effects",
    "fx",
    "viewer",
+   "scopes",
    "media",
    "timeline"
   ]
@@ -73353,6 +73737,129 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [
+     {
+      "type": "wheels",
+      "on": true,
+      "params": {
+       "shL": 0,
+       "mdL": 0,
+       "hlL": 0,
+       "alL": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "shX": 100,
+       "shY": 0,
+       "mdX": 0,
+       "mdY": 0,
+       "hlX": 0,
+       "hlY": 0,
+       "alX": 0,
+       "alY": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "curves",
+      "on": true,
+      "params": {
+       "all": "0 100, 100 100",
+       "red": "0 0, 100 100",
+       "green": "0 0, 100 100",
+       "blue": "0 0, 100 100",
+       "keep": "grow",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "lut",
+      "on": true,
+      "params": {
+       "look": "6975bb8d-2x2x2",
+       "amount": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 10
+   },
+   {
+    "file": "one.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 10
+   },
+   {
+    "file": "two.mp4",
+    "id": 48,
+    "track": "V1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 11
+   },
+   {
+    "file": "two.mp4",
+    "id": 49,
+    "track": "A1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 11
    }
   ],
   "tracks": [
@@ -73473,7 +73980,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   48,
+   49
   ],
   "playhead": 0,
   "markers": [
@@ -73484,7 +73995,7 @@
    0.83333
   ],
   "steps": [
-   8,
+   16,
    1
   ],
   "tool": "select",
@@ -73574,6 +74085,7 @@
    "effects",
    "fx",
    "viewer",
+   "scopes",
    "media",
    "timeline"
   ]
@@ -74316,6 +74828,129 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "one.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [
+     {
+      "type": "wheels",
+      "on": true,
+      "params": {
+       "shL": 0,
+       "mdL": 0,
+       "hlL": 0,
+       "alL": 0,
+       "contrast": 0,
+       "saturation": 0,
+       "shX": 100,
+       "shY": 0,
+       "mdX": 0,
+       "mdY": 0,
+       "hlX": 0,
+       "hlY": 0,
+       "alX": 0,
+       "alY": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "curves",
+      "on": true,
+      "params": {
+       "all": "0 100, 100 100",
+       "red": "0 0, 100 100",
+       "green": "0 0, 100 100",
+       "blue": "0 0, 100 100",
+       "keep": "grow",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "lut",
+      "on": true,
+      "params": {
+       "look": "6975bb8d-2x2x2",
+       "amount": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 10
+   },
+   {
+    "file": "one.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 10
+   },
+   {
+    "file": "two.mp4",
+    "id": 48,
+    "track": "V1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 11
+   },
+   {
+    "file": "two.mp4",
+    "id": 49,
+    "track": "A1",
+    "start": 85,
+    "in": 0,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 11
    }
   ],
   "tracks": [
@@ -74436,7 +75071,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   48,
+   49
   ],
   "playhead": 0,
   "markers": [
@@ -74447,7 +75086,7 @@
    0.83333
   ],
   "steps": [
-   8,
+   16,
    1
   ],
   "tool": "select",
@@ -74537,6 +75176,7 @@
    "effects",
    "fx",
    "viewer",
+   "scopes",
    "media",
    "timeline"
   ]
