@@ -20,4 +20,5 @@ module.exports = [
   ...require('./project'),
   ...require('./locked'),
   ...require('./driftwave'),
+  ...require('./scrub-sound'),
 ];

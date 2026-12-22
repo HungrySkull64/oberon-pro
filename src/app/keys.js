@@ -94,6 +94,7 @@ const KEYMAP = [
   ['-', 'Zoom out', 'View', () => zoomBy(1 / 1.5)],
   ['\\', 'Zoom to whole sequence', 'View', () => zoomFit()],
   ['S', 'Snapping on / off', 'View', () => toggleSnap()],
+  ['Shift+S', 'Hear the sound while dragging the playhead, on / off', 'View', () => toggleScrubSound()],
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
   ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
   ['Shift+6', 'Sound panel, on the selected clip', 'View', () => openSoundPanel(selectedClips()[0])],

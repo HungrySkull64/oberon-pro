@@ -1,7 +1,7 @@
 'use strict';
 // The Export window: pick a preset or your own settings. Running the export is
 // in export-run.js.
-const EXPORT_DEFAULTS = { ...EXPORT_PRESETS[0].set };
+const EXPORT_DEFAULTS = { ...EXPORT_PRESETS[0].set, encoder: 'card' };
 const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null, name: null };
 
 function loadExportSettings() {
@@ -12,6 +12,7 @@ function loadExportSettings() {
       ['size', EXPORT_SIZES],
       ['rate', { project: true, ...EXPORT_RATES }],
       ['quality', EXPORT_QUALITIES],
+      ['encoder', EXPORT_ENCODERS],
     ]) {
       if (Object.hasOwn(list, s[key])) exp.set[key] = s[key];
     }
@@ -59,6 +60,8 @@ function renderExport() {
   fillSelect('ex-size', sizes, s.size);
   fillSelect('ex-rate', { project: `Same as project (${rateLabel(project.fps)})`, ...EXPORT_RATES }, s.rate);
   fillSelect('ex-quality', EXPORT_QUALITIES, s.quality);
+  fillSelect('ex-encoder', EXPORT_ENCODERS, s.encoder);
+  $('ex-encoder-row').hidden = !f.card;
   $('ex-size-row').hidden = $('ex-rate-row').hidden = !f.video;
   $('ex-quality-row').hidden = !f.quality;
   for (const b of $('ex-presets').children) {
@@ -121,13 +124,13 @@ for (const p of EXPORT_PRESETS) {
   b.dataset.id = p.id;
   b.textContent = p.label;
   b.addEventListener('click', () => {
-    exp.set = { ...p.set };
+    exp.set = { ...exp.set, ...p.set };
     renderExport();
   });
   $('ex-presets').append(b);
 }
 
-for (const key of ['format', 'size', 'rate', 'quality']) {
+for (const key of ['format', 'size', 'rate', 'quality', 'encoder']) {
   $(`ex-${key}`).addEventListener('change', (e) => {
     exp.set[key] = e.target.value;
     renderExport();

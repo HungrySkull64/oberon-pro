@@ -78,6 +78,8 @@ contextBridge.exposeInMainWorld('wavecut', {
     const out = openVoiceFile(file, rate);
     return { path: file, write: (s) => out.write(s), close: () => out.close(), discard: () => out.discard() };
   },
+  // The graphics card that can make this export, or "processor".
+  pickEncoder: (opts, scratch) => need().pickEncoder({ ...opts, ffmpeg }, scratch),
   createExporter: (opts) => {
     const x = new (need().Exporter)({ ...opts, ffmpeg });
     return {
