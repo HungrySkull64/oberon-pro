@@ -46,6 +46,7 @@ async function renderToFile(o, from, to, job) {
     fpsNum: o.rate.num,
     fpsDen: o.rate.den,
     audio: clips.length ? o.sound : undefined,
+    audioRate: project.soundRate,
   });
   try {
     if (f.video) {

@@ -163,7 +163,7 @@ view.modes.timeline = {
   },
   enter: () => {
     sizeCanvas(prog.size.w, prog.size.h);
-    $('clip-info').textContent = `${project.w}×${project.h} · ${project.fps} fps`;
+    $('clip-info').textContent = `${project.w}×${project.h} · ${rateLabel(project.fps)}`;
     programEdited();
   },
 };

@@ -17,6 +17,8 @@ async function projectMenu() {
     { line: true },
     { label: 'Save', keys: 'Ctrl+S', action: () => saveProject() },
     { label: 'Save as…', keys: 'Ctrl+Shift+S', action: () => saveProject(true) },
+    { line: true },
+    { label: 'Project settings…', action: openSettings },
   ];
   if (recent.length) items.push({ line: true }, { heading: 'Recent' });
   for (const r of recent) items.push({ label: r.name, title: r.file, action: () => openProject(r.file) });

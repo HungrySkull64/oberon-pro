@@ -40,6 +40,7 @@ fn every_format_reads_back() {
             height: H,
             rate: Rate { num: 30, den: 1 },
             audio: Some(mix.to_str().unwrap().into()),
+            audio_rate: 44100,
         })
         .unwrap();
         if format.has_video() {
@@ -51,7 +52,7 @@ fn every_format_reads_back() {
         e.finish().unwrap();
         let info = probe(&ff, &output).unwrap();
         assert!((info.duration.unwrap() - 1.0).abs() < 0.08, "{name}: {:?}", info.duration);
-        assert!(info.audio.is_some(), "{name}");
+        assert_eq!(info.audio.map(|a| a.sample_rate), Some(44100), "{name}");
         assert_eq!(info.video.is_some(), format.has_video(), "{name}");
         let Some(v) = info.video else { continue };
         assert_eq!((v.width, v.height, v.rate.num), (W, H, 30), "{name}");
@@ -83,6 +84,7 @@ fn every_format_reads_back() {
         height: H,
         rate: Rate { num: 30, den: 1 },
         audio: None,
+        audio_rate: 48000,
     })
     .unwrap();
     let frame = vec![0u8; (W * H * 4) as usize];

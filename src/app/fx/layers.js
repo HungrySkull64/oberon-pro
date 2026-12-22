@@ -49,7 +49,7 @@ function scratchCanvas(name, width, height) {
 }
 
 function drawPlaced(g, picture, at, width, height) {
-  const k = width / project.w; // project pixels to output pixels
+  const k = width / unitFrame(project).w; // effect units to output pixels
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.translate(width / 2 + at.x * k, height / 2 + at.y * k);
   g.rotate((at.rotation * Math.PI) / 180);
@@ -98,7 +98,7 @@ function drawLayer(l, g, width, height, blend) {
     picture = runFxSteps(
       picture,
       effects.map((e) => effectStep(e, t)),
-      picture.width / project.w,
+      picture.width / unitFrame(project).w,
       t,
     );
   }
@@ -108,7 +108,13 @@ function drawLayer(l, g, width, height, blend) {
   if (moves.length) {
     drawPlaced(scratchCanvas('placed', width, height), picture, at, width, height);
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.drawImage(runFxSteps(scratch.placed, moves.map(transitionStep), width / project.w, l.t), 0, 0, width, height);
+    g.drawImage(
+      runFxSteps(scratch.placed, moves.map(transitionStep), width / unitFrame(project).w, l.t),
+      0,
+      0,
+      width,
+      height,
+    );
   } else drawPlaced(g, picture, at, width, height);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';

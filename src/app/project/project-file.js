@@ -22,7 +22,7 @@ function packProject({ project, tl, media, folders, tracks }) {
   return {
     app: 'Wave Cut Pro',
     format: PROJECT_FORMAT,
-    shape: { preset: project.preset, fps: project.fps },
+    shape: { ...project },
     media: items.map((m) => ({
       path: m.path,
       name: m.name,
@@ -61,7 +61,7 @@ function projectWork(data) {
 
 // Checks a file's data and gives it back ready to use. Parts that make no sense
 // are left out, so one bad entry doesn't lose the whole edit; `lost` counts the
-// clips that went. `known` says which shapes, effects and transitions this app has.
+// clips that went. `known` says which effects and transitions this app has.
 function unpackProject(data, known) {
   if (!isThing(data) || data.app !== 'Wave Cut Pro' || !isNumber(data.format))
     throw new Error("This isn't a Wave Cut Pro project.");
@@ -79,7 +79,7 @@ function unpackProject(data, known) {
     .filter((c) => c && !ids.has(c.id) && ids.add(c.id));
   const most = (key) => clips.reduce((n, c) => Math.max(n, c[key] || 0), 0);
   return {
-    preset: known.shape(data.shape?.preset) ? data.shape.preset : '16:9',
+    settings: readSettings(data.shape),
     media: media.filter(Boolean),
     folders,
     tracks,

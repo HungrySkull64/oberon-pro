@@ -10,7 +10,7 @@ function clipOnScreen(e) {
     .reverse()
     .find(({ clip, t }) => {
       const v = clip.m.info && clip.m.info.video;
-      return v && onPicture(clipPlacement(clip, t), { w: v.width, h: v.height }, project, place);
+      return v && onPicture(clipPlacement(clip, t), { w: v.width, h: v.height }, unitFrame(project), place);
     });
   return hit ? hit.clip : null;
 }

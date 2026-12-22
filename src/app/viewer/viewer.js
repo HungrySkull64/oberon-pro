@@ -11,7 +11,8 @@ function activeMode() {
 // What the frame box shows: 'video' (the canvas), 'image', 'audio-only' or '' (empty text).
 function viewerShow(what, emptyText) {
   const frame = $('frame');
-  frame.className = `frame ${view.mode === 'timeline' ? PRESETS[project.preset].cls : ''} ${what || ''}`;
+  frame.className = `frame ${what || ''}`;
+  frame.style.setProperty('--shape', view.mode === 'timeline' ? project.w / project.h : 16 / 9);
   if (emptyText) $('viewer-empty').textContent = emptyText;
 }
 
