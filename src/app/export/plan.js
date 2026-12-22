@@ -9,8 +9,8 @@ const EXPORT_FORMATS = {
   mp3: { label: 'MP3 (sound only)', ext: 'mp3', quality: true },
   wav: { label: 'WAV (sound only, uncompressed)', ext: 'wav' },
 };
-// The picture's short side: 1080 is 1920×1080, 1080×1920 or 1080×1080.
-const EXPORT_SIZES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K' };
+// The picture's short side, or the project's own size: 1080 is 1920×1080, 1080×1920 or 1080×1080.
+const EXPORT_SIZES = { 720: '720p', 1080: '1080p', 1440: '1440p', 2160: '4K', project: 'Same as project' };
 const EXPORT_RATES = {
   '24000/1001': '23.976 fps',
   '24/1': '24 fps',
@@ -26,18 +26,19 @@ const EXPORT_PRESETS = [
   {
     id: 'social',
     label: 'TikTok, Reels, Shorts',
-    set: { format: 'h264', size: '1080', rate: '30/1', quality: 'high' },
+    set: { format: 'h264', size: '1080', rate: 'project', quality: 'high' },
   },
-  { id: 'youtube', label: 'YouTube', set: { format: 'h264', size: '1080', rate: '30/1', quality: 'best' } },
-  { id: 'small', label: 'Small file', set: { format: 'h264', size: '720', rate: '30/1', quality: 'small' } },
-  { id: 'master', label: 'Master', set: { format: 'prores', size: '1080', rate: '30/1', quality: 'best' } },
+  { id: 'youtube', label: 'YouTube', set: { format: 'h264', size: 'project', rate: 'project', quality: 'best' } },
+  { id: 'small', label: 'Small file', set: { format: 'h264', size: '720', rate: 'project', quality: 'small' } },
+  { id: 'master', label: 'Master', set: { format: 'prores', size: 'project', rate: 'project', quality: 'best' } },
 ];
 const EXPORT_MAX_LAYER = 3840 * 2160; // most pixels a clip is decoded at when enlarged
 
 const evenSize = (n) => Math.max(2, Math.round(n / 2) * 2);
 
-// The picture size for a project shape and a short side.
-function exportSize(projectW, projectH, shortSide) {
+// The picture size for a project's shape and one of EXPORT_SIZES.
+function exportSize(projectW, projectH, size) {
+  const shortSide = size === 'project' ? Math.min(projectW, projectH) : +size;
   const k = shortSide / Math.min(projectW, projectH);
   return { w: evenSize(projectW * k), h: evenSize(projectH * k) };
 }

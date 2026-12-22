@@ -13,18 +13,22 @@ const VIDEO = /\.(mp4|mov|m4v|mkv|webm|avi|wmv|mts|m2ts|mpg|mpeg|3gp|flv)$/i;
 const AUDIO = /\.(mp3|wav|flac|ogg|opus|m4a|aac|aif|aiff|wma)$/i;
 const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
-const PRESETS = {
-  '16:9': { w: 1920, h: 1080, cls: '' },
-  '9:16': { w: 1080, h: 1920, cls: 'portrait' },
-  '1:1': { w: 1080, h: 1080, cls: 'square' },
-};
-
 // Preview frames are decoded at most this size; the viewer scales them up.
 const PREVIEW_MAX = { w: 1280, h: 720 };
 
 const STILL_SECONDS = 5; // how long a picture lasts when dropped on the timeline
 
-const project = { preset: '16:9', fps: 30, ...PRESETS['16:9'] };
+// What the project is made in (see project/settings.js).
+const project = {
+  preset: '16:9',
+  w: 1920,
+  h: 1080,
+  rate: '30/1',
+  fps: 30,
+  volume: 0, // of the whole edit, in decibels
+  mono: false,
+  soundRate: 48000, // of exported files; the app itself always mixes at AUDIO_RATE
+};
 
 function kindOf(p) {
   if (VIDEO.test(p)) return 'video';
@@ -90,6 +94,12 @@ function newestWins(job) {
   };
 }
 
+// While a window like Export is open, nothing behind it can be clicked, tabbed to
+// or edited.
+function blockBehind(el, on) {
+  for (const x of document.body.children) if (x !== el) x.inert = on;
+}
+
 // A player for one media file at a given preview size (see preload.js).
 function makePlayer(m, size, opts = {}) {
   const v = m.info && m.info.video;
@@ -97,7 +107,7 @@ function makePlayer(m, size, opts = {}) {
     path: m.path,
     width: size.w,
     height: size.h,
-    fpsNum: v ? v.fpsNum : project.fps,
+    fpsNum: v ? v.fpsNum : 30,
     fpsDen: v ? v.fpsDen : 1,
     hasVideo: opts.video !== false && !!v,
     hasAudio: opts.audio !== false && !!(m.info && m.info.audio),

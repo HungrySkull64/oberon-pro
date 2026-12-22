@@ -1,20 +1,26 @@
 'use strict';
 // The edit's sound: mixes each clip's sound and queues it on the speakers.
-// Applies a clip's sound effects and transitions to a chunk of its sound, in place:
+// Applies a clip's sound effects and transitions, and the project's volume, to a chunk of its sound, in place:
 // `frames` stereo samples starting at timeline time t. Preview and export both
 // use it. `state` lasts as long as the clip plays, for anything needing memory.
 function mixClipSound(c, s, frames, t, state) {
   applySoundEffects(clipEffects(c, 'audio'), s, frames, soundTime(c, t), state);
   softenCuts(c, s, frames, t);
   applyBlendMix(c, s, frames, t, state);
+  const master = dbGain(project.volume);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {
-    const g = transitionMix(c, t + i / AUDIO_RATE);
+    const g = master * transitionMix(c, t + i / AUDIO_RATE);
     for (let j = i; j < Math.min(frames, i + 256); j++) {
       s[2 * j] *= g;
       s[2 * j + 1] *= g;
     }
   }
+  if (project.mono) toMono(s, frames);
+}
+
+function toMono(s, frames) {
+  for (let i = 0; i < frames; i++) s[2 * i] = s[2 * i + 1] = (s[2 * i] + s[2 * i + 1]) / 2;
 }
 
 // Takes the click out of bare cuts (softCut). Only a few samples need looking at.

@@ -75,6 +75,8 @@ pub struct ExportConfig {
     pub rate: Rate,
     /// The mixed sound: raw 48 kHz stereo 32-bit float samples. None for a silent video.
     pub audio: Option<String>,
+    /// Samples a second in the finished file.
+    pub audio_rate: u32,
 }
 
 /// What FFmpeg is asked to do, after the program name.
@@ -101,7 +103,7 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
         add(&["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]);
     }
     if c.audio.is_some() {
-        add(&["-map", if video { "1:a" } else { "0:a" }]);
+        add(&["-map", if video { "1:a" } else { "0:a" }, "-ar", &c.audio_rate.to_string()]);
     }
     let sound_rate = c.quality.pick("160k", "256k", "320k");
     match c.format {
@@ -229,6 +231,7 @@ mod tests {
             height: 1920,
             rate: Rate { num: 30000, den: 1001 },
             audio: Some("mix.f32".into()),
+            audio_rate: 48000,
         }
     }
 

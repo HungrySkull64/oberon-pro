@@ -16,6 +16,7 @@ function twoClips() {
     renderTimeline: nothing,
     renderEffects: nothing,
     programEdited: nothing,
+    useSettings: nothing,
   };
   const names = [
     ...['tl', 'undo', 'deleteSelected', 'setTransition', 'transitionHolder', 'transitionSpan', 'transitionProgress'],

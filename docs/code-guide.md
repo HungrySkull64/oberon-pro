@@ -28,7 +28,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
 | `src/app/sound/` | The Sound panel and mixing songs. `room.js` says what the panel shows, `part-edits.js` and `volume-line.js` make its edits, `blend-math.js` and `stretch.js` keep two songs in step, `mixes.js` has the ways to mix them and `song-shape.js` finds where. `levels.js` and `meter.js` are the loudness meter |
 | `src/app/media/` | The media bin |
-| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `load.js` puts one in the window, `save.js` keeps track of unsaved work |
+| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
 | `engine/core/` | The Rust engine, with no ties to Node or the window, so Driftwave can share it |
@@ -45,6 +45,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 - Clips, tracks and effects are saved as they are, so a new field on them is saved by itself. Keep them plain data: no page elements, players or functions.
 - Never rename an effect, a control or a field that has shipped. When a new field is missing (an older file), use a sensible default.
 - Anything new that belongs to a project but isn't on a clip, track or effect must be added to `project-file.js`, both ways, with a test.
+- Effects are set in pixels of a 1080p project (`unitFrame`), so an edit looks the same at any project size.
 - Raise `PROJECT_FORMAT` only when an older app would misread the file.
 
 ## Checking that everything still works

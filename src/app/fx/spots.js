@@ -48,7 +48,7 @@ const spots = {
     const { c, e, spot } = now;
     const p = paramsAt(e, adjustTime(c));
     const at = clipPlacement(c, tl.playhead);
-    const { w, h } = project;
+    const { w, h } = unitFrame(project);
     const place =
       spot.unit === 'px'
         ? [0.5 + p.x / w, 0.5 + p.y / h]
@@ -78,7 +78,7 @@ const spots = {
     const now = this.now();
     if (!now) return;
     const { c, e, spot } = now;
-    const { w, h } = project;
+    const { w, h } = unitFrame(project);
     const r = canvas.getBoundingClientRect();
     const frame = [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
     const round = (x) => Math.round(x * 10) / 10;
