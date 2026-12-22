@@ -1,0 +1,64 @@
+'use strict';
+// Looks: an effect's settings by name. Some come with the app (looks/), and people
+// can save their own, which stay on this computer for every project. No page
+// elements here; the row that picks them is in look-row.js.
+
+const LOOKS_KEY = 'effect-presets';
+const PLAIN_LOOK = 'Standard'; // the settings an effect starts with
+
+const ownLooks = {
+  all: null, // { effect: { name: values } }
+  read() {
+    if (this.all) return this.all;
+    try {
+      this.all = JSON.parse(localStorage.getItem(LOOKS_KEY)) || {};
+    } catch {
+      this.all = {};
+    }
+    return this.all;
+  },
+  // Saves these values under a name; without values, forgets the name.
+  put(type, name, values) {
+    const mine = { ...this.read()[type] };
+    if (values) mine[name] = values;
+    else delete mine[name];
+    this.all = { ...this.all, [type]: mine };
+    localStorage.setItem(LOOKS_KEY, JSON.stringify(this.all));
+  },
+};
+
+// Every look of an effect, as [{ name, values, own }]: the standard one first.
+function looksOf(type) {
+  const ready = SOUND_LOOKS[type] || PICTURE_LOOKS[type] || {};
+  const mine = ownLooks.read()[type] || {};
+  const list = (looks, own) => Object.entries(looks).map(([name, values]) => ({ name, values, own }));
+  return [{ name: PLAIN_LOOK, values: {}, own: false }, ...list(ready, false), ...list(mine, true)];
+}
+
+// The controls a look is about. Blend and area only belong to looks people saved.
+const lookParams = (type, look) => EFFECT_BY_TYPE.get(type).params.filter((p) => look.own || !p.extra);
+
+// The effect with a look put on. Controls with keyframes keep them.
+function withLook(e, look) {
+  const params = { ...e.params };
+  for (const p of lookParams(e.type, look)) if (!isKeyed(e, p.key)) params[p.key] = look.values[p.key] ?? p.v;
+  return { ...e, params };
+}
+
+// The look an effect has right now, or undefined if its settings are its own.
+function currentLook(e) {
+  const fits = (look) =>
+    lookParams(e.type, look).every(
+      (p) => isKeyed(e, p.key) || (e.params[p.key] ?? p.v) === (look.values[p.key] ?? p.v),
+    );
+  const looks = looksOf(e.type);
+  return looks.filter((l) => l.own).find(fits) || looks.find(fits);
+}
+
+// The look before (-1) or after (1) the present one, going round.
+function nextLook(e, step) {
+  const looks = looksOf(e.type);
+  const now = currentLook(e);
+  const i = now ? looks.findIndex((l) => l.name === now.name && l.own === now.own) : step > 0 ? -1 : 0;
+  return looks[(i + step + looks.length) % looks.length];
+}

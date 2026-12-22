@@ -8,6 +8,8 @@
 //   demo     values that make the library's thumbnail show what it does
 //   demoOn   an effect the thumbnail puts underneath first: [type, values]
 //   single   a clip only ever needs one
+//   added    keyframes it comes with: { control: [[seconds, value], …] }
+//   filters, points   for filters: what they are and what can be dragged on their curve
 
 // Every shader effect can be softened, or kept to one part of the frame.
 const AREA_PARAMS = [
@@ -47,7 +49,11 @@ const EFFECTS = [
   ...ORIGINAL_EFFECTS,
   ...SOUND_LEVEL_EFFECTS,
   ...SOUND_TONE_EFFECTS,
+  ...SOUND_VOICE_EFFECTS,
   ...SOUND_SPACE_EFFECTS,
+  ...SOUND_MOTION_EFFECTS,
+  ...SOUND_RHYTHM_EFFECTS,
+  ...SOUND_ORIGINAL_EFFECTS,
 ].map((e) => (e.passes ? { ...e, params: [...e.params, ...AREA_PARAMS] } : e));
 const EFFECT_BY_TYPE = new Map(EFFECTS.map((e) => [e.type, e]));
 const effectParam = (type, key) => EFFECT_BY_TYPE.get(type).params.find((p) => p.key === key);

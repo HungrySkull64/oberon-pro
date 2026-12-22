@@ -14,7 +14,7 @@ const effects = [
     'drag a slider',
     async ({ page }) => {
       const box = await page.locator('.fx-card:has-text("Blur") .fx-slider').first().boundingBox();
-      await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2);
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2);
       // A set distance, not onto another control: where those are depends on the fonts.
       const value = await page.locator('.fx-card:has-text("Transform") .fx-val').first().boundingBox();
       const y = value.y + value.height / 2;
@@ -26,10 +26,11 @@ const effects = [
   ],
   [
     'type a value and reset another',
-    async ({ click, type, doubleClick }) => {
+    async ({ click, type }) => {
       await click('.fx-card:has-text("Transform") .fx-row:has-text("Size") .fx-val');
       await type('.fx-card:has-text("Transform") .fx-row:has-text("Size") .fx-val', '80');
-      await doubleClick('.fx-card:has-text("Transform") .fx-label');
+      await click('.fx-card:has-text("Transform") .fx-row:has-text("Across") .fx-label', { force: true });
+      await click('.fx-card:has-text("Transform") .fx-row:has-text("Across") .fx-reset');
     },
   ],
   [
@@ -66,6 +67,29 @@ const effects = [
     ({ page }) => page.dragAndDrop(effect('Room'), '.tl-clip.video:has-text("two.mp4") >> nth=1'),
   ],
   [
+    'try ready-made settings and save your own',
+    async ({ click, type }) => {
+      await click('.fx-card:has-text("Echo") .fx-looks [title="Try the next one"]');
+      await click('.fx-card:has-text("Echo") .fx-look');
+      await type('.menu-input', 'My echo');
+      await click('.fx-card:has-text("Room") .fx-look');
+      await click('.menu >> text=Cathedral');
+    },
+  ],
+  [
+    'drag a point on an equalizer',
+    async ({ page, doubleClick }) => {
+      await doubleClick(effect('Equalizer'));
+      const dot = page.locator('.fx-graph-dot').nth(1);
+      await dot.scrollIntoViewIfNeeded();
+      const { x, y } = await dot.boundingBox();
+      await page.mouse.move(x + 6, y + 6);
+      await page.mouse.down();
+      await page.mouse.move(x + 26, y - 20, { steps: 4 });
+      await page.mouse.up();
+    },
+  ],
+  [
     'drag a transition onto a clip',
     async ({ page, click }) => {
       await click('.lib-tabs button:has-text("Transitions")');
@@ -91,6 +115,20 @@ const effects = [
       await key('Shift+ArrowRight');
       await type(`${radius} .fx-val`, '40');
       await key('Control+ArrowLeft');
+    },
+  ],
+  [
+    'move an effect on the picture',
+    async ({ page, click, key, doubleClick }) => {
+      await page.fill('.lib-find', '');
+      await click('.tl-clip.video:has-text("one.mp4")');
+      for (const k of ['Home', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) await key(k);
+      await doubleClick(effect('Twirl'));
+      const { x, y } = await page.locator('.fx-spot').boundingBox();
+      await page.mouse.move(x + 8, y + 8);
+      await page.mouse.down();
+      await page.mouse.move(x + 58, y - 22, { steps: 4 });
+      await page.mouse.up();
     },
   ],
 ];

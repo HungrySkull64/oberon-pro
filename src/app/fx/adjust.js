@@ -19,15 +19,18 @@ function changeEffects(c, effects) {
 
 const adjust = {
   closed: new Set(), // ids of effects folded shut
-  areaOpen: new Set(), // ids of effects whose Blend & area part is open
+  areaOpen: new Set(), // folded parts that are open: effect id and name
   live: [], // things in the panel that follow the playhead; each has show()
+  all: [], // everything in the panel that shows a value
+  focus: null, // id of the effect last touched, whose spot shows on the picture
 };
 
 function renderEffects() {
   const box = $('fx-body');
   const top = box.scrollTop;
   box.replaceChildren();
-  adjust.live = [];
+  adjust.live = [spots];
+  adjust.all = [];
   const clips = adjustedClips();
   if (!clips.length) {
     const many = tl.selected.size > 1;
@@ -41,6 +44,7 @@ function renderEffects() {
     box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
   for (const c of clips) box.append(...clipCards(c, clips.length > 1));
   box.scrollTop = top;
+  spots.show();
 }
 
 // One clip's effects and transitions. In a linked pair each half has its own heading.
@@ -74,10 +78,22 @@ function effectCard(c, e) {
   dragToReorder(card, head, c, e);
   card.classList.toggle('closed', adjust.closed.has(e.id));
   card.append(head);
+  card.addEventListener(
+    'pointerdown',
+    () => {
+      adjust.focus = e.id;
+      spots.show();
+    },
+    true,
+  );
+  if (looksOf(e.type).length > 1 || def.params.length > 1) card.append(lookRow(c, e));
+  if (def.filters) card.append(soundGraph(c, e, def));
   const shown = def.params.filter((p) => !p.shown || p.shown(e.params));
-  for (const p of shown.filter((x) => !x.extra)) card.append(...effectControl(c, e, p));
+  for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));
+  const folded = shown.filter((x) => x.fold);
+  if (folded.length) card.append(foldedPart(c, e, folded[0].fold, folded));
   const extra = shown.filter((x) => x.extra);
-  if (extra.length) card.append(areaPart(c, e, extra));
+  if (extra.length) card.append(foldedPart(c, e, 'Blend & area', extra));
   return card;
 }
 
@@ -105,44 +121,43 @@ function effectHeader(c, e, def, card) {
   return head;
 }
 
+// Sets controls of effect `id` to `values` as they are being dragged: everything
+// that shows them follows, but the panel is not built again.
+function changeLive(c, id, values) {
+  for (const [key, v] of Object.entries(values)) c.effects = withValue(c.effects, id, key, v, adjustTime(c));
+  for (const x of adjust.all) x.show();
+  spots.show();
+  if (effectOf(c, id).type === 'volume') renderClips();
+  redrawProgram();
+}
+
 // A control with its keyframe button and, once it has keyframes, its lane.
 function effectControl(c, e, p) {
   const key = keyButton(c, e.id, p);
-  let lane = null;
-  const live = () => {
-    if (e.type === 'volume') renderClips();
-    redrawProgram();
-  };
   const row = controlRow(p, {
     get: () => valueAt(effectOf(c, e.id), p, adjustTime(c)),
-    set: (v) => {
-      c.effects = withValue(c.effects, e.id, p.key, v, adjustTime(c));
-      live();
-    },
+    set: (v) => changeLive(c, e.id, { [p.key]: v }),
     done: lookChanged,
   });
   row.prepend(key);
   row.addEventListener('contextmenu', (ev) => keyMenu(ev, c, e.id, p));
+  adjust.all.push(row, key);
   if (!isKeyed(e, p.key)) return [row];
-  lane = keyLane(c, e.id, p, () => {
-    row.show();
-    key.show();
-    live();
-  });
+  const lane = keyLane(c, e.id, p, () => changeLive(c, e.id, {}));
   adjust.live.push(row, key, lane);
   return [row, lane];
 }
 
-// Blend and area: folded away until wanted.
-function areaPart(c, e, params) {
-  const used = params.some((p) => isKeyed(e, p.key) || (e.params[p.key] ?? p.v) !== p.v);
-  const part = make('div', `fx-area${used || adjust.areaOpen.has(e.id) ? ' open' : ''}`);
-  const title = make('button', 'fx-area-title', 'Blend & area');
-  title.title = 'Soften this effect, or keep it to one part of the picture';
+// Controls that are folded away until wanted.
+function foldedPart(c, e, name, params) {
+  const id = `${e.id} ${name}`;
+  const used = params.some((p) => p.extra && (isKeyed(e, p.key) || (e.params[p.key] ?? p.v) !== p.v));
+  const part = make('div', `fx-area${used || adjust.areaOpen.has(id) ? ' open' : ''}`);
+  const title = make('button', 'fx-area-title', name);
   title.addEventListener('click', () => {
     const open = part.classList.toggle('open');
-    if (open) adjust.areaOpen.add(e.id);
-    else adjust.areaOpen.delete(e.id);
+    if (open) adjust.areaOpen.add(id);
+    else adjust.areaOpen.delete(id);
   });
   part.append(title, ...params.flatMap((p) => effectControl(c, e, p)));
   return part;

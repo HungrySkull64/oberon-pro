@@ -90,9 +90,8 @@ function drawThumb(cv, item, t) {
   stackLayers([{ canvas: scenes[0], alpha: 1, clip, t: 1.3 + (t || 0) }], g, w, h);
 }
 
-// Sound effects show what they do to a few drum-like hits.
-function drawSoundThumb(g, item) {
-  const { w, h } = THUMB;
+// A few drum-like hits, 0.6 seconds long.
+function sampleHits() {
   const frames = 28800;
   const s = new Float32Array(frames * 2);
   for (const [at, loud, hz] of [
@@ -107,6 +106,13 @@ function drawSoundThumb(g, item) {
       s[2 * i + 1] += v;
     }
   }
+  return { s, frames };
+}
+
+// Sound effects show what they do to those hits.
+function drawSoundThumb(g, item) {
+  const { w, h } = THUMB;
+  const { s, frames } = sampleHits();
   const def = EFFECT_BY_TYPE.get(item.type);
   applySoundEffects([makeEffect(item.type, def.demo)], s, frames, 0, {});
   g.fillStyle = '#13131d';

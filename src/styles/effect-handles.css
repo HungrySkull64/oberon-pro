@@ -1,0 +1,77 @@
+/* Things to grab: a filter's curve, the spot on the picture, and a tile's play button. */
+.fx-graph {
+  position: relative;
+  height: 100px;
+  margin: 4px 0 6px;
+  background: var(--bg);
+  border-radius: 5px;
+}
+.fx-graph canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fx-graph-dot,
+.fx-spot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg);
+  cursor: grab;
+  touch-action: none;
+}
+.fx-graph-dot:hover,
+.fx-spot:hover {
+  background: var(--accent-2);
+}
+.fx-spot {
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background: rgba(139, 124, 255, 0.55);
+  border: 2px solid var(--text);
+  box-shadow: 0 0 0 1px rgba(11, 11, 18, 0.7);
+}
+.fx-spot-area {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 1px dashed var(--text);
+  filter: drop-shadow(0 0 1px #0b0b12);
+  pointer-events: none;
+}
+.fx-spot-area.oval {
+  border-radius: 50%;
+}
+.fx-spot[hidden],
+.fx-spot-area[hidden] {
+  display: none;
+}
+
+.lib-tile {
+  position: relative;
+}
+.lib-listen {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 11, 18, 0.8);
+  color: var(--accent-2);
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.lib-tile:hover .lib-listen,
+.lib-listen.on {
+  opacity: 1;
+}

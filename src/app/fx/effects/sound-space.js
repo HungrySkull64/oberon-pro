@@ -31,6 +31,41 @@ const SOUND_SPACE_EFFECTS = [
   },
 
   {
+    type: 'bounce',
+    kind: 'audio',
+    group: 'Space',
+    name: 'Bouncing Echo',
+    about: 'Echoes that jump from ear to ear and get duller',
+    demo: { time: 120, repeat: 75, mix: 80 },
+    params: [
+      num('time', 'Time', 280, [20, 1500], 'ms'),
+      num('repeat', 'Repeats', 50, [0, 95], '%'),
+      num('width', 'Side to side', 100, [0, 100], '%'),
+      num('dull', 'Gets duller', 40, [0, 100], '%'),
+      num('mix', 'Mix', 45, [0, 100], '%'),
+    ],
+    run(s, frames, p, st) {
+      const line = (st.line ||= makeLine(FX_RATE * 2));
+      const low = (st.low ||= [0, 0]);
+      const delay = Math.max(1, (p.time / 1000) * FX_RATE);
+      const cross = p.width / 100;
+      const open = 1 - 0.85 * (p.dull / 100);
+      for (let i = 0; i < frames; i++) {
+        const wet = [readLine(line, 0, delay), readLine(line, 1, delay)];
+        const mid = (s[2 * i] + s[2 * i + 1]) / 2;
+        for (let ch = 0; ch < 2; ch++) low[ch] += (wet[ch] - low[ch]) * open;
+        const back = p.repeat / 100;
+        const send = (ch) => low[ch] * (1 - cross) + low[1 - ch] * cross;
+        // New sound goes in on the left only when the echo is fully side to side.
+        const left = s[2 * i] * (1 - cross) + mid * cross;
+        writeLine(line, left + send(0) * back, s[2 * i + 1] * (1 - cross) + send(1) * back);
+        stepLine(line);
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] += wet[ch] * (p.mix / 100);
+      }
+    },
+  },
+
+  {
     type: 'room',
     kind: 'audio',
     group: 'Space',
@@ -41,67 +76,40 @@ const SOUND_SPACE_EFFECTS = [
       num('damp', 'Softness', 45, [0, 100], '%'),
       num('mix', 'Mix', 30, [0, 100], '%'),
     ],
-    // Reverb in the style of Freeverb (public domain): eight combs, four all-passes a side.
     run(s, frames, p, st) {
-      if (!st.sides) {
-        st.sides = [0, SPREAD].map((extra) => ({
-          combs: COMBS.map((n) => ({ b: new Float32Array(n + extra), i: 0, low: 0 })),
-          passes: ALLPASS.map((n) => ({ b: new Float32Array(n + extra), i: 0 })),
-        }));
-      }
-      const fb = 0.7 + 0.28 * (p.size / 100);
-      const damp = 0.4 * (p.damp / 50);
       const mix = p.mix / 100;
       for (let i = 0; i < frames; i++) {
-        const input = (s[2 * i] + s[2 * i + 1]) * 0.03;
-        for (let ch = 0; ch < 2; ch++) {
-          let out = 0;
-          for (const c of st.sides[ch].combs) {
-            const y = c.b[c.i];
-            c.low = y * (1 - damp) + c.low * damp;
-            c.b[c.i] = input + c.low * fb;
-            if (++c.i === c.b.length) c.i = 0;
-            out += y;
-          }
-          for (const a of st.sides[ch].passes) {
-            const y = a.b[a.i];
-            a.b[a.i] = out + y * 0.5;
-            out = y - out;
-            if (++a.i === a.b.length) a.i = 0;
-          }
-          s[2 * i + ch] = s[2 * i + ch] * (1 - mix * 0.5) + out * mix;
-        }
+        reverbStep(st, s[2 * i] + s[2 * i + 1], p.size / 100, 0.8 * (p.damp / 100));
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] = s[2 * i + ch] * (1 - mix * 0.5) + st.wet[ch] * mix;
       }
     },
   },
 
   {
-    type: 'chorus',
+    type: 'nextroom',
     kind: 'audio',
     group: 'Space',
-    name: 'Chorus',
-    about: 'One voice becomes several; short times give a jet-like swirl',
+    name: 'Next Room',
+    about: 'Heard through a wall. Keyframe the door to walk in',
+    demo: { door: 25 },
     params: [
-      num('rate', 'Speed', 0.8, [0.02, 10], 'Hz', { step: 0.01 }),
-      num('depth', 'Depth', 40, [0, 100], '%'),
-      num('time', 'Time', 14, [1, 40], 'ms'),
-      num('repeat', 'Feedback', 0, [0, 92], '%'),
-      num('mix', 'Mix', 50, [0, 100], '%'),
+      num('door', 'Door open', 10, [0, 100], '%'),
+      num('wall', 'Wall', 60, [0, 100], '%'),
+      num('room', 'Room', 35, [0, 100], '%'),
     ],
-    run(s, frames, p, st, t) {
-      const line = (st.line ||= makeLine(8192));
-      const back = (st.back ||= [0, 0]);
-      const mix = p.mix / 100;
-      const base = (p.time / 1000) * FX_RATE;
+    run(s, frames, p, st) {
+      const shut = 1 - p.door / 100;
+      const hz = 18000 * Math.pow(0.05 - 0.035 * (p.wall / 100), shut);
       for (let i = 0; i < frames; i++) {
-        writeLine(line, s[2 * i] + back[0], s[2 * i + 1] + back[1]);
-        const a = 2 * Math.PI * p.rate * (t + i / FX_RATE);
-        for (let ch = 0; ch < 2; ch++) {
-          const wet = readLine(line, ch, 1 + base * (1 + (p.depth / 100) * 0.9 * Math.sin(a + ch * 1.6)));
-          back[ch] = wet * (p.repeat / 100);
-          s[2 * i + ch] = s[2 * i + ch] * (1 - mix * 0.5) + wet * mix * 0.7;
-        }
-        stepLine(line);
+        const mid = (s[2 * i] + s[2 * i + 1]) / 2;
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] += (mid - s[2 * i + ch]) * shut;
+      }
+      for (let n = 0; n < 2; n++) runBiquad(s, 0, frames, biquad('lowpass', hz, 0.707), memory(st, n));
+      runBiquad(s, 0, frames, biquad('peak', 130, 1.5, 7 * shut), memory(st, 2)); // walls hum along with the bass
+      const wet = (p.room / 100) * (0.35 + 0.65 * shut);
+      for (let i = 0; i < frames; i++) {
+        reverbStep(st, s[2 * i] + s[2 * i + 1], 0.35, 0.6);
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] = s[2 * i + ch] * (1 - shut * 0.35) + st.wet[ch] * wet;
       }
     },
   },
@@ -126,53 +134,6 @@ const SOUND_SPACE_EFFECTS = [
         const side = ((s[2 * i] - s[2 * i + 1]) / 2) * w;
         s[2 * i] = mid + side;
         s[2 * i + 1] = mid - side;
-      }
-    },
-  },
-
-  {
-    type: 'submerge',
-    kind: 'audio',
-    group: 'Wave Cut Originals',
-    name: 'Submerge',
-    about: 'Sound from below the surface',
-    params: [num('depth', 'Depth', 65, [0, 100], '%'), num('sway', 'Sway', 40, [0, 100], '%')],
-    run(s, frames, p, st, t) {
-      // A lowpass that breathes, plus a slow wobble in pitch.
-      const line = (st.line ||= makeLine(4096));
-      const depth = p.depth / 100;
-      const sway = p.sway / 100;
-      for (let i = 0; i < frames; i++) {
-        writeLine(line, s[2 * i], s[2 * i + 1]);
-        for (let ch = 0; ch < 2; ch++) {
-          const wobble = Math.sin(2 * Math.PI * 0.35 * (t + i / FX_RATE) + ch * 0.9);
-          s[2 * i + ch] = readLine(line, ch, 1200 + 700 * sway * wobble);
-        }
-        stepLine(line);
-      }
-      for (let i = 0; i < frames; i += 64) {
-        const f = 9000 * Math.pow(0.028, depth) * (1 + 0.35 * sway * Math.sin(2 * Math.PI * 0.21 * (t + i / FX_RATE)));
-        for (let n = 0; n < 2; n++) runBiquad(s, i, Math.min(frames, i + 64), biquad('lowpass', f, 0.8), memory(st, n));
-      }
-    },
-  },
-
-  {
-    type: 'tide',
-    kind: 'audio',
-    group: 'Wave Cut Originals',
-    name: 'Tide',
-    about: 'Sound rolls in and out, side to side',
-    demo: { amount: 100, speed: 1.2 },
-    params: [num('amount', 'Amount', 60, [0, 100], '%'), num('speed', 'Speed', 0.25, [0.02, 4], 'Hz')],
-    run(s, frames, p, st, t) {
-      const amount = p.amount / 100;
-      for (let i = 0; i < frames; i++) {
-        const a = 2 * Math.PI * p.speed * (t + i / FX_RATE);
-        const swell = 1 - amount * 0.75 * (0.5 - 0.5 * Math.cos(a * 2));
-        const side = amount * 0.8 * Math.sin(a);
-        s[2 * i] *= swell * (1 - Math.max(0, side));
-        s[2 * i + 1] *= swell * (1 + Math.min(0, side));
       }
     },
   },

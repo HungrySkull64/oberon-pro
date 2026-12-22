@@ -42,7 +42,11 @@ function putOnClips(clips, item, end) {
     }
     timelineChanged();
   } else {
-    for (const c of ok) c.effects = withEffect(c.effects, makeEffect(item.type));
+    for (const c of ok) {
+      const e = newEffect(item.type, c, tl.playhead);
+      c.effects = withEffect(c.effects, e);
+      adjust.focus = e.id;
+    }
     lookChanged();
   }
   revealPanel('fx');
@@ -111,6 +115,7 @@ function tileFor(item) {
     markDrop(null);
   });
   el.addEventListener('dblclick', () => putOnClips(clipsForFx(item), item));
+  if (item.kind === 'audio') el.append(listenButton(item));
   if (item.kind !== 'audio') {
     // Moves while the mouse is over it.
     el.addEventListener('pointerenter', () => {

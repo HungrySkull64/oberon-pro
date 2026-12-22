@@ -1,0 +1,218 @@
+'use strict';
+// Ready-made settings for the sound effects: { effect: { name: values } }. What a
+// look doesn't mention keeps its starting value. How they are used: looks.js.
+
+const SOUND_LOOKS = {
+  volume: { 'Half as loud': { level: -6 }, 'Background music': { level: -18 }, Louder: { level: 6 } },
+  pan: { Left: { pos: -100 }, 'A little left': { pos: -35 }, 'A little right': { pos: 35 }, Right: { pos: 100 } },
+  leveler: {
+    'Clear voice': { threshold: -26, ratio: 4, attack: 5, release: 140, gain: 6 },
+    'Radio host': { threshold: -34, ratio: 8, attack: 2, release: 90, gain: 12 },
+    'Glue music': { threshold: -18, ratio: 2, attack: 30, release: 300, gain: 2 },
+    'Punchy drums': { threshold: -22, ratio: 5, attack: 40, release: 80, gain: 5 },
+    Squashed: { threshold: -45, ratio: 20, attack: 0.5, release: 60, gain: 18 },
+  },
+  limiter: {
+    'Social media loud': { boost: 10, top: -1, release: 80 },
+    'Just in case': { boost: 0, top: -1 },
+    'Wall of sound': { boost: 20, top: -0.5, release: 40 },
+  },
+  gate: {
+    'Quiet room': { threshold: -48, release: 250 },
+    'Noisy room': { threshold: -34, release: 150 },
+    'Tight and choppy': { threshold: -24, release: 25 },
+  },
+  eq: {
+    Warm: { low: 5, mid: 0, high: -3 },
+    Bright: { low: -2, mid: 0, high: 7 },
+    'Smile curve': { low: 7, mid: -5, high: 7 },
+    'Voice forward': { low: -8, mid: 5, high: 2 },
+  },
+  equalizer: {
+    'Clear voice': { f1: 120, g1: -12, g2: -4, f3: 1200, g3: 1, f4: 3200, g4: 5, g5: 3 },
+    'Big bass': { f1: 80, g1: 10, f2: 300, g2: -4 },
+    'Smile curve': { g1: 7, g2: -2, g3: -5, g4: 1, g5: 8 },
+    'Remove mud': { f2: 300, g2: -8, w2: 40 },
+    'Lo-fi': { f1: 200, g1: -14, g3: 5, f5: 5000, g5: -20 },
+    'Scoop out for a voice': { f3: 1500, g3: -9, w3: 75 },
+  },
+  cut: {
+    'Remove rumble': { low: 90 },
+    'Remove hiss': { low: 20, high: 9000 },
+    Thin: { low: 500, high: 6000 },
+    Muffled: { low: 20, high: 700 },
+  },
+  drive: {
+    Warm: { amount: 14 },
+    Crunch: { amount: 45 },
+    Fuzz: { amount: 100 },
+    'Dirt underneath': { amount: 90, mix: 25 },
+  },
+  crush: {
+    'Game console': { bits: 6, rate: 11000 },
+    'Broken toy': { bits: 3, rate: 5000 },
+    'Early sampler': { bits: 12, rate: 22000 },
+    Destroyed: { bits: 2, rate: 1800 },
+  },
+  bass: {
+    'Car speakers': { amount: 14, freq: 80, grit: 10 },
+    'Phone friendly': { amount: 4, freq: 140, grit: 90 },
+    Gentle: { amount: 4, grit: 10 },
+  },
+  air: {
+    'A touch': { amount: 18, freq: 6000 },
+    'Crisp voice': { amount: 45, freq: 3500 },
+    Glittery: { amount: 100, freq: 5000 },
+  },
+  vinyl: {
+    'Clean record': { crackle: 12, hiss: 8, bend: 8, age: 15 },
+    'Flea market': { crackle: 75, hiss: 45, bend: 45, age: 70 },
+    Gramophone: { crackle: 100, hiss: 80, bend: 60, age: 100 },
+  },
+  pitch: {
+    Chipmunk: { shift: 9, smooth: 30 },
+    'Deep voice': { shift: -5 },
+    Monster: { shift: -12, smooth: 70 },
+    'Octave up': { shift: 12 },
+    'Slightly fuller': { shift: 0, fine: 18, mix: 50 },
+  },
+  harmony: {
+    'Major chord': { one: 4, two: 7 },
+    'Minor chord': { one: 3, two: 7 },
+    'Octaves around': { one: 12, two: -12 },
+    Demon: { one: -12, two: -7, level: 100, dry: 60 },
+    'Power chord': { one: 7, two: 12 },
+  },
+  talk: {
+    'Slow mouth': { vowel: 0, move: 100, speed: 0.4 },
+    'Wah wah': { vowel: 50, move: 45, speed: 4, sharp: 60 },
+    'Stuck on "oh"': { vowel: 75, move: 0, amount: 100 },
+  },
+  synthvoice: {
+    Robot: { voice: 'saw', note: 110 },
+    'Deep machine': { voice: 'saw', note: 55, crisp: 70 },
+    'Robot choir': { voice: 'chord', note: 165, crisp: 60 },
+    Ghost: { voice: 'whisper', crisp: 40, mix: 85 },
+  },
+  ring: {
+    'Space villain': { freq: 32, mix: 85 },
+    Alien: { freq: 440, mix: 70 },
+    'Nervous wobble': { freq: 7, mix: 50 },
+    'Broken bell': { freq: 1300, mix: 60 },
+  },
+  deess: { Gentle: { amount: 40 }, Strong: { amount: 90, from: -42 }, 'Lower voice': { freq: 4200 } },
+  middle: {
+    Karaoke: { keep: 'sides' },
+    'Voice only (nearly)': { keep: 'middle' },
+    'Voice a bit lower': { amount: 50 },
+  },
+  phone: { Faint: { mix: 45 } },
+  speaker: {
+    'Kitchen radio': { kind: 'radio', push: 40, noise: 60 },
+    'Protest megaphone': { kind: 'megaphone', push: 70 },
+    'Police radio': { kind: 'walkie', push: 70, noise: 120 },
+    'Next train': { kind: 'tannoy', push: 50, noise: 40 },
+    'Tinny laptop': { kind: 'laptop', push: 30, noise: 0 },
+  },
+  echo: {
+    Slapback: { time: 95, repeat: 10, mix: 40 },
+    Canyon: { time: 620, repeat: 60, mix: 40 },
+    'Dub delay': { time: 375, repeat: 78, mix: 45 },
+    Doubled: { time: 28, repeat: 0, mix: 70 },
+  },
+  bounce: {
+    'Quick bounce': { time: 140, repeat: 45 },
+    'Slow and dark': { time: 520, repeat: 60, dull: 80 },
+    Endless: { time: 330, repeat: 90, dull: 20, mix: 35 },
+  },
+  room: {
+    Bathroom: { size: 30, damp: 5, mix: 35 },
+    'Small room': { size: 12, damp: 60, mix: 25 },
+    'Concert hall': { size: 82, damp: 40, mix: 38 },
+    Cathedral: { size: 100, damp: 25, mix: 55 },
+    'Far away': { size: 75, damp: 65, mix: 100 },
+  },
+  nextroom: {
+    'Party next door': { door: 0, wall: 80, room: 40 },
+    'Door ajar': { door: 35 },
+    'Outside the club': { door: 8, wall: 40, room: 70 },
+    Underneath: { door: 0, wall: 100, room: 10 },
+  },
+  width: { Mono: { width: 0 }, Wider: { width: 160 }, 'Extra wide': { width: 260 }, Narrow: { width: 45 } },
+  sweep: {
+    'Underwater club': { kind: 'lowpass', freq: 380, peak: 35 },
+    'Build-up': { kind: 'highpass', freq: 900, peak: 45 },
+    'Acid squeal': { kind: 'lowpass', freq: 1500, peak: 95 },
+  },
+  wah: {
+    'Funk guitar': { kind: 'sound', low: 350, high: 2400, peak: 65 },
+    'Slow swing': { kind: 'time', speed: 0.3, low: 200, high: 4000 },
+    'Helicopter wah': { kind: 'time', speed: 6, peak: 70 },
+  },
+  chorus: {
+    'Dreamy guitar': { rate: 0.6, depth: 45, time: 16, mix: 60 },
+    'Jet plane': { rate: 0.12, depth: 90, time: 3, repeat: 75, mix: 60 },
+    'Crowd of you': { rate: 1.4, depth: 65, time: 26, mix: 80 },
+    Seasick: { rate: 3, depth: 95, time: 12, mix: 100 },
+  },
+  phaser: {
+    'Slow swirl': { speed: 0.12, depth: 90, stages: 4 },
+    'Seventies keys': { speed: 0.9, depth: 55, stages: 2, back: 20 },
+    'Laser drill': { speed: 5, depth: 100, stages: 6, back: 88 },
+  },
+  tremble: {
+    'Old amp': { speed: 5.5, depth: 50 },
+    'Ear to ear': { speed: 1.5, depth: 90, apart: 100 },
+    Machine: { speed: 14, depth: 100, hard: 100 },
+  },
+  wobble: {
+    'Lo-fi beat': { drift: 35, flutter: 20, dull: 45 },
+    'Chewed cassette': { drift: 100, driftSpeed: 1.6, flutter: 80, dull: 65 },
+    'Dream memory': { drift: 80, driftSpeed: 0.25, flutter: 5, dull: 50 },
+  },
+  orbit: {
+    '8D music': { speed: 0.1, width: 90, behind: 60, room: 30 },
+    'Buzzing fly': { speed: 1.8, width: 100, behind: 80, room: 0 },
+    'Slow drift': { speed: 0.03, width: 60 },
+  },
+  pump: {
+    'House beat': { bpm: 124, part: '1', depth: 80 },
+    'Heavy pump': { bpm: 128, part: '1', depth: 100, length: 90, curve: 30 },
+    'Off-beat': { bpm: 124, part: '1', start: 50 },
+    Quick: { bpm: 140, part: '2', depth: 70 },
+  },
+  chop: {
+    'Trance gate': { bpm: 138, part: '4', open: 50 },
+    'Tiny slices': { bpm: 120, part: '8', open: 35 },
+    'Half on, half off': { bpm: 120, part: '1', open: 50 },
+  },
+  stutter: {
+    'DJ roll': { part: '4', times: 4 },
+    'Machine gun': { part: '8', times: 8 },
+    'Fading repeats': { part: '2', times: 4, fade: 35 },
+    'Stuck CD': { bpm: 150, part: '8', times: 16 },
+  },
+  backwards: { 'Little bits': { length: 120 }, 'Secret message': { length: 1200 }, Ghostly: { length: 500, mix: 55 } },
+  submerge: {
+    'Just under': { depth: 35, sway: 30 },
+    'Deep dive': { depth: 90, sway: 60 },
+    'Ocean floor': { depth: 100, sway: 15 },
+  },
+  tide: { Slow: { amount: 50, speed: 0.1 }, Rolling: { amount: 80, speed: 0.4 }, Storm: { amount: 100, speed: 1.8 } },
+  whirlpool: {
+    'Down the drain': { time: 200, repeat: 78, climb: -3 },
+    'Rising up': { time: 260, repeat: 75, climb: 5 },
+    'Fast spin': { time: 80, repeat: 82, climb: 0, spin: 100 },
+    'Falling octaves': { time: 480, repeat: 70, climb: -12 },
+  },
+  siren: {
+    'Angels above': { size: 90, sing: 60, shift: 12, mix: 50 },
+    'Fifth heaven': { size: 95, sing: 65, shift: 7, mix: 55 },
+    'From the deep': { size: 95, sing: 70, shift: -12, soft: 60 },
+  },
+  shoreline: {
+    'Calm evening': { waves: 30, speed: 0.08, pull: 25, bright: 30 },
+    'Big surf': { waves: 85, speed: 0.12, pull: 70, bright: 80 },
+    'Only the pull': { waves: 0, speed: 0.25, pull: 100 },
+  },
+};

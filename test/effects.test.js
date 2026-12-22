@@ -9,6 +9,7 @@ const files = [
   'params',
   'glsl',
   'sound',
+  'sound-parts',
   ...[
     'frame',
     'color',
@@ -21,7 +22,11 @@ const files = [
     'gradient',
     'sound-level',
     'sound-tone',
+    'sound-voice',
     'sound-space',
+    'sound-motion',
+    'sound-rhythm',
+    'sound-originals',
   ].map((f) => `effects/${f}`),
   'catalog',
   'transitions',
@@ -133,12 +138,14 @@ test('sound effects give the same result whatever the block size', () => {
   }
 });
 
+const extreme = (p, end) => (p.type === 'choice' ? p.options[end === 'min' ? 0 : p.options.length - 1][0] : p[end]);
+
 test('sound effects stay under control at their extremes', () => {
   for (const def of cat.EFFECTS.filter((e) => e.kind === 'audio')) {
     for (const end of ['min', 'max']) {
       const s = testTone();
       applySoundEffects(
-        [cat.makeEffect(def.type, Object.fromEntries(def.params.map((p) => [p.key, p[end]])))],
+        [cat.makeEffect(def.type, Object.fromEntries(def.params.map((p) => [p.key, extreme(p, end)])))],
         s,
         FRAMES,
         0,

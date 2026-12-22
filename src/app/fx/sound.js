@@ -27,6 +27,13 @@ function biquad(kind, freq, q, db = 0) {
     a0 = 1 + alpha;
     a1 = -2 * cos;
     a2 = 1 - alpha;
+  } else if (kind === 'bandpass') {
+    b0 = alpha;
+    b1 = 0;
+    b2 = -alpha;
+    a0 = 1 + alpha;
+    a1 = -2 * cos;
+    a2 = 1 - alpha;
   } else if (kind === 'peak') {
     b0 = 1 + alpha * A;
     b1 = a1 = -2 * cos;
@@ -65,6 +72,14 @@ function runBiquad(s, from, to, f, mem) {
 // The nth filter memory of an effect.
 const memory = (st, n) => ((st.mem ||= [])[n] ||= new Float64Array(4));
 
+// The run() of effects that are only filters: they list them in filters(params) as
+// [kind, frequency, q, dB], so the Adjust panel can draw the same curve. null: none.
+function runFilters(s, frames, p, st) {
+  this.filters(p).forEach((f, n) => {
+    if (f && f[3] !== 0) runBiquad(s, 0, frames, biquad(...f), memory(st, n));
+  });
+}
+
 // A delay line per channel.
 const makeLine = (n) => ({ l: new Float32Array(n), r: new Float32Array(n), i: 0, n });
 
@@ -84,27 +99,22 @@ function stepLine(d) {
   d.i = (d.i + 1) % d.n;
 }
 
-// Freeverb's comb and all-pass lengths, stretched from 44.1 to 48 kHz.
-const COMBS = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617].map((n) => Math.round((n * 48) / 44.1));
-const ALLPASS = [556, 441, 341, 225].map((n) => Math.round((n * 48) / 44.1));
-const SPREAD = 25;
-
 // Runs a clip's sound effects, in order, over one block. `t` is where the block
 // starts in the clip's media, so rolling effects carry on across a cut.
 function applySoundEffects(effects, s, frames, t, state) {
   const mems = (state.effects ||= new Map());
   for (const e of effects) {
     if (!mems.has(e.id)) mems.set(e.id, {});
-    const { run } = EFFECT_BY_TYPE.get(e.type);
+    const def = EFFECT_BY_TYPE.get(e.type);
     if (!e.keys) {
-      run(s, frames, e.params, mems.get(e.id), t);
+      def.run(s, frames, e.params, mems.get(e.id), t);
       continue;
     }
     // Keyframed: worked out again every few samples, too often to hear steps.
     for (let i = 0; i < frames; i += KEYED_BLOCK) {
       const n = Math.min(KEYED_BLOCK, frames - i);
       const at = t + i / FX_RATE;
-      run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, at), mems.get(e.id), at);
+      def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, at), mems.get(e.id), at);
     }
   }
 }

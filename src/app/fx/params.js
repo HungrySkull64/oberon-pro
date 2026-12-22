@@ -11,7 +11,20 @@ const num = (key, label, v, [min, max], unit = '', more = {}) => ({
   max,
   unit,
   step: (max - min) / 200,
+  // Pitch and time are heard in steps of "twice as much", so their sliders move that way.
+  log: (unit === 'Hz' || unit === 'ms') && min > 0 && max / min >= 20,
   ...more,
 });
 const color = (key, label, v) => ({ key, label, type: 'color', v });
 const pick = (key, label, v, options) => ({ key, label, type: 'choice', v, options });
+
+// How far along its slider a value sits (0..1; a soft slider's can lie beyond),
+// and the value at a place on the slider.
+function alongOf(p, v) {
+  if (p.log) return Math.log(Math.max(v, p.min * 1e-3) / p.min) / Math.log(p.max / p.min);
+  return (v - p.min) / (p.max - p.min);
+}
+function valueAlong(p, x) {
+  if (p.log) return p.min * Math.pow(p.max / p.min, x);
+  return p.min + (p.max - p.min) * x;
+}

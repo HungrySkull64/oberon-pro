@@ -16,11 +16,47 @@ const SOUND_TONE_EFFECTS = [
       num('mid', 'Middle', 0, [-18, 18], 'dB'),
       num('high', 'Treble', 0, [-18, 18], 'dB'),
     ],
-    run(s, frames, p, st) {
-      if (p.low) runBiquad(s, 0, frames, biquad('lowshelf', 140, 0.707, p.low), memory(st, 0));
-      if (p.mid) runBiquad(s, 0, frames, biquad('peak', 1200, 0.6, p.mid), memory(st, 1));
-      if (p.high) runBiquad(s, 0, frames, biquad('highshelf', 6500, 0.707, p.high), memory(st, 2));
-    },
+    filters: (p) => [
+      ['lowshelf', 140, 0.707, p.low],
+      ['peak', 1200, 0.6, p.mid],
+      ['highshelf', 6500, 0.707, p.high],
+    ],
+    points: [
+      { at: 140, y: 'low' },
+      { at: 1200, y: 'mid' },
+      { at: 6500, y: 'high' },
+    ],
+    run: runFilters,
+  },
+
+  {
+    type: 'equalizer',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Equalizer',
+    about: 'Shape every part of the sound: drag the five points on the curve',
+    demo: { g1: -15, g3: 10, g5: 12 },
+    params: [
+      ...[
+        ['1', 'Deep', 90],
+        ['2', 'Low', 280],
+        ['3', 'Middle', 1000],
+        ['4', 'Bright', 3500],
+        ['5', 'Air', 9000],
+      ].flatMap(([n, label, hz]) => [
+        num(`g${n}`, label, 0, [-24, 24], 'dB', { step: 0.1 }),
+        num(`f${n}`, `${label} at`, hz, [20, 20000], 'Hz', { fold: 'All the numbers' }),
+        num(`w${n}`, `${label} width`, 50, [0, 100], '%', { fold: 'All the numbers' }),
+      ]),
+    ],
+    points: ['1', '2', '3', '4', '5'].map((n) => ({ x: `f${n}`, y: `g${n}`, w: `w${n}` })),
+    filters: (p) =>
+      ['1', '2', '3', '4', '5'].map((n) => {
+        const kind = { 1: 'lowshelf', 5: 'highshelf' }[n] || 'peak';
+        const q = kind === 'peak' ? 5 * Math.pow(0.06, p[`w${n}`] / 100) : 1.2 - p[`w${n}`] / 110;
+        return [kind, p[`f${n}`], q, p[`g${n}`]];
+      }),
+    run: runFilters,
   },
 
   {
@@ -34,14 +70,12 @@ const SOUND_TONE_EFFECTS = [
       num('low', 'Cut below', 80, [20, 2000], 'Hz', { step: 1 }),
       num('high', 'Cut above', 20000, [200, 20000], 'Hz', { step: 10 }),
     ],
-    run(s, frames, p, st) {
-      if (p.low > 20)
-        for (let n = 0; n < 2; n++)
-          runBiquad(s, 0, frames, biquad('highpass', p.low, [0.541, 1.307][n]), memory(st, n));
-      if (p.high < 20000)
-        for (let n = 0; n < 2; n++)
-          runBiquad(s, 0, frames, biquad('lowpass', p.high, [0.541, 1.307][n]), memory(st, 2 + n));
-    },
+    filters: (p) => [
+      ...(p.low > 20 ? [0.541, 1.307].map((q) => ['highpass', p.low, q]) : [null, null]),
+      ...(p.high < 20000 ? [0.541, 1.307].map((q) => ['lowpass', p.high, q]) : []),
+    ],
+    points: [{ x: 'low' }, { x: 'high' }],
+    run: runFilters,
   },
 
   {
@@ -56,59 +90,6 @@ const SOUND_TONE_EFFECTS = [
       const level = 1 / Math.tanh(k * 0.5) / 2; // keeps a half-scale signal about as loud
       const mix = p.mix / 100;
       for (let i = 0; i < frames * 2; i++) s[i] += (Math.tanh(s[i] * k) * level - s[i]) * mix;
-    },
-  },
-
-  {
-    type: 'phone',
-    kind: 'audio',
-    group: 'Tone',
-    name: 'Phone Call',
-    about: 'Thin, crunchy phone speaker',
-    params: [num('mix', 'Amount', 100, [0, 100], '%')],
-    run(s, frames, p, st) {
-      const mix = p.mix / 100;
-      const dry = s.slice(0, frames * 2);
-      for (let i = 0; i < frames; i++) s[2 * i] = s[2 * i + 1] = (s[2 * i] + s[2 * i + 1]) / 2;
-      for (let n = 0; n < 2; n++) runBiquad(s, 0, frames, biquad('highpass', 420, 0.8), memory(st, n));
-      for (let i = 0; i < frames * 2; i++) s[i] = Math.tanh(s[i] * 5) * 0.45;
-      for (let n = 0; n < 2; n++) runBiquad(s, 0, frames, biquad('lowpass', 3000, 0.9), memory(st, 2 + n));
-      for (let i = 0; i < frames * 2; i++) s[i] = dry[i] + (s[i] - dry[i]) * mix;
-    },
-  },
-
-  {
-    type: 'pitch',
-    kind: 'audio',
-    group: 'Tone',
-    name: 'Pitch',
-    about: 'Higher or lower without changing speed',
-    demo: { shift: 7 },
-    params: [
-      num('shift', 'Shift', 4, [-24, 24], 'st'),
-      num('fine', 'Fine', 0, [-100, 100], 'ct'),
-      num('smooth', 'Smoothness', 50, [0, 100], '%'),
-      num('mix', 'Mix', 100, [0, 100], '%'),
-    ],
-    run(s, frames, p, st) {
-      // Two overlapping readers run through a short stretch of sound at the new speed.
-      const line = (st.line ||= makeLine(16384));
-      const size = 1024 + (p.smooth / 100) * 4096;
-      const step = 1 - Math.pow(2, (p.shift + p.fine / 100) / 12);
-      const mix = p.mix / 100;
-      let at = st.at || 0;
-      for (let i = 0; i < frames; i++) {
-        writeLine(line, s[2 * i], s[2 * i + 1]);
-        at = (((at + step / size) % 1) + 1) % 1;
-        const other = (at + 0.5) % 1;
-        const loud = Math.sin(Math.PI * at) ** 2;
-        for (let ch = 0; ch < 2; ch++) {
-          const wet = readLine(line, ch, 1 + at * size) * loud + readLine(line, ch, 1 + other * size) * (1 - loud);
-          s[2 * i + ch] += (wet - s[2 * i + ch]) * mix;
-        }
-        stepLine(line);
-      }
-      st.at = at;
     },
   },
 
@@ -142,43 +123,74 @@ const SOUND_TONE_EFFECTS = [
   },
 
   {
-    type: 'sweep',
+    type: 'bass',
     kind: 'audio',
     group: 'Tone',
-    name: 'Filter Sweep',
-    about: 'One strong filter, made for keyframes and build-ups',
-    demo: { freq: 300 },
+    name: 'Deep Bass',
+    about: 'Bigger bass, with extra notes on top so small speakers show it too',
     params: [
-      pick('kind', 'Keeps', 'lowpass', [
-        ['lowpass', 'What is below'],
-        ['highpass', 'What is above'],
-      ]),
-      num('freq', 'Frequency', 1200, [30, 18000], 'Hz', { step: 10 }),
-      num('peak', 'Resonance', 30, [0, 100], '%'),
+      num('amount', 'Boost', 8, [0, 24], 'dB'),
+      num('freq', 'Below', 110, [40, 400], 'Hz', { step: 1 }),
+      num('grit', 'Grit', 35, [0, 100], '%'),
     ],
     run(s, frames, p, st) {
-      runBiquad(s, 0, frames, biquad(p.kind, p.freq, 0.7 + (p.peak / 100) ** 2 * 9), memory(st, 0));
-      runBiquad(s, 0, frames, biquad(p.kind, p.freq, 0.7), memory(st, 1));
+      const low = s.slice(0, frames * 2);
+      for (let n = 0; n < 2; n++) runBiquad(low, 0, frames, biquad('lowpass', p.freq, 0.707), memory(st, n));
+      const up = dbGain(p.amount) - 1;
+      const grit = low.map((x) => Math.tanh(x * 6) * 0.5 * (p.grit / 100));
+      runBiquad(grit, 0, frames, biquad('highpass', p.freq, 0.707), memory(st, 2));
+      for (let i = 0; i < frames * 2; i++) s[i] += low[i] * up + grit[i];
     },
   },
 
   {
-    type: 'ring',
+    type: 'air',
     kind: 'audio',
     group: 'Tone',
-    name: 'Robot',
-    about: 'Metallic voices, from gentle wobble to alien',
-    params: [num('freq', 'Tone', 80, [1, 2000], 'Hz', { step: 1 }), num('mix', 'Mix', 70, [0, 100], '%')],
+    name: 'Sparkle',
+    about: 'Adds shine that was never in the recording, good on dull sound',
+    demo: { amount: 100, freq: 1000 },
+    params: [num('amount', 'Amount', 35, [0, 100], '%'), num('freq', 'Above', 4000, [1000, 12000], 'Hz', { step: 10 })],
     run(s, frames, p, st) {
-      const mix = p.mix / 100;
-      let a = st.a || 0;
+      const top = s.slice(0, frames * 2);
+      runBiquad(top, 0, frames, biquad('highpass', p.freq, 0.707), memory(st, 0));
+      for (let i = 0; i < frames * 2; i++) top[i] = Math.tanh(top[i] * 4 + 0.3) - 0.2913;
+      runBiquad(top, 0, frames, biquad('highpass', p.freq, 0.707), memory(st, 1));
+      for (let i = 0; i < frames * 2; i++) s[i] += top[i] * (p.amount / 100) * 0.6;
+    },
+  },
+
+  {
+    type: 'vinyl',
+    kind: 'audio',
+    group: 'Tone',
+    name: 'Old Record',
+    about: 'Crackle, hiss and a slightly bent record',
+    demo: { crackle: 100, hiss: 60 },
+    params: [
+      num('crackle', 'Crackle', 45, [0, 100], '%'),
+      num('hiss', 'Hiss', 20, [0, 100], '%'),
+      num('bend', 'Bent record', 25, [0, 100], '%'),
+      num('age', 'Age', 50, [0, 100], '%'),
+    ],
+    run(s, frames, p, st, t) {
+      const line = (st.line ||= makeLine(2048));
+      const from = Math.round(t * FX_RATE);
+      let pop = st.pop || 0;
       for (let i = 0; i < frames; i++) {
-        a = (a + (2 * Math.PI * p.freq) / FX_RATE) % (2 * Math.PI);
-        const g = 1 - mix + mix * 1.4 * Math.sin(a);
-        s[2 * i] *= g;
-        s[2 * i + 1] *= g;
+        const n = from + i;
+        writeLine(line, s[2 * i], s[2 * i + 1]);
+        const back = 700 * (1 + (p.bend / 100) * 0.9 * Math.sin((2 * Math.PI * 0.55 * n) / FX_RATE)); // 33 turns a minute
+        const chance = noiseAt(n, 1);
+        if (chance > 1 - 0.0006 * (p.crackle / 100)) pop = noiseAt(n, 2);
+        pop *= 0.72;
+        const dirt = pop * 0.5 + noiseAt(n, 3) * 0.02 * (p.hiss / 100);
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] = readLine(line, ch, back) + dirt;
+        stepLine(line);
       }
-      st.a = a;
+      st.pop = pop;
+      runBiquad(s, 0, frames, biquad('lowpass', 20000 * Math.pow(0.2, p.age / 100), 0.707), memory(st, 0));
+      runBiquad(s, 0, frames, biquad('highpass', 20 * Math.pow(12, p.age / 100), 0.707), memory(st, 1));
     },
   },
 ];

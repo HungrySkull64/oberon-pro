@@ -56,7 +56,10 @@ function valueAt(e, p, t) {
   const b = keys[i];
   if (p.type === 'choice') return a.v;
   const x = (EASE_BY_NAME.get(a.ease) || EASE_BY_NAME.get('linear'))((t - a.t) / (b.t - a.t));
-  return p.type === 'color' ? mixColors(a.v, b.v, x) : clampParam(p, a.v + (b.v - a.v) * x);
+  if (p.type === 'color') return mixColors(a.v, b.v, x);
+  if (!p.log) return clampParam(p, a.v + (b.v - a.v) * x);
+  const from = alongOf(p, a.v);
+  return clampParam(p, valueAlong(p, from + (alongOf(p, b.v) - from) * x));
 }
 
 // All of an effect's values at media time t.
@@ -65,6 +68,16 @@ function paramsAt(e, t) {
   const out = { ...e.params };
   for (const key of Object.keys(e.keys)) out[key] = valueAt(e, effectParam(e.type, key), t);
   return out;
+}
+
+// A new effect for clip c. Some come with keyframes, set from timeline time t on.
+function newEffect(type, c, t) {
+  const e = makeEffect(type);
+  const { added } = EFFECT_BY_TYPE.get(type);
+  if (!added) return e;
+  const from = t >= c.start && t < clipEnd(c) ? mediaTime(c, t) : c.in;
+  const keys = (list) => list.map(([after, v]) => ({ t: from + after, v, ease: 'linear' }));
+  return { ...e, keys: Object.fromEntries(Object.entries(added).map(([key, list]) => [key, keys(list)])) };
 }
 
 // ---------- Changing keyframes ----------

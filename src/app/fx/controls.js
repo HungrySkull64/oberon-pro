@@ -3,7 +3,8 @@
 //
 // controlRow(p, { get, set, done }) makes the row for control p (see params.js).
 // get() reads the value, set(v) shows a change as it happens and done() finishes
-// it. The undo step is taken before the first change. row.show() reads the value
+// it. A number's row is one wide slider with its name and value written on it.
+// The undo step is taken before the first change. row.show() reads the value
 // again, for when it changes by itself.
 
 const make = (tag, cls, text) => {
@@ -36,15 +37,18 @@ function controlRow(p, access) {
   const edit = oneChange(p, access);
   const build = { number: numberControl, color: colorControl, choice: choiceControl }[p.type];
   const { parts, show } = build(p, access.get, edit);
-  label.title = 'Double-click to reset';
-  label.addEventListener('dblclick', () => {
+  const reset = make('button', 'fx-reset', '↺');
+  reset.title = 'Back to its starting value';
+  reset.addEventListener('click', () => {
     edit.change(p.v);
-    show();
     edit.finish();
   });
-  row.append(label, ...parts);
-  row.show = show;
-  show();
+  row.append(label, ...parts, reset);
+  row.show = () => {
+    show();
+    row.classList.toggle('changed', access.get() !== p.v);
+  };
+  row.show();
   return row;
 }
 
@@ -86,22 +90,29 @@ function colorControl(p, get, edit) {
 
 const shortNumber = (p, v) => `${p.places ? v.toFixed(p.places) : +v.toFixed(Math.abs(v) < 10 ? 2 : 1)}`;
 
+// Drops digits nobody can see or hear, so a dragged value reads as what it is.
+function tidyValue(p, v) {
+  const places = Math.max(0, 3 - Math.ceil(Math.log10(Math.max(1e-3, p.log ? Math.abs(v) : p.max - p.min))));
+  return +v.toFixed(places);
+}
+
 function numberControl(p, get, edit) {
   const slider = make('input', 'fx-slider');
   slider.type = 'range';
-  slider.min = p.min;
-  slider.max = p.max;
-  slider.step = p.whole ? 1 : 'any';
+  // It runs from 0 to 1, as some values are not spread evenly along it (see params.js).
+  slider.min = 0;
+  slider.max = 1;
+  slider.step = 'any';
   const field = make('input', 'fx-val');
   const show = () => {
     const v = get();
-    const along = (v - p.min) / (p.max - p.min);
-    slider.value = v;
+    const along = alongOf(p, v);
+    slider.value = along;
     slider.style.setProperty('--at', `${Math.max(0, Math.min(1, along)) * 100}%`);
     if (document.activeElement !== field) field.value = shortNumber(p, v);
   };
   slider.addEventListener('input', () => {
-    edit.change(+slider.value);
+    edit.change(tidyValue(p, valueAlong(p, +slider.value)));
     show();
   });
   slider.addEventListener('change', edit.finish);
@@ -113,7 +124,8 @@ function numberControl(p, get, edit) {
   return { parts: [slider, value], show };
 }
 
-// Drag the number sideways to change it (Shift: ten times faster), or click to type.
+// Drag the number sideways to change it (Shift: ten times faster, Alt: ten times
+// finer), or click to type.
 function scrubField(p, field, get, edit, show) {
   let from = null;
   field.addEventListener('pointerdown', (e) => {
@@ -127,7 +139,8 @@ function scrubField(p, field, get, edit, show) {
     const dx = e.clientX - from.x;
     if (!from.moved && Math.abs(dx) < 2) return;
     from.moved = true;
-    edit.change(from.v + dx * p.step * (e.shiftKey ? 10 : 1));
+    const far = dx * (e.shiftKey ? 10 : e.altKey ? 0.1 : 1);
+    edit.change(tidyValue(p, p.log ? valueAlong(p, alongOf(p, from.v) + far / 200) : from.v + far * p.step));
     show();
   });
   field.addEventListener('pointerup', () => {

@@ -124,7 +124,7 @@ function keyLane(c, id, p, onLive) {
     y: (v, keys) => {
       if (p.type !== 'number') return 50;
       const [lo, hi] = laneRange(p, keys);
-      return 92 - ((v - lo) / (hi - lo)) * 84;
+      return 92 - alongOf({ ...p, min: lo, max: hi }, v) * 84;
     },
   };
   lane.append(curve, head);
@@ -233,7 +233,9 @@ function draggedKey(c, p, i, from, lane, ev) {
   }
   if (from.range && Math.abs(dy) >= 3 && !(ev.shiftKey && sideways)) {
     const [min, max] = from.range;
-    next.v = clampParam(p, Math.max(min, Math.min(max, k.v - (dy / (r.height * 0.84)) * (max - min))));
+    const range = { ...p, min, max };
+    const along = alongOf(range, k.v) - dy / (r.height * 0.84);
+    next.v = clampParam(p, valueAlong(range, Math.max(0, Math.min(1, along))));
   }
   return next;
 }

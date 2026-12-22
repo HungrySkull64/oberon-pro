@@ -72,6 +72,46 @@ const SOUND_LEVEL_EFFECTS = [
   },
 
   {
+    type: 'limiter',
+    kind: 'audio',
+    group: 'Level',
+    name: 'Loud',
+    about: 'As loud as you like without ever clipping',
+    demo: { boost: 14 },
+    params: [
+      num('boost', 'Boost', 8, [0, 30], 'dB'),
+      num('top', 'Never above', -1, [-24, 0], 'dB'),
+      num('release', 'Release', 120, [10, 1000], 'ms'),
+    ],
+    run(s, frames, p, st) {
+      // The sound waits 2 ms, so the level is already down when a peak arrives.
+      const wait = 96;
+      const line = (st.line ||= makeLine(256));
+      const boost = dbGain(p.boost);
+      const top = dbGain(p.top);
+      const fall = glideOver(0.5);
+      const rise = glideOver(p.release);
+      let g = st.g ?? 1;
+      let want = st.want ?? 1;
+      let hold = st.hold || 0;
+      for (let i = 0; i < frames; i++) {
+        const l = s[2 * i] * boost;
+        const r = s[2 * i + 1] * boost;
+        writeLine(line, l, r);
+        const need = Math.min(1, top / Math.max(1e-9, Math.abs(l), Math.abs(r)));
+        if (need <= want || hold <= 0) {
+          want = need;
+          hold = wait;
+        } else hold--;
+        g += (want - g) * (want < g ? fall : rise);
+        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] = Math.max(-top, Math.min(top, readLine(line, ch, wait) * g));
+        stepLine(line);
+      }
+      Object.assign(st, { g, want, hold });
+    },
+  },
+
+  {
     type: 'gate',
     kind: 'audio',
     group: 'Level',
@@ -97,39 +137,6 @@ const SOUND_LEVEL_EFFECTS = [
       }
       st.g = g;
       st.left = Math.max(0, left);
-    },
-  },
-
-  {
-    type: 'chop',
-    kind: 'audio',
-    group: 'Level',
-    name: 'Chop',
-    about: 'Cuts sound on and off in time with a beat',
-    demo: { bpm: 480 },
-    params: [
-      num('bpm', 'Beats a minute', 120, [30, 600], '', { step: 0.5 }),
-      pick('part', 'Cuts every', '4', [
-        ['1', 'Beat'],
-        ['2', 'Half beat'],
-        ['4', 'Quarter beat'],
-        ['8', 'Eighth of a beat'],
-      ]),
-      num('open', 'Open for', 50, [1, 100], '%'),
-      num('depth', 'Depth', 100, [0, 100], '%'),
-      num('start', 'Start', 0, [0, 100], '%'),
-    ],
-    run(s, frames, p, st, t) {
-      const rate = (p.bpm / 60) * +p.part;
-      const glide = 1 - Math.exp(-1 / (0.0015 * FX_RATE)); // fast, but without a click
-      let g = st.g ?? 1;
-      for (let i = 0; i < frames; i++) {
-        const x = (t + i / FX_RATE) * rate - p.start / 100;
-        g += ((x - Math.floor(x) < p.open / 100 ? 1 : 1 - p.depth / 100) - g) * glide;
-        s[2 * i] *= g;
-        s[2 * i + 1] *= g;
-      }
-      st.g = g;
     },
   },
 ];
