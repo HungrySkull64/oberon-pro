@@ -21,7 +21,7 @@ const viewZoom = {
     const tf = this.z === 1 ? '' : `translate(${this.x}px, ${this.y}px) scale(${this.z})`;
     for (const id of ['canvas', 'still']) $(id).style.transform = tf;
     f.classList.toggle('zoomed', this.z > 1);
-    spots.show();
+    showOnPicture();
     guides.show();
     $('v-zoom').textContent = this.z === 1 ? 'Fit' : `${Math.round(this.z * 100)}%`;
   },
@@ -78,4 +78,3 @@ $('frame').addEventListener('dblclick', () => viewZoom.fit());
 $('v-zoom').addEventListener('click', () => (viewZoom.z === 1 ? viewZoom.by(2) : viewZoom.fit()));
 $('v-zoom-in').addEventListener('click', () => viewZoom.by(1.5));
 $('v-zoom-out').addEventListener('click', () => viewZoom.by(1 / 1.5));
-window.addEventListener('resize', () => viewZoom.apply());

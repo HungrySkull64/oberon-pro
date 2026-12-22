@@ -5,7 +5,7 @@ function showWork() {
   $('project-name').textContent = work.name;
   $('project-btn').classList.toggle('changed', work.changed);
   $('project-btn').title = work.changed ? 'Not saved yet (Ctrl+S saves)' : work.file || 'New, open and save projects';
-  document.title = `${work.changed ? '• ' : ''}${work.name} · Wave Cut Pro`;
+  document.title = `${work.changed ? '• ' : ''}${work.name} · WaveCut Pro`;
 }
 
 async function projectMenu() {

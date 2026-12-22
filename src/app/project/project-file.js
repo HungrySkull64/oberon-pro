@@ -2,12 +2,14 @@
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
 // { app, format, shape, media, folders, tracks, clips, luts, markers, marks, view }.
-// A clip names its media by its place in the media list. src/main/project-files.js
+// A clip names its media by its place in the media list; text and shapes have none (null). src/main/project-files.js
 // puts it on disk and adds where the media is, seen from the project file.
 //
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.
-const PROJECT_FORMAT = 1;
+// 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
+const PROJECT_FORMAT = 2;
+const formatFor = (clips) => (clips.some(isMade) ? 2 : 1);
 
 const isList = Array.isArray;
 const isNumber = Number.isFinite;
@@ -25,10 +27,10 @@ const lutsUsed = (effects) =>
 
 function packProject({ project, tl, media, folders, tracks, luts = new Map() }) {
   // Undo can bring back a clip whose media was taken out of the bin.
-  const items = [...new Set([...media, ...tl.clips.map((c) => c.m)])];
+  const items = [...new Set([...media, ...tl.clips.filter((c) => !isMade(c)).map((c) => c.m)])];
   return {
-    app: 'Wave Cut Pro',
-    format: PROJECT_FORMAT,
+    app: 'WaveCut Pro',
+    format: formatFor(tl.clips),
     shape: { ...project },
     media: items.map((m) => ({
       path: m.path,
@@ -44,7 +46,7 @@ function packProject({ project, tl, media, folders, tracks, luts = new Map() }) 
     tracks: tracks.map((t) => ({ ...t })),
     clips: tl.clips.map(({ m, unknownEffects = [], ...c }) => ({
       ...c,
-      media: items.indexOf(m),
+      media: m === MADE_MEDIA ? null : items.indexOf(m),
       effects: [...c.effects, ...unknownEffects],
     })),
     luts: [...new Set(tl.clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
@@ -68,14 +70,18 @@ function projectWork(data) {
 
 // ---------- Opening ----------
 
+// The app's name as projects store it: now, and before it was one word (0.8.0
+// and earlier), so older projects still open.
+const PROJECT_APPS = ['WaveCut Pro', 'Wave Cut Pro'];
+
 // Checks a file's data and gives it back ready to use. Parts that make no sense
 // are left out, so one bad entry doesn't lose the whole edit; `lost` counts the
 // clips that went. `known` says which effects and transitions this app has.
 function unpackProject(data, known) {
-  if (!isThing(data) || data.app !== 'Wave Cut Pro' || !isNumber(data.format))
-    throw new Error("This isn't a Wave Cut Pro project.");
+  if (!isThing(data) || !PROJECT_APPS.includes(data.app) || !isNumber(data.format))
+    throw new Error("This isn't a WaveCut Pro project.");
   if (data.format > PROJECT_FORMAT)
-    throw new Error('This project was made with a newer version of Wave Cut Pro. Update the app to open it.');
+    throw new Error('This project was made with a newer version of WaveCut Pro. Update the app to open it.');
   const list = (x) => (isList(x) ? x.filter(isThing) : []);
   const folders = readFolders(list(data.folders));
   // Places in this list matter to the clips, so nothing is dropped from it yet.
@@ -153,10 +159,11 @@ function readTracks(list) {
 }
 
 function readClip({ media: place, ...c }, media, tracks, known) {
-  const m = media[place];
+  const m = place === null ? MADE_MEDIA : media[place];
   if (!m || !m.info || !tracks.some((t) => t.id === c.track)) return null;
   if (![c.id, c.start, c.in, c.out].every(isNumber) || c.out <= c.in) return null;
   const effects = (isList(c.effects) ? c.effects : []).filter((e) => isThing(e) && isThing(e.params));
+  if (place === null && !effects.some((e) => known.layer(e.type))) return null;
   // Effects from a newer app are set aside, and written back when saving.
   const unknownEffects = effects.filter((e) => !known.effect(e.type));
   const clip = {

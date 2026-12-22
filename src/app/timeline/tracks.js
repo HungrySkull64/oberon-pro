@@ -87,3 +87,18 @@ const trackLocked = (id) => !!(trackById(id) || {}).lock;
 // The track media goes on when none is asked for: V1 and A1, or the lowest
 // numbered one left.
 const baseTrack = (kind) => tracksOf(kind).sort((a, b) => trackNumber(a.id) - trackNumber(b.id))[0].id;
+
+// The track for something from `start` to `end` that should lie on top of
+// everything there: as low as it can be, but not the bottom track, which is for the
+// video. A new track if none is free.
+function trackOnTop(start, end) {
+  const free = (tr) =>
+    !tr.lock &&
+    !tr.hide &&
+    !tl.clips.some((c) => c.track === tr.id && c.start < end - 1e-9 && clipEnd(c) > start + 1e-9);
+  const upper = tracksOf('video').slice(0, -1);
+  const taken = upper.findIndex((tr) => !free(tr));
+  const open = taken < 0 ? upper : upper.slice(0, taken);
+  if (open.length) return open[open.length - 1].id;
+  return addTrack('video') ? tracksOf('video')[0].id : null;
+}

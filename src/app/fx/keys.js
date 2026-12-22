@@ -54,7 +54,7 @@ function valueAt(e, p, t) {
   if (i < 0) return keys[keys.length - 1].v;
   const a = keys[i - 1];
   const b = keys[i];
-  if (p.type === 'choice' || p.type === 'lut') return a.v;
+  if (!['number', 'color', 'curve'].includes(p.type)) return a.v;
   const x = (EASE_BY_NAME.get(a.ease) || EASE_BY_NAME.get('linear'))((t - a.t) / (b.t - a.t));
   if (p.type === 'color') return mixColors(a.v, b.v, x);
   if (p.type === 'curve') return mixCurves(a.v, b.v, x, p.ring);

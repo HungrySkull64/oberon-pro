@@ -1,0 +1,104 @@
+/* Text and shapes: their clips, the box to type in, and the frame on the picture. */
+.tl-clip.video.made {
+  background-color: rgba(62, 230, 200, 0.14);
+  border-color: rgba(139, 124, 255, 0.8);
+  border-style: dashed;
+}
+
+.fx-row.words {
+  grid-template-columns: 11px minmax(0, 1fr) 18px;
+  align-items: start;
+}
+.fx-row.words .fx-label {
+  display: none;
+}
+.fx-row.words .fx-key {
+  margin-top: 8px;
+}
+.fx-row.font {
+  grid-template-columns: 11px 82px minmax(0, 1fr) 18px;
+}
+.fx-row.font .fx-reset,
+.fx-row.words .fx-reset {
+  grid-column: -2;
+}
+.fx-words {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  font: inherit;
+}
+.fx-words:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.screen {
+  position: relative;
+}
+.shape-frame {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  outline: 1px solid var(--accent);
+  box-shadow: 0 0 0 2px rgba(11, 11, 18, 0.4);
+  cursor: move;
+  touch-action: none;
+}
+.shape-handle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  box-sizing: border-box;
+  background: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  touch-action: none;
+}
+.shape-handle:hover {
+  background: var(--accent-2);
+}
+.shape-handle.corner {
+  cursor: crosshair;
+}
+.shape-handle.side {
+  cursor: ew-resize;
+}
+.shape-handle.end {
+  cursor: ns-resize;
+}
+.shape-handle.turn {
+  left: 50%;
+  top: -26px;
+  border-radius: 50%;
+  cursor: grab;
+}
+/* How tall text is follows from its words. */
+.shape-frame.text .shape-handle.end {
+  display: none;
+}
+.shape-middle {
+  position: absolute;
+  z-index: 2;
+  background: var(--accent-2);
+  pointer-events: none;
+}
+.shape-middle.across {
+  height: 800%;
+  width: 1px;
+}
+.shape-middle.down {
+  width: 800%;
+  height: 1px;
+}
+.shape-frame[hidden],
+.shape-middle[hidden] {
+  display: none;
+}

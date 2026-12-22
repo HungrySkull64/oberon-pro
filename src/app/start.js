@@ -15,17 +15,26 @@ setInterval(() => {
   if (document.hidden) activeMode().tick();
 }, 50);
 
+// Hooked up here because the window can change size while the scripts are still
+// loading, and these need all of them.
+window.addEventListener('resize', () => {
+  viewZoom.apply();
+  renderRuler();
+  renderRoom();
+});
+new ResizeObserver(showOnPicture).observe($('frame'));
+
 buildSheet();
 renderTimeline();
 renderEffects();
 view.modes.timeline.enter();
 
 const info = wc.engineInfo();
-document.title = `Wave Cut Pro ${wc.appVersion}`;
+document.title = `WaveCut Pro ${wc.appVersion}`;
 setStatus(
   info.error
     ? `Engine not loaded: run "npm run engine" (${info.error})`
-    : `Wave Cut Pro ${wc.appVersion} · Engine ${info.version}`,
+    : `WaveCut Pro ${wc.appVersion} · Engine ${info.version}`,
 );
 
 startWork();

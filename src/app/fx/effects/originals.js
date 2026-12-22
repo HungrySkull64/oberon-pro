@@ -6,7 +6,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'driftwave',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Drift',
     about: 'Liquid currents carry the picture, light splitting on every crest',
     demo: { amount: 90 },
@@ -49,7 +49,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'undertow',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Undertow',
     about: 'Drags light toward the center in long trails',
     demo: { amount: 80 },
@@ -83,7 +83,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'neon',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Neon Reef',
     about: 'Outlines light up in two glowing colors',
     demo: { dim: 80 },
@@ -122,7 +122,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'glitch',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Signal Break',
     about: 'Bursts of torn, shifted, color-split blocks',
     demo: { amount: 100, rate: 100 },
@@ -157,7 +157,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'shallows',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Shallows',
     about: 'Sunlight dancing on the sea floor, with the water in front',
     demo: { light: 90, size: 380 },
@@ -195,7 +195,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'afterglow',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Night Tide',
     about: 'The dark parts fill with drifting sparks of glowing plankton',
     demo: { amount: 150, size: 40 },
@@ -236,7 +236,7 @@ const ORIGINAL_EFFECTS = [
   {
     type: 'riptide',
     kind: 'video',
-    group: 'Wave Cut Originals',
+    group: 'WaveCut Originals',
     name: 'Riptide',
     about: 'Bright parts melt and run in long liquid strands',
     demo: { length: 420 },
