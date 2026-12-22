@@ -32,7 +32,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
 | `src/app/captions/` | Captions, which are text clips that know when each word was said. `group.js` divides the words into captions, `captions.js` corrects, divides, joins and styles them, `make.js` puts them on the timeline and `panel.js` is their panel. `shapes/word-times.js` says which word is being said |
 | `src/app/media/` | The media bin |
-| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work |
+| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |

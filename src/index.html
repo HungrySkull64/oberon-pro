@@ -215,6 +215,31 @@
     </div>
   </div>
 
+  <div class="export" id="collect" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="co-title" hidden>
+    <div class="ex-card">
+      <h3 id="co-title">Collect into one folder</h3>
+      <div class="ex-stage setup">
+        <p class="ex-text" id="co-what"></p>
+        <p class="ex-note" id="co-missing"></p>
+        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="co-go">Choose where…</button></div>
+      </div>
+      <div class="ex-stage busy">
+        <div class="ex-bar"><div class="ex-fill" id="co-fill"></div></div>
+        <div class="ex-line"><span id="co-now"></span><span id="co-percent"></span></div>
+        <div class="ex-actions"><button class="btn" id="co-stop">Stop</button></div>
+      </div>
+      <div class="ex-stage done">
+        <p class="ex-text" id="co-result"></p>
+        <p class="ex-note" id="co-left-out"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn primary" id="co-show">Show in folder</button></div>
+      </div>
+      <div class="ex-stage failed">
+        <p class="ex-text" id="co-error"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn primary" id="co-back">Back</button></div>
+      </div>
+    </div>
+  </div>
+
   <div class="export" id="export" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="ex-title" hidden>
     <div class="ex-card">
       <h3 id="ex-title">Export</h3>
@@ -445,6 +470,7 @@
   <script src="app/project/load.js"></script>
   <script src="app/project/save.js"></script>
   <script src="app/project/settings-window.js"></script>
+  <script src="app/project/collect-window.js"></script>
   <script src="app/project/project-menu.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>

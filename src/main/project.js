@@ -6,6 +6,7 @@ const { app, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { MEDIA_EXT } = require('./media');
+const { stopCollecting } = require('./collect');
 const files = require('./project-files');
 
 const RECENT_MAX = 8;
@@ -181,7 +182,10 @@ function registerProject(ipcMain, getWin) {
   ipcMain.handle('project:recover', () => recover(getWin()));
   ipcMain.handle('project:start-file', () => files.projectIn(process.argv, process.cwd()));
   ipcMain.on('project:heard', () => clearTimeout(waiting));
-  ipcMain.on('project:leave', () => getWin()?.destroy());
+  ipcMain.on('project:leave', async () => {
+    await stopCollecting();
+    getWin()?.destroy();
+  });
 }
 
 // The app was started again with a project while already running.

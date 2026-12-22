@@ -91,6 +91,17 @@ contextBridge.exposeInMainWorld('wavecut', {
   onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),
   showExport: () => ipcRenderer.send('export:show'),
   playExport: () => ipcRenderer.send('export:play'),
+  collect: {
+    plan: (media) => ipcRenderer.invoke('collect:plan', media),
+    askWhere: () => ipcRenderer.invoke('collect:ask-where'),
+    start: (dir, name, data) => ipcRenderer.invoke('collect:start', dir, name, data),
+    stop: () => ipcRenderer.invoke('collect:stop'),
+    show: () => ipcRenderer.send('collect:show'),
+    onProgress: (fn) => ipcRenderer.on('collect:progress', (e, p, what) => fn(p, what)),
+  },
+  // Opening projects with a double-click: true, false, or null where it can't be done.
+  opensByDoubleClick: () => ipcRenderer.invoke('file-type:get'),
+  setOpensByDoubleClick: (on) => ipcRenderer.invoke('file-type:set', on),
   project: {
     askOpen: () => ipcRenderer.invoke('project:ask-open'),
     askSave: (file, name) => ipcRenderer.invoke('project:ask-save', file, name),

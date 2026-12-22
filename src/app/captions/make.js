@@ -77,14 +77,14 @@ function putCaptions(words, from, to, change) {
   const room = { most, wide: style.wide * lines, widthOf: (texts) => textWidth(style, texts.join(' ')) };
   const spans = timeCaptions(groupWords(words, room));
   if (!spans.length) return 0;
-  commit();
+  const before = snapshot();
   tl.clips = tl.clips.filter((c) => !old.includes(c));
   const track = trackOnTop(spans[0].from, spans[spans.length - 1].to);
   if (!track) {
-    undo();
-    tl.redo.pop();
+    restore(before);
     return 0;
   }
+  commit(before);
   tl.clips.push(...spans.map((s) => captionClip(s, track, style)));
   tl.selected.clear();
   timelineChanged();
