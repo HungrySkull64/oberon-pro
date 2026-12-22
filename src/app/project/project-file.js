@@ -1,19 +1,26 @@
 'use strict';
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
-// { app, format, shape, media, folders, tracks, clips, luts, markers, marks, view }.
-// A clip names its media by its place in the media list;
-// text and shapes have none (null). src/main/project-files.js puts it on disk and
-// adds where the media is, seen from the project file.
+// { app, format, media, folders, luts } and the sequence:
+// { name, shape, tracks, clips, markers, marks, view }. A project with more of them
+// has { sequences, now } instead: a list of those, each with { id, folder, open } too,
+// and the id of the one on stage.
+// A clip names its media by its place in the media list; text and shapes have none
+// (null), and a sequence placed in another is named by its id (`sequence`).
+// src/main/project-files.js puts it on disk and adds where the media is, seen from
+// the project file.
 //
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.
 // 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
 // 3: has clips at another speed, which older apps would play at the usual one.
-const PROJECT_FORMAT = 3;
-function formatFor(clips) {
-  if (clips.some((c) => c.speed)) return 3;
-  return clips.some(isMade) ? 2 : 1;
+// 4: has more than one sequence, which older apps would not find.
+const PROJECT_FORMAT = 4;
+function formatFor(sequences) {
+  if (sequences.length > 1) return 4;
+  const [{ work }] = sequences;
+  if (work.clips.some((c) => c.speed)) return 3;
+  return work.clips.some(isMade) ? 2 : 1;
 }
 
 const isList = Array.isArray;
@@ -30,13 +37,31 @@ const lutsUsed = (effects) =>
     .flatMap((e) => [e.params.look, ...(e.keys?.look || []).map((k) => k.v)])
     .filter(Boolean);
 
-function packProject({ project, tl, media, folders, tracks, luts = new Map() }) {
+// One sequence. `items`: the project's media.
+const packSequence = ({ name, settings, tracks, work }, items) => ({
+  name,
+  shape: { ...settings },
+  tracks: tracks.map((t) => ({ ...t })),
+  clips: work.clips.map(({ m, unknownEffects = [], ...c }) => ({
+    ...c,
+    media: m === MADE_MEDIA || isSequence(m) ? null : items.indexOf(m),
+    ...(isSequence(m) && { sequence: m.id }),
+    effects: [...c.effects, ...unknownEffects],
+  })),
+  markers: [...work.markers],
+  marks: { in: work.markIn, out: work.markOut },
+  view: { playhead: work.playhead, zoom: work.zoom },
+});
+
+// `sequences`: as they are off the stage (putAway in sequences/sequences.js).
+function packProject({ sequences, now, media, folders, luts = new Map() }) {
+  const clips = sequences.flatMap((s) => s.work.clips);
   // Undo can bring back a clip whose media was taken out of the bin.
-  const items = [...new Set([...media, ...tl.clips.filter((c) => !isMade(c)).map((c) => c.m)])];
+  const items = [...new Set([...media, ...clips.map((c) => c.m).filter((m) => m !== MADE_MEDIA && !isSequence(m))])];
+  const packed = sequences.map((s) => packSequence(s, items));
   return {
     app: 'WaveCut Pro',
-    format: formatFor(tl.clips),
-    shape: { ...project },
+    format: formatFor(sequences),
     media: items.map((m) => ({
       path: m.path,
       name: m.name,
@@ -48,25 +73,21 @@ function packProject({ project, tl, media, folders, tracks, luts = new Map() }) 
       info: m.info,
     })),
     folders: folders.map((f) => ({ ...f })),
-    tracks: tracks.map((t) => ({ ...t })),
-    clips: tl.clips.map(({ m, unknownEffects = [], ...c }) => ({
-      ...c,
-      media: m === MADE_MEDIA ? null : items.indexOf(m),
-      effects: [...c.effects, ...unknownEffects],
-    })),
-    luts: [...new Set(tl.clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
-    markers: [...tl.markers],
-    marks: { in: tl.markIn, out: tl.markOut },
-    view: { playhead: tl.playhead, zoom: tl.zoom },
+    luts: [...new Set(clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
+    ...(sequences.length > 1
+      ? { sequences: packed.map((p, i) => ({ ...idOf(sequences[i]), ...p })), now: now.id }
+      : packed[0]),
   };
 }
+const idOf = ({ id, folder, open }) => ({ id, folder, open });
 
 // The part of a project that counts as work: if this is the same, there is
-// nothing to save. Moving the playhead or opening a folder doesn't count.
+// nothing to save. Moving the playhead or opening a folder or tab doesn't count.
 function projectWork(data) {
   return JSON.stringify({
     ...data,
     view: null,
+    ...(data.sequences && { sequences: data.sequences.map((s) => ({ ...s, view: null, open: null })), now: null }),
     luts: null, // big, and clips name the ones they use
     media: data.media.map((m) => ({ ...m, info: null, beat: m.beat?.mine ? m.beat : null })),
     folders: data.folders.map((f) => ({ ...f, open: null })),
@@ -87,33 +108,68 @@ function unpackProject(data, known) {
     throw new Error("This isn't a WaveCut Pro project.");
   if (data.format > PROJECT_FORMAT)
     throw new Error('This project was made with a newer version of WaveCut Pro. Update the app to open it.');
-  const list = (x) => (isList(x) ? x.filter(isThing) : []);
-  const folders = readFolders(list(data.folders));
+  const folders = readFolders(thingsIn(data.folders));
   // Places in this list matter to the clips, so nothing is dropped from it yet.
   const media = (isList(data.media) ? data.media : []).map((m) => readMediaItem(m, folders));
-  const tracks = readTracks(list(data.tracks));
-  if (!tracks.length) throw new Error('This project is damaged: it has no tracks.');
-  const ids = new Set();
-  const clips = list(data.clips)
-    .map((c) => readClip(c, media, tracks, known))
-    .filter((c) => c && !ids.has(c.id) && ids.add(c.id));
-  const most = (key) => clips.reduce((n, c) => Math.max(n, c[key] || 0), 0);
+  const parts = isList(data.sequences) ? thingsIn(data.sequences) : [data];
+  if (!parts.length) throw new Error('This project is damaged: it has no sequences.');
+  const sequences = readSequences(parts, folders);
+  let lost = 0;
+  sequences.forEach((s, i) => {
+    readWork(s, parts[i], { media, sequences }, known);
+    lost += thingsIn(parts[i].clips).length - s.work.clips.length;
+  });
+  dropLoops(sequences);
   return {
-    settings: readSettings(data.shape),
+    sequences,
+    now: sequences.find((s) => s.id === data.now) || sequences[0],
     media: media.filter(Boolean),
     folders,
-    tracks,
+    luts: thingsIn(data.luts).filter(isLut),
+    lost,
+  };
+}
+
+const thingsIn = (x) => (isList(x) ? x.filter(isThing) : []);
+
+// The sequences without their clips, which may name any of them.
+function readSequences(parts, folders) {
+  const ids = new Set();
+  return parts.map((part, i) => {
+    let id = Number.isInteger(part.id) && part.id > 0 ? part.id : i + 1;
+    while (ids.has(id)) id++;
+    ids.add(id);
+    return makeSequence(id, typeof part.name === 'string' && part.name ? part.name : `Sequence ${id}`, {
+      folder: folders.some((f) => f.id === part.folder) ? part.folder : null,
+      open: part.open !== false,
+    });
+  });
+}
+
+function readWork(s, part, places, known) {
+  s.settings = readSettings(part.shape);
+  s.tracks = readTracks(thingsIn(part.tracks));
+  if (!s.tracks.length) throw new Error('This project is damaged: it has no tracks.');
+  const ids = new Set();
+  const clips = thingsIn(part.clips)
+    .map((c) => readClip(c, places, s.tracks, known))
+    .filter((c) => c && !ids.has(c.id) && ids.add(c.id));
+  const most = (key) => clips.reduce((n, c) => Math.max(n, c[key] || 0), 0);
+  Object.assign(s.work, {
     clips,
-    luts: list(data.luts).filter(isLut),
-    lost: list(data.clips).length - clips.length,
-    markers: (isList(data.markers) ? data.markers : []).filter(isNumber),
-    markIn: numberOr(data.marks?.in, null),
-    markOut: numberOr(data.marks?.out, null),
-    playhead: Math.max(0, numberOr(data.view?.playhead, 0)),
-    zoom: Math.max(0.01, numberOr(data.view?.zoom, 60)),
+    markers: (isList(part.markers) ? part.markers : []).filter(isNumber),
+    markIn: numberOr(part.marks?.in, null),
+    markOut: numberOr(part.marks?.out, null),
+    playhead: Math.max(0, numberOr(part.view?.playhead, 0)),
+    zoom: Math.max(0.01, numberOr(part.view?.zoom, 60)),
     nextId: most('id') + 1,
     nextLink: most('link') + 1,
-  };
+  });
+}
+
+// A sequence that has itself inside, however deep, would never end.
+function dropLoops(sequences) {
+  for (const s of sequences) s.work.clips = s.work.clips.filter((c) => !isSequence(c.m) || !holds(c.m, s));
 }
 
 function readFolders(list) {
@@ -176,12 +232,19 @@ function readExtras(clip) {
   if (clip.caption) clip.caption = readCaption(clip.caption);
 }
 
-function readClip({ media: place, ...c }, media, tracks, known) {
+// What a clip shows. A sequence's length isn't known until all of them are read.
+function mediaOfClip(place, sequence, { media, sequences }) {
+  if (sequence !== undefined) return sequences.find((s) => s.id === sequence);
   const m = place === null ? MADE_MEDIA : media[place];
-  if (!m || !m.info || !tracks.some((t) => t.id === c.track)) return null;
+  return m?.info ? m : null;
+}
+
+function readClip({ media: place, sequence, ...c }, places, tracks, known) {
+  const m = mediaOfClip(place, sequence, places);
+  if (!m || !tracks.some((t) => t.id === c.track)) return null;
   if (![c.id, c.start, c.in, c.out].every(isNumber) || c.out <= c.in) return null;
   const effects = (isList(c.effects) ? c.effects : []).filter((e) => isThing(e) && isThing(e.params));
-  if (place === null && !effects.some((e) => known.layer(e.type))) return null;
+  if (isMade({ m }) && !effects.some((e) => known.layer(e.type))) return null;
   // Effects from a newer app are set aside, and written back when saving.
   const unknownEffects = effects.filter((e) => !known.effect(e.type));
   const clip = {

@@ -18,6 +18,7 @@ function timelineWith(...clips) {
     renderRuler: nothing,
     refreshTransport: nothing,
     programEdited: nothing,
+    checkPlaced: nothing,
     useSettings: nothing,
     programSeek: nothing,
     followPlayhead: nothing,

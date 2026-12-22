@@ -149,11 +149,3 @@ function openSoundPanel(c) {
   renderRoom();
   if (sound) showInRoom(sound.start, clipEnd(sound));
 }
-
-// Double-clicking a sound on the timeline opens it here.
-lanesEl.addEventListener('dblclick', (e) => {
-  const lane = laneAt(e.clientY);
-  if (tl.tool !== 'select' || !lane || trackKind(lane) !== 'audio') return;
-  const c = tl.clips.find((x) => x.track === lane && isAt(x, timeAtX(e.clientX)));
-  if (c) openSoundPanel(c);
-});

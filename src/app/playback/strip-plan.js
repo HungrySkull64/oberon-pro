@@ -11,7 +11,7 @@ const SEE_THROUGH = new Set(['prores', 'qtrle', 'png']);
 
 const canStrip = (m) => {
   const v = m.info && m.info.video;
-  return !!v && m.kind !== 'image' && !m.missing && !SEE_THROUGH.has(v.codec);
+  return !!v && m.kind === 'video' && !m.missing && !SEE_THROUGH.has(v.codec);
 };
 
 // ---------- Every frame, near the playhead ----------

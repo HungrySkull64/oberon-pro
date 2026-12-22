@@ -33,8 +33,11 @@ function sortTracks(list) {
 
 // Replaces every track (opening a project, undo). Copies, so callers can keep theirs.
 function setTracks(list) {
-  TRACKS.splice(0, TRACKS.length, ...sortTracks(list.map((t) => ({ ...newTrack(t.kind, trackNumber(t.id)), ...t }))));
+  TRACKS.splice(0, TRACKS.length, ...wholeTracks(list));
 }
+
+// In order, with everything a track has.
+const wholeTracks = (list) => sortTracks(list.map((t) => ({ ...newTrack(t.kind, trackNumber(t.id)), ...t })));
 
 function defaultTracks() {
   const list = [];

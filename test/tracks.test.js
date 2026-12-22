@@ -12,6 +12,7 @@ function tracks() {
     STILL_SECONDS: 5,
     renderTimeline: nothing,
     programEdited: nothing,
+    checkPlaced: nothing,
     useSettings: nothing,
     renderEffects: nothing,
     setStatusHint: nothing,

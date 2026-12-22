@@ -9,7 +9,7 @@ const steadyBeat = (m) => (m.beat && (m.beat.mine || m.beat.sure >= SURE_BEAT) ?
 
 // Settles once the media's tempo is known, or can't be.
 function findTempo(m) {
-  if (m.beat || !m.info?.audio || m.missing) return Promise.resolve();
+  if (m.beat || !m.info?.audio || m.missing || isSequence(m)) return Promise.resolve();
   if (!tempoAsked.has(m)) {
     const asked = wc.beats(m.path).then(
       (found) => {

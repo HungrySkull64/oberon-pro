@@ -12,6 +12,8 @@ function editor() {
     renderTimeline: nothing,
     renderEffects: nothing,
     programEdited: nothing,
+    checkPlaced: nothing,
+    stage: {},
     useSettings: nothing,
     programSeek: nothing,
     setStatusHint: (text) => said.push(text),

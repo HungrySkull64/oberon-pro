@@ -11,7 +11,7 @@
 // picture only), 'audio' (the sound only) or undefined (all of it).
 
 // Does this media have both a picture and sound, so it goes on as a pair?
-const hasPictureAndSound = (m) => m.kind === 'video' && !!(m.info && m.info.video && m.info.audio);
+const hasPictureAndSound = (m) => (m.kind === 'video' || isSequence(m)) && !!(m.info && m.info.video && m.info.audio);
 
 // The other half of a linked pair, or undefined.
 function linkedClip(c) {

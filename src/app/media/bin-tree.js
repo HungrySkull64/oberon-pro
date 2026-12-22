@@ -8,16 +8,18 @@ const KIND_FOLDERS = { video: 'Videos', image: 'Photos', audio: 'Audio' };
 
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
-// Everything to show, top to bottom: folders first, then files in the order
-// they came in. Closed folders hide what's inside.
+// Everything to show, top to bottom: sequences, then folders, then files in the
+// order they came in. Closed folders hide what's inside.
 function binRows(folders, items) {
   const rows = [];
   const add = (parent, depth) => {
+    const here = items.filter((m) => (m.folder ?? null) === parent);
+    for (const m of here) if (m.kind === 'sequence') rows.push({ item: m, depth });
     for (const f of folders.filter((x) => x.parent === parent).sort(byName)) {
       rows.push({ folder: f, depth, count: binInside(folders, items, f.id).length });
       if (f.open) add(f.id, depth + 1);
     }
-    for (const m of items) if ((m.folder ?? null) === parent) rows.push({ item: m, depth });
+    for (const m of here) if (m.kind !== 'sequence') rows.push({ item: m, depth });
   };
   add(null, 0);
   return rows;

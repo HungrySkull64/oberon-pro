@@ -26,6 +26,9 @@ function clipMenuItems(c, t) {
   const n = sel.length > 1 ? ` (${sel.length} clips)` : '';
   return [
     { heading: clipName(c) },
+    ...(isSequence(c.m)
+      ? [{ label: 'Open this sequence', keys: 'Double-click', action: () => showSequence(c.m) }]
+      : []),
     ...linkItems(c, sel),
     { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => cutClipAt(c, t) },
     { line: true },
@@ -42,10 +45,11 @@ function clipMenuItems(c, t) {
       disabled: locked,
       action: () => addTransitions(['video', 'audio']),
     },
+    { label: `Put in its own sequence${n}`, keys: 'Shift+N', disabled: locked, action: sequenceFromSelection },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
     { label: `Speed (${speedText(speedOf(c))})…`, keys: 'Ctrl+R', disabled: locked || isStill(c.m), action: openSpeed },
-    { label: 'Touch up…', keys: 'Shift+T', disabled: locked || isMade(c), action: () => openTouchup(c) },
+    { label: 'Touch up…', keys: 'Shift+T', disabled: locked || !canTouchUp(c.m), action: () => openTouchup(c) },
     ...soundItems(c),
     ...(takesEffects(clipForEffect(c, 'video'), 'video')
       ? [{ label: 'Cut to a shape', disabled: locked, action: cutToAShape }]
@@ -123,6 +127,11 @@ function pasteAt(t) {
 
 function showInMedia(c) {
   showPanel('media');
+  if (isSequence(c.m)) {
+    bin.picked = new Set([c.m]);
+    showPicked();
+    return;
+  }
   const i = media.indexOf(c.m);
   if (i >= 0) selectMedia(i);
 }

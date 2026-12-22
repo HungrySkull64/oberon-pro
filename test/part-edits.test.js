@@ -46,6 +46,7 @@ function page() {
       dbGain: (db) => Math.pow(10, db / 20),
       renderTimeline: nothing,
       programEdited: nothing,
+      checkPlaced: nothing,
       useSettings: nothing,
       renderEffects: nothing,
       setStatusHint: nothing,

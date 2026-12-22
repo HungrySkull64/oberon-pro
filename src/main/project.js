@@ -98,6 +98,19 @@ async function askUnsaved(win, name) {
   return ['save', 'discard', 'cancel'][response];
 }
 
+async function askDelete(win, name) {
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'question',
+    buttons: ['Delete', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+    message: `Delete the sequence "${name}"?`,
+    detail: "This can't be undone. Your media files stay where they are.",
+  });
+  return response === 0;
+}
+
 // Asks where a media file is now. `others` are more names to look for beside it.
 async function findMedia(win, name, others) {
   const res = await dialog.showOpenDialog(win, {
@@ -163,6 +176,7 @@ function registerProject(ipcMain, getWin) {
   ipcMain.handle('project:ask-open', () => askOpen(getWin()));
   ipcMain.handle('project:ask-save', (e, file, name) => askSave(getWin(), file, name));
   ipcMain.handle('project:ask-unsaved', (e, name) => askUnsaved(getWin(), name));
+  ipcMain.handle('project:ask-delete', (e, name) => askDelete(getWin(), name));
   ipcMain.handle('project:find-media', (e, name, others) => findMedia(getWin(), name, others));
   ipcMain.handle('project:problem', (e, message, detail) =>
     dialog.showMessageBox(getWin(), { type: 'error', message, detail }),

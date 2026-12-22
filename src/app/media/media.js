@@ -12,6 +12,8 @@ const bin = {
 };
 
 const isFolder = (x) => binFolders.includes(x);
+// Everything the bin lists. A single sequence is simply the timeline, so it isn't there.
+const binItems = () => (sequences.length > 1 ? [...sequences, ...media] : media);
 
 // ---------- Importing ----------
 
@@ -38,6 +40,7 @@ function readMedia(m) {
         wc.peaks(m.path, WAVE_PER_SECOND).then(
           (peaks) => {
             m.peaks = peaks;
+            measureSequences();
             renderClips();
           },
           () => {},

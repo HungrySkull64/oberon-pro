@@ -97,3 +97,16 @@ test('reading a dropped folder', async () => {
     fs.rmSync(dir, { recursive: true });
   }
 });
+
+test('sequences come first, above the folders beside them', () => {
+  const folders = [];
+  const f = t.binAddFolder(folders, 'Trip');
+  const items = [
+    item('a.mp4'),
+    item('Film', 'sequence'),
+    item('b.mp4', 'video', f.id),
+    item('Day 1', 'sequence', f.id),
+  ];
+  const names = t.binRows(folders, items).map((r) => (r.folder || r.item).name);
+  assert.deepStrictEqual([...names], ['Film', 'Trip', 'Day 1', 'b.mp4', 'a.mp4']);
+});

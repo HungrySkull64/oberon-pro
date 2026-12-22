@@ -98,7 +98,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
 // What the editor holds right now, as plain data that can be compared.
 function readState(page) {
   return page.evaluate(() => {
-    const { tl, TRACKS, media, binFolders, view, project } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, view, project, sequences, stage } = window.__wavecut;
     const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
     const clip = ({ m, ...rest }) => {
       const c = { file: m.name };
@@ -121,6 +121,9 @@ function readState(page) {
       zoom: round(tl.zoom),
       viewer: view.mode,
       shape: project.preset,
+      ...(sequences.length > 1 && {
+        sequences: sequences.map((s) => [s.name, s.open, s === stage.now, round(s.info.duration)]),
+      }),
       time: text('tc'),
       hint: text('hint'),
       bin: media.map((m) => [m.name, m.folder, round(m.markIn), round(m.markOut)]),

@@ -26,6 +26,7 @@ const page = (makePlayer) =>
     renderTimeline: nothing,
     renderEffects: nothing,
     programEdited: nothing,
+    checkPlaced: nothing,
     makePlayer,
   });
 

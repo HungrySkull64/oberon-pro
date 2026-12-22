@@ -15,6 +15,7 @@ function timeline() {
     STILL_SECONDS: 5,
     renderTimeline() {},
     programEdited() {},
+    checkPlaced() {},
     renderEffects() {},
     setStatusHint() {},
   };

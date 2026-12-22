@@ -30,6 +30,7 @@ function changeDraft(set) {
 }
 
 function renderSettings() {
+  $('ps-title').textContent = sequences.length > 1 ? `Settings of ${stage.now.name}` : 'Project settings';
   const s = draft.set;
   const short = Math.min(s.w, s.h);
   const known = s.preset !== 'custom';

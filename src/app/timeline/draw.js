@@ -44,6 +44,7 @@ function clipClasses(c) {
     selected: tl.selected.has(c.id),
     still: isStill(c.m),
     made: isMade(c),
+    sequence: isSequence(c.m),
     disabled: c.disabled,
     missing: c.m.missing,
   };

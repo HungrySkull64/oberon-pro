@@ -26,6 +26,8 @@ window.addEventListener('resize', () => {
 new ResizeObserver(showOnPicture).observe($('frame'));
 
 buildSheet();
+measureSequences();
+renderSequences();
 renderTimeline();
 renderEffects();
 view.modes.timeline.enter();
@@ -50,6 +52,9 @@ window.__wavecut = {
   media,
   tl,
   TRACKS,
+  sequences,
+  stage,
+  layersAt,
   placeDropped,
   src,
   view,

@@ -41,22 +41,27 @@ function putFrame(key, frame) {
 // Like putFrame, for a picture of any size: fitted and centered, as the engine does.
 function putPicture(key, picture) {
   const c = layerCanvas(key);
-  const g = c.getContext('2d');
-  const scale = Math.min(c.width / picture.width, c.height / picture.height);
-  const [w, h] = [picture.width, picture.height].map((side) => Math.round(side * scale));
-  g.clearRect(0, 0, c.width, c.height);
-  g.drawImage(picture, Math.floor((c.width - w) / 2), Math.floor((c.height - h) / 2), w, h);
+  drawFitted(c.getContext('2d'), picture);
   c.hasFrame = true;
   return c;
+}
+
+function drawFitted(g, picture) {
+  const { width, height } = g.canvas;
+  const scale = Math.min(width / picture.width, height / picture.height);
+  const [w, h] = [picture.width, picture.height].map((side) => Math.round(side * scale));
+  g.clearRect(0, 0, width, height);
+  g.drawImage(picture, Math.floor((width - w) / 2), Math.floor((height - h) / 2), w, h);
 }
 
 function forgetLayer(key) {
   layerCanvases.delete(key);
 }
 let pictureCount = 0; // goes up whenever the viewer's picture is drawn again
-const VIEWER_OUT = { canvas, ctx: ctx2d };
+const VIEWER_OUT = { canvas, ctx: ctx2d, preview: true };
 
-// Layers pictures onto `out`: the viewer, or the export's full-size canvas, so
+// Layers pictures onto `out`: { canvas, ctx } of the viewer or the export, or of a
+// sequence placed in another (`clear`: see-through where nothing is; `preview`), so
 // what you see is what you export. Everything here works in `out`, never in the
 // viewer directly.
 // layers: [{ canvas, alpha (0..1), clip, t (timeline time), transitions }], bottom first, as
@@ -67,10 +72,13 @@ function composite(layers, out = VIEWER_OUT) {
   const { width, height } = out.canvas;
   g.globalAlpha = 1;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, width, height);
+  if (out.clear) g.clearRect(0, 0, width, height);
+  else {
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, width, height);
+  }
   if (out === VIEWER_OUT) pictureCount++;
-  const plain = out === VIEWER_OUT && !quality.effects;
+  const plain = !!out.preview && !quality.effects;
   stackLayers(
     layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)).map((l) => ({ ...l, plain })),
     g,

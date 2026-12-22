@@ -5,11 +5,11 @@ const binList = $('bin-list');
 
 function renderBin() {
   if (bin.renaming) return; // don't pull the name box away; it redraws when done
-  for (const x of bin.picked) if (!media.includes(x) && !isFolder(x)) bin.picked.delete(x);
+  for (const x of bin.picked) if (!binItems().includes(x) && !isFolder(x)) bin.picked.delete(x);
   const scroll = binList.scrollTop;
-  binList.replaceChildren(...binRows(binFolders, media).map(drawBinRow));
+  binList.replaceChildren(...binRows(binFolders, binItems()).map(drawBinRow));
   binList.scrollTop = scroll;
-  $('bin').classList.toggle('has-media', media.length + binFolders.length > 0);
+  $('bin').classList.toggle('has-media', binItems().length + binFolders.length > 0);
   showMissing();
   $('bin-sort').disabled = !media.some((m) => m.folder === null);
 }
@@ -28,6 +28,11 @@ function drawBinRow({ folder, item, depth, count }) {
     icon.textContent = folder.open ? '▾' : '▸';
     meta.textContent = count || '';
     li.title = 'Click to open or close · drag clips in · right-click for more';
+    li.draggable = true;
+  } else if (isSequence(item)) {
+    icon.textContent = '▤';
+    meta.textContent = item === stage.now ? 'open' : timecode(item.info?.duration).slice(3, 8);
+    li.title = 'Double-click to open · drag onto the timeline to place it in the open sequence · right-click for more';
     li.draggable = true;
   } else {
     if (item.thumb) icon.append(item.thumb);
@@ -112,10 +117,12 @@ binList.addEventListener('click', (e) => {
   if (isFolder(x)) {
     x.open = !x.open;
     renderBin();
-  } else selectMedia(media.indexOf(x));
+  } else if (!isSequence(x)) selectMedia(media.indexOf(x));
 });
 
 binList.addEventListener('dblclick', (e) => {
   const x = binThingAt(e.target);
-  if (x && !isFolder(x)) appendToTimeline(x);
+  if (!x || isFolder(x)) return;
+  if (isSequence(x)) showSequence(x);
+  else appendToTimeline(x);
 });

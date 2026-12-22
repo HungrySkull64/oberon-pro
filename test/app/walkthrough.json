@@ -96365,5 +96365,3482 @@
    "media",
    "timeline"
   ]
+ },
+ "a new sequence": {
+  "clips": [],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   0,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Sequence 2",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Sequence 2 is open. Drag another sequence from Media onto it to place that inside",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "rename it by its tab": {
+  "clips": [],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   0,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Sequence 2 is open. Drag another sequence from Media onto it to place that inside",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "two clips in it": {
+  "clips": [
+   {
+    "file": "one.mp4",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "one.mp4",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   1,
+   2
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   1,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Sequence 2 is open. Drag another sequence from Media onto it to place that inside",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "one more, with the first placed in it": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   1,
+   2
+  ],
+  "playhead": 0.20833,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   1,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:05",
+  "hint": "Placed Intro",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "a sequence can not go inside itself": {
+  "clips": [
+   {
+    "file": "one.mp4",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "one.mp4",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   1,
+   2
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   1,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    true,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    false,
+    4
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Sequence 3 already has Intro in it, so it can't go in here",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "a change in one shows where it is placed": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   3
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   2,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    4
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Placed photo.png",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "play it across the cut inside": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   3
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   2,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    4
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Placed photo.png",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "export it with the sequence inside": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   3
+  ],
+  "playhead": 5.5,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   2,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    4
+   ]
+  ],
+  "time": "00:00:05:12",
+  "hint": "Placed photo.png",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ],
+  "frames": 72
+ },
+ "open it with a double-click, and go back": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   1,
+   2
+  ],
+  "playhead": 5.5,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   2,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    10
+   ]
+  ],
+  "time": "00:00:05:12",
+  "hint": "Placed photo.png",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "put clips in a sequence of their own": {
+  "clips": [
+   {
+    "file": "Sequence 4",
+    "id": 4,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 10,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 2
+   },
+   {
+    "file": "Sequence 4",
+    "id": 5,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 10,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 2
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   4,
+   5
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   3,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    0
+   ],
+   [
+    "Sequence 4",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Those clips are now Sequence 4. Double-click it to open it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "take that back": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   2,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    0
+   ],
+   [
+    "Sequence 4",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Those clips are now Sequence 4. Double-click it to open it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "delete one that is not in use": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   2,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    true,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Intro is placed in Sequence 3. Take it out there first",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "close a tab": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   2,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    0
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Intro is placed in Sequence 3. Take it out there first",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "save and open them all": {
+  "clips": [
+   {
+    "file": "Intro",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "Intro",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 1
+   },
+   {
+    "file": "photo.png",
+    "id": 3,
+    "track": "V2",
+    "start": 5,
+    "in": 0,
+    "out": 5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   2.5,
+   5.5
+  ],
+  "steps": [
+   0,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    true,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Opened Several",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "double-click a sound to open it": {
+  "clips": [
+   {
+    "file": "one.mp4",
+    "id": 1,
+    "track": "V1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": true,
+    "use": "video",
+    "link": 1
+   },
+   {
+    "file": "one.mp4",
+    "id": 2,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 4,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": true,
+    "use": "audio",
+    "link": 1
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [
+   2,
+   1
+  ],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   0,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 60,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    true,
+    4
+   ],
+   [
+    "Sequence 3",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Opened Several",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "sound",
+   "scopes",
+   "media",
+   "timeline"
+  ]
  }
 }

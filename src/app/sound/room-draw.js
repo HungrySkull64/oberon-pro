@@ -39,7 +39,7 @@ function renderRoom() {
 
 // The closer waveform is read once, the first time it's wanted.
 function readFinePeaks(m) {
-  if (m.finePeaks !== undefined || m.missing) return;
+  if (m.finePeaks !== undefined || m.missing || isSequence(m)) return;
   m.finePeaks = null;
   wc.peaks(m.path, FINE_PER_SECOND).then(
     (p) => {

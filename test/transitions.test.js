@@ -16,6 +16,7 @@ function twoClips() {
     renderTimeline: nothing,
     renderEffects: nothing,
     programEdited: nothing,
+    checkPlaced: nothing,
     useSettings: nothing,
   };
   const names = [

@@ -40,7 +40,7 @@ async function startExport() {
   let begun = false;
   try {
     if (!exportTo.folder) await renderExportPlace(); // clicked before it was known
-    const paths = await wc.beginExport(wantedFile(), [...new Set(tl.clips.map((c) => c.m.path))]);
+    const paths = await wc.beginExport(wantedFile(), filesUsed(tl.clips));
     begun = true;
     job.began = job.started = performance.now();
     const size = exportSize(project.w, project.h, exp.set.size);

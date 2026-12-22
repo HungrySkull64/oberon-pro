@@ -38,6 +38,7 @@ async function setWheelsFrom(c, id, other) {
   if (matching.has(id)) return;
   matching.add(id);
   renderEffects();
+  const at = stage.now;
   let values = null;
   try {
     const [pixels, like] = await Promise.all([clipPixels(c, id), other && clipPixels(other)]);
@@ -48,7 +49,7 @@ async function setWheelsFrom(c, id, other) {
   matching.delete(id);
   // It takes a moment: the effect or its clip may be gone.
   const now = tl.clips.find((x) => x.id === c.id);
-  if (!values || !now?.effects.some((e) => e.id === id)) {
+  if (!values || at !== stage.now || !now?.effects.some((e) => e.id === id)) {
     renderEffects();
     return;
   }

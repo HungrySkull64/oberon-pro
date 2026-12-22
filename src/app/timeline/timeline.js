@@ -39,6 +39,8 @@ const trackKind = (id) => TRACKS.find((t) => t.id === id).kind;
 const tlDuration = () => tl.clips.reduce((d, c) => Math.max(d, clipEnd(c)), 0);
 // Media that looks the same at any time, so a clip of it can be any length.
 const isStill = (m) => m.kind === 'image' || m.kind === 'made';
+// An edit placed in another (sequences/sequences.js).
+const isSequence = (m) => m.kind === 'sequence';
 const mediaLength = (m) => (isStill(m) ? Infinity : (m.info && m.info.duration) || 0);
 const clipById = (id) => tl.clips.find((c) => c.id === id);
 // Clips on locked tracks never count as selected: nothing may change them.
@@ -116,6 +118,7 @@ function dropSlivers() {
 
 // Called after every edit: redraw, and let the viewer and the Adjust panel catch up.
 function timelineChanged() {
+  checkPlaced();
   dropSlivers();
   repairLinks();
   fitTransitions();

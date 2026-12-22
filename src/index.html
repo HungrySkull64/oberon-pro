@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles/timeline.css">
   <link rel="stylesheet" href="styles/tracks.css">
   <link rel="stylesheet" href="styles/clips.css">
+  <link rel="stylesheet" href="styles/sequences.css">
   <link rel="stylesheet" href="styles/shortcuts.css">
   <link rel="stylesheet" href="styles/export.css">
   <link rel="stylesheet" href="styles/layout.css">
@@ -58,6 +59,7 @@
     <section class="panel bin" id="bin">
       <div class="bin-tools" id="bin-tools">
         <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
+        <button class="tool" id="bin-sequence" title="New sequence: another timeline in this project (Ctrl+N)">+ Sequence</button>
         <button class="tool" id="bin-new" title="New folder">+ Folder</button>
       </div>
       <button class="bin-missing" id="bin-missing" title="These files were moved, renamed or deleted. Show where one is now." hidden></button>
@@ -171,6 +173,7 @@
       <button class="tool" id="t-fit" title="Fit to window (\)">Fit</button>
       <button class="tool" id="t-zoom-in" title="Zoom in (=)">+</button>
     </div>
+    <div class="seq-tabs" id="seq-tabs" hidden></div>
     <div class="tl-body" id="tl-body">
       <div class="tl-heads" id="tl-heads">
         <div class="tl-corner"><button class="tool" id="t-add-video" title="Add a video track (right-click a track for more)">+V</button><button class="tool" id="t-add-audio" title="Add an audio track (right-click a track for more)">+A</button></div>
@@ -398,6 +401,7 @@
   <script src="app/viewer/source.js"></script>
   <script src="app/timeline/tracks.js"></script>
   <script src="app/timeline/timeline.js"></script>
+  <script src="app/sequences/sequences.js"></script>
   <script src="app/timeline/links.js"></script>
   <script src="app/timeline/speed.js"></script>
   <script src="app/timeline/speed-window.js"></script>
@@ -417,6 +421,7 @@
   <script src="app/timeline/tools.js"></script>
   <script src="app/timeline/scrub.js"></script>
   <script src="app/timeline/box-select.js"></script>
+  <script src="app/timeline/open-clip.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/transition-drag.js"></script>
   <script src="app/timeline/clip-menu.js"></script>
@@ -428,6 +433,9 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/sequences/sound.js"></script>
+  <script src="app/sequences/player.js"></script>
+  <script src="app/sequences/strips.js"></script>
   <script src="app/playback/grains.js"></script>
   <script src="app/playback/scrub-sound.js"></script>
   <script src="app/viewer/quality-menu.js"></script>
@@ -515,6 +523,8 @@
   <script src="app/project/settings-window.js"></script>
   <script src="app/project/collect-window.js"></script>
   <script src="app/project/project-menu.js"></script>
+  <script src="app/sequences/commands.js"></script>
+  <script src="app/sequences/tabs.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>
 </body>

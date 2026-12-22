@@ -9,6 +9,7 @@ const KEYMAP = [
   ['Ctrl+Shift+S', 'Save as a new file', 'Project', () => saveProject(true)],
   ['Ctrl+O', 'Open a project', 'Project', () => openProject()],
   ['Ctrl+Alt+N', 'New project', 'Project', () => newProject()],
+  ['Ctrl+N', 'New sequence', 'Project', () => newSequence()],
 
   ['V', 'Select tool', 'Tools', () => setTool('select')],
   ['C', 'Cut tool', 'Tools', () => setTool('cut')],
@@ -55,6 +56,7 @@ const KEYMAP = [
   ['Shift+D', 'Default transitions on video and audio', 'Editing', () => addTransitions(['video', 'audio'])],
   ['Shift+E', 'Enable / disable clip', 'Editing', () => toggleEnable()],
   ['Ctrl+L', 'Link / unlink picture and sound', 'Editing', () => toggleLink()],
+  ['Shift+N', 'Put the selected clips in a sequence of their own', 'Editing', () => sequenceFromSelection()],
   ['Ctrl+R', 'Speed of the selected clips', 'Editing', () => openSpeed()],
   ['Shift+R', 'Record your voice from the playhead on', 'Editing', () => openVoice()],
   ['Shift+T', 'Touch up the selected clip', 'Editing', () => openTouchup()],

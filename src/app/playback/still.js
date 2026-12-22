@@ -11,11 +11,11 @@ window.addEventListener('focus', () => stillImages.clear());
 const exactProg = { shown: null, wanted: 0, moved: -Infinity };
 const SETTLE = 120; // ms the playhead must rest before exact frames are worth decoding
 
-async function exactPicture(c, t) {
+async function exactPicture(c, t, size = prog.size) {
   if (isMade(c)) return null; // composite() draws it
-  const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
+  const key = `${c.m.path}|${size.w}x${size.h}`;
   if (stillImages.has(key)) return stillImages.get(key);
-  if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
+  if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, size, { audio: false }));
   try {
     const f = await stillPlayers.get(key).exactFrame(Math.floor(srcTime(c, t) * mediaFps(c.m) + 1e-6));
     if (f && c.m.kind === 'image') {
@@ -35,14 +35,17 @@ const showsStill = () => !prog.playing && view.mode === 'timeline';
 const stripsCover = (layers, t, test = hasStrip) =>
   layers.every((l) => isStill(l.clip.m) || test(l.clip.m, srcTime(l.clip, t)));
 
+// The picture for a clip that is there soonest.
+const quickPicture = (c, t, size) => (isStill(c.m) ? exactPicture(c, t, size) : stripPicture(c.m, srcTime(c, t)));
+
 // At once: the pictures made ahead, if every layer has one.
 const showProgramStrips = newestWins(async () => {
   const t = tl.playhead;
   const layers = layersAt(t);
   if (!stripsCover(layers, t)) return;
-  const pictures = await Promise.all(
-    layers.map(({ clip }) => (isStill(clip.m) ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)))),
-  );
+  const { now } = stage;
+  const pictures = await Promise.all(layers.map(({ clip }) => quickPicture(clip, t)));
+  if (now !== stage.now) return; // another sequence was opened meanwhile
   // Not over the exact frame, if that got there first.
   if (!showsStill() || (exactProg.shown && exactProg.shown.t === tl.playhead)) return;
   exactProg.shown = null;
@@ -70,9 +73,10 @@ const showProgramFrames = newestWins(async () => {
   if (!showsStill()) return;
   const { wanted } = exactProg;
   const t = tl.playhead;
+  const { now } = stage;
   const layers = layersAt(t);
   const frames = await Promise.all(layers.map((l) => exactPicture(l.clip, t)));
-  if (!showsStill()) return;
+  if (!showsStill() || now !== stage.now) return;
   // Late: worth showing only if the playhead moved on and nothing better follows it.
   const late = wanted !== exactProg.wanted;
   if (late && (t === tl.playhead || stripsCover(layersAt(tl.playhead), tl.playhead))) return;

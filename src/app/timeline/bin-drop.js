@@ -86,8 +86,8 @@ lanesEl.addEventListener('dragover', (e) => {
   e.preventDefault();
   e.stopPropagation();
   e.dataTransfer.dropEffect = 'copy';
-  const m = binDrag !== null ? media[binDrag] : null;
-  if (m && m.info) showGhost(m, e);
+  const m = binDrag !== null ? binItems()[binDrag] : null;
+  if (m && m.info && !placingTrouble(m)) showGhost(m, e);
 });
 
 lanesEl.addEventListener('dragleave', (e) => {
@@ -105,13 +105,21 @@ lanesEl.addEventListener('drop', (e) => {
   e.stopPropagation();
   hideGhost();
   binDrag = null;
-  const m = media[+idx];
+  const m = binItems()[+idx];
   if (m && m.info) dropMedia(m, e.clientX, e.clientY, e.ctrlKey);
 });
+
+// Says why if this media can't go into the edit (only a sequence ever can't).
+function cantPlace(m) {
+  const why = placingTrouble(m);
+  if (why) setStatusHint(why);
+  return !!why;
+}
 
 // Overwrites what's under it; with Ctrl held, inserts instead (everything
 // from that point on moves right to make room).
 function dropMedia(m, clientX, clientY, insert) {
+  if (cantPlace(m)) return;
   setMode('timeline');
   const d = dropTarget(m, clientX, clientY);
   commit();
@@ -120,9 +128,9 @@ function dropMedia(m, clientX, clientY, insert) {
   setStatusHint(insert ? `Inserted ${m.name}: everything after it moved right` : `Placed ${m.name}`);
 }
 
-// Adds a clip to the end of its track (double-click in the bin).
+// Adds a clip to the end of its track (double-click in the bin, or a sequence's menu).
 function appendToTimeline(m) {
-  if (!m || !m.info || m.missing) return;
+  if (!m || !m.info || m.missing || cantPlace(m)) return;
   const track = trackFor(m);
   const end = trackEnd(track);
   setMode('timeline');

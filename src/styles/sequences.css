@@ -1,0 +1,68 @@
+/* The tabs of the open sequences, above the timeline (app/sequences/tabs.js). */
+.seq-tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  height: 26px;
+  padding: 0 6px;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seq-tabs[hidden] {
+  display: none;
+}
+.seq-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+}
+.seq-tab.active {
+  border-color: var(--accent);
+}
+.seq-tab button {
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.seq-tab .seq-name {
+  max-width: 200px;
+  padding: 0 4px 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seq-tab .seq-name:last-child {
+  padding-right: 8px;
+}
+.seq-tab .seq-close {
+  padding: 2px 6px;
+  font-size: 9px;
+}
+.seq-tab button:hover,
+.seq-tab.active .seq-name {
+  color: var(--text);
+}
+.seq-rename {
+  width: 130px;
+  margin: 0 4px;
+  padding: 1px 5px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.seq-add {
+  align-self: center;
+}
+
+/* A sequence placed in another. */
+.tl-clip.sequence .name::before {
+  content: '▤ ';
+}

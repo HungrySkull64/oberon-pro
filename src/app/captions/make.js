@@ -103,8 +103,10 @@ async function makeCaptions() {
     setStatusHint('Put a video with someone talking on the timeline first');
     return;
   }
+  const { now } = stage;
   const heard = await listenToAll([...new Set(ids.map((id) => clipById(id).m))]);
   if (!heard) return;
+  showSequence(now); // another may have been opened meanwhile
   const clips = ids.map(clipById).filter(Boolean); // some may have gone meanwhile
   const words = wordsOnTimeline(clips, heard).filter((w) => !captionHow.ums || !FILLERS.has(plainWord(w)));
   if (!words.length) {

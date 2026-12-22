@@ -20,7 +20,7 @@ binList.addEventListener('dragstart', (e) => {
   if (!x) return;
   bin.dragging = bin.picked.has(x) ? [...bin.picked] : [x];
   // The timeline takes the clip under the pointer.
-  if (!isFolder(x)) e.dataTransfer.setData(MEDIA_DRAG, String(media.indexOf(x)));
+  if (!isFolder(x)) e.dataTransfer.setData(MEDIA_DRAG, String(binItems().indexOf(x)));
   else e.dataTransfer.setData('application/x-wavecut-folder', String(x.id));
   e.dataTransfer.effectAllowed = 'copyMove';
 });

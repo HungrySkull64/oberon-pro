@@ -99,11 +99,14 @@ function exportStage(stage) {
   }[stage];
 }
 
+// The project's name, and the sequence's if there are more.
+const exportName = () => (work.file ? work.name : 'My edit') + (sequences.length > 1 ? ` - ${stage.now.name}` : '');
+
 // name: what to call the file, instead of the project's name.
 function openExport(name = null) {
   if (exp.job || !$('export').hidden) return;
   activeMode().pause();
-  $('ex-name').value = name || (work.file ? work.name : 'My edit');
+  $('ex-name').value = name || exportName();
   exp.range = hasMarks() ? 'marks' : 'all';
   exportStage('setup');
   renderExport();

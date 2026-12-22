@@ -17,7 +17,7 @@ const page = () =>
     ['tl', 'TRACKS', 'voiceTake', 'voiceTrack', 'placeVoice', 'tracksOf', 'undo'],
     {
       ...{ project: { fps: 30 }, AUDIO_RATE: RATE, setStatusHint: nothing, useSettings: nothing },
-      ...{ renderTimeline: nothing, renderEffects: nothing, programEdited: nothing },
+      ...{ renderTimeline: nothing, renderEffects: nothing, programEdited: nothing, checkPlaced: nothing },
     },
   );
 

@@ -186,6 +186,7 @@ function endDrag() {
   }
   if (!d.moved) {
     renderTimeline();
+    clickedClip(d.clip, performance.now());
     return;
   }
   commit(d.before);

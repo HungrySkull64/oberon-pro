@@ -115,6 +115,7 @@ contextBridge.exposeInMainWorld('wavecut', {
     askOpen: () => ipcRenderer.invoke('project:ask-open'),
     askSave: (file, name) => ipcRenderer.invoke('project:ask-save', file, name),
     askUnsaved: (name) => ipcRenderer.invoke('project:ask-unsaved', name),
+    askDelete: (name) => ipcRenderer.invoke('project:ask-delete', name),
     findMedia: (name, others) => ipcRenderer.invoke('project:find-media', name, others),
     problem: (message, detail) => ipcRenderer.invoke('project:problem', message, detail),
     read: (file) => ipcRenderer.invoke('project:read', file),

@@ -98,6 +98,7 @@ function blockBehind(el, on) {
 
 // A player for one media file at a given preview size (see preload.js).
 function makePlayer(m, size, opts = {}) {
+  if (isSequence(m)) return sequencePlayer(m, size, opts);
   const v = m.info && m.info.video;
   return wc.createPlayer({
     path: m.path,

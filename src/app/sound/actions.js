@@ -136,10 +136,10 @@ function refreshRoomButtons() {
   }
   const c = roomClip();
   const beat = c && steadyBeat(c.m);
-  $('snd-tempo').disabled = !c;
+  $('snd-tempo').disabled = !c || isSequence(c.m);
   $('snd-tempo').textContent = beat
     ? tempoText(heardBpm(c))
-    : c && !c.m.beat && !c.m.missing
+    : c && !c.m.beat && !c.m.missing && !isSequence(c.m)
       ? 'Finding tempo…'
       : 'No beat';
   $('snd-loop').classList.toggle('on', room.loop);

@@ -13,14 +13,7 @@ let stripSize = 0; // the longest side of all of these
 function stripWants() {
   if (view.mode === 'source')
     return src.m && canStrip(src.m) ? [{ m: src.m, from: 0, to: src.duration, at: src.time }] : [];
-  return tl.clips
-    .filter((c) => trackKind(c.track) === 'video' && !c.disabled && canStrip(c.m))
-    .map((c) => ({
-      m: c.m,
-      from: Math.max(0, mediaTime(c, visibleFrom(c))),
-      to: Math.min(mediaLength(c.m), mediaTime(c, visibleTo(c))),
-      at: mediaTime(c, tl.playhead),
-    }));
+  return videosWanted(0, Infinity, tl.playhead);
 }
 
 // Settings for the engine: pictures no bigger than the video itself.
@@ -121,17 +114,19 @@ function overviewBytes(m, t) {
   return null;
 }
 
-const hasStrip = (m, t) => !!stripBytes(m, t);
+const hasStrip = (m, t) => (isSequence(m) ? sequenceCovered(m, t, hasStrip) : !!stripBytes(m, t));
 
 // Is there one, or will there be soon? Then an exact frame, which takes longer and
 // keeps the computer busy, can wait until the playhead rests.
 function expectsStrip(m, t) {
+  if (isSequence(m)) return sequenceCovered(m, t, expectsStrip);
   if (hasStrip(m, t)) return true;
   return canStrip(m) && overview.pictures.get(overviewKey(m, Math.floor(t / overviewStep(m)))) !== null;
 }
 
 // The picture ready for media time t, or null if it isn't there (yet).
 async function stripPicture(m, t) {
+  if (isSequence(m)) return sequenceStrip(m, t);
   const bytes = stripBytes(m, t);
   if (!bytes) return null;
   return createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })).catch(() => null);

@@ -10,10 +10,11 @@ function newBinFolder(things = [], parent = importFolder()) {
   binMove(binFolders, things, f.id);
   bin.picked = new Set([f]);
   renderBin();
-  renameBinFolder(f);
+  renameInBin(f);
 }
 
-function renameBinFolder(f) {
+// Lets you type a new name for a folder or a sequence.
+function renameInBin(f) {
   const li = [...binList.children].find((x) => x.binThing === f);
   if (!li) return;
   const box = make('input', 'bin-rename');
@@ -29,7 +30,8 @@ function renameBinFolder(f) {
     if (bin.renaming !== f) return;
     bin.renaming = null;
     const name = box.value.trim();
-    if (keep && name) f.name = binFreeName(binFolders, f.parent, name, f);
+    if (keep && name && isSequence(f)) renameSequence(f, name);
+    else if (keep && name) f.name = binFreeName(binFolders, f.parent, name, f);
     renderBin();
     binList.focus();
   };
@@ -45,9 +47,10 @@ function renameBinFolder(f) {
 // clips move up a level, and clips in use on the timeline stay.
 function removeFromBin(things) {
   let used = 0;
-  for (const f of things.filter(isFolder)) binDropFolder(binFolders, media, f);
+  things.filter((x) => !isFolder(x) && isSequence(x)).forEach(deleteSequence);
+  for (const f of things.filter(isFolder)) binDropFolder(binFolders, [...sequences, ...media], f);
   for (const m of things.filter((x) => media.includes(x))) {
-    if (tl.clips.some((c) => c.m === m)) used++;
+    if (usesOf(m).length) used++;
     else media.splice(media.indexOf(m), 1);
   }
   if (used)
@@ -58,6 +61,7 @@ function removeFromBin(things) {
 }
 
 $('bin-new').addEventListener('click', () => newBinFolder());
+$('bin-sequence').addEventListener('click', () => newSequence(importFolder()));
 $('bin-sort').addEventListener('click', () => {
   binSortByKind(binFolders, media);
   renderBin();
@@ -69,6 +73,41 @@ const oneClipItems = (m) => [
   ...driftwaveItems(m),
 ];
 
+const sequenceItems = (s) => [
+  { label: 'Open', action: () => showSequence(s) },
+  {
+    label: `Place at the end of ${stage.now.name}`,
+    disabled: !!placingTrouble(s),
+    action: () => appendToTimeline(s),
+  },
+  ...sequenceMenu(s, () => renameInBin(s)),
+];
+
+// For what is picked, x being the one under the mouse.
+function binMenuItems(x, things) {
+  if (!things.length)
+    return [
+      { label: 'New sequence', keys: 'Ctrl+N', action: () => newSequence() },
+      { label: 'New folder', action: () => newBinFolder([], null) },
+      { label: 'Import…', action: importMedia },
+    ];
+  const one = things.length === 1;
+  const remove = { label: 'Remove from Media', action: () => removeFromBin(things) };
+  if (one && isFolder(x))
+    return [
+      { label: 'Rename', action: () => renameInBin(x) },
+      { label: 'New folder inside', action: () => newBinFolder([], x.id) },
+      remove,
+    ];
+  if (one && isSequence(x)) return sequenceItems(x);
+  return [
+    { label: 'New folder with selection', action: () => newBinFolder(things, null) },
+    ...(one ? oneClipItems(x) : []),
+    ...(x.missing ? [{ label: 'Find file…', action: () => findMissing(x) }] : []),
+    remove,
+  ];
+}
+
 $('bin').addEventListener('contextmenu', (e) => {
   if (e.target.closest('input')) return;
   e.preventDefault();
@@ -76,32 +115,15 @@ $('bin').addEventListener('contextmenu', (e) => {
   if (!x) bin.picked.clear();
   else if (!bin.picked.has(x)) bin.picked = new Set([x]);
   showPicked();
-  const things = [...bin.picked];
-  const items = [];
-  if (x && isFolder(x) && things.length === 1) {
-    items.push(
-      { label: 'Rename', action: () => renameBinFolder(x) },
-      { label: 'New folder inside', action: () => newBinFolder([], x.id) },
-    );
-  } else if (things.length) {
-    items.push({ label: 'New folder with selection', action: () => newBinFolder(things, null) });
-  } else {
-    items.push(
-      { label: 'New folder', action: () => newBinFolder([], null) },
-      { label: 'Import…', action: importMedia },
-    );
-  }
-  if (x && things.length === 1) items.push(...oneClipItems(x));
-  if (x && x.missing) items.push({ label: 'Find file…', action: () => findMissing(x) });
-  if (things.length) items.push({ label: 'Remove from Media', action: () => removeFromBin(things) });
-  openMenu(e.clientX, e.clientY, items);
+  openMenu(e.clientX, e.clientY, binMenuItems(x, [...bin.picked]));
 });
 
 // Keys while the bin has focus; anything else goes on to the usual shortcuts.
 binList.addEventListener('keydown', (e) => {
   const things = [...bin.picked];
   if ((e.key === 'Delete' || e.key === 'Backspace') && things.length) removeFromBin(things);
-  else if (e.key === 'F2' && things.length === 1 && isFolder(things[0])) renameBinFolder(things[0]);
+  else if (e.key === 'F2' && things.length === 1 && (isFolder(things[0]) || isSequence(things[0])))
+    renameInBin(things[0]);
   else return;
   e.preventDefault();
   e.stopPropagation();

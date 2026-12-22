@@ -26,6 +26,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/app/timeline/` | The edit: `timeline.js` the data and undo, `edits.js` the basic edits, `commands.js` what keys and buttons do, then drawing, snapping, tools, dragging and dropping |
 | `src/worklets/` | Code that runs beside the window, on the sound card's time: the microphone |
 | `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which. `scrub-sound.js` plays the sound during a drag |
+| `src/app/sequences/` | Several edits in one project. `sequences.js` holds them and says which is on stage: only that one is in `tl`, `TRACKS` and `project`, and `inSequence` puts another there for a moment. One placed in another is a clip like any other: `player.js` and `sound.js` play it the way the engine plays a file, `strips.js` follows a dragged playhead through it. `commands.js` is what can be done with them, `tabs.js` the tabs |
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `sound-groups.js` sorts the sound ones, `spectrum*.js` and `mend.js` repair recordings, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, `put-on-clips.js` adds them to clips, and `adjust.js` and `library.js` are the two panels |
 | `src/app/color/` | Grading: `curve.js` is curves as data, `lut.js` reads look files and `lut-shelf.js` keeps them, `wheels.js` and `curve-editor.js` are drawn in the Adjust panel, `scopes.js` is the Scopes panel with its sums in `scope-sums.js`, and `match.js` balances a clip or matches it to another (`match-sums.js`). The effects themselves are in `fx/effects/grade.js` |
 | `src/app/shapes/` | Text and shapes, which are clips without a file (`made.js`). Their controls are in `fx/effects/` with the effects. `outline.js`, `text-lines.js` and `box.js` are the sums, `stacks.js` says what a shape cuts, `paint.js` draws them, `frame.js` is the frame to drag on the picture, `add.js` the buttons |
@@ -52,6 +53,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 - Never rename an effect, a control or a field that has shipped. When a new field is missing (an older file), use a sensible default.
 - Anything new that belongs to a project but isn't on a clip, track or effect must be added to `project-file.js`, both ways, with a test.
 - Effects are set in pixels of a 1080p project (`unitFrame`), so an edit looks the same at any project size.
+- A project with more than one sequence is saved as format 4, with a list of them. A clip of a sequence names it by its id (`sequence`).
 - Text and shapes have no media: their `media` is `null`. Only a project that has some is saved as format 2, so older apps can still open the others.
 - Raise `PROJECT_FORMAT` only when an older app would misread the file.
 

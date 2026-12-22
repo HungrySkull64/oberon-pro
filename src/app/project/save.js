@@ -26,7 +26,7 @@ function setWork(file, name, saved) {
 function checkWork() {
   const data = packWork();
   const now = projectWork(data);
-  const empty = !work.file && !data.media.length && !data.folders.length && !data.clips.length;
+  const empty = !work.file && !data.media.length && !data.folders.length && !data.clips?.length && !data.sequences;
   work.changed = !empty && now !== work.saved;
   showWork();
   return { data, now };

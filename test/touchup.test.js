@@ -33,6 +33,7 @@ const page = () =>
       EFFECT_BY_TYPE,
       renderTimeline: nothing,
       programEdited: nothing,
+      checkPlaced: nothing,
       renderEffects: nothing,
       setStatusHint: nothing,
     },

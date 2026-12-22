@@ -6,7 +6,8 @@
 // Where in its media a clip is at timeline time t (held at the media's ends).
 function srcTime(c, t) {
   const s = mediaTime(c, t);
-  const len = mediaLength(c.m);
+  // A sequence that has become shorter since shows nothing past its end.
+  const len = isSequence(c.m) && c.out > mediaLength(c.m) + 1e-6 ? Infinity : mediaLength(c.m);
   return Math.max(0, Math.min(s, Number.isFinite(len) ? len - 0.5 / mediaFps(c.m) : s));
 }
 

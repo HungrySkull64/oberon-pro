@@ -10,7 +10,7 @@ const TOUCH_CHOICES = { ends: true, slips: true, pause: '1.5', frame: true, voic
 // look: { frame, voice }, each null when there is nothing to do; voice is undefined until it is known
 const touch = { m: null, clip: null, range: [0, 0], words: null, cuts: [], how: { ...TOUCH_CHOICES }, look: {} };
 
-const canTouchUp = (m) => !!m.info && !m.missing && m.kind !== 'image' && !isFolder(m);
+const canTouchUp = (m) => !!m.info && !m.missing && m.kind !== 'image' && !isFolder(m) && !isSequence(m);
 
 // What the button and the shortcut work on: the selected clip, else the one picked in Media.
 function clipToTouch() {
