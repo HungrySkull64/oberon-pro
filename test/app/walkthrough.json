@@ -68544,7 +68544,7 @@
    },
    {
     "file": "Made here",
-    "id": 44,
+    "id": 50,
     "track": "V2",
     "start": 0,
     "in": 0,
@@ -68591,7 +68591,7 @@
    },
    {
     "file": "Made here",
-    "id": 45,
+    "id": 51,
     "track": "V3",
     "start": 0,
     "in": 0,
@@ -68747,8 +68747,8 @@
    30,
    31,
    33,
-   44,
-   45
+   50,
+   51
   ],
   "playhead": 0,
   "markers": [
@@ -68764,7 +68764,7 @@
   ],
   "tool": "select",
   "snap": true,
-  "zoom": 26.11111,
+  "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
   "time": "00:00:00:00",
@@ -68807,6 +68807,12 @@
     null
    ],
    [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
     "talk.mp4",
     null,
     null,
@@ -68835,6 +68841,12 @@
    {
     "id": 4,
     "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
     "parent": null,
     "open": true
    }
@@ -69501,7 +69513,7 @@
    },
    {
     "file": "Made here",
-    "id": 44,
+    "id": 50,
     "track": "V2",
     "start": 0,
     "in": 0,
@@ -69548,7 +69560,7 @@
    },
    {
     "file": "Made here",
-    "id": 45,
+    "id": 51,
     "track": "V3",
     "start": 0,
     "in": 0,
@@ -69704,8 +69716,8 @@
    30,
    31,
    33,
-   44,
-   45
+   50,
+   51
   ],
   "playhead": 0,
   "markers": [
@@ -69721,7 +69733,7 @@
   ],
   "tool": "select",
   "snap": true,
-  "zoom": 26.11111,
+  "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
   "time": "00:00:00:00",
@@ -69764,6 +69776,12 @@
     null
    ],
    [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
     "talk.mp4",
     null,
     null,
@@ -69792,6 +69810,12 @@
    {
     "id": 4,
     "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
     "parent": null,
     "open": true
    }
@@ -70458,7 +70482,7 @@
    },
    {
     "file": "Made here",
-    "id": 44,
+    "id": 50,
     "track": "V2",
     "start": 0,
     "in": 0,
@@ -70505,7 +70529,7 @@
    },
    {
     "file": "Made here",
-    "id": 45,
+    "id": 51,
     "track": "V3",
     "start": 0,
     "in": 0,
@@ -70661,8 +70685,8 @@
    30,
    31,
    33,
-   44,
-   45
+   50,
+   51
   ],
   "playhead": 0,
   "markers": [
@@ -70678,7 +70702,7 @@
   ],
   "tool": "select",
   "snap": true,
-  "zoom": 26.11111,
+  "zoom": 11.60494,
   "viewer": "source",
   "shape": "custom",
   "time": "00:00:01:15",
@@ -70721,6 +70745,12 @@
     null
    ],
    [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
     "talk.mp4",
     null,
     null,
@@ -70755,6 +70785,12 @@
    {
     "id": 4,
     "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
     "parent": null,
     "open": true
    }
@@ -71421,7 +71457,7 @@
    },
    {
     "file": "Made here",
-    "id": 44,
+    "id": 50,
     "track": "V2",
     "start": 0,
     "in": 0,
@@ -71468,7 +71504,7 @@
    },
    {
     "file": "Made here",
-    "id": 45,
+    "id": 51,
     "track": "V3",
     "start": 0,
     "in": 0,
@@ -71624,8 +71660,8 @@
    30,
    31,
    33,
-   44,
-   45
+   50,
+   51
   ],
   "playhead": 0,
   "markers": [
@@ -71641,7 +71677,7 @@
   ],
   "tool": "select",
   "snap": true,
-  "zoom": 26.11111,
+  "zoom": 11.60494,
   "viewer": "source",
   "shape": "custom",
   "time": "00:00:01:15",
@@ -71684,6 +71720,12 @@
     null
    ],
    [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
     "talk.mp4",
     null,
     null,
@@ -71718,6 +71760,12 @@
    {
     "id": 4,
     "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
     "parent": null,
     "open": true
    }
