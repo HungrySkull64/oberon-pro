@@ -40,6 +40,8 @@ function setTempo(m, change) {
   renderClips();
 }
 
+// The tempo a clip is heard at.
+const heardBpm = (c) => c.m.beat.bpm * speedOf(c);
 const tempoText = (bpm) => `${+bpm.toFixed(2)} BPM`;
 
 // The menu on the tempo button. `at` is the playhead's place in the media, or

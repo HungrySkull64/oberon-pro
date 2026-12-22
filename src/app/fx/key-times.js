@@ -12,7 +12,7 @@ function keyMarks(c) {
     .filter((t) => t >= c.in - KEY_NEAR && t <= c.out)
     .map((t) => {
       const m = make('div', 'key-mark');
-      m.style.left = `${((t - c.in) / clipLen(c)) * 100}%`;
+      m.style.left = `${((t - c.in) / (c.out - c.in)) * 100}%`;
       return m;
     });
 }
@@ -22,7 +22,7 @@ function goToKey(dir) {
   const now = tl.playhead;
   const times = adjustedClips().flatMap((c) => {
     const keys = c.effects.flatMap((e) => Object.values(e.keys || {}).flat());
-    return keys.map((k) => snapFrame(c.start + (k.t - c.in)));
+    return keys.map((k) => snapFrame(timeOfMedia(c, k.t)));
   });
   const ahead = times.filter((t) => (dir > 0 ? t > now + KEY_NEAR : t < now - KEY_NEAR));
   if (!ahead.length) return;

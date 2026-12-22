@@ -49,12 +49,23 @@ function renderEffects() {
     );
     return;
   }
-  box.append(make('div', 'fx-title', clips[0].m.name));
+  box.append(clipTitle(clips[0]));
   if (!clips.some((c) => c.effects.length))
     box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
   for (const c of clips) box.append(...clipCards(c, clips.length > 1));
   box.scrollTop = top;
   spots.show();
+}
+
+// The clip's name, with its speed beside it.
+function clipTitle(c) {
+  const title = make('div', 'fx-title', c.m.name);
+  if (isStill(c)) return title;
+  const b = make('button', 'tool speed-button', `Speed ${speedText(speedOf(c))}`);
+  b.title = 'Play it faster or slower (Ctrl+R)';
+  b.addEventListener('click', openSpeed);
+  title.append(b);
+  return title;
 }
 
 // One clip's effects and transitions. In a linked pair each half has its own heading.

@@ -17,8 +17,6 @@ function makeEffect(type, params = {}) {
 
 const clipEffects = (c, kind) => (c.effects || []).filter((e) => e.on && EFFECT_BY_TYPE.get(e.type)?.kind === kind);
 const findEffect = (c, type) => (c.effects || []).find((e) => e.on && e.type === type);
-// Where in its media clip c is at timeline time t, on past the media's ends.
-const mediaTime = (c, t) => c.in + (t - c.start);
 
 // Keeps a value inside what its control allows.
 function clampParam(p, v) {

@@ -44,6 +44,7 @@ function clipMenuItems(c, t) {
     },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
+    { label: `Speed (${speedText(speedOf(c))})…`, keys: 'Ctrl+R', disabled: locked || isStill(c), action: openSpeed },
     { label: 'Touch up…', keys: 'Shift+T', disabled: locked, action: () => openTouchup(c) },
     ...soundItems(c),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },

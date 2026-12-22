@@ -37,7 +37,7 @@ function paste() {
   }
   tl.selected = new Set(added);
   timelineChanged();
-  programSeek(t + Math.max(...clips.map((c) => c.start + clipLen(c))));
+  programSeek(t + Math.max(...clips.map((c) => clipEnd(c))));
 }
 
 function pasteAttributes() {

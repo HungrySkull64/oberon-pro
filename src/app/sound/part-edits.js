@@ -28,10 +28,12 @@ function takeOutPart(track, a, b, close) {
 // Moves what a clip plays, without moving the clip. Where the media runs out, the
 // clip ends a frame sooner.
 function slipClip(c, by) {
+  by *= speedOf(c);
   if (c.in + by < 0) return;
   c.in += by;
   c.out += by;
-  if (c.out > mediaLength(c.m)) c.out -= Math.ceil((c.out - mediaLength(c.m)) * project.fps) / project.fps;
+  const frame = frameDur() * speedOf(c);
+  if (c.out > mediaLength(c.m)) c.out -= Math.ceil((c.out - mediaLength(c.m)) / frame) * frame;
 }
 
 // Trims the clips there to [a, b), leaving everything where it is.
@@ -43,7 +45,7 @@ function keepOnlyPart(track, a, b) {
     if (end <= start || trackLocked(c.track)) continue;
     if (start > c.start) c.tin = 0;
     if (end < clipEnd(c)) c.tout = 0;
-    Object.assign(c, { in: c.in + start - c.start, out: c.in + end - c.start, start });
+    Object.assign(c, { in: mediaTime(c, start), out: mediaTime(c, end), start });
   }
 }
 
@@ -87,7 +89,7 @@ function takeOutPauses(track, a, b) {
   const pauses = partClips(track, a, b).flatMap((c) => {
     if (!c.m.peaks) return [];
     const [x, y] = [mediaTime(c, Math.max(a, c.start)), mediaTime(c, Math.min(b, clipEnd(c)))];
-    return findPauses(c.m.peaks, WAVE_PER_SECOND, x, y).map((p) => p.map((t) => c.start + t - c.in));
+    return findPauses(c.m.peaks, WAVE_PER_SECOND, x, y).map((p) => p.map((t) => timeOfMedia(c, t)));
   });
   // Last first, so the earlier ones stay where they were found.
   pauses.sort((p, q) => q[0] - p[0]);

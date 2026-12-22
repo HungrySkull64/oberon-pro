@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const { load, plain } = require('./window-script');
 
 const s = load(
-  ['export/plan.js', 'project/settings.js'],
+  ['timeline/tracks.js', 'timeline/timeline.js', 'export/plan.js', 'project/settings.js'],
   [
     ...['SHAPES', 'PROJECT_SIZES', 'PROJECT_PRESETS', 'shapeSize', 'shapeOf', 'readSettings'],
     ...['settingsOfVideo', 'unitFrame', 'refitClips'],

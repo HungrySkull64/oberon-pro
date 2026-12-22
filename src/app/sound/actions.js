@@ -138,7 +138,7 @@ function refreshRoomButtons() {
   const beat = c && steadyBeat(c.m);
   $('snd-tempo').disabled = !c;
   $('snd-tempo').textContent = beat
-    ? tempoText(beat.bpm)
+    ? tempoText(heardBpm(c))
     : c && !c.m.beat && !c.m.missing
       ? 'Finding tempo…'
       : 'No beat';

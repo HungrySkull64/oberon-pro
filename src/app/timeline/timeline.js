@@ -7,8 +7,9 @@
 const TRACKS = defaultTracks();
 
 const tl = {
-  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link }
-  // (effects: see fx/catalog.js; tin and the like: fx/transition-span.js; use and link: links.js)
+  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link, speed }
+  // (effects: see fx/catalog.js; tin and the like: fx/transition-span.js; use and link: links.js;
+  // speed: speed.js. in and out are seconds of the media, start is seconds of the timeline)
   clips: [],
   selected: new Set(),
   trans: null, // the transition picked, while no clip is: see fx/transition-span.js
@@ -28,8 +29,12 @@ const tl = {
 
 const frameDur = () => 1 / project.fps;
 const snapFrame = (t) => Math.max(0, Math.round(t * project.fps) / project.fps);
-const clipLen = (c) => c.out - c.in;
+const speedOf = (c) => c.speed || 1; // seconds of the media played in one of the timeline
+const clipLen = (c) => (c.out - c.in) / speedOf(c);
 const clipEnd = (c) => c.start + clipLen(c);
+// Where in its media clip c is at timeline time t, and the other way round.
+const mediaTime = (c, t) => c.in + (t - c.start) * speedOf(c);
+const timeOfMedia = (c, s) => c.start + (s - c.in) / speedOf(c);
 const trackKind = (id) => TRACKS.find((t) => t.id === id).kind;
 const tlDuration = () => tl.clips.reduce((d, c) => Math.max(d, clipEnd(c)), 0);
 const mediaLength = (m) => (m.kind === 'image' ? Infinity : (m.info && m.info.duration) || 0);

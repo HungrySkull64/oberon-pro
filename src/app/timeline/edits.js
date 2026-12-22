@@ -12,10 +12,9 @@ function clearRange(track, a, b, keep = new Set()) {
       out.push(c);
       continue;
     }
-    if (c.start < a - 1e-9) out.push({ ...c, out: c.in + (a - c.start), tout: 0 });
+    if (c.start < a - 1e-9) out.push({ ...c, out: mediaTime(c, a), tout: 0 });
     if (clipEnd(c) > b + 1e-9) {
-      const cut = b - c.start;
-      out.push({ ...c, id: c.start < a - 1e-9 ? tl.nextId++ : c.id, start: b, in: c.in + cut, tin: 0 });
+      out.push({ ...c, id: c.start < a - 1e-9 ? tl.nextId++ : c.id, start: b, in: mediaTime(c, b), tin: 0 });
     }
   }
   tl.clips = out;
@@ -68,8 +67,8 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
 }
 
 function splitClip(c, t) {
-  const right = { ...c, id: tl.nextId++, start: t, in: c.in + (t - c.start), tin: 0 };
-  c.out = c.in + (t - c.start);
+  const right = { ...c, id: tl.nextId++, start: t, in: mediaTime(c, t), tin: 0 };
+  c.out = right.in;
   c.tout = 0;
   tl.clips.push(right);
   return right;

@@ -84,10 +84,10 @@ function refitClips(clips, fps) {
   const ends = new Map(); // track -> where its last clip ends now
   const inOrder = [...clips].sort((a, b) => a.start - b.start);
   for (const c of inOrder) {
-    const end = snap(c.start + c.out - c.in);
+    const end = snap(clipEnd(c));
     const start = Math.max(snap(c.start), ends.get(c.track) ?? 0);
     c.start = start;
-    c.out = c.in + Math.max(end - start, 1 / fps);
-    ends.set(c.track, snap(start + c.out - c.in));
+    c.out = c.in + Math.max(end - start, 1 / fps) * speedOf(c);
+    ends.set(c.track, snap(clipEnd(c)));
   }
 }

@@ -42,13 +42,15 @@ function beatBlend(a, b) {
   const { from, to } = transitionSpan({ clip: b, side: 'tin' });
   // Too short to finish arriving before it leaves again: a plain crossfade.
   if (a.tin > 0 && prevAdjacent(a) && transitionSpan({ clip: a, side: 'tin' }).to > from + 1e-6) return null;
-  const bpmA = beatA.bpm;
-  const bpmB = beatB.bpm * countBeatsBy(beatA.bpm, beatB.bpm);
+  // The songs' own tempos, and the tempos heard at the speeds the clips play at.
+  const [ownA, bpmA] = [beatA.bpm, beatA.bpm * speedOf(a)];
+  const by = countBeatsBy(bpmA, beatB.bpm * speedOf(b));
+  const [ownB, bpmB] = [beatB.bpm * by, beatB.bpm * by * speedOf(b)];
   const startA = mediaTime(a, from);
   const endB = mediaTime(b, to);
   // The beat count has to come out right for both songs; the tempo leans to make it.
-  const beatsIn = ((startA - beatA.first) * bpmA) / 60;
-  const beatsOut = ((endB - beatB.first) * bpmB) / 60;
+  const beatsIn = ((startA - beatA.first) * ownA) / 60;
+  const beatsOut = ((endB - beatB.first) * ownB) / 60;
   const short = nearestTurn(beatsOut - beatsIn - blendBeats(1, len, bpmA, bpmB));
   const lean = (short * 120) / len;
   // So short that the tempo would lurch: better a plain crossfade.
@@ -58,8 +60,8 @@ function beatBlend(a, b) {
   return {
     from,
     to,
-    a: (t) => startA + (beats(t) * 60) / bpmA,
-    b: (t) => endB - ((all - beats(t)) * 60) / bpmB,
+    a: (t) => startA + (beats(t) * 60) / ownA,
+    b: (t) => endB - ((all - beats(t)) * 60) / ownB,
   };
 }
 

@@ -19,10 +19,11 @@ const withFresh = (effects, fresh) => [...effects.filter((e) => e.type !== fresh
 
 // Takes [from, to) of the media out of what was clip c, starting at `start`. Later
 // cuts go first, so the times before them still hold.
-function cutClip({ track, start, in: from, out }, cuts) {
+function cutClip(c, cuts) {
   for (const [a, b] of joinedCuts(cuts).reverse()) {
-    const [x, y] = [Math.max(a, from), Math.min(b, out)];
-    if (y - x >= frameDur()) takeOutPart(track, start + x - from, start + y - from, true);
+    const [x, y] = [Math.max(a, c.in), Math.min(b, c.out)];
+    const [from, to] = [timeOfMedia(c, x), timeOfMedia(c, y)];
+    if (to - from >= frameDur()) takeOutPart(c.track, from, to, true);
   }
 }
 

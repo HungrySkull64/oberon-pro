@@ -134,7 +134,7 @@ function sweepFilter(blend, c, s, frames, t, mem) {
   }
 }
 
-const beatSeconds = (c) => (c.m.beat?.bpm > 0 ? 60 / c.m.beat.bpm : 0.5);
+const beatSeconds = (c) => (c.m.beat?.bpm > 0 ? 60 / c.m.beat.bpm / speedOf(c) : 0.5);
 
 // Lets the song through until the cut, then only its last beat, over and over,
 // quieter and duller each time.

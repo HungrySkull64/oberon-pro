@@ -168,7 +168,7 @@ function drawBeats(g, c, parts, h) {
 // When media second s of a clip is heard. Inside a blend it is searched for.
 function timeOfSound(c, s, parts) {
   const p = parts.find((x) => s >= x.at(x.from) && s <= x.at(x.to));
-  if (!p) return c.start + s - c.in;
+  if (!p) return timeOfMedia(c, s);
   let [a, b] = [p.from, p.to];
   for (let i = 0; i < 30; i++) {
     const t = (a + b) / 2;

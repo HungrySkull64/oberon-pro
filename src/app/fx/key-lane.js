@@ -18,7 +18,7 @@ function keyLane(c, id, p, onLive) {
   curve.append(line);
   const head = make('div', 'fx-lane-head');
   const place = {
-    x: (t) => ((t - c.in) / clipLen(c)) * 100,
+    x: (t) => ((t - c.in) / (c.out - c.in)) * 100,
     y: (v, keys) => {
       if (p.type !== 'number') return 50;
       const [lo, hi] = laneRange(p, keys);
@@ -62,7 +62,7 @@ function keyLane(c, id, p, onLive) {
 
 function curvePoints(c, e, p, place, keys) {
   const times = keys.flatMap((k) => [k.t - 1e-4, k.t]).filter((t) => t >= c.in && t <= c.out);
-  for (let i = 0; i <= 120; i++) times.push(c.in + (i / 120) * clipLen(c));
+  for (let i = 0; i <= 120; i++) times.push(c.in + (i / 120) * (c.out - c.in));
   const point = (t) => `${place.x(t).toFixed(2)},${place.y(valueAt(e, p, t), keys).toFixed(2)}`;
   return times
     .sort((a, b) => a - b)
@@ -108,7 +108,7 @@ function keyDot(c, id, p, i, lane, onLive) {
     const { moved, keys } = from;
     from = null;
     if (moved) lookChanged();
-    else programSeek(c.start + (keys[i].t - c.in));
+    else programSeek(timeOfMedia(c, keys[i].t));
   };
   dot.addEventListener('pointerup', drop);
   dot.addEventListener('pointercancel', drop);
@@ -124,7 +124,7 @@ function draggedKey(c, p, i, from, lane, ev) {
   const sideways = Math.abs(dx) >= Math.abs(dy);
   const next = { ...k };
   if (Math.abs(dx) >= 3 && !(ev.shiftKey && !sideways)) {
-    const start = r.left + ((k.t - c.in) / clipLen(c)) * r.width;
+    const start = r.left + ((k.t - c.in) / (c.out - c.in)) * r.width;
     const lo = i ? from.keys[i - 1].t + frameDur() : -Infinity;
     const hi = i < from.keys.length - 1 ? from.keys[i + 1].t - frameDur() : Infinity;
     next.t = Math.max(lo, Math.min(hi, laneTime(c, lane, start + dx)));

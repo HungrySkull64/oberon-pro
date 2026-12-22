@@ -10,7 +10,7 @@ const { load, plain } = require('./window-script');
 const disk = require('../src/main/project-files');
 
 const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load(
-  ['export/plan.js', 'project/settings.js', 'project/project-file.js'],
+  ['timeline/speed.js', 'export/plan.js', 'project/settings.js', 'project/project-file.js'],
   ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT'],
 );
 const known = {

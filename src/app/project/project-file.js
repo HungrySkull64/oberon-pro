@@ -158,6 +158,8 @@ function readClip({ media: place, ...c }, media, tracks, known) {
     tout: numberOr(c.tout, 0),
     ...(unknownEffects.length && { unknownEffects }),
   };
+  // Only what the Speed window can set (timeline/speed.js).
+  if (!(clip.speed >= SPEED_RANGE[0] && clip.speed <= SPEED_RANGE[1])) delete clip.speed;
   for (const kind of ['tinKind', 'toutKind']) if (clip[kind] && !known.transition(clip[kind])) clip[kind] = 'dissolve';
   return clip;
 }

@@ -17,9 +17,9 @@ function stripWants() {
     .filter((c) => trackKind(c.track) === 'video' && !c.disabled && canStrip(c.m))
     .map((c) => ({
       m: c.m,
-      from: Math.max(0, c.in - reachBefore(c)),
-      to: Math.min(mediaLength(c.m), c.out + reachAfter(c)),
-      at: c.in + tl.playhead - c.start,
+      from: Math.max(0, mediaTime(c, visibleFrom(c))),
+      to: Math.min(mediaLength(c.m), mediaTime(c, visibleTo(c))),
+      at: mediaTime(c, tl.playhead),
     }));
 }
 

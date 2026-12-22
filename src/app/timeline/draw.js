@@ -61,6 +61,7 @@ function renderClips() {
     if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
     const name = make('span', 'name', c.m.name);
     el.append(name);
+    if (speedOf(c) !== 1) el.append(make('span', 'speed-mark', speedText(speedOf(c))));
     if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
     el.append(...transitionTabs(c));
     lane.append(el);
@@ -84,8 +85,8 @@ function waveCanvas(c, w) {
   const mid = audio ? h / 2 : h - 2;
   const amp = audio ? h / 2 - 2 : h / 2.4;
   for (let x = 0; x < width; x++) {
-    const t0 = c.in + (x / width) * clipLen(c);
-    const t1 = c.in + ((x + 1) / width) * clipLen(c);
+    const t0 = c.in + (x / width) * (c.out - c.in);
+    const t1 = c.in + ((x + 1) / width) * (c.out - c.in);
     let v = 0;
     for (let i = Math.floor(t0 * WAVE_PER_SECOND); i <= Math.floor(t1 * WAVE_PER_SECOND) && i < p.length; i++)
       v = Math.max(v, p[i] || 0);

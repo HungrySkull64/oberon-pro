@@ -150,25 +150,25 @@ function trackBelow(track, down) {
 function dragStartEdge(o, dt) {
   const h = snapHit(o.start + dt, drag.pts);
   showSnap(h.hit ? h.t : null);
-  const earliest = o.m.kind === 'image' ? 0 : o.start - o.in; // the media's first frame
+  const earliest = o.m.kind === 'image' ? 0 : timeOfMedia(o, 0); // the media's first frame
   const start = Math.max(0, Math.min(Math.max(h.t, earliest), clipEnd(o) - frameDur()));
   for (const [id, was] of drag.orig) {
     const c = clipById(id);
-    const first = was.m.kind === 'image' ? 0 : was.start - was.in;
+    const first = was.m.kind === 'image' ? 0 : timeOfMedia(was, 0);
     const s = Math.max(first, Math.min(start, clipEnd(was) - frameDur()));
     c.start = s;
-    c.in = was.in + (s - was.start);
+    c.in = mediaTime(was, s);
   }
 }
 
 function dragEndEdge(o, dt) {
   const h = snapHit(clipEnd(o) + dt, drag.pts);
   showSnap(h.hit ? h.t : null);
-  const latest = o.start + (mediaLength(o.m) - o.in); // the media's last frame
+  const latest = timeOfMedia(o, mediaLength(o.m)); // the media's last frame
   const end = Math.max(Math.min(h.t, latest), o.start + frameDur());
   for (const [id, was] of drag.orig) {
-    const e = Math.max(Math.min(end, was.start + (mediaLength(was.m) - was.in)), was.start + frameDur());
-    clipById(id).out = was.in + (e - was.start);
+    const e = Math.max(Math.min(end, timeOfMedia(was, mediaLength(was.m))), was.start + frameDur());
+    clipById(id).out = mediaTime(was, e);
   }
 }
 

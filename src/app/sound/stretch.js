@@ -1,7 +1,7 @@
 'use strict';
 // A clip's sound in timeline order, ready to be mixed. Most clips are read
-// straight from the engine. One in a beat blend is stretched to follow the
-// blend (blend-math.js) without changing its pitch: the sound is cut into short
+// straight from the engine. One in a beat blend, or with a speed of its own, is
+// stretched to follow (blend-math.js) without changing its pitch: the sound is cut into short
 // pieces, laid closer together or further apart, each moved a little to where it
 // joins the one before best, and crossfaded.
 
@@ -9,11 +9,13 @@ const STRETCH_PIECE = 1920; // sample frames: 40 ms
 const STRETCH_REACH = 560; // how far a piece may move to join well
 const STRETCH_LOOSE = 240; // up to this far out of place (5 ms), just carry on
 
+const isStretched = (c) => speedOf(c) !== 1 || bentParts(c).length > 0;
+
 // When clip c's sound starts, if playing starts at t. Sound before the media's
 // start (a crossfade reaching back) is silence.
 function soundStart(c, t) {
   const from = Math.max(t, visibleFrom(c));
-  return bentParts(c).length ? from : Math.max(from, c.start - c.in);
+  return isStretched(c) ? from : Math.max(from, c.start - c.in);
 }
 
 // Starts reading clip c from timeline time `from`. Gives back the same
@@ -21,14 +23,16 @@ function soundStart(c, t) {
 function openSound(c, from) {
   const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
   const parts = bentParts(c);
-  if (!parts.length) {
+  const echoes = blendsOf(c).some((b) => b.mix === 'echo' && b.side === 'leaving');
+  const whole = (sound) => (echoes ? thenSilence(sound) : sound);
+  if (!isStretched(c)) {
     player.start(mediaTime(c, from));
-    return blendsOf(c).some((b) => b.mix === 'echo' && b.side === 'leaving') ? thenSilence(player) : player;
+    return whole(player);
   }
   const first = Math.max(0, soundTime(c, from, parts) - (2 * STRETCH_REACH) / AUDIO_RATE);
   player.start(first);
   const at = (t) => Math.round(soundTime(c, t, parts) * AUDIO_RATE);
-  return stretched(player, Math.round(first * AUDIO_RATE), from, at);
+  return whole(stretched(player, Math.round(first * AUDIO_RATE), from, at));
 }
 
 // An echo goes on after the song's own sound has run out.

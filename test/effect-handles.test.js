@@ -24,7 +24,7 @@ const w = load(
     ...['looksOf', 'withLook', 'currentLook', 'nextLook', 'ownLooks', 'withKey', 'newEffect', 'biquad', 'biquadDb'],
     ...['applySoundEffects', 'EFFECT_BY_TYPE'],
   ],
-  { localStorage, clipEnd: (c) => c.start + c.out - c.in },
+  { localStorage, clipEnd: (c) => c.start + c.out - c.in, mediaTime: (c, t) => c.in + t - c.start },
 );
 
 test('every ready-made setting is one its effect has, within its range', () => {

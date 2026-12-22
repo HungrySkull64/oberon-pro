@@ -20,9 +20,9 @@ async function blendWithNext(c, style = 'smart') {
   const inStep = steadyBeat(c.m) && steadyBeat(next.m);
   // Without beats to go by, a plain crossfade as long as one at 120 would be.
   const plain = { bpm: 120, first: 0 };
-  const as = (x) => (inStep ? x : { ...x, m: { ...x.m, beat: plain } });
+  const as = (x) => asHeard(inStep ? x : { ...x, m: { ...x.m, beat: plain } });
   const wanted = inStep ? SOUND_TRANSITION_BY_TYPE.get(style).mix : 'smooth';
-  const plan = planBlend(as(c), as(next), songOf(as(c).m), songOf(as(next).m), wanted);
+  const plan = planBlend(as(c), as(next), songOf(as(c)), songOf(as(next)), wanted);
   if (!plan) {
     setStatusHint('These clips are too short to blend');
     return;
@@ -36,36 +36,46 @@ async function blendWithNext(c, style = 'smart') {
   timelineChanged();
   programSeek(Math.max(0, transitionSpan({ clip: next, side: 'tin' }).from - 2));
   followPlayhead();
-  setStatusHint(blendMessage(c.m, next.m, plan, inStep));
+  setStatusHint(blendMessage(c, next, plan, inStep));
 }
 
-// What planBlend needs to know of a song.
-function songOf(m) {
-  if (!m.peaks) return { span: [0, mediaLength(m)], bars: [] };
-  const span = musicSpan(m.peaks, WAVE_PER_SECOND);
-  return { span, bars: barLevels(m.peaks, WAVE_PER_SECOND, m.beat, span) };
+// A clip as if its media played at the clip's speed to begin with, for planning in
+// seconds as they are heard.
+function asHeard(c) {
+  const by = speedOf(c);
+  const { bpm, first } = c.m.beat;
+  const m = { ...c.m, beat: { ...c.m.beat, bpm: bpm * by, first: first / by } };
+  return { ...c, m, in: c.in / by, out: c.out / by, speed: 1, by };
+}
+
+// What planBlend needs to know of the song in a clip (see asHeard).
+function songOf({ m, by }) {
+  if (!m.peaks) return { span: [0, mediaLength(m) / by], bars: [] };
+  const perSecond = WAVE_PER_SECOND * by;
+  const span = musicSpan(m.peaks, perSecond);
+  return { span, bars: barLevels(m.peaks, perSecond, m.beat, span) };
 }
 
 function blendMessage(a, b, { len, mix }, inStep) {
   const over = `${len.toFixed(1)} s`;
   if (!inStep) {
-    const unsure = steadyBeat(a) ? b : a;
+    const unsure = steadyBeat(a.m) ? b.m : a.m;
     return `Crossfade, ${over}. No steady beat found in ${unsure.name}; set its tempo in the Sound panel to match beats`;
   }
-  const tempos = `${tempoText(a.beat.bpm)} into ${tempoText(b.beat.bpm)}`;
+  const tempos = `${tempoText(heardBpm(a))} into ${tempoText(heardBpm(b))}`;
   return `${SOUND_TRANSITION_BY_TYPE.get(mix).name}, ${over}: ${tempos}. Press Space to hear it`;
 }
 
-// Trims both clips as planned and brings the second, and what follows it on the
+// Trims both clips as planned (in seconds as heard) and brings the second, and what follows it on the
 // track, up against the first.
 function overlapClips(a, b, plan) {
   const oldEnd = clipEnd(b);
   // The cut goes on the frame just before the bar line, for both songs alike.
-  const long = plan.out - a.in;
+  const long = plan.out - a.in / speedOf(a);
   const early = long - Math.floor(long * project.fps + 1e-6) / project.fps;
-  a.out = plan.out - early;
-  b.in = Math.max(0, plan.in - early);
-  b.out = b.in + Math.floor(clipLen(b) * project.fps + 1e-6) / project.fps;
+  a.out = (plan.out - early) * speedOf(a);
+  b.in = Math.max(0, plan.in - early) * speedOf(b);
+  b.out = b.in + (Math.floor(clipLen(b) * project.fps + 1e-6) / project.fps) * speedOf(b);
   b.start = snapFrame(clipEnd(a));
   slideAfter(b, oldEnd, snapFrame(oldEnd) - snapFrame(clipEnd(b)));
 }

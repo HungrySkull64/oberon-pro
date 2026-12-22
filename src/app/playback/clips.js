@@ -5,7 +5,7 @@
 
 // Where in its media a clip is at timeline time t (held at the media's ends).
 function srcTime(c, t) {
-  const s = c.in + (t - c.start);
+  const s = mediaTime(c, t);
   const len = mediaLength(c.m);
   return Math.max(0, Math.min(s, Number.isFinite(len) ? len - 0.5 / mediaFps(c.m) : s));
 }
@@ -54,7 +54,7 @@ const CUT_SOFTNESS = 0.003; // seconds
 function softCut(c, t) {
   const [sinceStart, untilEnd] = [t - c.start, clipEnd(c) - t];
   if (sinceStart >= CUT_SOFTNESS && untilEnd >= CUT_SOFTNESS) return 1;
-  const carriesOn = (a, b) => a && b && a.m === b.m && Math.abs(a.out - b.in) < 1e-4;
+  const carriesOn = (a, b) => a && b && a.m === b.m && Math.abs(a.out - b.in) < 1e-4 && speedOf(a) === speedOf(b);
   if (sinceStart < CUT_SOFTNESS) {
     if (c.tin > 0 || c.in <= 0 || carriesOn(prevAdjacent(c), c)) return 1;
     return Math.max(0, sinceStart / CUT_SOFTNESS);
