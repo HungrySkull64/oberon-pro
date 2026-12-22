@@ -1,5 +1,6 @@
 'use strict';
 // Playing the edit and exporting it.
+const fs = require('node:fs');
 const path = require('node:path');
 const { row } = require('./places');
 
@@ -27,7 +28,7 @@ const playing = [
 ];
 
 const exportTo =
-  (file, settings) =>
+  (file, settings, range = 'marks') =>
   async ({ page, dir, key, choose, click, wait, saveExportTo }) => {
     const out = path.join(dir, file);
     // Only half a second of the edit: effects are slow without a graphics card.
@@ -43,6 +44,7 @@ const exportTo =
     ])
       await key(k);
     await key('Control+m');
+    await click(`.ex-range:has([value="${range}"])`);
     for (const [name, value] of Object.entries(settings)) await choose(`#ex-${name}`, value);
     await saveExportTo(out);
     await click('#ex-go');
@@ -52,9 +54,23 @@ const exportTo =
     await click('.ex-stage:visible .ex-close');
     return out;
   };
+
+// Marks are set, but the whole timeline was chosen: the sound must run to its end.
+async function exportWhole(user) {
+  const out = await exportTo('whole.wav', { format: 'wav' }, 'all')(user);
+  const seconds = await user.page.evaluate(() => {
+    const ends = window.__wavecut.tl.clips.map((c) => c.start + c.out - c.in);
+    return Math.max(...ends);
+  });
+  const bytes = fs.statSync(out).size - seconds * 48000 * 6; // 24-bit stereo
+  if (Math.abs(bytes) > 2000) throw new Error(`the export is not ${seconds} s long`);
+  return out;
+}
+
 const exporting = [
   ['export a video', exportTo('edit.mp4', { format: 'h264', size: '720', rate: '24/1' })],
   ['export the sound', exportTo('edit.wav', { format: 'wav' })],
+  ['export the whole timeline while a part is marked', exportWhole],
 ];
 
 module.exports = [...playing, ...exporting];

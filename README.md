@@ -51,7 +51,7 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
 5. Scroll on the picture to zoom in, drag to look around, double-click (or H) to fit.
 6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
-7. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. Mark an In and Out on the timeline first to export only that part. The file looks and sounds like the preview, at full size.
+7. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
 8. Press `?` in the app for the full list of shortcuts.
 
 ## Arrange the window
