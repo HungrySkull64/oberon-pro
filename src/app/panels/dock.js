@@ -174,7 +174,9 @@ function dockRestore(tree, panel) {
   if (dockFind(tree, panel)) return tree;
   // The waveform wants width: a tab beside the preview.
   if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
-  const near = ['media', 'effects', 'fx'].find((p) => p !== panel && dockFind(tree, p));
+  // Beside Effects, so a caption's style in Adjust stays in sight.
+  const usual = panel === 'captions' ? ['effects', 'media', 'fx'] : ['media', 'effects', 'fx'];
+  const near = usual.find((p) => p !== panel && dockFind(tree, p));
   return near ? dockPlace(tree, panel, near, 'center') : dockPlace(tree, panel, null, 'left', 0.2);
 }
 

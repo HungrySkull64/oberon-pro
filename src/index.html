@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
+  <link rel="stylesheet" href="styles/captions.css">
   <link rel="stylesheet" href="styles/meter.css">
 </head>
 <body>
@@ -63,6 +64,19 @@
 
     <section class="panel" id="adjust">
       <div class="fx-body" id="fx-body"></div>
+    </section>
+
+    <section class="panel" id="captions">
+      <div class="cap-tools">
+        <button class="btn primary" id="cap-make" title="Listens to the selected clip, or to every video on the timeline, and writes down what is said. Runs on this computer; nothing is sent anywhere.">Make captions</button>
+        <div class="cap-listening" id="cap-listening" hidden><div class="ex-bar"><div id="cap-fill"></div></div><span id="cap-doing"></span><button class="tool" id="cap-stop">Stop</button></div>
+        <label class="cap-pick"><span>Length</span><select id="cap-length" title="How much shows at once"></select></label>
+        <label class="cap-pick"><span>Look</span><select id="cap-look" title="Of every caption. For more, click a caption and use Adjust"></select></label>
+        <label class="cap-check" title="When making captions"><input type="checkbox" id="cap-ums"> Leave out “um” and “uh”</label>
+        <button class="tool" id="cap-save" title="A captions file to upload next to your video, on YouTube for example">Save as .srt…</button>
+      </div>
+      <div class="cap-empty" id="cap-empty">Turns what is said on the timeline into captions, in English.<br><br>Then click any line here to correct it. Enter splits a caption in two, and Backspace at the start joins it to the one before.</div>
+      <ul class="cap-list" id="cap-list"></ul>
     </section>
 
     <section class="panel viewer" id="viewer">
@@ -129,6 +143,7 @@
       <span class="sep"></span>
       <button class="tool" id="t-text" title="Add text at the playhead (T)">T Text</button>
       <button class="tool" id="t-shape" title="Add a shape at the playhead, or cut a clip to one (U)">◆ Shape</button>
+      <button class="tool" id="t-captions" title="Turn what is said into captions (Shift+8)">❝ Captions</button>
       <span class="sep"></span>
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -296,6 +311,7 @@
   <script src="app/shapes/made.js"></script>
   <script src="app/shapes/outline.js"></script>
   <script src="app/shapes/text-lines.js"></script>
+  <script src="app/shapes/word-times.js"></script>
   <script src="app/shapes/stacks.js"></script>
   <script src="app/shapes/paint.js"></script>
   <script src="app/fx/layers.js"></script>
@@ -395,6 +411,11 @@
   <script src="app/touchup/listen.js"></script>
   <script src="app/touchup/found.js"></script>
   <script src="app/touchup/window.js"></script>
+  <script src="app/captions/captions.js"></script>
+  <script src="app/captions/group.js"></script>
+  <script src="app/captions/srt.js"></script>
+  <script src="app/captions/make.js"></script>
+  <script src="app/captions/panel.js"></script>
   <script src="app/project/shape.js"></script>
   <script src="app/project/project-file.js"></script>
   <script src="app/project/load.js"></script>

@@ -6,6 +6,7 @@
 
 // After a change to how clips look or sound: redraw, but keep playing.
 function lookChanged() {
+  shareCaptionStyle(adjustedClips()[0]);
   renderTimeline();
   renderEffects();
   redrawProgram();
@@ -57,6 +58,7 @@ function renderEffects() {
     return;
   }
   box.append(make('div', 'fx-title', clipName(clips[0])));
+  if (isCaption(clips[0])) box.append(captionStyleRow(clips[0]));
   if (!clips.some((c) => c.effects.length))
     box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
   for (const c of clips) box.append(...clipCards(c, clips.length > 1));

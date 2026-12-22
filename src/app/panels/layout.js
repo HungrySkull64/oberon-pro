@@ -9,6 +9,7 @@ const PANELS = {
   media: { title: 'Media', el: $('bin'), extra: $('bin-tools') },
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },
+  captions: { title: 'Captions', el: $('captions') },
 };
 
 const FIXED_PANELS = Object.keys(PANELS).filter((p) => PANELS[p].fixed);

@@ -21,6 +21,7 @@ window.addEventListener('resize', () => {
   viewZoom.apply();
   renderRuler();
   renderRoom();
+  renderCaptions();
 });
 new ResizeObserver(showOnPicture).observe($('frame'));
 
@@ -56,4 +57,5 @@ window.__wavecut = {
   showPanel,
   openSoundPanel,
   roomX,
+  wordsKnown,
 };

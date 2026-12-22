@@ -1,6 +1,6 @@
 'use strict';
-// Reads the words said in a clip, once per file, for Touch up. The recognition
-// runs on this computer (src/main/words.js).
+// Reads the words said in a clip, once per file, for Touch up and captions. The
+// recognition runs on this computer (src/main/words.js).
 
 const wordsKnown = new Map(); // file path -> its words
 const wordsAsked = { path: null, promise: null, progress: null };

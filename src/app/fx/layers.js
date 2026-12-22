@@ -96,7 +96,10 @@ function cutWith({ use, layers }, g, width, height) {
 // A text or shape layer as a picture. `part`: see shapes/paint.js.
 function madePicture(c, t, width, height, part) {
   const e = madeEffect(c);
-  paintMade(scratchCanvas('made', width, height), e.type, paramsAt(e, mediaTime(c, t)), part);
+  const time = mediaTime(c, t);
+  let p = paramsAt(e, time);
+  if (byWord(p)) p = { ...p, now: wordNow(c, wordsIn(p.words), time) };
+  paintMade(scratchCanvas('made', width, height), e.type, p, part);
   return scratch.made;
 }
 

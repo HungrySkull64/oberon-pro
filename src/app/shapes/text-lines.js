@@ -23,6 +23,23 @@ function wrapText(text, wide, measure) {
   });
 }
 
+// Do the words show one after another?
+const byWord = (p) => !!p.say && p.say !== 'all';
+
+// The single words of lines laid out by layOutText: [{ text, x, y, w }], x their left side.
+function placeWords(lines, align, measure) {
+  const share = { left: 0, center: 0.5, right: 1 }[align];
+  return lines.flatMap((l) => {
+    const left = l.x - measure(l.text) * share;
+    return [...l.text.matchAll(/\S+/g)].map((m) => ({
+      text: m[0],
+      x: left + measure(l.text.slice(0, m.index)),
+      y: l.y,
+      w: measure(m[0]),
+    }));
+  });
+}
+
 // The lines with their places around the middle: { lines: [{ text, x, y }], w, h }.
 // x is where the line is held (its left, middle or right, as aligned), y its middle.
 function layOutText(p, measure) {
