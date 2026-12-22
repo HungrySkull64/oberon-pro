@@ -14,6 +14,7 @@ function seekToX(x, snapping) {
   const h = snapping ? snapHit(t, snapPoints(new Set(), true)) : { t: snapFrame(t), hit: false };
   showSnap(h.hit ? h.t : null);
   programSeek(snapFrame(h.t));
+  scrubSoundAt(tl.playhead);
   timeTag.textContent = timecode(tl.playhead, project.fps);
   const left = xOf(tl.playhead) - scrollEl.scrollLeft;
   timeTag.classList.toggle('left', left > scrollEl.clientWidth - 100);
@@ -43,6 +44,7 @@ function inView(x) {
 
 function endScrub() {
   scrubbing = null;
+  endScrubSound();
   timeTag.remove();
   showSnap(null);
 }
