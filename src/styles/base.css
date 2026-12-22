@@ -94,6 +94,7 @@ select:hover {
 
 .btn.primary {
   background: var(--accent);
+  color: var(--bg); /* near-white is too faint on violet */
   border-color: var(--accent);
 }
 
