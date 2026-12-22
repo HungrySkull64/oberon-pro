@@ -1,0 +1,96 @@
+'use strict';
+// Saving the project, starting a new one, and opening it again.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { row } = require('./places');
+
+const FILE = 'My film.wavecut';
+
+// The whole edit as text, to see that nothing is lost on the way to disk.
+const edit = (page) =>
+  page.evaluate(() => {
+    const { tl, media, binFolders, project } = window.__wavecut;
+    const { clips, markers, markIn, markOut, playhead, zoom } = tl;
+    const plain = clips.map(({ m, effects, ...c }) => ({
+      ...c,
+      m: m.name,
+      effects: effects.map((e) => ({ ...e, id: 0 })),
+    }));
+    const bin = media.map((m) => [m.name, m.kind, m.folder, m.markIn ?? null, m.markOut ?? null]);
+    return JSON.stringify([plain, markers, markIn, markOut, playhead, zoom, bin, binFolders, project]);
+  });
+const settled = (wait) => wait(() => !window.__wavecut.work.busy);
+const isOpen = (wait, name) =>
+  wait((n) => !window.__wavecut.work.busy && window.__wavecut.work.name === n && !window.__wavecut.work.changed, name);
+const ready = (wait) => wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+
+let before;
+
+module.exports = [
+  [
+    'save the project',
+    async ({ page, dir, key, answer, wait }) => {
+      await key('Shift+Digit4');
+      before = await edit(page);
+      await answer({ save: path.join(dir, 'My film') });
+      await key('Control+s');
+      await isOpen(wait, 'My film');
+      assert.ok(fs.existsSync(path.join(dir, FILE)), 'the file has its ending');
+      assert.strictEqual(await page.locator('#project-btn.changed').count(), 0);
+    },
+  ],
+  [
+    'start a new project',
+    async ({ key, wait }) => {
+      await key('Control+Alt+n');
+      await isOpen(wait, 'Untitled project');
+    },
+  ],
+  [
+    'open it from the recent list',
+    async ({ page, click, wait }) => {
+      await click('#project-btn');
+      await click('.menu-item:has-text("My film")');
+      await isOpen(wait, 'My film');
+      await ready(wait);
+      assert.strictEqual(await edit(page), before, 'everything came back');
+    },
+  ],
+  [
+    'change it, then go back without saving',
+    async ({ page, dir, key, answer, wait }) => {
+      await key('Home');
+      await key('m');
+      await answer({ open: path.join(dir, FILE), button: 2 });
+      await key('Control+o');
+      await settled(wait);
+      assert.ok(await page.evaluate(() => window.__wavecut.work.changed), 'Cancel keeps the changes');
+      await answer({ open: path.join(dir, FILE), button: 1 });
+      await key('Control+o');
+      await isOpen(wait, 'My film');
+      await ready(wait);
+      assert.strictEqual(await edit(page), before);
+    },
+  ],
+  [
+    'find media that was moved',
+    async ({ page, dir, click, answer, wait }) => {
+      const moved = path.join(dir, 'moved');
+      fs.mkdirSync(moved);
+      for (const f of ['one.mp4', 'song.wav']) fs.renameSync(path.join(dir, f), path.join(moved, f));
+      await page.evaluate((f) => window.__wavecut.openProject(f), path.join(dir, FILE));
+      await isOpen(wait, 'My film');
+      assert.strictEqual(await page.textContent('#bin-missing'), '2 files missing · Find…');
+      await click(row('one.mp4')); // nothing to show, and nothing breaks
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(500);
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Home');
+      await answer({ open: path.join(moved, 'one.mp4') });
+      await click('#bin-missing');
+      await wait(() => window.__wavecut.media.every((m) => !m.missing && !m.error));
+      await ready(wait);
+    },
+  ],
+];

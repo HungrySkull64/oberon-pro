@@ -6,6 +6,11 @@ const reverseHint = () => setStatusHint('Playing backwards (J) is coming soon. H
 
 // [keys, what it does, group, action]. Keys are written as Premiere shows them.
 const KEYMAP = [
+  ['Ctrl+S', 'Save the project', 'Project', () => saveProject()],
+  ['Ctrl+Shift+S', 'Save as a new file', 'Project', () => saveProject(true)],
+  ['Ctrl+O', 'Open a project', 'Project', () => openProject()],
+  ['Ctrl+Alt+N', 'New project', 'Project', () => newProject()],
+
   ['V', 'Select tool', 'Tools', () => setTool('select')],
   ['C', 'Cut tool', 'Tools', () => setTool('cut')],
   ['A', 'Push tool (slide everything after)', 'Tools', () => setTool('push')],
@@ -144,8 +149,11 @@ function comboOf(e) {
 
 const KEY_ACTIONS = new Map(KEYMAP.filter((k) => k[3]).map((k) => [k[0], k[3]]));
 
+// These also work while a box or slider has the keyboard.
+const KEYS_ANYWHERE = new Set(['Ctrl+S', 'Ctrl+Shift+S', 'Ctrl+O']);
+
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (['SELECT', 'INPUT'].includes(e.target.tagName) && !KEYS_ANYWHERE.has(comboOf(e))) return;
   if (e.code === 'KeyK' && !e.ctrlKey) kHeld = true;
   const combo = comboOf(e);
   const action = combo && KEY_ACTIONS.get(combo);

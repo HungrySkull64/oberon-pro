@@ -9,6 +9,11 @@ const TRACKS = [
   { id: 'A2', kind: 'audio' },
 ];
 
+// Puts other tracks in place of these, for opening a project.
+function setTracks(list) {
+  TRACKS.splice(0, TRACKS.length, ...list);
+}
+
 const tl = {
   // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link }
   // (effects: see fx/catalog.js; use and link: see links.js)

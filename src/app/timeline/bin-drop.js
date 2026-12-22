@@ -105,7 +105,7 @@ function dropMedia(m, clientX, clientY, insert) {
 
 // Adds a clip to the end of its track (double-click in the bin).
 function appendToTimeline(m) {
-  if (!m || !m.info) return;
+  if (!m || !m.info || m.missing) return;
   const track = trackFor(m);
   const end = trackEnd(track);
   setMode('timeline');

@@ -12,11 +12,12 @@
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/effects.css">
   <link rel="stylesheet" href="styles/keyframes.css">
+  <link rel="stylesheet" href="styles/project.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> Wave Cut Pro</div>
-    <div class="project">Untitled project · <span id="format">1920×1080 · 30 fps</span></div>
+    <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button> · <span id="format">1920×1080 · 30 fps</span></div>
     <div class="actions">
       <select id="preset" title="Project format">
         <option value="16:9">16:9 Landscape</option>
@@ -36,6 +37,7 @@
         <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
         <button class="tool" id="bin-new" title="New folder">+ Folder</button>
       </div>
+      <button class="bin-missing" id="bin-missing" title="These files were moved, renamed or deleted. Show where one is now." hidden></button>
       <ul id="bin-list" tabindex="0"></ul>
       <div class="drop-hint" id="drop-hint">Drop clips or folders here<br><span>or press Ctrl+I</span><br><span>then drag them onto the timeline</span></div>
     </section>
@@ -213,6 +215,7 @@
   <script src="app/fx/library.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>
+  <script src="app/media/missing.js"></script>
   <script src="app/media/bin-view.js"></script>
   <script src="app/media/bin-actions.js"></script>
   <script src="app/media/bin-drag.js"></script>
@@ -222,6 +225,11 @@
   <script src="app/export/render-picture.js"></script>
   <script src="app/export/export-window.js"></script>
   <script src="app/export/export-run.js"></script>
+  <script src="app/project/shape.js"></script>
+  <script src="app/project/project-file.js"></script>
+  <script src="app/project/load.js"></script>
+  <script src="app/project/save.js"></script>
+  <script src="app/project/project-menu.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>
 </body>

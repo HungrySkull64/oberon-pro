@@ -1,0 +1,153 @@
+'use strict';
+// Project files: the data in them (src/app/project/project-file.js) and how
+// they are kept on disk (src/main/project-files.js).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { load, plain } = require('./window-script');
+const disk = require('../src/main/project-files');
+
+const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load('project/project-file.js', [
+  'packProject',
+  'unpackProject',
+  'projectWork',
+  'PROJECT_FORMAT',
+]);
+const known = {
+  shape: (s) => ['16:9', '9:16'].includes(s),
+  effect: (t) => t === 'blur',
+  transition: (t) => t === 'wipe',
+};
+
+function sample() {
+  const m = {
+    path: '/films/a.mp4',
+    name: 'a.mp4',
+    kind: 'video',
+    folder: 2,
+    info: { duration: 9 },
+    peaks: [1],
+    thumb: {},
+  };
+  const effects = [
+    { id: 4, type: 'blur', on: true, params: { size: 3 }, keys: { size: [{ t: 1, v: 2, ease: 'in' }] } },
+  ];
+  const clip = { id: 7, m, track: 'V1', start: 1, in: 2, out: 5, effects, tin: 0.5, tout: 0, tinKind: 'wipe', link: 3 };
+  const tl = { clips: [clip], markers: [1.5], markIn: 1, markOut: null, playhead: 2, zoom: 80 };
+  const folders = [
+    { id: 1, name: 'Trip', parent: null, open: true },
+    { id: 2, name: 'Day 1', parent: 1, open: false },
+  ];
+  const tracks = [
+    { id: 'V1', kind: 'video', h: 70, mute: true },
+    { id: 'A1', kind: 'audio' },
+  ];
+  return { project: { preset: '9:16', fps: 30 }, tl, media: [m], folders, tracks };
+}
+const packed = () => plain(packProject(sample()));
+
+test('everything in an edit comes back', () => {
+  const s = sample();
+  const p = unpackProject(packed(), known);
+  const { m, ...clip } = p.clips[0];
+  const { m: before, ...rest } = s.tl.clips[0];
+  assert.deepStrictEqual(plain(clip), plain(rest));
+  assert.strictEqual(m, p.media[0], 'the clip uses the very item in the bin');
+  assert.strictEqual(m.path, before.path);
+  assert.strictEqual(m.folder, 2);
+  assert.deepStrictEqual(plain(p.folders), s.folders);
+  assert.deepStrictEqual(plain(p.tracks), s.tracks);
+  assert.deepStrictEqual(plain([p.preset, p.markers, p.markIn, p.markOut]), ['9:16', [1.5], 1, null]);
+  assert.deepStrictEqual([p.playhead, p.zoom, p.nextId, p.nextLink, p.lost], [2, 80, 8, 4, 0]);
+});
+
+test('waveforms and thumbnails stay out of the file', () => {
+  assert.deepStrictEqual(
+    Object.keys(packed().media[0]).filter((k) => ['peaks', 'thumb'].includes(k)),
+    [],
+  );
+});
+
+test('only real work counts as a change', () => {
+  const s = sample();
+  const saved = projectWork(packProject(s));
+  s.tl.playhead = 4;
+  s.folders[0].open = false;
+  s.media[0].info = { duration: 9.01 };
+  assert.strictEqual(projectWork(packProject(s)), saved);
+  s.tracks[0].mute = false;
+  assert.notStrictEqual(projectWork(packProject(s)), saved);
+});
+
+test('a clip whose media left the bin is still saved', () => {
+  const s = sample();
+  s.media = [];
+  assert.strictEqual(unpackProject(plain(packProject(s)), known).clips.length, 1);
+});
+
+test('effects this app does not know are kept for later', () => {
+  const s = sample();
+  s.tl.clips[0].effects.push({ id: 5, type: 'hologram', on: true, params: {} });
+  const p = unpackProject(plain(packProject(s)), known);
+  assert.deepStrictEqual(plain(p.clips[0].effects.map((e) => e.type)), ['blur']);
+  const again = packProject({ ...s, media: p.media, tl: { ...s.tl, clips: p.clips } });
+  assert.deepStrictEqual(plain(again.clips[0].effects.map((e) => e.type)), ['blur', 'hologram']);
+});
+
+test('damaged parts are left out, and the rest opens', () => {
+  const data = packed();
+  data.clips.push(
+    { ...data.clips[0], id: 8, media: 5 },
+    { ...data.clips[0], id: 9, out: 'x' },
+    { ...data.clips[0] },
+    null,
+  );
+  data.folders[0].parent = 2; // each inside the other
+  data.media.unshift('nonsense');
+  data.clips[0].media = 1;
+  const p = unpackProject(data, known);
+  assert.deepStrictEqual([p.clips.length, p.lost, p.media.length], [1, 3, 1]);
+  assert.ok(p.folders.some((f) => f.parent === null));
+});
+
+test('other files and newer projects say why they do not open', () => {
+  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a Wave Cut Pro project/);
+  assert.throws(() => unpackProject({ ...packed(), format: PROJECT_FORMAT + 1 }, known), /newer version/);
+  assert.throws(() => unpackProject({ ...packed(), tracks: [] }, known), /damaged/);
+});
+
+test('a project folder can move with its media, and lost files are marked', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-project-'));
+  const old = path.join(dir, 'old');
+  fs.mkdirSync(path.join(old, 'clips'), { recursive: true });
+  const clip = path.join(old, 'clips', 'a.mp4');
+  fs.writeFileSync(clip, '');
+  const file = path.join(old, 'Film.wavecut');
+  disk.writeProject(file, {
+    media: [{ path: clip }, { path: path.join(old, 'gone.mp4') }, { path: 'http://x/y.mp4' }],
+  });
+  assert.deepStrictEqual(fs.readdirSync(old).sort(), ['Film.wavecut', 'clips'], 'no half-written file is left');
+  fs.renameSync(old, path.join(dir, 'new'));
+  const { media } = disk.readProject(path.join(dir, 'new', 'Film.wavecut'));
+  assert.deepStrictEqual(media[0], { path: path.join(dir, 'new', 'clips', 'a.mp4'), missing: false });
+  assert.deepStrictEqual(
+    media.slice(1).map((m) => m.missing),
+    [true, true],
+  );
+  assert.throws(() => disk.readProject(file), /no longer there/);
+  const moved = path.join(dir, 'new', 'Film.wavecut');
+  fs.writeFileSync(moved, '{ half');
+  assert.throws(() => disk.readProject(moved), /damaged/);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test('names and command lines', () => {
+  assert.strictEqual(disk.projectName(path.join('a', 'My film.WAVECUT')), 'My film');
+  assert.strictEqual(
+    disk.projectIn(['app.exe', '--flag', 'b.wavecut'], path.resolve('/x')),
+    path.resolve('/x/b.wavecut'),
+  );
+  assert.strictEqual(disk.projectIn(['app.exe'], '/x'), null);
+});

@@ -1,0 +1,150 @@
+'use strict';
+// The project that is open: saving it, opening another, starting a new one, and
+// making sure no work is lost on the way. The app process does the dialogs and
+// the files (src/main/project.js).
+const UNTITLED = 'Untitled project';
+const BACKUP_EVERY = 10000; // ms between safety copies while there is unsaved work
+
+const work = {
+  file: null, // where it is saved, or null
+  name: UNTITLED,
+  saved: '', // the work as last saved (see projectWork)
+  changed: false,
+  busy: false, // a dialog is open, or a file is being read or written
+  blank: null, // the data of an empty project
+  backup: { of: '', at: 0 }, // the work in the safety copy, and when it was made
+};
+
+// ---------- Keeping track ----------
+
+function setWork(file, name, saved) {
+  Object.assign(work, { file, name, saved });
+  checkWork();
+}
+
+// Compares the work with what was saved, and shows whether there is any to save.
+function checkWork() {
+  const data = packWork();
+  const now = projectWork(data);
+  const empty = !work.file && !data.media.length && !data.folders.length && !data.clips.length;
+  work.changed = !empty && now !== work.saved;
+  showWork();
+  return { data, now };
+}
+
+// Every second: note changes, and keep a safety copy in case the app or the
+// computer stops. The copy goes once the work is saved.
+function watchWork() {
+  if (work.busy) return;
+  const { data, now } = checkWork();
+  const b = work.backup;
+  if (work.changed && b.of !== now && performance.now() - b.at > BACKUP_EVERY) {
+    work.backup = { of: now, at: performance.now() };
+    wc.project.backup({ file: work.file, name: work.name, data }).catch(() => {});
+  } else if (!work.changed) dropBackup();
+}
+
+function dropBackup() {
+  if (!work.backup.of) return;
+  work.backup = { of: '', at: 0 };
+  wc.project.backup(null).catch(() => {});
+}
+
+// ---------- Saving ----------
+
+// Runs one thing at a time, and says so if it goes wrong.
+async function withWork(title, job) {
+  if (work.busy) return false;
+  work.busy = true;
+  try {
+    return await job();
+  } catch (e) {
+    // Electron puts its own words in front of errors from the app process.
+    await wc.project.problem(
+      title,
+      String(e.message || e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, ''),
+    );
+    return false;
+  } finally {
+    work.busy = false;
+  }
+}
+
+// Saves to its file, asking for one if it has none (or with `elsewhere`).
+// Returns false if the user backed out.
+async function writeWork(elsewhere) {
+  document.activeElement?.blur(); // a value still being typed counts
+  const file = work.file && !elsewhere ? work.file : await wc.project.askSave(work.file, work.name);
+  if (!file) return false;
+  const data = packWork();
+  const { name } = await wc.project.write(file, data);
+  setWork(file, name, projectWork(data));
+  if (!work.changed) dropBackup();
+  setStatusHint(`Saved ${name}`);
+  return true;
+}
+
+const saveProject = (elsewhere = false) => withWork("Couldn't save the project", () => writeWork(elsewhere));
+
+// Before the work goes away: offers to save it. False means stay.
+async function mayLeave() {
+  checkWork();
+  if (work.changed) {
+    const answer = await wc.project.askUnsaved(work.name);
+    if (answer === 'cancel') return false;
+    if (answer === 'save' && !(await writeWork(false))) return false;
+  }
+  dropBackup();
+  return true;
+}
+
+// ---------- Opening ----------
+
+function newProject() {
+  return withWork("Couldn't start a new project", async () => {
+    if (!(await mayLeave())) return;
+    loadWork(work.blank);
+    setWork(null, UNTITLED, projectWork(packWork()));
+  });
+}
+
+// Opens a file, or asks which.
+function openProject(file) {
+  if (!$('export').hidden) return false; // not while exporting this one
+  return withWork("Couldn't open the project", async () => {
+    const path = file || (await wc.project.askOpen());
+    if (!path) return;
+    const { name, data } = await wc.project.read(path);
+    unpackProject(data, KNOWN_PARTS); // a file that can't be opened shouldn't cost a question first
+    if (!(await mayLeave())) return;
+    const { lost } = loadWork(data);
+    setWork(path, name, projectWork(packWork()));
+    setStatusHint(
+      lost ? `Opened ${name}, but ${lost} damaged clip${lost > 1 ? 's' : ''} had to be left out` : `Opened ${name}`,
+    );
+  });
+}
+
+// ---------- Starting and closing ----------
+
+// Runs once, last: brings back work from before a crash, or opens the project
+// the app was started with.
+async function startWork() {
+  work.blank = packWork();
+  setWork(null, UNTITLED, projectWork(work.blank));
+  await withWork("Couldn't bring back your work", async () => {
+    const lost = await wc.project.recover();
+    if (!lost) return;
+    loadWork(lost.data);
+    setWork(lost.file, lost.name, '');
+    setStatusHint('Your unsaved work is back. Save it to keep it.');
+  });
+  const file = await wc.project.startFile();
+  if (file && !work.changed) await openProject(file);
+  setInterval(watchWork, 1000);
+}
+
+wc.project.onOpen(openProject);
+wc.project.onClosing(async () => {
+  if (await withWork("Couldn't save the project", mayLeave)) wc.project.leave();
+});

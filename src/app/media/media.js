@@ -1,7 +1,7 @@
 'use strict';
 // Bringing media in: importing files, reading what's in them, and small pictures
 // for the list. The bin that shows them is in bin-view.js and bin-actions.js.
-const media = []; // { path, name, kind, info, error, peaks, folder, thumb }
+const media = []; // { path, name, kind, info, error, missing, peaks, folder, thumb }
 const binFolders = [];
 
 const bin = {
@@ -21,28 +21,33 @@ function addMedia(paths, folder = null) {
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null, folder };
     media.push(m);
-    wc.probe(p).then(
-      (info) => {
-        m.info = info;
-        renderBin();
-        makeThumb(m);
-        // Waveform for anything with sound; the timeline redraws when it arrives.
-        if (info.audio)
-          wc.peaks(p, WAVE_PER_SECOND).then(
-            (peaks) => {
-              m.peaks = peaks;
-              renderClips();
-            },
-            () => {},
-          );
-      },
-      (e) => {
-        m.error = e.message;
-        renderBin();
-      },
-    );
+    readMedia(m);
   }
   renderBin();
+}
+
+// Reads what's in a file, then makes its small picture and waveform.
+function readMedia(m) {
+  wc.probe(m.path).then(
+    (info) => {
+      m.info = info;
+      renderBin();
+      makeThumb(m);
+      // Waveform for anything with sound; the timeline redraws when it arrives.
+      if (info.audio)
+        wc.peaks(m.path, WAVE_PER_SECOND).then(
+          (peaks) => {
+            m.peaks = peaks;
+            renderClips();
+          },
+          () => {},
+        );
+    },
+    (e) => {
+      m.error = e.message;
+      renderBin();
+    },
+  );
 }
 
 // Where new imports go: the one folder that's selected, or the top level.

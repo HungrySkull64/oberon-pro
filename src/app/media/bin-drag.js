@@ -79,5 +79,8 @@ window.addEventListener('drop', (e) => {
   dragDepth = 0;
   $('bin').classList.remove('dragging');
   showPanel('media');
-  dropIntoBin([...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean), e.target);
+  const paths = [...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean);
+  const dropped = paths.find((p) => /\.wavecut$/i.test(p));
+  if (dropped) openProject(dropped);
+  else dropIntoBin(paths, e.target);
 });

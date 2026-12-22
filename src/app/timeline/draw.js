@@ -66,7 +66,7 @@ function renderClips() {
   for (const c of tl.clips) {
     const lane = lanesEl.querySelector(`[data-track="${c.track}"]`);
     const el = document.createElement('div');
-    el.className = `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}`;
+    el.className = `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`;
     el.style.left = `${xOf(c.start)}px`;
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;
