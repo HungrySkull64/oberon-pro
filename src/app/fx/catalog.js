@@ -4,9 +4,11 @@
 // (shaders, see glsl.js) or `run` (sound, see sound.js). The library, the
 // controls, keyframes, the preview and the export all follow from that.
 //
-//   kind     'video' or 'audio'
+//   kind     'video' or 'audio'; 'layer' for what a clip made in the app is (shapes/made.js)
 //   demo     values that make the library's thumbnail show what it does
 //   demoOn   an effect the thumbnail puts underneath first: [type, values]
+//   cuts     cuts the picture to a shape (layers.js), instead of having passes
+//   frame    which controls hold its place and size, for the frame on the picture (shapes/frame.js)
 //   single   a clip only ever needs one
 //   added    keyframes it comes with: { control: [[seconds, value], …] }
 //   filters, points   for filters: what they are and what can be dragged on their curve
@@ -38,7 +40,10 @@ const AREA_PARAMS = [
 }));
 
 const EFFECTS = [
+  SHAPE_LAYER,
+  TEXT_LAYER,
   ...FRAME_EFFECTS,
+  CUTOUT_EFFECT,
   ...COLOR_EFFECTS,
   ...GRADIENT_EFFECTS,
   ...BLUR_EFFECTS,

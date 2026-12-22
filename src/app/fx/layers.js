@@ -34,8 +34,9 @@ function dissolveAlpha(transitions) {
 }
 
 // Empty canvases to work on: `placed` holds a layer on its way through a
-// transition, `pair` holds clips that are changing over into one another.
-const scratch = { placed: null, pair: null };
+// transition, `pair` clips drawn as one, `stencil` what cuts them, `made` a text or
+// shape and `cut` a picture cut to a shape.
+const scratch = { placed: null, pair: null, stencil: null, made: null, cut: null };
 function scratchCanvas(name, width, height) {
   const c = (scratch[name] ||= document.createElement('canvas'));
   if (c.width !== width || c.height !== height) {
@@ -62,45 +63,80 @@ function drawPlaced(g, picture, at, width, height) {
 
 // Draws layers, bottom first. Clips changing over into one another are added
 // together by themselves first and then drawn as one picture, so the change is
-// even all over, also where one of them doesn't fill the frame.
+// even all over, also where one of them doesn't fill the frame. What text and
+// shapes above cut is drawn by itself first too.
 function stackLayers(layers, g, width, height) {
-  const joined = (a, b) =>
-    b &&
-    a.clip?.track === b.clip?.track &&
-    (a.transitions || []).some((tr) => !tr.alone && !tr.arriving) &&
-    (b.transitions || []).some((tr) => !tr.alone && tr.arriving);
-  for (let i = 0; i < layers.length; i++) {
-    if (!joined(layers[i], layers[i + 1])) {
-      drawLayer(layers[i], g, width, height, clipPlacement(layers[i].clip, layers[i].t).blend);
+  for (const { layers: together, cutters } of stacksOf(layers)) {
+    const { blend } = clipPlacement(together[0].clip, together[0].t);
+    if (together.length === 1 && !cutters.length) {
+      drawLayer(together[0], g, width, height, blend);
       continue;
     }
     const pair = scratchCanvas('pair', width, height);
-    const blend = clipPlacement(layers[i].clip, layers[i].t).blend;
-    drawLayer(layers[i], pair, width, height, 'lighter');
-    while (joined(layers[i], layers[i + 1])) drawLayer(layers[++i], pair, width, height, 'lighter');
+    for (const l of together) drawLayer(l, pair, width, height, 'lighter');
+    for (const cutter of cutters) cutWith(cutter, pair, width, height);
     g.globalCompositeOperation = blend;
     g.drawImage(scratch.pair, 0, 0);
     g.globalCompositeOperation = 'source-over';
   }
 }
 
-function drawLayer(l, g, width, height, blend) {
+// Cuts the picture on `g` to text or shapes, or takes them out of it, and then
+// draws their outlines around the cut.
+function cutWith({ use, layers }, g, width, height) {
+  const stencil = scratchCanvas('stencil', width, height);
+  for (const l of layers) drawLayer(l, stencil, width, height, 'lighter', 'stencil');
+  g.globalCompositeOperation = use === 'keep' ? 'destination-in' : 'destination-out';
+  g.drawImage(scratch.stencil, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  const outlined = layers.filter((l) => paramsAt(madeEffect(l.clip), mediaTime(l.clip, l.t)).line > 0);
+  for (const l of outlined) drawLayer(l, g, width, height, 'source-over', 'line');
+}
+
+// A text or shape layer as a picture. `part`: see shapes/paint.js.
+function madePicture(c, t, width, height, part) {
+  const e = madeEffect(c);
+  paintMade(scratchCanvas('made', width, height), e.type, paramsAt(e, mediaTime(c, t)), part);
+  return scratch.made;
+}
+
+// The picture cut to the shape of a 'cutout' effect.
+function cutToShape(picture, p) {
+  // Two cuts in a row work on the same canvas.
+  if (picture !== scratch.cut) scratchCanvas('cut', picture.width, picture.height).drawImage(picture, 0, 0);
+  const g = scratch.cut.getContext('2d');
+  paintMade(g, 'shape', p, 'stencil', p.keep === 'in' ? 'destination-in' : 'destination-out');
+  paintMade(g, 'shape', p, 'line');
+  return scratch.cut;
+}
+
+// A clip's picture with its effects. They run on the clip's own time, so moving
+// effects carry on across a cut.
+function withEffects(c, t, picture) {
+  const time = mediaTime(c, t);
+  let steps = [];
+  const run = () => {
+    if (steps.length) picture = runFxSteps(picture, steps, picture.width / unitFrame(project).w, time);
+    steps = [];
+  };
+  for (const e of clipEffects(c, 'video')) {
+    const def = EFFECT_BY_TYPE.get(e.type);
+    if (def.passes) steps.push(effectStep(e, time));
+    if (!def.cuts) continue;
+    run();
+    picture = cutToShape(picture, paramsAt(e, time));
+  }
+  run();
+  return picture;
+}
+
+function drawLayer(l, g, width, height, blend, part = 'all') {
   const c = l.clip;
   const at = clipPlacement(c, l.t);
   const alpha = Math.max(0, Math.min(1, l.alpha * at.opacity));
   if (alpha <= 0) return;
-  let picture = l.canvas;
-  const effects = c ? clipEffects(c, 'video').filter((e) => EFFECT_BY_TYPE.get(e.type).passes) : [];
-  // Effects run on the clip's own time, so moving effects carry on across a cut.
-  if (effects.length) {
-    const t = mediaTime(c, l.t);
-    picture = runFxSteps(
-      picture,
-      effects.map((e) => effectStep(e, t)),
-      picture.width / unitFrame(project).w,
-      t,
-    );
-  }
+  let picture = isMade(c) ? madePicture(c, l.t, width, height, part) : l.canvas;
+  if (c) picture = withEffects(c, l.t, picture);
   const moves = (l.transitions || []).filter((tr) => TRANSITION_BY_TYPE.get(tr.type)?.pass);
   g.globalAlpha = alpha;
   g.globalCompositeOperation = blend;

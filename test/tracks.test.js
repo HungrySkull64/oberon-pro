@@ -17,7 +17,7 @@ function tracks() {
     setStatusHint: nothing,
   };
   const names = [
-    ...['TRACKS', 'tl', 'addTrack', 'removeTrack', 'setTracks', 'setTrackHeight', 'soundTrackFor'],
+    ...['TRACKS', 'tl', 'addTrack', 'removeTrack', 'setTracks', 'setTrackHeight', 'soundTrackFor', 'trackOnTop'],
     ...['trackHeard', 'trackLocked', 'baseTrack', 'addClip', 'commit', 'undo', 'MAX_TRACKS', 'TRACK_HEIGHT'],
   ];
   return load(['timeline/tracks.js', 'timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js'], names, window);
@@ -77,4 +77,16 @@ test('sound goes on the audio track with the same number, or the lowest one', ()
   assert.strictEqual(t.soundTrackFor('V4'), 'A3');
   t.removeTrack('V1');
   assert.strictEqual(t.baseTrack('video'), 'V2');
+});
+
+test('text and shapes go above everything there, on a new track if need be', () => {
+  const t = tracks();
+  const clip = { name: 'a.mp4', kind: 'video', info: { duration: 10 } };
+  assert.strictEqual(t.trackOnTop(0, 5), 'V2', 'the bottom track is left for the video');
+  t.addClip(clip, 'V2', 0);
+  assert.strictEqual(t.trackOnTop(0, 5), 'V3');
+  assert.strictEqual(t.trackOnTop(10, 15), 'V2');
+  t.TRACKS.find((x) => x.id === 'V3').lock = true;
+  assert.strictEqual(t.trackOnTop(0, 5), 'V4');
+  assert.strictEqual(t.TRACKS[0].id, 'V4');
 });

@@ -45,7 +45,7 @@ function renderClips() {
   for (const c of tl.clips) {
     const lane = lanesEl.querySelector(`[data-track="${c.track}"]`);
     const el = document.createElement('div');
-    el.className = `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`;
+    el.className = `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${isStill(c.m) ? ' still' : ''}${isMade(c) ? ' made' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`;
     el.style.left = `${xOf(c.start)}px`;
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;
@@ -53,9 +53,10 @@ function renderClips() {
     if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = c.m.name;
+    name.textContent = clipName(c);
     el.append(name);
-    if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
+    if (addedEffects(c).length) el.append(make('span', 'fx-mark', 'fx'));
+    el.append(...keyMarks(c));
     el.append(...transitionTabs(c));
     lane.append(el);
   }

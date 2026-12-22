@@ -31,11 +31,20 @@ function oneChange(p, { set, done }) {
   };
 }
 
+// What builds each type of control (see params.js).
+const CONTROLS = {
+  number: numberControl,
+  color: colorControl,
+  choice: choiceControl,
+  words: (...how) => wordsControl(...how), // shapes/controls.js, which loads later
+  font: (...how) => fontControl(...how),
+};
+
 function controlRow(p, access) {
   const row = make('div', `fx-row ${p.type}`);
   const label = make('span', 'fx-label', p.label);
   const edit = oneChange(p, access);
-  const build = { number: numberControl, color: colorControl, choice: choiceControl }[p.type];
+  const build = CONTROLS[p.type];
   const { parts, show } = build(p, access.get, edit);
   const reset = make('button', 'fx-reset', '↺');
   reset.title = 'Back to its starting value';

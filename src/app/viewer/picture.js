@@ -59,7 +59,8 @@ const VIEWER_OUT = { canvas, ctx: ctx2d };
 // what you see is what you export. Everything here works in `out`, never in the
 // viewer directly.
 // layers: [{ canvas, alpha (0..1), clip, t (timeline time), transitions }], bottom first, as
-// layersAt gives them plus the picture. No clip means drawn as it is.
+// layersAt gives them plus the picture. No clip means drawn as it is. Text and
+// shapes need no canvas: they are drawn here.
 function composite(layers, out = VIEWER_OUT) {
   const g = out.ctx;
   const { width, height } = out.canvas;
@@ -68,7 +69,7 @@ function composite(layers, out = VIEWER_OUT) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, width, height);
   stackLayers(
-    layers.filter((l) => l.canvas && l.canvas.hasFrame),
+    layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)),
     g,
     width,
     height,

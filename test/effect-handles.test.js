@@ -20,7 +20,17 @@ const localStorage = {
 const w = load(
   files,
   [
-    ...['EFFECTS', 'SOUND_LOOKS', 'PICTURE_LOOKS', 'makeEffect', 'effectParam', 'alongOf', 'valueAlong', 'valueAt'],
+    ...[
+      'EFFECTS',
+      'SOUND_LOOKS',
+      'PICTURE_LOOKS',
+      'LAYER_LOOKS',
+      'makeEffect',
+      'effectParam',
+      'alongOf',
+      'valueAlong',
+      'valueAt',
+    ],
     ...['looksOf', 'withLook', 'currentLook', 'nextLook', 'ownLooks', 'withKey', 'newEffect', 'biquad', 'biquadDb'],
     ...['applySoundEffects', 'EFFECT_BY_TYPE'],
   ],
@@ -28,7 +38,7 @@ const w = load(
 );
 
 test('every ready-made setting is one its effect has, within its range', () => {
-  for (const [type, looks] of Object.entries({ ...w.SOUND_LOOKS, ...w.PICTURE_LOOKS })) {
+  for (const [type, looks] of Object.entries({ ...w.SOUND_LOOKS, ...w.PICTURE_LOOKS, ...w.LAYER_LOOKS })) {
     assert.ok(w.EFFECT_BY_TYPE.has(type), type);
     for (const [name, values] of Object.entries(looks)) {
       assert.ok(Object.keys(values).length, `${type} "${name}" changes nothing`);
@@ -64,6 +74,13 @@ test('a look leaves keyframed controls and the area alone', () => {
   assert.strictEqual(w.withLook(keyed, soft).params.radius, 20);
   assert.strictEqual(w.withLook(blur, soft).params.radius, 6);
   assert.strictEqual(w.withLook(blur, soft).params.area, 'oval');
+});
+
+test('a look for text leaves the words and where they are', () => {
+  const e = w.makeEffect('text', { words: 'Hello', x: 120, size: 90 });
+  const next = w.withLook(e, w.nextLook(e, 1));
+  assert.strictEqual(w.currentLook(next).name, 'Caption');
+  assert.deepStrictEqual([next.params.words, next.params.x, next.params.size], ['Hello', 120, 90]);
 });
 
 test('people can save and forget their own', () => {

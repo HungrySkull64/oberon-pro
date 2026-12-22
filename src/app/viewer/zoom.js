@@ -21,7 +21,7 @@ const viewZoom = {
     const tf = this.z === 1 ? '' : `translate(${this.x}px, ${this.y}px) scale(${this.z})`;
     for (const id of ['canvas', 'still']) $(id).style.transform = tf;
     f.classList.toggle('zoomed', this.z > 1);
-    spots.show();
+    showOnPicture();
     guides.show();
     $('v-zoom').textContent = this.z === 1 ? 'Fit' : `${Math.round(this.z * 100)}%`;
   },

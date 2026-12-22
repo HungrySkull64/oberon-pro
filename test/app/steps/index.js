@@ -13,5 +13,6 @@ module.exports = [
   ...require('./drop-and-cut'),
   ...require('./sound'),
   ...require('./settings'),
+  ...require('./shapes'),
   ...require('./project'),
 ];

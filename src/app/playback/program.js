@@ -75,7 +75,7 @@ async function progPlayFrom(start) {
   }
   stopAll();
   const first = layersAt(t);
-  for (const l of first) startVideo(l.clip, t);
+  for (const l of fromFiles(first)) startVideo(l.clip, t);
   for (const c of tl.clips) if (hasSound(c) && visibleFrom(c) <= t && visibleTo(c) > t) startAudio(c, t);
   // True once a clip's first sound is decoded; it is kept for progPump.
   const soundReady = (a) => {
@@ -87,7 +87,8 @@ async function progPlayFrom(start) {
   const t0 = performance.now();
   while (
     performance.now() - t0 < 1500 &&
-    (first.some((l) => !prog.video.get(l.clip.id).player.videoReady()) || ![...prog.audio.values()].every(soundReady))
+    (fromFiles(first).some((l) => !prog.video.get(l.clip.id).player.videoReady()) ||
+      ![...prog.audio.values()].every(soundReady))
   ) {
     if (token !== prog.token) return;
     await new Promise((r) => setTimeout(r, 4));
@@ -117,13 +118,13 @@ function progTick() {
   progPump(t);
   // Picture: every layer now, with the next ones warming up.
   const layers = layersAt(t);
-  for (const l of layers) {
+  for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
     const f = v.player.frameAt(srcTime(l.clip, t));
     if (f) putFrame(v.key, f);
   }
   drawLayers(layers);
-  for (const l of layersAt(t + PREROLL)) startVideo(l.clip, t + PREROLL);
+  for (const l of fromFiles(layersAt(t + PREROLL))) startVideo(l.clip, t + PREROLL);
   for (const [id, v] of prog.video) {
     if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + PREROLL + 0.05) {
       v.player.stop();

@@ -51,8 +51,8 @@ async function renderPicture(exporter, from, frames, rate, size, job) {
       if (job.stopped) throw new ExportStopped();
       const t = from + (n * rate.den) / rate.num;
       const layers = layersAt(t);
-      for (const l of layersAt(t + PREROLL)) get(l.clip, t); // the next clips warm up
-      for (const l of layers) l.canvas = await clipPictureAt(get(l.clip, t), t, job);
+      for (const l of fromFiles(layersAt(t + PREROLL))) get(l.clip, t); // the next clips warm up
+      for (const l of fromFiles(layers)) l.canvas = await clipPictureAt(get(l.clip, t), t, job);
       composite(layers, out);
       // The preview can shrug this off; a finished video must not.
       if (fxFailed) throw new Error('Your graphics card could not draw one of the effects');

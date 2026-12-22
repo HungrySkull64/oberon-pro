@@ -26,7 +26,7 @@ function clipMenuItems(c, t) {
   const sel = selectedClips();
   const n = sel.length > 1 ? ` (${sel.length} clips)` : '';
   return [
-    { heading: c.m.name },
+    { heading: clipName(c) },
     ...linkItems(c, sel),
     { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => cutClipAt(c, t) },
     { line: true },
@@ -47,7 +47,7 @@ function clipMenuItems(c, t) {
     { line: true },
     ...soundItems(c),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
-    { label: 'Show in Media', action: () => showInMedia(c) },
+    ...(isMade(c) ? [] : [{ label: 'Show in Media', action: () => showInMedia(c) }]),
   ];
 }
 

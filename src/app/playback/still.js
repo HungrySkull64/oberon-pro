@@ -12,6 +12,7 @@ const exactProg = { shown: null, wanted: 0, moved: -Infinity };
 const SETTLE = 60; // ms the playhead must rest before exact frames are worth decoding
 
 async function exactPicture(c, t) {
+  if (isMade(c)) return null; // composite() draws it
   const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
   if (stillImages.has(key)) return stillImages.get(key);
   if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
@@ -31,8 +32,7 @@ async function exactPicture(c, t) {
 const showsStill = () => !prog.playing && view.mode === 'timeline';
 
 // Can the small pictures (strips.js) show these layers?
-const stripsCover = (layers, t) =>
-  layers.every((l) => l.clip.m.kind === 'image' || hasStrip(l.clip.m, srcTime(l.clip, t)));
+const stripsCover = (layers, t) => layers.every((l) => isStill(l.clip.m) || hasStrip(l.clip.m, srcTime(l.clip, t)));
 
 // At once: the small pictures, if every layer has one.
 const showProgramStrips = newestWins(async () => {
@@ -40,9 +40,7 @@ const showProgramStrips = newestWins(async () => {
   const layers = layersAt(t);
   if (!stripsCover(layers, t)) return;
   const pictures = await Promise.all(
-    layers.map(({ clip }) =>
-      clip.m.kind === 'image' ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)),
-    ),
+    layers.map(({ clip }) => (isStill(clip.m) ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)))),
   );
   // Not over the exact frame, if that got there first.
   if (!showsStill() || (exactProg.shown && exactProg.shown.t === tl.playhead)) return;
