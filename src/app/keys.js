@@ -78,6 +78,7 @@ const KEYMAP = [
     'Clipboard',
     () => {
       tl.selected.clear();
+      tl.trans = null;
       renderTimeline();
       renderEffects();
     },
@@ -107,6 +108,7 @@ const KEYMAP = [
       if (!$('sheet').hidden) toggleSheet();
       else {
         tl.selected.clear();
+        tl.trans = null;
         renderTimeline();
         renderEffects();
       }

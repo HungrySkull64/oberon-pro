@@ -100,7 +100,10 @@ function removeRange(a, b, close) {
 
 function deleteSelected(ripple) {
   const gone = selectedClips();
-  if (!gone.length) return;
+  if (!gone.length) {
+    removeTransitions(pickedTransitions());
+    return;
+  }
   commit();
   const partners = new Map(gone.map((g) => [g.id, linkedClip(g)]));
   tl.clips = tl.clips.filter((c) => !gone.includes(c));

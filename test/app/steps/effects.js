@@ -134,6 +134,28 @@ const effects = [
       await page.mouse.up();
     },
   ],
+  [
+    'click a transition, make it shorter and slide it over the cut',
+    async ({ page, click, key }) => {
+      // A cut a second before the end of the clip, with a dissolve over it.
+      await click('.tl-clip.video:has-text("one.mp4")');
+      for (const k of ['ArrowDown', 'ArrowDown', ...Array(6).fill('Shift+ArrowLeft'), 'Control+k', 'Control+d'])
+        await key(k);
+      const grip = page.locator('.tl-clip.video:has-text("one.mp4") .tl-trans.cross.in .tl-trans-grip').last();
+      await grip.click();
+      const drag = async (from, by) => {
+        const { x, y, width, height } = await grip.boundingBox();
+        await page.mouse.move(from === 'edge' ? x + width - 2 : x + width / 2, y + height / 2);
+        await page.mouse.down();
+        await page.mouse.move((from === 'edge' ? x + width - 2 : x + width / 2) + by, y + height / 2, { steps: 4 });
+        await page.mouse.up();
+      };
+      await drag('edge', -10);
+      await drag('middle', 4);
+    },
+  ],
+  ['change how it runs', ({ choose }) => choose('.fx-card.trans .fx-row:has-text("Runs") .fx-choice', 'soft')],
+  ['delete only the transition', ({ key }) => key('Delete')],
 ];
 
 module.exports = [...effects];

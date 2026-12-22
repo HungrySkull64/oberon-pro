@@ -1,0 +1,57 @@
+/* Transitions on the timeline. --whole is the width of all of one; each clip
+   shows the part that lies on it, so the slope runs on from clip to clip. */
+.tl-trans {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(to top right, rgba(232, 232, 242, 0.22) 49.5%, transparent 50.5%) no-repeat;
+  background-size: var(--whole) 100%;
+}
+.tl-trans.in {
+  left: 0;
+  background-position: right;
+}
+.tl-trans.out {
+  right: 0;
+  background-position: left;
+}
+.tl-trans.out:not(.cross) {
+  background-image: linear-gradient(to top left, rgba(232, 232, 242, 0.22) 49.5%, transparent 50.5%);
+}
+.tl-trans-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--grip, 100%);
+  height: min(17px, 45%);
+  min-width: 8px;
+  padding: 0 7px;
+  overflow: hidden;
+  pointer-events: auto;
+  border-bottom: 1px solid rgba(232, 232, 242, 0.4);
+  background: rgba(11, 11, 18, 0.72);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.tl-trans.out .tl-trans-grip {
+  left: auto;
+  right: 0;
+}
+.tl-trans.in:not(.cross) .tl-trans-grip,
+.tl-trans.cross.in .tl-trans-grip {
+  border-right: 2px solid rgba(232, 232, 242, 0.55);
+}
+.tl-trans.out .tl-trans-grip {
+  border-left: 2px solid rgba(232, 232, 242, 0.55);
+}
+.tl-trans-grip:hover {
+  background: rgba(36, 36, 58, 0.95);
+}
+.tl-trans.picked .tl-trans-grip {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}

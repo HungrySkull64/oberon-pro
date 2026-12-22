@@ -1,6 +1,6 @@
 'use strict';
 // The Adjust panel: the effects added to the selected clip, top to bottom in
-// the order they run, and its transitions. A new clip has none; they come from
+// the order they run, and its transitions; or the transition picked. A new clip has none; they come from
 // the Effects panel (library.js). Each change is one undo step, and changing a
 // look never stops playback.
 
@@ -31,11 +31,21 @@ function renderEffects() {
   box.replaceChildren();
   adjust.live = [spots];
   adjust.all = [];
+  const picked = pickedTransitions();
+  if (picked.length) {
+    box.append(...transitionPanel(picked));
+    spots.show();
+    return;
+  }
   const clips = adjustedClips();
   if (!clips.length) {
     const many = tl.selected.size > 1;
     box.append(
-      make('div', 'fx-empty', many ? 'Select one clip to adjust its effects' : 'Select a clip on the timeline'),
+      make(
+        'div',
+        'fx-empty',
+        many ? 'Select one clip to adjust its effects' : 'Select a clip or a transition on the timeline',
+      ),
     );
     return;
   }

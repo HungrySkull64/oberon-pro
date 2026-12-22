@@ -1,71 +1,79 @@
 'use strict';
-// A clip's transitions: putting them on, and their cards in the Adjust panel.
+// Transitions in the Adjust panel: a card for each end of the selected clip, or
+// a section of its own for the transition picked on the timeline.
 
-// The clip and side ('tin' or 'tout') that hold the transition at one end of c.
-// Between two touching clips it belongs to the later one's start.
-function transitionHolder(c, side) {
-  const n = side === 'tout' && nextAdjacent(c);
-  return n ? { clip: n, side: 'tin' } : { clip: c, side };
+function transitionCards(c) {
+  return ['tin', 'tout']
+    .map((end) => ({ end, holder: transitionHolder(c, end) }))
+    .filter(({ holder }) => hasTransition(holder))
+    .map(({ end, holder }) => {
+      const joined = joinsClips(holder);
+      const start = joined ? 'From the clip before' : 'Start';
+      const finish = joined ? 'Into the next clip' : 'End';
+      return transitionCard([holder], end === 'tin' ? start : finish);
+    });
 }
 
-// Puts a transition on one end of a clip.
-function setTransition(c, end, type) {
-  const { clip, side } = transitionHolder(c, end);
-  if (!(clip[side] > 0)) clip[side] = DEFAULT_TRANSITION;
-  clip[`${side}Kind`] = type;
+// The panel for a picked transition: `holders` is it, and its linked half's.
+function transitionPanel(holders) {
+  const [first] = holders;
+  const { clip, side } = first;
+  const between = joinsClips(first)
+    ? `Between ${prevAdjacent(clip).m.name} and ${clip.m.name}`
+    : `At the ${side === 'tin' ? 'start' : 'end'} of ${clip.m.name}`;
+  const card = transitionCard(holders, holders.length > 1 ? 'Picture and sound' : 'Transition');
+  return [make('div', 'fx-title', transitionName(first)), make('div', 'fx-under-title', between), card];
 }
 
-const transitionCards = (c) => ['tin', 'tout'].map((end) => transitionCard(c, end)).filter(Boolean);
-
-function transitionCard(c, end) {
-  const { clip, side } = transitionHolder(c, end);
-  if (!(clip[side] > 0)) return null;
-  const joined = side === 'tin' && prevAdjacent(clip);
+// One card changes all of `holders` alike; the style is the picture's alone.
+function transitionCard(holders, title) {
   const card = make('div', 'fx-card trans');
   const head = make('div', 'fx-head');
-  const start = joined ? 'From the clip before' : 'Start';
-  const finish = joined ? 'Into the next clip' : 'End';
   head.append(
-    make('span', 'fx-name', end === 'tin' ? start : finish),
-    iconButton('✕', 'Remove', () => {
-      commit();
-      clip[side] = 0;
-      timelineChanged();
-    }),
+    make('span', 'fx-name', title),
+    iconButton('✕', 'Remove', () => removeTransitions(holders)),
   );
   card.append(head);
-  // One control for something kept on the clip itself.
-  const control = (p) =>
-    card.append(
-      controlRow(p, {
-        get: () => clip[p.key] ?? p.v,
-        set: (v) => {
-          clip[p.key] = v;
-          renderClips();
-          redrawProgram();
-        },
-        done: timelineChanged,
+  const picture = holders.find(({ clip }) => trackKind(clip.track) === 'video');
+  if (picture) card.append(...pictureControls(picture));
+  const longest = picture ? 5 : 30; // seconds on the slider; more can be typed
+  card.append(
+    transitionRow(holders, '', (key) =>
+      num(key, 'Length', DEFAULT_TRANSITION, [frameDur(), longest], 's', {
+        step: frameDur(),
+        soft: true,
+        floor: frameDur(),
+        places: 2,
       }),
-    );
-  if (trackKind(clip.track) === 'video') {
-    control(
-      pick(
-        `${side}Kind`,
-        'Style',
-        'dissolve',
-        TRANSITIONS.map((t) => [t.type, t.name]),
-      ),
-    );
-    if (TRANSITION_BY_TYPE.get(clip[`${side}Kind`] || 'dissolve').dirs)
-      control(pick(`${side}Dir`, 'Moves', 'left', DIRECTIONS));
-  }
-  control(
-    num(side, 'Length', DEFAULT_TRANSITION, [frameDur(), 5], 's', {
-      step: frameDur(),
-      soft: true,
-      floor: frameDur(),
-      places: 2,
-    }),
+    ),
+    transitionRow(holders, 'Pace', (key) => pick(key, 'Runs', 'even', PACES)),
   );
+  if (holders.every(joinsClips))
+    card.append(transitionRow(holders, 'At', (key) => num(key, 'Before the cut', 50, [0, 100], '%', { step: 1 })));
   return card;
+}
+
+function pictureControls(holder) {
+  const { clip, side } = holder;
+  const styles = TRANSITIONS.map((t) => [t.type, t.name]);
+  const rows = [transitionRow([holder], 'Kind', (key) => pick(key, 'Style', 'dissolve', styles))];
+  if (TRANSITION_BY_TYPE.get(clip[`${side}Kind`] || 'dissolve').dirs)
+    rows.push(transitionRow([holder], 'Dir', (key) => pick(key, 'Moves', 'left', DIRECTIONS)));
+  return rows;
+}
+
+// A control for something kept on the clips themselves: `name` is what follows
+// 'tin' or 'tout' in its key, and control(key) describes it.
+function transitionRow(holders, name, control) {
+  const [{ clip, side }] = holders;
+  const p = control(`${side}${name}`);
+  return controlRow(p, {
+    get: () => clip[p.key] ?? p.v,
+    set: (v) => {
+      for (const h of holders) h.clip[`${h.side}${name}`] = v;
+      renderClips();
+      redrawProgram();
+    },
+    done: timelineChanged,
+  });
 }

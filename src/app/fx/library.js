@@ -25,6 +25,32 @@ function fxRefusal(c, item) {
     : `${c.m.name} has no sound`;
 }
 
+// Puts something on the clips given, or on those selected. A transition restyles
+// the one picked on the timeline, if there is one.
+function addFx(item, clips) {
+  const picked = item.kind === 'transition' ? pickedTransitions() : [];
+  if (picked.length) restyleTransitions(picked, item);
+  else putOnClips(clips || clipsForFx(item), item);
+}
+
+// Gives the transition picked on the timeline another style.
+function restyleTransitions(holders, item) {
+  commit();
+  for (const { clip, side } of holders) if (trackKind(clip.track) === 'video') clip[`${side}Kind`] = item.type;
+  timelineChanged();
+  setStatusHint(`Changed to ${fxDef(item.kind, item.type).name}`);
+}
+
+// On one end of the clips, which then is the transition picked, or on both ends.
+function putTransitions(clips, style, end) {
+  for (const c of clips) {
+    const type = trackKind(c.track) === 'audio' ? 'dissolve' : style;
+    for (const side of end ? [end] : ['tin', 'tout']) setTransition(c, side, type);
+  }
+  if (end) pickTransition(transitionHolder(clips[0], end));
+  timelineChanged();
+}
+
 // end: which end of the clip a transition goes on ('tin' or 'tout'); both if not given.
 function putOnClips(clips, item, end) {
   const targets = [...new Set(clips.map((c) => clipForEffect(c, item.kind)))];
@@ -36,11 +62,7 @@ function putOnClips(clips, item, end) {
   commit();
   const name = fxDef(item.kind, item.type).name;
   if (item.kind === 'transition') {
-    for (const c of ok) {
-      const type = trackKind(c.track) === 'audio' ? 'dissolve' : item.type;
-      for (const side of end ? [end] : ['tin', 'tout']) setTransition(c, side, type);
-    }
-    timelineChanged();
+    putTransitions(ok, item.type, end);
   } else {
     for (const c of ok) {
       const e = newEffect(item.type, c, tl.playhead);
@@ -114,7 +136,7 @@ function tileFor(item) {
     draggedFx = null;
     markDrop(null);
   });
-  el.addEventListener('dblclick', () => putOnClips(clipsForFx(item), item));
+  el.addEventListener('dblclick', () => addFx(item));
   if (item.kind === 'audio') el.append(listenButton(item));
   if (item.kind !== 'audio') {
     // Moves while the mouse is over it.
@@ -238,12 +260,12 @@ lanesEl.addEventListener('drop', (e) => {
 });
 // The Adjust panel takes them too, for the clip it shows.
 $('fx-body').addEventListener('dragover', (e) => {
-  if (draggedFx && adjustedClips().length) e.preventDefault();
+  if (draggedFx && (adjustedClips().length || pickedTransitions().length)) e.preventDefault();
 });
 $('fx-body').addEventListener('drop', (e) => {
-  if (!draggedFx || !adjustedClips().length) return;
+  if (!draggedFx || !(adjustedClips().length || pickedTransitions().length)) return;
   e.preventDefault();
-  putOnClips(adjustedClips(), draggedFx);
+  addFx(draggedFx, adjustedClips());
 });
 
 buildLibrary();

@@ -7,9 +7,10 @@ const TRACKS = defaultTracks();
 
 const tl = {
   // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link }
-  // (effects: see fx/catalog.js; use and link: see links.js)
+  // (effects: see fx/catalog.js; tin and the like: fx/transition-span.js; use and link: links.js)
   clips: [],
   selected: new Set(),
+  trans: null, // the transition picked, while no clip is: see fx/transition-span.js
   playhead: 0,
   zoom: 60, // pixels per second
   snap: true,
