@@ -42,9 +42,7 @@ module.exports = [
       await key('Escape');
       await click(pic);
       await click(`.tl-clip[data-id="${sound}"]`, { modifiers: ['Shift'] });
-      // Pressed directly: on GitHub's machines the full bar above the timeline
-      // puts this button under a panel border, which a mouse click would hit.
-      await page.locator('#t-unlink').evaluate((el) => el.click());
+      await click('#t-unlink');
     },
   ],
   [
