@@ -139,6 +139,13 @@ test('a quiet recording is brought up to the loudness asked for', () => {
   assert.ok(most <= 0.9);
 });
 
+test('sound without a pause is not taken for noise', () => {
+  const steady = sound((t) => 0.1 * Math.sin(2 * Math.PI * 440 * t));
+  const heard = fx.checkSound([steady]);
+  assert.strictEqual(fx.EFFECT_BY_TYPE.get('denoise').tune(heard).amount, 0);
+  assert.strictEqual(fx.EFFECT_BY_TYPE.get('rescue').tune(heard).noise, 0);
+});
+
 test('silence has nothing to go by', () => {
   assert.strictEqual(fx.checkSound([new Float32Array(2 * RATE)]), null);
 });

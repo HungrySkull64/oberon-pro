@@ -45,7 +45,7 @@ async function tuneEffect(c, id, ownStep) {
   const now = tl.clips.find((x) => x.id === c.id);
   if (!now?.effects.some((e) => e.id === id) || !heard) {
     renderEffects();
-    if (!heard) setStatusHint(`${def.name}: too short or too quiet to go by, so it keeps its standard settings`);
+    if (!heard) setStatusHint(`${def.name}: too short or too quiet to go by, so its settings stay as they are`);
     return;
   }
   if (ownStep) commit();
@@ -62,7 +62,8 @@ function pickedPart(c) {
 }
 
 function tuneMessage(def, { voice, quiet, hum, wind, top }) {
-  const found = [`the voice is ${Math.round(voice - quiet)} dB above the noise`];
+  const above = Math.round(voice - quiet);
+  const found = [above < 3 ? 'no pauses to tell noise by' : `the voice is ${above} dB above the noise`];
   if (hum) found.push(`${hum} Hz hum`);
   if (wind >= 40) found.push('wind');
   if (top) found.push('cut-off peaks');

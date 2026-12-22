@@ -41,13 +41,10 @@ const SOUND_RESCUE_EFFECTS = [
       num('cut', 'Nothing below', 75, [20, 300], 'Hz', { fold: 'Fine tuning', step: 1 }),
       num('softs', 'Soft S', 35, [0, 100], '%', { fold: 'Fine tuning' }),
     ],
-    tune: ({ noise, quiet, voice, hum, wind }) => ({
-      noise: noiseToTake(voice - quiet),
-      wind: wind < 20 ? 15 : wind,
-      hum: String(hum),
-      profile: noise,
-      voice: Math.round(voice),
-    }),
+    tune: ({ noise, quiet, voice, hum, wind }) => {
+      const { profile, take } = noiseToTake(noise, voice - quiet);
+      return { noise: take, wind: wind < 20 ? 15 : wind, hum: String(hum), profile, voice: Math.round(voice) };
+    },
     run(s, frames, p, st) {
       const flip = p.hear === 'taken';
       if (+p.hum && !flip) runHum(stepOf(st, 'hum'), s, frames, { base: +p.hum, times: 10, depth: 30, width: 3 });

@@ -35,7 +35,10 @@ const SOUND_REPAIR_EFFECTS = [
       num('mid', 'More in the middle', 0, [-15, 15], 'dB', { fold: 'By pitch', step: 0.5 }),
       num('high', 'More in the highs', 0, [-15, 15], 'dB', { fold: 'By pitch', step: 0.5 }),
     ],
-    tune: ({ noise, quiet, voice }) => ({ profile: noise, amount: noiseToTake(voice - quiet) }),
+    tune: ({ noise, quiet, voice }) => {
+      const { profile, take } = noiseToTake(noise, voice - quiet);
+      return { profile, amount: take };
+    },
     run(s, frames, p, st) {
       const { extra, smooth, low, mid, high } = p;
       const want = { noise: p.amount, profile: p.profile, extra, smooth, low, mid, high, flip: p.hear === 'taken' };
@@ -150,5 +153,7 @@ const SOUND_REPAIR_EFFECTS = [
 ];
 
 // How many dB of noise to take out, by how far the voice stands above it: a lot for a
-// bad recording, little for a good one, so nothing is harmed needlessly.
-const noiseToTake = (above) => Math.round(Math.max(6, Math.min(32, 44 - above * 0.65)));
+// bad recording, little for a good one, so nothing is harmed needlessly. Without pauses
+// the voice itself would pass for noise, so then none, and nothing to know it by.
+const noiseToTake = (noise, above) =>
+  above < 3 ? { take: 0 } : { profile: noise, take: Math.round(Math.max(6, Math.min(32, 44 - above * 0.65))) };
