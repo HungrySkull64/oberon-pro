@@ -21,6 +21,7 @@ const plan = load('export/plan.js', [
   'parseRate',
   'frameCount',
   'timeLeft',
+  'madeText',
 ]);
 
 test('sizes follow the project shape', () => {
@@ -68,6 +69,12 @@ test('frame counts', () => {
   assert.strictEqual(plan.frameCount(10, plan.parseRate('30/1')), 300);
   assert.strictEqual(plan.frameCount(10.01, plan.parseRate('30000/1001')), 300);
   assert.strictEqual(plan.frameCount(0.001, plan.parseRate('30/1')), 1);
+});
+
+test('says how long it took and what made it', () => {
+  assert.strictEqual(plan.madeText(12.3, 'nvidia'), '12 s with your NVIDIA card');
+  assert.strictEqual(plan.madeText(75, 'processor'), '1 min 15 s with the processor');
+  assert.strictEqual(plan.madeText(0.2), '1 s');
 });
 
 test('time left', () => {

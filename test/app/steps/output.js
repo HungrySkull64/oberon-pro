@@ -41,6 +41,10 @@ async function exportWhole(user) {
 
 const exporting = [
   ['export a video', exportTo('edit.mp4', { format: 'h264', size: '720', rate: '24/1' })],
+  [
+    'export a video without the graphics card',
+    exportTo('edit-2.mp4', { format: 'h264', size: '720', rate: '24/1', encoder: 'processor' }),
+  ],
   ['export the sound', exportTo('edit.wav', { format: 'wav' })],
   ['export the whole timeline while a part is marked', exportWhole],
 ];

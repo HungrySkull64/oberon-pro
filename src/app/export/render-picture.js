@@ -69,7 +69,6 @@ async function renderPicture(exporter, from, frames, rate, size, job) {
     }
     await writing;
   } finally {
-    await writing.catch(() => {});
     for (const p of open.values()) p.player.stop();
   }
 }
