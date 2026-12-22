@@ -211,28 +211,6 @@
   filter: grayscale(1);
 }
 
-.tl-trans {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-  background: linear-gradient(to top right, rgba(232, 232, 242, 0.28) 49%, transparent 51%);
-}
-
-.tl-trans.in {
-  left: 0;
-}
-
-.tl-trans.out {
-  right: 0;
-  background: linear-gradient(to top left, rgba(232, 232, 242, 0.28) 49%, transparent 51%);
-}
-
-.tl-trans.cross {
-  background: linear-gradient(to top right, rgba(62, 230, 200, 0.35) 49%, transparent 51%);
-  border-left: 1px solid var(--accent-2);
-}
-
 .tl-range {
   position: absolute;
   top: 0;

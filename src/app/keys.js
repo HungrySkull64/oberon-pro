@@ -78,6 +78,7 @@ const KEYMAP = [
     'Clipboard',
     () => {
       tl.selected.clear();
+      tl.trans = null;
       renderTimeline();
       renderEffects();
     },
@@ -109,6 +110,7 @@ const KEYMAP = [
       else if (view.mode === 'source') setMode('timeline');
       else {
         tl.selected.clear();
+        tl.trans = null;
         renderTimeline();
         renderEffects();
       }

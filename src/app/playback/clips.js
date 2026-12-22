@@ -11,12 +11,12 @@ function srcTime(c, t) {
 
 // How far a clip reaches beyond its edges to overlap a crossfade.
 function reachBefore(c) {
-  return c.tin > 0 && prevAdjacent(c) ? c.tin / 2 : 0;
+  return c.tin > 0 ? c.tin * shareBefore(c) : 0;
 }
 
 function reachAfter(c) {
   const n = nextAdjacent(c);
-  return n && n.tin > 0 ? n.tin / 2 : 0;
+  return n && n.tin > 0 ? n.tin * (1 - shareBefore(n)) : 0;
 }
 function visibleFrom(c) {
   return c.start - reachBefore(c);
@@ -29,11 +29,11 @@ function visibleTo(c) {
 // What transitions do to the picture is in fx/layers.js.
 function transitionMix(c, t) {
   let k = 1;
-  const ramp = (a) => Math.sin((Math.max(0, Math.min(1, a)) * Math.PI) / 2);
-  if (c.tin > 0) k *= ramp((t - (prevAdjacent(c) ? c.start - c.tin / 2 : c.start)) / c.tin);
+  const ramp = (a) => Math.sin((a * Math.PI) / 2);
+  if (c.tin > 0) k *= ramp(transitionProgress({ clip: c, side: 'tin' }, t));
   const n = nextAdjacent(c);
-  if (n && n.tin > 0) k *= ramp(1 - (t - (clipEnd(c) - n.tin / 2)) / n.tin);
-  else if (c.tout > 0) k *= ramp((clipEnd(c) - t) / c.tout);
+  if (n && n.tin > 0) k *= ramp(1 - transitionProgress({ clip: n, side: 'tin' }, t));
+  else if (c.tout > 0) k *= ramp(1 - transitionProgress({ clip: c, side: 'tout' }, t));
   return k;
 }
 

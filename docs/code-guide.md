@@ -25,7 +25,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/app/viewer/` | The viewer: transport buttons, pictures on canvases, zoom, playing a source clip |
 | `src/app/timeline/` | The edit: `timeline.js` the data and undo, `edits.js` the basic edits, `commands.js` what keys and buttons do, then drawing, snapping, tools, dragging and dropping |
 | `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which |
-| `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `keys.js` works out keyframes, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
+| `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
 | `src/app/media/` | The media bin |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `load.js` puts one in the window, `save.js` keeps track of unsaved work |
 | `src/app/export/` | The Export window and rendering to a file |

@@ -7,19 +7,21 @@
 // { type, dir, p (0..1), arriving, alone }. alone: no neighbour, so it fades from or to nothing.
 function pictureTransitions(c, t) {
   const out = [];
-  if (c.tin > 0) {
-    const alone = !prevAdjacent(c);
-    const p = (t - (c.start - (alone ? 0 : c.tin / 2))) / c.tin;
-    if (p < 1) out.push({ type: c.tinKind || 'dissolve', dir: c.tinDir || 'left', p, arriving: true, alone });
-  }
-  const n = nextAdjacent(c);
-  if (n && n.tin > 0) {
-    const p = (t - (clipEnd(c) - n.tin / 2)) / n.tin;
-    if (p > 0) out.push({ type: n.tinKind || 'dissolve', dir: n.tinDir || 'left', p, arriving: false, alone: false });
-  } else if (c.tout > 0) {
-    const p = (t - (clipEnd(c) - c.tout)) / c.tout;
-    if (p > 0) out.push({ type: c.toutKind || 'dissolve', dir: c.toutDir || 'left', p, arriving: false, alone: true });
-  }
+  const add = (holder, arriving) => {
+    if (!hasTransition(holder)) return;
+    const { clip, side } = holder;
+    const { from, to } = transitionSpan(holder);
+    if (arriving ? t >= to : t <= from) return;
+    out.push({
+      type: clip[`${side}Kind`] || 'dissolve',
+      dir: clip[`${side}Dir`] || 'left',
+      p: transitionProgress(holder, t),
+      arriving,
+      alone: !joinsClips(holder),
+    });
+  };
+  add({ clip: c, side: 'tin' }, true);
+  add(transitionHolder(c, 'tout'), false);
   return out;
 }
 

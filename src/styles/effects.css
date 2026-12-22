@@ -190,6 +190,11 @@
 .fx-card.trans .fx-row.choice {
   grid-template-columns: 82px minmax(0, 1fr) 18px;
 }
+.fx-under-title {
+  margin: -4px 2px 10px;
+  color: var(--dim);
+  font-size: 12px;
+}
 .fx-label {
   color: var(--dim);
   font-size: 12px;

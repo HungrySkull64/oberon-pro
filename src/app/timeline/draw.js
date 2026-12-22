@@ -53,19 +53,9 @@ function renderClips() {
     name.textContent = c.m.name;
     el.append(name);
     if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
-    // Transitions: a slanted tab at each faded edge.
-    if (c.tin > 0) el.append(transitionTab('in', c.tin, !!prevAdjacent(c)));
-    if (c.tout > 0 && !nextAdjacent(c)) el.append(transitionTab('out', c.tout, false));
+    el.append(...transitionTabs(c));
     lane.append(el);
   }
-}
-
-function transitionTab(side, dur, cross) {
-  const t = document.createElement('div');
-  t.className = `tl-trans ${side}${cross ? ' cross' : ''}`;
-  t.style.width = `${xOf(cross ? dur / 2 : dur)}px`;
-  t.title = `${cross ? 'Cross dissolve' : side === 'in' ? 'Fade in' : 'Fade out'} · ${dur.toFixed(2)} s`;
-  return t;
 }
 
 // Draws a clip's sound as a waveform, scaled by its volume.
