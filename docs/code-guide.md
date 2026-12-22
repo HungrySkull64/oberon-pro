@@ -1,6 +1,6 @@
 # Code guide
 
-How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
+How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
 
 ## The rules
 
@@ -69,7 +69,7 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 
 ## Version numbers
 
-Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`Wave-Cut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
+Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
 
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).

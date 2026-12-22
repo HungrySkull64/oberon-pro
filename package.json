@@ -1,6 +1,6 @@
 {
   "name": "wavecut-pro",
-  "productName": "Wave Cut Pro",
+  "productName": "WaveCut Pro",
   "version": "0.9.0",
   "description": "A free, fast desktop video editor that shares its engine with Driftwave",
   "main": "src/main.js",

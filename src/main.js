@@ -1,5 +1,5 @@
 'use strict';
-// Wave Cut Pro: the app process. It starts the app and connects the window's
+// WaveCut Pro: the app process. It starts the app and connects the window's
 // requests to the modules in src/main/:
 //   window.js   the editor window
 //   media.js    the Import dialog
@@ -12,6 +12,14 @@
 //   ffmpeg.js   finding the FFmpeg program
 // The Rust engine itself runs in the window's preload (src/preload.js).
 const { app, ipcMain } = require('electron');
+const path = require('path');
+
+// Settings, layouts, recent projects and safety copies stay in the folder they
+// had before the app's name became one word ("Wave Cut Pro" up to 0.8.0),
+// unless a folder is given with --user-data-dir (the app tests do that).
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'Wave Cut Pro'));
+}
 const { createWindow, getWin, focusWindow } = require('./main/window');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');

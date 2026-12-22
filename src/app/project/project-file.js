@@ -8,8 +8,12 @@
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.
 // 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
-const PROJECT_FORMAT = 2;
-const formatFor = (clips) => (clips.some(isMade) ? 2 : 1);
+// 3: has clips at another speed, which older apps would play at the usual one.
+const PROJECT_FORMAT = 3;
+function formatFor(clips) {
+  if (clips.some((c) => c.speed)) return 3;
+  return clips.some(isMade) ? 2 : 1;
+}
 
 const isList = Array.isArray;
 const isNumber = Number.isFinite;
@@ -22,7 +26,7 @@ function packProject({ project, tl, media, folders, tracks }) {
   // Undo can bring back a clip whose media was taken out of the bin.
   const items = [...new Set([...media, ...tl.clips.filter((c) => !isMade(c)).map((c) => c.m)])];
   return {
-    app: 'Wave Cut Pro',
+    app: 'WaveCut Pro',
     format: formatFor(tl.clips),
     shape: { ...project },
     media: items.map((m) => ({
@@ -61,14 +65,18 @@ function projectWork(data) {
 
 // ---------- Opening ----------
 
+// The app's name as projects store it: now, and before it was one word (0.8.0
+// and earlier), so older projects still open.
+const PROJECT_APPS = ['WaveCut Pro', 'Wave Cut Pro'];
+
 // Checks a file's data and gives it back ready to use. Parts that make no sense
 // are left out, so one bad entry doesn't lose the whole edit; `lost` counts the
 // clips that went. `known` says which effects and transitions this app has.
 function unpackProject(data, known) {
-  if (!isThing(data) || data.app !== 'Wave Cut Pro' || !isNumber(data.format))
-    throw new Error("This isn't a Wave Cut Pro project.");
+  if (!isThing(data) || !PROJECT_APPS.includes(data.app) || !isNumber(data.format))
+    throw new Error("This isn't a WaveCut Pro project.");
   if (data.format > PROJECT_FORMAT)
-    throw new Error('This project was made with a newer version of Wave Cut Pro. Update the app to open it.');
+    throw new Error('This project was made with a newer version of WaveCut Pro. Update the app to open it.');
   const list = (x) => (isList(x) ? x.filter(isThing) : []);
   const folders = readFolders(list(data.folders));
   // Places in this list matter to the clips, so nothing is dropped from it yet.

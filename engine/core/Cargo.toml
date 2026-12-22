@@ -1,6 +1,6 @@
 [package]
 name = "wavecut-core"
-description = "Wave Cut Pro engine core: media, timeline and render code, with no Node or UI ties"
+description = "WaveCut Pro engine core: media, timeline and render code, with no Node or UI ties"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Wave Cut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
+WaveCut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
 
 | Component | Used for | License |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ Wave Cut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the P
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`sherpa-onnx-node`) | Running the speech model | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Used by sherpa-onnx, included with it | MIT |
 
-Full license texts ship with the app in its folder: `Wave-Cut-Pro-LICENSE.txt` (Wave Cut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to Wave Cut Pro.
+Full license texts ship with the app in its folder: `WaveCut-Pro-LICENSE.txt` (WaveCut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to WaveCut Pro.

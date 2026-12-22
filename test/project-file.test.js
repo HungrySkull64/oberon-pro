@@ -117,7 +117,7 @@ test('damaged parts are left out, and the rest opens', () => {
 });
 
 test('other files and newer projects say why they do not open', () => {
-  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a Wave Cut Pro project/);
+  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a WaveCut Pro project/);
   assert.throws(() => unpackProject({ ...packed(), format: PROJECT_FORMAT + 1 }, known), /newer version/);
   assert.throws(() => unpackProject({ ...packed(), tracks: [] }, known), /damaged/);
 });
@@ -188,8 +188,16 @@ test('a clip keeps its speed, but not one that makes no sense', () => {
     work.tl.clips[0].speed = speed;
     return unpackProject(plain(packProject(work)), known).clips[0].speed;
   };
+  work.tl.clips[0].speed = 2;
+  assert.strictEqual(packProject(work).format, 3, 'older apps say they cannot open it');
   assert.deepStrictEqual([0.5, 10, 0, -2, 1000, 'fast', null].map(speedOf), [
     ...[0.5, 10],
     ...[undefined, undefined, undefined, undefined, undefined],
   ]);
+});
+
+test('projects saved before the name became one word still open', () => {
+  const data = packed();
+  data.app = 'Wave Cut Pro';
+  assert.doesNotThrow(() => unpackProject(data, known));
 });
