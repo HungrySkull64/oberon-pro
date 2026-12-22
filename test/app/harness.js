@@ -68,6 +68,8 @@ async function openApp({ root = ROOT, again, answers } = {}) {
       '--enable-unsafe-swiftshader',
       `--user-data-dir=${path.join(dir, 'profile')}`,
     ],
+    // Where Linux apps keep their settings: a Driftwave made up for a test listens in there.
+    env: { ...process.env, XDG_CONFIG_HOME: path.join(dir, 'config') },
   });
   if (answers) await answerDialogs(app, answers);
   const page = await app.firstWindow();

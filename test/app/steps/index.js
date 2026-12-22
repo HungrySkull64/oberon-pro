@@ -18,4 +18,5 @@ module.exports = [
   ...require('./captions'),
   ...require('./project'),
   ...require('./locked'),
+  ...require('./driftwave'),
 ];

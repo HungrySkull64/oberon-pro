@@ -109,6 +109,13 @@ contextBridge.exposeInMainWorld('wavecut', {
       }),
     leave: () => ipcRenderer.send('project:leave'),
   },
+  // The Driftwave player, if it is open and the link is on (src/main/driftwave.js).
+  driftwave: {
+    turn: (on) => ipcRenderer.invoke('driftwave:turn', on),
+    play: (file, at) => ipcRenderer.invoke('driftwave:play', file, at),
+    take: () => ipcRenderer.invoke('driftwave:take'),
+    onStatus: (fn) => ipcRenderer.on('driftwave:status', (e, status) => fn(status)),
+  },
   savePicture: (png, name) => ipcRenderer.invoke('picture:save', png, name),
   // Gives the saved file's name, or null.
   saveCaptions: (text, name) => ipcRenderer.invoke('captions:save', text, name),

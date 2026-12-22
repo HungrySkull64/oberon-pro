@@ -7,6 +7,7 @@
 //   export.js   saving a finished video: Save dialog, unfinished files
 //   picture.js  saving or copying one picture from the preview
 //   words.js    speech recognition, for Touch up
+//   driftwave.js  playing clips in the Driftwave player, and asking what it plays
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
 // The Rust engine itself runs in the window's preload (src/preload.js).
@@ -25,6 +26,7 @@ const { registerExport } = require('./main/export');
 const { registerCaptions } = require('./main/captions');
 const { registerPicture } = require('./main/picture');
 const { registerWords } = require('./main/words');
+const { registerDriftwave } = require('./main/driftwave');
 const { registerProject, openFromOutside } = require('./main/project');
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
@@ -33,6 +35,7 @@ registerPicture(ipcMain, getWin);
 registerCaptions(ipcMain, getWin);
 registerProject(ipcMain, getWin);
 registerWords(ipcMain);
+registerDriftwave(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
