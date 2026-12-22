@@ -4,6 +4,8 @@
 //   window.js   the editor window
 //   media.js    the Import dialog
 //   project.js  project files: dialogs, recent ones, unsaved work
+//   collect.js  copying a project with its media into one folder
+//   file-type.js  opening projects with a double-click in Windows
 //   export.js   saving a finished video: Save dialog, unfinished files
 //   picture.js  saving or copying one picture from the preview
 //   words.js    speech recognition, for Touch up
@@ -23,6 +25,8 @@ if (!app.commandLine.hasSwitch('user-data-dir')) {
 const { createWindow, getWin, focusWindow } = require('./main/window');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
+const { registerCollect } = require('./main/collect');
+const { registerFileType } = require('./main/file-type');
 const { registerPicture } = require('./main/picture');
 const { registerWords } = require('./main/words');
 const { registerDriftwave } = require('./main/driftwave');
@@ -30,6 +34,7 @@ const { registerProject, openFromOutside } = require('./main/project');
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
+registerCollect(ipcMain, getWin);
 registerPicture(ipcMain, getWin);
 registerProject(ipcMain, getWin);
 registerWords(ipcMain);
@@ -42,6 +47,7 @@ if (!app.requestSingleInstanceLock()) {
     focusWindow();
     openFromOutside(getWin(), argv, cwd);
   });
+  registerFileType(ipcMain, app);
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());
 }
