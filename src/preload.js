@@ -3,6 +3,7 @@
 // the window's own process, so frames reach the screen without a trip through
 // the app process. Only what is listed here is reachable from the page.
 const fs = require('fs');
+const zlib = require('zlib');
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
@@ -27,6 +28,18 @@ contextBridge.exposeInMainWorld('wavecut', {
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),
   onWordsProgress: (fn) => ipcRenderer.on('words:progress', (e, seconds) => fn(seconds)),
+  // Bytes as short text for a project file, and back.
+  squeeze: (bytes) => zlib.deflateSync(bytes).toString('base64'),
+  unsqueeze: (text) => new Uint8Array(zlib.inflateSync(Buffer.from(text, 'base64'))),
+  // Finding a subject in a video and following it, on this computer (main/subject/).
+  subject: {
+    open: (video) => ipcRenderer.invoke('subject:open', video),
+    pick: (frame, things) => ipcRenderer.invoke('subject:pick', frame, things),
+    follow: (way) => ipcRenderer.invoke('subject:follow', way),
+    onFollowed: (fn) => ipcRenderer.on('subject:followed', (e, news) => fn(news)),
+    stop: () => ipcRenderer.send('subject:stop'),
+    close: () => ipcRenderer.send('subject:close'),
+  },
   // JPEGs of a clip, for scrubbing: a stretch of it, or single ones from all over.
   strip: (opts, first, count) => need().strip({ ...opts, ffmpeg }, first, count),
   overview: (opts, at) => need().overview({ ...opts, ffmpeg }, at),

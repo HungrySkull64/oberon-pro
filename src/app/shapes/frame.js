@@ -149,7 +149,7 @@ buildShapeFrame();
 $('screen').addEventListener(
   'pointerdown',
   (ev) => {
-    if (ev.button !== 0 || ev.target === spots.dot) return;
+    if (ev.button !== 0 || ev.target === spots.dot || picking.on) return;
     const onFrame = shapeFrame.el.contains(ev.target);
     const made = onFrame ? null : madeClipAt(ev);
     if (!onFrame && !made) return;
@@ -172,7 +172,7 @@ for (const end of ['pointerup', 'pointercancel']) {
 $('screen').addEventListener(
   'dblclick',
   (ev) => {
-    const now = shapeFrame.now();
+    const now = !picking.on && shapeFrame.now();
     if (!now || !inBox(boxOf(now.e, paramsAt(now.e, adjustTime(now.c))), placeOnClip(now.c, ev))) return;
     ev.stopPropagation();
     if (now.e.type === 'text') editWords();

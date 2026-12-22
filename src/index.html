@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="styles/voice.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
+  <link rel="stylesheet" href="styles/subject.css">
   <link rel="stylesheet" href="styles/captions.css">
   <link rel="stylesheet" href="styles/meter.css">
 </head>
@@ -103,6 +104,18 @@
           <canvas id="canvas"></canvas>
           <img id="still" alt="">
           <div class="empty" id="viewer-empty">Drag clips onto the timeline</div>
+        </div>
+        <div class="subject" id="subject" hidden>
+          <canvas id="su-canvas"></canvas>
+          <div class="su-box" id="su-box" hidden></div>
+          <div class="su-bar">
+            <span id="su-says" role="status"></span>
+            <div class="ex-bar" id="su-progress" hidden><div id="su-fill"></div></div>
+            <button class="btn" id="su-again" title="Forget this subject and pick another">Start over</button>
+            <button class="btn" id="su-cancel">Cancel</button>
+            <button class="btn" id="su-stop" title="Keep what has been followed so far">Stop</button>
+            <button class="btn primary" id="su-go"></button>
+          </div>
         </div>
       </div>
       <div class="scrub" id="scrub" title="Drag to scrub"><div class="range" id="scrub-range"></div><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
@@ -345,6 +358,9 @@
   <script src="app/color/curve.js"></script>
   <script src="app/color/lut.js"></script>
   <script src="app/fx/glsl.js"></script>
+  <script src="app/subject/reel.js"></script>
+  <script src="app/subject/reel-shelf.js"></script>
+  <script src="app/subject/picks.js"></script>
   <script src="app/fx/sound.js"></script>
   <script src="app/fx/sound-parts.js"></script>
   <script src="app/fx/spectrum.js"></script>
@@ -354,6 +370,7 @@
   <script src="app/fx/effects/frame.js"></script>
   <script src="app/fx/effects/shape.js"></script>
   <script src="app/fx/effects/text.js"></script>
+  <script src="app/fx/effects/isolate.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
   <script src="app/fx/effects/grade.js"></script>
@@ -457,6 +474,9 @@
   <script src="app/shapes/controls.js"></script>
   <script src="app/shapes/box.js"></script>
   <script src="app/shapes/frame.js"></script>
+  <script src="app/subject/pick-view.js"></script>
+  <script src="app/subject/picking.js"></script>
+  <script src="app/subject/following.js"></script>
   <script src="app/fx/adjust.js"></script>
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>

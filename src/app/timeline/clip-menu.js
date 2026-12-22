@@ -52,7 +52,10 @@ function clipMenuItems(c, t) {
     { label: 'Touch up…', keys: 'Shift+T', disabled: locked || !canTouchUp(c.m), action: () => openTouchup(c) },
     ...soundItems(c),
     ...(takesEffects(clipForEffect(c, 'video'), 'video')
-      ? [{ label: 'Cut to a shape', disabled: locked, action: cutToAShape }]
+      ? [
+          { label: 'Isolate a subject…', disabled: locked || !canIsolate(c), action: isolateSubject },
+          { label: 'Cut to a shape', disabled: locked, action: cutToAShape },
+        ]
       : []),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
     ...(isMade(c) ? [] : [{ label: 'Show in Media', action: () => showInMedia(c) }]),

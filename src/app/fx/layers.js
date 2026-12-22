@@ -125,8 +125,8 @@ function withEffects(c, t, picture, plain) {
   };
   for (const e of clipEffects(c, 'video')) {
     const def = EFFECT_BY_TYPE.get(e.type);
-    if (def.passes && !plain) steps.push(effectStep(e, time));
-    if (!def.cuts) continue;
+    if (def.passes && (!plain || def.cuts)) steps.push(effectStep(e, time));
+    if (!def.cuts || def.passes) continue;
     run();
     picture = cutToShape(picture, paramsAt(e, time));
   }

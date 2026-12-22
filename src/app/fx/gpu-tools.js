@@ -101,10 +101,11 @@ const TABLE_UNIT = 3; // after the pictures T, O and S
 const TABLES_KEPT = 12;
 
 // Tables for shaders, as { id, size: [w, h, d], data() }, kept while they are in use.
+// Red, green, blue and alpha as numbers; with `bytes`, only red, as 0 to 255.
 // Returns use(prog, table), which hands a table to a shader (TABLE_HEAD in glsl.js).
 function tableStore(gl) {
   const kept = new Map(); // id -> texture, the latest used last
-  return (prog, { id, size, data }) => {
+  return (prog, { id, size, data, bytes }) => {
     gl.activeTexture(gl.TEXTURE0 + TABLE_UNIT);
     let tex = kept.get(id);
     if (tex) {
@@ -118,7 +119,9 @@ function tableStore(gl) {
       for (const at of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, at, gl.LINEAR);
       // Tables aren't pictures: their colors must not be changed on the way in.
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, ...size, 0, gl.RGBA, gl.FLOAT, data());
+      const [inside, order, kind] = bytes ? [gl.R8, gl.RED, gl.UNSIGNED_BYTE] : [gl.RGBA16F, gl.RGBA, gl.FLOAT];
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage3D(gl.TEXTURE_3D, 0, inside, ...size, 0, order, kind, data());
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     }
     kept.set(id, tex);

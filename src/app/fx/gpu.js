@@ -104,7 +104,8 @@ function effectStep(e, t) {
     values[`u_${p.key}`] = value;
   }
   const partial = values.u_mix < 100 || values.u_area > 0;
-  const table = def.table && def.table(now);
+  const table = def.table && def.table(now, t);
+  Object.assign(values, table?.values);
   return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table };
 }
 

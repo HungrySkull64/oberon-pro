@@ -105,6 +105,8 @@ function readState(page) {
       for (const [k, v] of Object.entries(rest)) c[k] = typeof v === 'number' ? round(v) : v;
       // Effect ids depend on how long the library's thumbnails moved: leave them out.
       c.effects = rest.effects.map(({ type, on, params, keys }) => ({ type, on, params, ...(keys && { keys }) }));
+      // An outline's name is another one every time.
+      for (const e of c.effects) if (e.params.reel) e.params = { ...e.params, reel: 'an outline' };
       return c;
     };
     const text = (id) => document.getElementById(id).textContent;

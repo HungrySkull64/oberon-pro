@@ -10,6 +10,9 @@ WaveCut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the Po
 | [regex](https://github.com/rust-lang/regex) | Reading FFmpeg's description of media files | MIT or Apache-2.0 |
 | [Parakeet TDT-CTC 110M](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA NeMo and Suno.ai | The speech model Touch up uses to find slips. It is included in the app (`resources/speech/`) and runs only on the user's computer. Converted to ONNX and made smaller (int8) by the sherpa-onnx project | CC BY 4.0 |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`sherpa-onnx-node`) | Running the speech model | Apache-2.0 |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Used by sherpa-onnx, included with it | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Running the subject model (`onnxruntime-node`), and used by sherpa-onnx, included with each | MIT |
+| [EdgeTAM](https://github.com/facebookresearch/EdgeTAM) by Meta | The model Isolate uses to find a subject and follow it. It is included in the app (`resources/subject/`) and runs only on the user's computer. Changed by HungrySkull Media: converted to ONNX in half precision, as four graphs of fixed size (`scripts/subject-model/convert.py`) | Apache-2.0 |
+| [DirectML](https://github.com/microsoft/DirectML) (Windows only, comes with ONNX Runtime) | Running the subject model on the graphics card | Microsoft Software License Terms |
+| [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) (Windows only, comes with ONNX Runtime) | The same | University of Illinois/NCSA |
 
-Full license texts ship with the app in its folder: `WaveCut-Pro-LICENSE.txt` (WaveCut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to WaveCut Pro.
+Full license texts ship with the app in its folder: `WaveCut-Pro-LICENSE.txt` (WaveCut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `Subject-model-LICENSE.txt` (the subject model), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to WaveCut Pro.

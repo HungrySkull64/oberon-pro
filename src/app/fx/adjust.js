@@ -22,6 +22,7 @@ function changeEffects(c, effects) {
 function showOnPicture() {
   spots.show();
   shapeFrame.show();
+  picking.show();
 }
 
 const adjust = {
@@ -119,7 +120,7 @@ function effectCard(c, e) {
   if (looksOf(e.type).length > 1 || def.params.length > 1) card.append(lookRow(c, e));
   if (def.tune) card.append(tuneButton(c, e));
   if (def.filters) card.append(soundGraph(c, e, def));
-  if (def.face) card.append(...{ wheels: wheelsFace, curves: curveFace }[def.face](c, e, def));
+  if (def.face) card.append(...{ wheels: wheelsFace, curves: curveFace, subject: subjectFace }[def.face](c, e, def));
   const shown = def.params.filter((p) => !p.onFace && (!p.shown || p.shown(e.params)));
   for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));
   const folds = new Set(shown.flatMap((x) => x.fold || []));

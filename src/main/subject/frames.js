@@ -1,0 +1,57 @@
+'use strict';
+// A video's pictures for the subject model: SIZE x SIZE red, green and blue, whatever
+// the video's own shape. Frames are numbered as the engine does (engine/core/src/player.rs).
+const { spawn } = require('child_process');
+
+const SIZE = 1024;
+const BYTES = SIZE * SIZE * 3;
+const BACKWARD = 24; // frames held at once when going back
+
+// `count` frames from `first` on, one after another; fewer if the video ends.
+async function* framesFrom({ file, ffmpeg, rate, still }, first, count) {
+  const at = still ? [] : ['-ss', ((first * rate[1]) / rate[0]).toFixed(6)];
+  const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', ...at, '-i', file, '-map', '0:v:0', '-an', '-sn'];
+  const scale = `scale=${SIZE}:${SIZE}:flags=bilinear`;
+  const out = ['-r', rate.join('/'), '-frames:v', String(count), '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'];
+  const proc = spawn(ffmpeg, [...args, '-vf', scale, ...out], {
+    stdio: ['ignore', 'pipe', 'ignore'],
+    windowsHide: true,
+  });
+  const failed = new Promise((_, no) => {
+    proc.on('error', no);
+  });
+  failed.catch(() => {}); // reported by the race below
+  try {
+    let picture = Buffer.allocUnsafe(BYTES);
+    let filled = 0;
+    let frame = first;
+    const chunks = proc.stdout[Symbol.asyncIterator]();
+    for (;;) {
+      const { value: chunk, done } = await Promise.race([chunks.next(), failed]);
+      if (done) return;
+      for (let i = 0; i < chunk.length;) {
+        const n = chunk.copy(picture, filled, i);
+        i += n;
+        filled += n;
+        if (filled < BYTES) break;
+        yield { frame: frame++, picture };
+        picture = Buffer.allocUnsafe(BYTES);
+        filled = 0;
+      }
+    }
+  } finally {
+    proc.kill();
+  }
+}
+
+// The frames before `end`, the last first, down to `first`.
+async function* framesBack(video, first, end) {
+  for (let to = end; to > first; to -= BACKWARD) {
+    const from = Math.max(first, to - BACKWARD);
+    const some = [];
+    for await (const f of framesFrom(video, from, to - from)) some.push(f);
+    yield* some.reverse();
+  }
+}
+
+module.exports = { SIZE, framesFrom, framesBack };

@@ -1,7 +1,7 @@
 'use strict';
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
-// { app, format, media, folders, luts } and the sequence:
+// { app, format, media, folders, luts, reels } and the sequence:
 // { name, shape, tracks, clips, markers, marks, view }. A project with more of them
 // has { sequences, now } instead: a list of those, each with { id, folder, open } too,
 // and the id of the one on stage.
@@ -37,6 +37,9 @@ const lutsUsed = (effects) =>
     .flatMap((e) => [e.params.look, ...(e.keys?.look || []).map((k) => k.v)])
     .filter(Boolean);
 
+// The outlines (subject/reel.js) that these effects use.
+const reelsUsed = (effects) => effects.filter((e) => e.type === 'isolate' && e.params.reel).map((e) => e.params.reel);
+
 // One sequence. `items`: the project's media.
 const packSequence = ({ name, settings, tracks, work }, items) => ({
   name,
@@ -54,7 +57,7 @@ const packSequence = ({ name, settings, tracks, work }, items) => ({
 });
 
 // `sequences`: as they are off the stage (putAway in sequences/sequences.js).
-function packProject({ sequences, now, media, folders, luts = new Map() }) {
+function packProject({ sequences, now, media, folders, luts = new Map(), reels = new Map() }) {
   const clips = sequences.flatMap((s) => s.work.clips);
   // Undo can bring back a clip whose media was taken out of the bin.
   const items = [...new Set([...media, ...clips.map((c) => c.m).filter((m) => m !== MADE_MEDIA && !isSequence(m))])];
@@ -74,6 +77,7 @@ function packProject({ sequences, now, media, folders, luts = new Map() }) {
     })),
     folders: folders.map((f) => ({ ...f })),
     luts: [...new Set(clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
+    reels: [...new Set(clips.flatMap((c) => reelsUsed(c.effects)))].map((id) => reels.get(id)).filter(Boolean),
     ...(sequences.length > 1
       ? { sequences: packed.map((p, i) => ({ ...idOf(sequences[i]), ...p })), now: now.id }
       : packed[0]),
@@ -89,6 +93,7 @@ function projectWork(data) {
     view: null,
     ...(data.sequences && { sequences: data.sequences.map((s) => ({ ...s, view: null, open: null })), now: null }),
     luts: null, // big, and clips name the ones they use
+    reels: null, // the same
     media: data.media.map((m) => ({ ...m, info: null, beat: m.beat?.mine ? m.beat : null })),
     folders: data.folders.map((f) => ({ ...f, open: null })),
   });
@@ -126,6 +131,7 @@ function unpackProject(data, known) {
     media: media.filter(Boolean),
     folders,
     luts: thingsIn(data.luts).filter(isLut),
+    reels: thingsIn(data.reels).filter(isReel),
     lost,
   };
 }

@@ -29,7 +29,7 @@ function clampParam(p, v) {
 function withEffect(effects, e) {
   const def = EFFECT_BY_TYPE.get(e.type);
   if (def.single && effects.some((x) => x.type === e.type)) return effects;
-  return [...effects, e];
+  return def.early ? [e, ...effects] : [...effects, e];
 }
 const withoutEffect = (effects, id) => effects.filter((e) => e.id !== id);
 const withParam = (effects, id, key, v) =>

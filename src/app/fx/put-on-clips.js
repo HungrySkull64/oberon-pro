@@ -13,7 +13,8 @@ const fxTarget = (c, item) => clipForEffect(c, item.sound ? 'audio' : item.kind)
 // Why this can't go on that clip, or null if it can.
 function fxRefusal(c, item) {
   if (trackLocked(c.track)) return `${trackLabel(trackById(c.track))} is locked`;
-  const name = fxDef(item).name;
+  const { name, needsMedia } = fxDef(item);
+  if (needsMedia && !['video', 'image'].includes(c.m.kind)) return `${name} works on videos and pictures`;
   if (item.sound) return takesEffects(c, 'audio') ? null : `${name} goes between two sounds`;
   if (item.kind === 'transition' || takesEffects(c, item.kind)) return null;
   if (item.kind === 'video') return `${name} works on pictures, not sound`;
@@ -102,6 +103,7 @@ function putOnClips(clips, item, end) {
   const count = countClips(ok);
   setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : clipName(ok[0])}`);
   if (item.kind === 'transition') return;
+  if (fxDef(item).setUp) fxDef(item).setUp(ok[0], findEffect(ok[0], item.type).id);
   const cards = $('fx-body').querySelectorAll(`.fx-card.${item.kind}`);
   cards[cards.length - 1]?.scrollIntoView({ block: 'nearest' });
 }

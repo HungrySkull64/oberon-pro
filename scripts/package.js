@@ -14,6 +14,10 @@ run('node', ['scripts/fetch-ffmpeg.js']);
 run('node', ['scripts/fetch-speech.js']);
 run('node', ['scripts/build-engine.js']);
 
+// ONNX Runtime comes with its libraries for every system; the app needs its own.
+const mine = `${process.platform}/${process.arch}`;
+const otherSystems = new RegExp(`^/node_modules/onnxruntime-node/bin/napi-v\\d+/(?!${mine}|${process.platform}$)`);
+
 const { packager } = require('@electron/packager');
 (async () => {
   const [out] = await packager({
@@ -33,6 +37,8 @@ const { packager } = require('@electron/packager');
       /^\/test/,
       /^\/docs/,
       /^\/scripts/,
+      /^\/models/,
+      otherSystems,
       /^\/\.github/,
       /^\/eslint\.config\.js/,
       /^\/\.prettier/,
@@ -41,6 +47,7 @@ const { packager } = require('@electron/packager');
     extraResource: [
       path.join(root, 'build', 'ffmpeg'),
       path.join(root, 'build', 'speech'),
+      path.join(root, 'models', 'subject'),
       path.join(root, 'engine', 'wavecut_engine.node'),
     ],
     appCopyright: 'Copyright (c) 2026 HungrySkull Media',
@@ -55,6 +62,7 @@ const { packager } = require('@electron/packager');
     ['build/ffmpeg/LICENSE.txt', 'FFmpeg-LICENSE.txt'],
     ['build/ffmpeg/SOURCE.txt', 'FFmpeg-SOURCE.txt'],
     ['build/speech/LICENSE.txt', 'Speech-model-LICENSE.txt'],
+    ['models/subject/LICENSE.txt', 'Subject-model-LICENSE.txt'],
   ])
     fs.copyFileSync(path.join(root, from), path.join(out, to));
   console.log(`Packaged: ${path.relative(root, out)}`);

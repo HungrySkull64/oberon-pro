@@ -20,6 +20,7 @@ const w = load(
     'project/settings.js',
     'sequences/sequences.js',
     'shapes/made.js',
+    'subject/reel.js',
     'project/project-file.js',
   ],
   ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade', 'makeSequence'],
@@ -106,6 +107,21 @@ test('look files that clips use travel with the project', () => {
   assert.deepStrictEqual(plain(unpackProject({ ...data, luts: [{ ...lut, text: 'short' }] }, known).luts), []);
   assert.deepStrictEqual(plain(unpackProject(packed(), known).luts), []);
   assert.ok(!projectWork(data).includes(lut.text), 'and is not compared every second');
+});
+
+test('outlines that clips use travel with the project', () => {
+  const s = sample();
+  const reel = { id: 'r1', first: 0, count: 2, rate: [30, 1], shape: [16, 9], picked: [0], parts: { 0: 'AAAA' } };
+  s.reels = new Map([
+    ['r1', reel],
+    ['r2', { ...reel, id: 'r2' }],
+  ]);
+  s.tl.clips[0].effects = [{ id: 5, type: 'isolate', on: true, params: { reel: 'r1' } }];
+  const data = plain(packProject(s));
+  assert.deepStrictEqual(data.reels, [reel], 'only the one in use');
+  assert.deepStrictEqual(plain(unpackProject(data, known).reels), [reel]);
+  assert.deepStrictEqual(plain(unpackProject({ ...data, reels: [{ ...reel, count: 0 }] }, known).reels), []);
+  assert.ok(!projectWork(data).includes('AAAA'), 'and is not compared every second');
 });
 
 test('waveforms and thumbnails stay out of the file', () => {

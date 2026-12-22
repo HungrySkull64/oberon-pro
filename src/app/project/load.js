@@ -3,7 +3,7 @@
 // the window's work out as data (project-file.js says what's in it).
 function packWork() {
   putAway();
-  return packProject({ sequences, now: stage.now, media, folders: binFolders, luts: lutShelf });
+  return packProject({ sequences, now: stage.now, media, folders: binFolders, luts: lutShelf, reels: reelShelf });
 }
 
 const KNOWN_PARTS = {
@@ -20,6 +20,8 @@ function loadWork(data) {
     c.effects = c.effects.map((e) => ({ ...e, id: nextEffectId++ }));
   for (const s of p.sequences) s.tracks = wholeTracks(s.tracks);
   for (const lut of p.luts) shelveLut(lut);
+  clearReels();
+  for (const reel of p.reels) shelveReel(reel);
   activeMode().pause();
   closeSource();
   clipboard = [];
