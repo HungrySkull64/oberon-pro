@@ -72,6 +72,7 @@ function scrubTo(e) {
   if (!d) return;
   const r = scrub.getBoundingClientRect();
   m.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d);
+  scrubSoundAt(m.time());
 }
 
 scrub.addEventListener('pointerdown', (e) => {
@@ -81,6 +82,7 @@ scrub.addEventListener('pointerdown', (e) => {
 scrub.addEventListener('pointermove', (e) => {
   if (scrub.hasPointerCapture(e.pointerId)) scrubTo(e);
 });
+scrub.addEventListener('lostpointercapture', () => endScrubSound());
 
 // ---------- Exact frames ----------
 
