@@ -20,7 +20,7 @@ function timeline() {
   };
   const code = ['tracks.js', 'timeline.js', 'links.js', 'edits.js'].map(read).join('\n');
   return vm.runInNewContext(
-    `${code}\n;({ tl, addClip, splitAt, deleteSelected, linkedClip, toggleLink, timelineChanged, hasPictureAndSound, clipEnd })`,
+    `${code}\n;({ tl, addClip, splitAt, deleteSelected, linkedClip, toggleLink, timelineChanged, hasPictureAndSound, clipEnd, clipsToCut })`,
     stubs,
   );
 }
@@ -102,4 +102,17 @@ test('a pasted picture is not paired with a sound somewhere else', () => {
   t.timelineChanged();
   assert.strictEqual(t.linkedClip(pic).track, 'A1');
   assert.strictEqual(t.linkedClip(t.tl.clips.find((c) => c.id === 50)), undefined);
+});
+
+test('the Cut tool cuts one layer, a linked pair, or every track', () => {
+  const t = timeline();
+  const pic = t.addClip(video, 'V1', 0);
+  t.addClip(song, 'A2', 0);
+  const tracks = (how) => [...t.clipsToCut(pic, 4, how).map((c) => c.track)].sort();
+  assert.deepStrictEqual(tracks('one'), ['V1']);
+  assert.deepStrictEqual(tracks('linked'), ['A1', 'V1']);
+  assert.deepStrictEqual(tracks('all'), ['A1', 'A2', 'V1']);
+  t.tl.linked = false;
+  assert.deepStrictEqual(tracks('linked'), ['V1']);
+  assert.strictEqual(t.clipsToCut(pic, 12, 'all').length, 0);
 });
