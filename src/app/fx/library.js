@@ -22,6 +22,7 @@ const fxTarget = (c, item) => clipForEffect(c, item.sound ? 'audio' : item.kind)
 
 // Why this can't go on that clip, or null if it can.
 function fxRefusal(c, item) {
+  if (trackLocked(c.track)) return `${trackLabel(trackById(c.track))} is locked`;
   const name = fxDef(item).name;
   if (item.sound) return takesEffects(c, 'audio') ? null : `${name} goes between two sounds`;
   if (item.kind === 'transition' || takesEffects(c, item.kind)) return null;

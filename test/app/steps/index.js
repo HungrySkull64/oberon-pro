@@ -14,4 +14,5 @@ module.exports = [
   ...require('./sound'),
   ...require('./settings'),
   ...require('./project'),
+  ...require('./locked'),
 ];

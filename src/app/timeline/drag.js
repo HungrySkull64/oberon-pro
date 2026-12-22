@@ -190,8 +190,7 @@ function endDrag() {
     renderTimeline();
     return;
   }
-  tl.undo.push(d.before);
-  tl.redo = [];
+  commit(d.before);
   // The dragged clips overwrite whatever they now cover.
   const keep = new Set(d.orig.keys());
   for (const c of [...keep].map(clipById)) clearRange(c.track, c.start, clipEnd(c), keep);

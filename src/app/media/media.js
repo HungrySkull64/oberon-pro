@@ -17,7 +17,7 @@ const isFolder = (x) => binFolders.includes(x);
 
 function addMedia(paths, folder = null) {
   for (const p of paths) {
-    const kind = kindOf(p);
+    const kind = wc.kindOf(p);
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null, folder };
     media.push(m);

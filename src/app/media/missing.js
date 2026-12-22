@@ -11,7 +11,7 @@ async function findMissing(m) {
     others.map((x) => x.name),
   );
   if (!found) return;
-  if (kindOf(found.file) !== m.kind) {
+  if (wc.kindOf(found.file) !== m.kind) {
     setStatusHint(
       `${m.name} is ${{ video: 'a video', audio: 'sound', image: 'a picture' }[m.kind]}, so pick the same kind`,
     );

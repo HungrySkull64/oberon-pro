@@ -96,23 +96,23 @@ function renameTrack(t, nameEl) {
 // ---------- Adding, removing, menus ----------
 
 function addTrackOf(kind) {
-  commit();
+  const before = snapshot();
   if (!addTrack(kind)) {
-    tl.undo.pop();
     setStatusHint(`${MAX_TRACKS} ${kind} tracks is the most there can be`);
     return;
   }
+  commit(before);
   timelineChanged();
 }
 
 function deleteTrack(id) {
-  commit();
+  const before = snapshot();
   const why = removeTrack(id);
   if (why) {
-    tl.undo.pop();
     setStatusHint(why);
     return;
   }
+  commit(before);
   timelineChanged();
 }
 

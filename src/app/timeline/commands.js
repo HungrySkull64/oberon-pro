@@ -105,7 +105,7 @@ function rippleTrimToPlayhead(dir) {
 // nearest the playhead on each track of that kind.
 function addTransitions(kinds) {
   const chosen = selectedClips().filter((c) => kinds.includes(trackKind(c.track)));
-  const tracks = TRACKS.filter((tr) => kinds.includes(tr.kind));
+  const tracks = TRACKS.filter((tr) => kinds.includes(tr.kind) && !tr.lock);
   const ends = chosen.length
     ? chosen.flatMap(bothEnds)
     : tracks.map((tr) => endNearest(tl.playhead, tr.id)).filter(Boolean);

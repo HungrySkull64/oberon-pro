@@ -2,16 +2,9 @@
 // What every other script in the window builds on: finding page elements, kinds
 // of media, project settings, and small sums. The window's scripts are classic
 // scripts, loaded in the order index.html lists them, sharing one global scope.
-// Shared helpers, constants and project settings for the editor window. The
-// window's scripts are classic scripts loaded in order by index.html and share
-// one global scope.
 const $ = (id) => document.getElementById(id);
 
 const wc = window.wavecut;
-
-const VIDEO = /\.(mp4|mov|m4v|mkv|webm|avi|wmv|mts|m2ts|mpg|mpeg|3gp|flv)$/i;
-const AUDIO = /\.(mp3|wav|flac|ogg|opus|m4a|aac|aif|aiff|wma)$/i;
-const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
 // Preview frames are decoded at most this size; the viewer scales them up.
 const PREVIEW_MAX = { w: 1280, h: 720 };
@@ -29,13 +22,6 @@ const project = {
   mono: false,
   soundRate: 48000, // of exported files; the app itself always mixes at AUDIO_RATE
 };
-
-function kindOf(p) {
-  if (VIDEO.test(p)) return 'video';
-  if (AUDIO.test(p)) return 'audio';
-  if (IMAGE.test(p)) return 'image';
-  return null;
-}
 
 function timecode(sec, fps = 30) {
   const r = Math.round(fps);

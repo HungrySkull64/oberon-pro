@@ -113,18 +113,18 @@ function roomBefore(c, len, moving) {
 function toggleLink() {
   const sel = selectedClips();
   if (!sel.length) return;
-  commit();
   if (sel.some((c) => c.link)) {
+    commit();
     for (const c of sel) c.link = null;
     setStatusHint('Unlinked: picture and sound now move on their own');
   } else {
     const pictures = sel.filter((c) => trackKind(c.track) === 'video');
     const sounds = sel.filter((c) => trackKind(c.track) === 'audio');
     if (pictures.length !== 1 || sounds.length !== 1 || pictures[0].m !== sounds[0].m) {
-      tl.undo.pop();
       setStatusHint('To link, select one picture clip and one sound clip from the same file');
       return;
     }
+    commit();
     const link = tl.nextLink++;
     pictures[0].link = link;
     sounds[0].link = link;

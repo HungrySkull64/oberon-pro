@@ -7,7 +7,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
-const { MEDIA_EXT } = require('./main/media');
+const { kindOf } = require('./main/media');
 
 const ffmpeg = ffmpegPath();
 const need = () => {
@@ -108,7 +108,9 @@ contextBridge.exposeInMainWorld('wavecut', {
   copyPicture: (png) => ipcRenderer.invoke('picture:copy', png),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // What's in a dropped folder, or null if it's a file.
-  listFolder: (dir) => listFolder(dir, (name) => MEDIA_EXT.includes(name.split('.').pop().toLowerCase())),
+  listFolder: (dir) => listFolder(dir, (name) => kindOf(name) !== null),
+  // 'video', 'audio', 'image' or null, from a file's name.
+  kindOf,
   // Dropped files carry no path in the page; Electron gives it here.
   pathForFile: (file) => webUtils.getPathForFile(file),
 });

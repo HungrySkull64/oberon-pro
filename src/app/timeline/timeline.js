@@ -67,8 +67,9 @@ function restore(s) {
   tl.selected = new Set([...tl.selected].filter((id) => clipById(id)));
 }
 
-function commit() {
-  tl.undo.push(snapshot());
+// Makes one undo step. `before`: how the timeline was, if it has changed already.
+function commit(before = snapshot()) {
+  tl.undo.push(before);
   if (tl.undo.length > 300) tl.undo.shift();
   tl.redo = [];
 }
