@@ -19,8 +19,9 @@ function fileSize(bytes) {
 function exportProgress(p, what, canvas) {
   const job = exp.job;
   const now = performance.now();
-  if (job.stopped || (now - job.shown < 150 && p < 1)) return;
+  if (job.stopped || (now - job.shown < 150 && p < 1 && what === job.doing)) return;
   job.shown = now;
+  job.doing = what;
   $('ex-fill').style.width = `${p * 100}%`;
   $('ex-what').textContent = `${what} · ${Math.floor(p * 100)}%`;
   $('ex-left').textContent = timeLeft((now - job.started) / 1000, p);
@@ -45,7 +46,7 @@ async function startExport() {
     }
     const paths = await wc.beginExport([...new Set(tl.clips.map((c) => c.m.path))]);
     begun = true;
-    job.started = performance.now();
+    job.began = job.started = performance.now();
     const size = exportSize(project.w, project.h, exp.set.size);
     const pic = $('ex-picture');
     const k = 200 / Math.max(size.w, size.h);
@@ -64,7 +65,9 @@ async function startExport() {
     );
     begun = false;
     const done = await wc.endExport(true);
-    $('ex-result').textContent = `${done.name} · ${fileSize(done.bytes)}`;
+    const took = madeText((performance.now() - job.began) / 1000, job.encoder);
+    $('ex-result').textContent =
+      `${done.name} · ${fileSize(done.bytes)}\n${took}${job.gaveUp ? ', after the graphics card gave up' : ''}`;
     $('ex-result').title = done.file;
     exp.job = null;
     exportStage('done');
