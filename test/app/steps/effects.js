@@ -127,7 +127,10 @@ const effects = [
       const { x, y } = await page.locator('.fx-spot').boundingBox();
       await page.mouse.move(x + 8, y + 8);
       await page.mouse.down();
-      await page.mouse.move(x + 58, y - 22, { steps: 4 });
+      // Past the picture's corner, where it stops at 0. How large the picture is
+      // drawn differs a little from one computer to the next.
+      const picture = await page.locator('#canvas').boundingBox();
+      await page.mouse.move(picture.x - 6, picture.y - 6, { steps: 4 });
       await page.mouse.up();
     },
   ],
