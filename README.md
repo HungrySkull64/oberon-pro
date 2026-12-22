@@ -51,12 +51,14 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
 5. Scroll on the picture to zoom in, drag to look around, double-click (or H) to fit.
 6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
-7. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
-8. Press `?` in the app for the full list of shortcuts.
+7. For music and voices, double-click a sound on the timeline to open it big in the **Sound** panel (Shift+6). Drag across it to pick a part, then cut it out, keep only it, silence it, fade it, or drag **Volume** up and down. Space plays the part, and **Remove pauses** tightens up talking. The song's tempo shows at the right, with a line on each beat to snap to.
+8. To mix two songs, put one after the other and press **Blend into next**. They overlap with their beats in step, gliding from the first tempo to the second.
+9. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
+10. Press `?` in the app for the full list of shortcuts.
 
 ## Arrange the window
 
-Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather), shows and hides panels, and saves your own. Your arrangement is kept between launches.
+Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather, Sound), shows and hides panels, and saves your own. Your arrangement is kept between launches.
 
 ## Keys
 
@@ -87,7 +89,7 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 | Drag [ ] on the ruler | Move the In and Out marks |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | = / - / \, S | Zoom in / out / fit, snapping |
-| Shift+1 / Shift+5 / Shift+7 | Media / Adjust / Effects panel |
+| Shift+1 / Shift+5 / Shift+6 / Shift+7 | Media / Adjust / Sound / Effects panel |
 | ` | Fill the window with the panel under the mouse |
 
 ## Download

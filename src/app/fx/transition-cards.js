@@ -25,7 +25,7 @@ function transitionPanel(holders) {
   return [make('div', 'fx-title', transitionName(first)), make('div', 'fx-under-title', between), card];
 }
 
-// One card changes all of `holders` alike; the style is the picture's alone.
+// One card changes all of `holders` alike; picture and sound each have their own style.
 function transitionCard(holders, title) {
   const card = make('div', 'fx-card trans');
   const head = make('div', 'fx-head');
@@ -36,6 +36,8 @@ function transitionCard(holders, title) {
   card.append(head);
   const picture = holders.find(({ clip }) => trackKind(clip.track) === 'video');
   if (picture) card.append(...pictureControls(picture));
+  const sound = holders.find((h) => trackKind(h.clip.track) === 'audio' && joinsClips(h));
+  if (sound) card.append(soundStyleRow(sound));
   const longest = picture ? 5 : 30; // seconds on the slider; more can be typed
   card.append(
     transitionRow(holders, '', (key) =>
@@ -60,6 +62,15 @@ function pictureControls(holder) {
   if (TRANSITION_BY_TYPE.get(clip[`${side}Kind`] || 'dissolve').dirs)
     rows.push(transitionRow([holder], 'Dir', (key) => pick(key, 'Moves', 'left', DIRECTIONS)));
   return rows;
+}
+
+// Whether two sounds just cross over or have their beats brought in step.
+function soundStyleRow({ clip }) {
+  return controlRow(pick('tinKind', 'Sound', 'dissolve', SOUND_TRANSITIONS), {
+    get: () => clip.tinKind ?? 'dissolve',
+    set: (v) => setSoundStyle(clip, v),
+    done: timelineChanged,
+  });
 }
 
 // A control for something kept on the clips themselves: `name` is what follows

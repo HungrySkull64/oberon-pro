@@ -5,6 +5,7 @@
 const PANELS = {
   viewer: { title: 'Preview', el: $('viewer'), extra: $('viewer-tabs'), fixed: true },
   timeline: { title: 'Timeline', el: $('timeline'), extra: $('tl-bar'), fixed: true },
+  sound: { title: 'Sound', el: $('sound') },
   media: { title: 'Media', el: $('bin'), extra: $('bin-tools') },
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },

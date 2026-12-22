@@ -61,6 +61,19 @@ const DOCK_LAYOUTS = {
       dockSplit('row', [0.45, 0.55], dockGroup('media', 'effects', 'fx'), dockGroup('viewer')),
       dockGroup('timeline'),
     ),
+  Sound: () =>
+    dockSplit(
+      'col',
+      [0.64, 0.36],
+      dockSplit(
+        'row',
+        [0.2, 0.56, 0.24],
+        dockGroup('effects', 'media'),
+        dockGroup('sound'),
+        dockSplit('col', [0.4, 0.6], dockGroup('viewer'), dockGroup('fx')),
+      ),
+      dockGroup('timeline'),
+    ),
 };
 
 // What each is good for, shown when the mouse rests on it in the Layout menu.
@@ -71,6 +84,7 @@ const LAYOUT_ABOUT = {
   Cutting: 'A tall timeline, for many tracks and fine cuts',
   Effects: 'Effects and their settings at full height on each side',
   Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
+  Sound: 'A big waveform, for music, voices and mixing songs together',
 };
 
 const dockCopy = (node) => JSON.parse(JSON.stringify(node));
@@ -156,6 +170,8 @@ function dockPlace(tree, panel, target, side, share = target ? 0.5 : 0.25) {
 // Puts a hidden panel back: beside the panels it usually sits with.
 function dockRestore(tree, panel) {
   if (dockFind(tree, panel)) return tree;
+  // The waveform wants width: a tab beside the preview.
+  if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
   const near = ['media', 'effects', 'fx'].find((p) => p !== panel && dockFind(tree, p));
   return near
     ? dockPlace(tree, panel, near, 'center')

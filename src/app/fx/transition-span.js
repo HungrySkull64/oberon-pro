@@ -119,12 +119,12 @@ function removeTransitions(holders) {
   timelineChanged();
 }
 
-// What to call it: sound has only fades and crossfades.
+// What to call it: sound has only fades, crossfades and beat blends.
 function transitionName(holder) {
   const { clip, side } = holder;
   const kind = clip[`${side}Kind`] || 'dissolve';
   const plainFade = trackKind(clip.track) === 'audio' || (kind === 'dissolve' && !joinsClips(holder));
   if (!plainFade) return TRANSITION_BY_TYPE.get(kind).name;
-  if (joinsClips(holder)) return 'Crossfade';
+  if (joinsClips(holder)) return kind === 'beat' ? 'Beat blend' : 'Crossfade';
   return side === 'tin' ? 'Fade in' : 'Fade out';
 }

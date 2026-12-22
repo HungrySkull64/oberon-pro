@@ -4,7 +4,8 @@
 // `frames` stereo samples starting at timeline time t. Preview and export both
 // use it. `state` lasts as long as the clip plays, for anything needing memory.
 function mixClipSound(c, s, frames, t, state) {
-  applySoundEffects(clipEffects(c, 'audio'), s, frames, mediaTime(c, t), state);
+  applySoundEffects(clipEffects(c, 'audio'), s, frames, soundTime(c, t), state);
+  softenCuts(c, s, frames, t);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {
     const g = transitionMix(c, t + i / AUDIO_RATE);
@@ -15,13 +16,24 @@ function mixClipSound(c, s, frames, t, state) {
   }
 }
 
+// Takes the click out of bare cuts (softCut). Only a few samples need looking at.
+function softenCuts(c, s, frames, t) {
+  const near = Math.ceil(CUT_SOFTNESS * AUDIO_RATE);
+  for (const edge of [c.start, clipEnd(c)]) {
+    const at = Math.round((edge - t) * AUDIO_RATE);
+    for (let i = Math.max(0, at - near); i < Math.min(frames, at + near); i++) {
+      const g = softCut(c, t + i / AUDIO_RATE);
+      s[2 * i] *= g;
+      s[2 * i + 1] *= g;
+    }
+  }
+}
+
 function startAudio(c, t) {
   let a = prog.audio.get(c.id);
   if (a) return a;
-  // Sound before the media's start (a crossfade reaching back) is silence.
-  const from = Math.max(t, visibleFrom(c), c.start - c.in);
-  const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
-  player.start(c.in + (from - c.start));
+  const from = soundStart(c, t);
+  const player = openSound(c, from);
   a = { player, clip: c, next: from, state: {} };
   prog.audio.set(c.id, a);
   return a;

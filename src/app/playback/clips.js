@@ -37,6 +37,24 @@ function transitionMix(c, t) {
   return k;
 }
 
+const CUT_SOFTNESS = 0.003; // seconds
+
+// How loud a clip is this close to a bare cut, 0..1: sound that starts or stops
+// in the middle of a wave clicks, so it takes a moment. Not where the sound just
+// carries on into the next clip, or where the media itself starts or ends.
+function softCut(c, t) {
+  const [sinceStart, untilEnd] = [t - c.start, clipEnd(c) - t];
+  if (sinceStart >= CUT_SOFTNESS && untilEnd >= CUT_SOFTNESS) return 1;
+  const carriesOn = (a, b) => a && b && a.m === b.m && Math.abs(a.out - b.in) < 1e-4;
+  if (sinceStart < CUT_SOFTNESS) {
+    if (c.tin > 0 || c.in <= 0 || carriesOn(prevAdjacent(c), c)) return 1;
+    return Math.max(0, sinceStart / CUT_SOFTNESS);
+  }
+  const next = nextAdjacent(c);
+  if ((next ? next.tin : c.tout) > 0 || c.out >= mediaLength(c.m) - 1e-6 || carriesOn(c, next)) return 1;
+  return Math.max(0, untilEnd / CUT_SOFTNESS);
+}
+
 // Every picture visible at t, bottom first, with how strongly it shows (alpha).
 function layersAt(t) {
   const out = [];

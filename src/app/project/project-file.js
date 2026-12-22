@@ -30,6 +30,7 @@ function packProject({ project, tl, media, folders, tracks }) {
       folder: m.folder ?? null,
       markIn: m.markIn ?? null,
       markOut: m.markOut ?? null,
+      beat: m.beat ?? null,
       info: m.info,
     })),
     folders: folders.map((f) => ({ ...f })),
@@ -51,7 +52,7 @@ function projectWork(data) {
   return JSON.stringify({
     ...data,
     view: null,
-    media: data.media.map((m) => ({ ...m, info: null })),
+    media: data.media.map((m) => ({ ...m, info: null, beat: m.beat?.mine ? m.beat : null })),
     folders: data.folders.map((f) => ({ ...f, open: null })),
   });
 }
@@ -119,7 +120,14 @@ function readMediaItem(m, folders) {
     folder: folders.some((f) => f.id === m.folder) ? m.folder : null,
     markIn: numberOr(m.markIn, null),
     markOut: numberOr(m.markOut, null),
+    beat: readBeat(m.beat),
   };
+}
+
+// A song's tempo (sound/tempo.js); without one it is found again when wanted.
+function readBeat(b) {
+  if (!isThing(b) || ![b.bpm, b.first, b.sure].every(isNumber)) return null;
+  return { bpm: b.bpm, first: b.first, sure: b.sure, ...(b.mine && { mine: true }) };
 }
 
 function readTracks(list) {

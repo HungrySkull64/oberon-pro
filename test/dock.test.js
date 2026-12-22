@@ -20,9 +20,12 @@ const sizesOk = (n) =>
     n.sizes.length === n.kids.length &&
     n.kids.every(sizesOk));
 
-test('every built-in layout holds each panel once', () => {
-  for (const make of Object.values(DOCK_LAYOUTS)) {
-    assert.deepStrictEqual(plain(dockPanels(make())).sort(), ALL);
+// Only the Sound layout starts with the Sound panel showing; it can be opened in any.
+const panelsOf = (name) => (name === 'Sound' ? [...ALL, 'sound'].sort() : ALL);
+
+test('every built-in layout holds each of its panels once', () => {
+  for (const [name, make] of Object.entries(DOCK_LAYOUTS)) {
+    assert.deepStrictEqual(plain(dockPanels(make())).sort(), panelsOf(name));
     assert.ok(sizesOk(make()));
   }
 });
@@ -36,11 +39,11 @@ test('moving any panel anywhere never loses or repeats one', () => {
   const sides = ['center', 'left', 'right', 'top', 'bottom'];
   const places = [...ALL, null].flatMap((target) => sides.map((side) => ({ target, side })));
   const possible = places.filter(({ target, side }) => target || side !== 'center');
-  for (const make of Object.values(DOCK_LAYOUTS)) {
+  for (const [name, make] of Object.entries(DOCK_LAYOUTS)) {
     for (const panel of ALL) {
       for (const { target, side } of possible) {
         const t = dockPlace(make(), panel, target, side);
-        assert.deepStrictEqual(plain(dockPanels(t)).sort(), ALL, `${panel} ${side} of ${target}`);
+        assert.deepStrictEqual(plain(dockPanels(t)).sort(), panelsOf(name), `${panel} ${side} of ${target}`);
         assert.ok(sizesOk(t));
       }
     }
@@ -80,4 +83,9 @@ test('damaged or outdated saved layouts', () => {
     need,
   );
   assert.deepStrictEqual(plain(dockPanels(t)), ['viewer', 'timeline']);
+});
+
+test('the Sound panel opens as a tab beside the preview', () => {
+  const t = dockRestore(DOCK_LAYOUTS.Edit(), 'sound');
+  assert.deepStrictEqual(plain(dockFind(t, 'sound').tabs), ['viewer', 'sound']);
 });

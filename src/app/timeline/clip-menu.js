@@ -45,6 +45,7 @@ function clipMenuItems(c, t) {
     },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
+    ...soundItems(c),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
     { label: 'Show in Media', action: () => showInMedia(c) },
   ];
@@ -63,6 +64,20 @@ function linkItems(c, sel) {
   }
   const canLink = sel.length === 2 && sel[0].m === sel[1].m && trackKind(sel[0].track) !== trackKind(sel[1].track);
   return canLink ? [{ label: 'Link picture and sound', keys: 'Ctrl+L', action: toggleLink }] : [];
+}
+
+// For clips with sound: the Sound panel, and mixing one song into the next.
+function soundItems(c) {
+  const sound = takesEffects(c, 'audio') ? c : linkedClip(c);
+  if (!sound || !takesEffects(sound, 'audio')) return [];
+  return [
+    { label: 'Edit sound…', keys: 'Shift+6', action: () => openSoundPanel(sound) },
+    {
+      label: 'Blend into the next song',
+      disabled: trackLocked(sound.track) || !nextOnTrack(sound),
+      action: () => blendWithNext(sound),
+    },
+  ];
 }
 
 function laneMenuItems(t) {

@@ -151,3 +151,15 @@ test('names and command lines', () => {
   );
   assert.strictEqual(disk.projectIn(['app.exe'], '/x'), null);
 });
+
+test('a song keeps its tempo, and only one set by hand counts as work', () => {
+  const s = sample();
+  const pack = (beat) => plain(packProject({ ...s, media: [Object.assign(s.media[0], { beat })] }));
+  const found = pack({ bpm: 128, first: 0.4, sure: 0.8 });
+  assert.deepStrictEqual(plain(unpackProject(found, known).media[0].beat), { bpm: 128, first: 0.4, sure: 0.8 });
+  assert.strictEqual(projectWork(found), projectWork(pack(null)));
+  const mine = pack({ bpm: 64, first: 0.4, sure: 0.8, mine: true });
+  assert.strictEqual(unpackProject(mine, known).media[0].beat.mine, true);
+  assert.notStrictEqual(projectWork(mine), projectWork(found));
+  assert.strictEqual(unpackProject(pack({ bpm: 'fast' }), known).media[0].beat, null);
+});

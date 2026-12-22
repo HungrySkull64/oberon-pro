@@ -5,11 +5,21 @@ const AUDIO_AHEAD = 0.5; // seconds of sound queued ahead of the speakers
 
 // One shared sound output for the whole window.
 let audioCtx = null;
+let outNode = null;
 
 async function audioOut() {
   if (!audioCtx) audioCtx = new AudioContext({ sampleRate: AUDIO_RATE, latencyHint: 'interactive' });
   if (audioCtx.state !== 'running') await audioCtx.resume();
   return audioCtx;
+}
+
+// Where all sound goes on its way to the speakers.
+function soundOut() {
+  if (!outNode) {
+    outNode = audioCtx.createGain();
+    outNode.connect(audioCtx.destination);
+  }
+  return outNode;
 }
 
 // What the speakers are playing right now, in AudioContext time.
@@ -28,7 +38,7 @@ function scheduleSamples(samples, frames, when, gain, list) {
   }
   const src = audioCtx.createBufferSource();
   src.buffer = buf;
-  src.connect(gain || audioCtx.destination);
+  src.connect(gain || soundOut());
   src.start(when);
   src.onended = () => {
     const i = list.indexOf(src);

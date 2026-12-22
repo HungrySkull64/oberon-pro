@@ -4,9 +4,8 @@ const RENDER_SOUND_CHUNK = AUDIO_RATE / 2; // sample frames mixed at a time
 
 // One clip's sound, read in order from timeline sample `at`.
 function openClipSound(c, from) {
-  const start = Math.max(from, visibleFrom(c), c.start - c.in);
-  const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
-  player.start(c.in + (start - c.start));
+  const start = soundStart(c, from);
+  const player = openSound(c, start);
   return {
     c,
     player,

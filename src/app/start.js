@@ -65,4 +65,7 @@ window.__wavecut = {
   showPanel,
   layersAt,
   toggleSheet,
+  openSoundPanel,
+  room,
+  roomX,
 };

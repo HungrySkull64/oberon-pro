@@ -138,6 +138,16 @@ function transitionMenu(holders) {
           if (h === picture) h.clip[`${h.side}Kind`] = t.type;
         }),
       }));
+  const sound = holders.find((h) => trackKind(h.clip.track) === 'audio' && joinsClips(h));
+  const soundStyles = !sound
+    ? []
+    : SOUND_TRANSITIONS.map(([type, label]) => ({
+        label,
+        checked: (sound.clip.tinKind || 'dissolve') === type,
+        action: change((h) => {
+          if (h === sound) setSoundStyle(h.clip, type);
+        }),
+      }));
   const lengths = [0.25, 0.5, 1, 2].map((s) => ({
     label: `${s} s`,
     checked: Math.abs(holders[0].clip[holders[0].side] - s) < frameDur() / 2,
@@ -147,6 +157,7 @@ function transitionMenu(holders) {
   }));
   return [
     ...(picture ? [{ heading: 'Style' }, ...styles] : []),
+    ...(sound ? [{ heading: 'Sound' }, ...soundStyles] : []),
     { heading: 'Length' },
     ...lengths,
     { line: true },

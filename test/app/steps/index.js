@@ -10,5 +10,6 @@ module.exports = [
   ...require('./output'),
   ...require('./tracks'),
   ...require('./clip-menu'),
+  ...require('./sound'),
   ...require('./project'),
 ];

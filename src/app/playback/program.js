@@ -71,7 +71,7 @@ async function progPlayFrom(start) {
   await audioOut();
   if (!prog.gain) {
     prog.gain = audioCtx.createGain();
-    prog.gain.connect(audioCtx.destination);
+    prog.gain.connect(soundOut());
   }
   stopAll();
   const first = layersAt(t);

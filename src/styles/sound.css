@@ -1,0 +1,141 @@
+/* The Sound panel: buttons, the big waveform and what lies over it. */
+
+.sound {
+  background: var(--panel);
+  min-width: 0;
+}
+
+.snd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.snd-acts {
+  display: contents;
+}
+
+.snd-bar .btn {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+#snd-play {
+  min-width: 66px;
+}
+
+.snd-bar .spacer {
+  flex: 1;
+}
+
+.snd-view {
+  position: relative;
+  flex: 1;
+  min-height: 60px;
+  overflow: hidden;
+  outline: none;
+  background: var(--bg);
+}
+
+.snd-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.snd-part {
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  background: rgba(139, 124, 255, 0.2);
+  border: solid var(--accent);
+  border-width: 0 1px;
+  pointer-events: none;
+}
+
+.snd-gain {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: ns-resize;
+  pointer-events: auto;
+}
+
+.snd-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text);
+  pointer-events: none;
+}
+
+.snd-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.snd-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.snd-foot .spacer {
+  flex: 1;
+}
+
+.snd-meter {
+  display: grid;
+  gap: 2px;
+  width: 130px;
+  margin-right: 8px;
+}
+
+.snd-meter > div {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.snd-meter i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent-2);
+}
+
+.snd-meter i.hot {
+  background: var(--text);
+}
+
+.snd-part[hidden],
+.snd-head[hidden],
+.snd-gain[hidden],
+.snd-empty[hidden],
+.snd-bar .btn[hidden] {
+  display: none;
+}

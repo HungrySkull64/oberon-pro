@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="styles/keyframes.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/project.css">
+  <link rel="stylesheet" href="styles/sound.css">
 </head>
 <body>
   <header class="topbar">
@@ -79,6 +80,31 @@
         <button class="mark" id="do-insert" title="Insert (,): puts this clip in at the playhead and pushes everything after it to the right">Insert</button>
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
+      </div>
+    </section>
+
+    <section class="panel sound" id="sound">
+      <div class="snd-bar">
+        <button class="btn" id="snd-play" title="Play this part, or from the playhead (Space)">▶ Play</button>
+        <button class="tool toggle" id="snd-loop" title="Play the picked part over and over">Loop</button>
+        <span class="sep"></span>
+        <span class="snd-acts" id="snd-acts"></span>
+        <span class="spacer"></span>
+        <button class="tool" id="snd-tempo" title="The song's tempo: click to correct it">No beat</button>
+      </div>
+      <div class="snd-view" id="snd-view" tabindex="0">
+        <canvas id="snd-canvas"></canvas>
+        <div class="snd-part" id="snd-part" hidden><div class="snd-gain" id="snd-gain" title="Drag up or down to make this part louder or quieter">↕ Volume</div></div>
+        <div class="snd-head" id="snd-head" hidden></div>
+        <div class="snd-empty" id="snd-empty">Put a sound on the timeline, or open one from Media</div>
+      </div>
+      <div class="snd-foot">
+        <span id="snd-times"></span>
+        <span class="spacer"></span>
+        <div class="snd-meter" id="snd-meter" title="How loud it is, left and right"><div><i></i></div><div><i></i></div></div>
+        <button class="tool" id="snd-zoom-out" title="Zoom out (-)">−</button>
+        <button class="tool" id="snd-zoom-fit" title="Fit to the picked part, or to everything (\)">Fit</button>
+        <button class="tool" id="snd-zoom-in" title="Zoom in (=), or Ctrl+scroll">+</button>
       </div>
     </section>
 
@@ -227,6 +253,7 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/sound/blend-math.js"></script>
   <script src="app/fx/controls.js"></script>
   <script src="app/fx/key-lane.js"></script>
   <script src="app/fx/transition-cards.js"></script>
@@ -239,6 +266,16 @@
   <script src="app/fx/thumbs.js"></script>
   <script src="app/fx/listen.js"></script>
   <script src="app/fx/library.js"></script>
+  <script src="app/sound/stretch.js"></script>
+  <script src="app/sound/volume-line.js"></script>
+  <script src="app/sound/part-edits.js"></script>
+  <script src="app/sound/tempo.js"></script>
+  <script src="app/sound/blend.js"></script>
+  <script src="app/sound/room.js"></script>
+  <script src="app/sound/room-draw.js"></script>
+  <script src="app/sound/room-mouse.js"></script>
+  <script src="app/sound/actions.js"></script>
+  <script src="app/sound/meter.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>
   <script src="app/media/missing.js"></script>

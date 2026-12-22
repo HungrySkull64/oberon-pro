@@ -56,6 +56,8 @@ function renderClips() {
     el.append(...transitionTabs(c));
     lane.append(el);
   }
+  findBlendTempos();
+  renderRoom();
 }
 
 // Draws a clip's sound as a waveform, scaled by its volume.
@@ -67,14 +69,15 @@ function waveCanvas(c, w) {
   const width = Math.min(Math.ceil(w), 8000);
   cv.width = width;
   cv.height = h;
+  cv.style.width = `${w}px`; // a very long one is drawn smaller and stretched
   const g = cv.getContext('2d');
   g.fillStyle = audio ? 'rgba(62, 230, 200, .6)' : 'rgba(232, 232, 242, .25)';
   const p = c.m.peaks;
   const mid = audio ? h / 2 : h - 2;
   const amp = audio ? h / 2 - 2 : h / 2.4;
   for (let x = 0; x < width; x++) {
-    const t0 = c.in + (x / w) * clipLen(c);
-    const t1 = c.in + ((x + 1) / w) * clipLen(c);
+    const t0 = c.in + (x / width) * clipLen(c);
+    const t1 = c.in + ((x + 1) / width) * clipLen(c);
     let v = 0;
     for (let i = Math.floor(t0 * WAVE_PER_SECOND); i <= Math.floor(t1 * WAVE_PER_SECOND) && i < p.length; i++)
       v = Math.max(v, p[i] || 0);
