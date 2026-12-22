@@ -27,8 +27,8 @@ function clipMenuItems(c, t) {
   const n = sel.length > 1 ? ` (${sel.length} clips)` : '';
   return [
     { heading: c.m.name },
-    { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => splitAt(t, false) },
     ...linkItems(c, sel),
+    { label: 'Cut here', keys: 'C', disabled: locked || !crosses(c, t), action: () => cutClipAt(c, t) },
     { line: true },
     { label: `Copy${n}`, keys: 'Ctrl+C', action: copySelected },
     { label: `Cut out${n}`, keys: 'Ctrl+X', disabled: locked, action: cutSelected },
@@ -51,6 +51,15 @@ function clipMenuItems(c, t) {
   ];
 }
 
+// Cuts this clip where it was right-clicked, with its linked half if Linked is on.
+function cutClipAt(c, t) {
+  const hit = clipsToCut(c, snapFrame(t), 'linked');
+  if (!hit.length) return;
+  commit();
+  for (const x of hit) splitClip(x, snapFrame(t));
+  timelineChanged();
+}
+
 // Linking: split picture and sound apart, join them, or pick just one half.
 function linkItems(c, sel) {
   const other = linkedClip(c);
@@ -60,10 +69,11 @@ function linkItems(c, sel) {
       { label: 'Unlink picture and sound', keys: 'Ctrl+L', action: toggleLink },
       { label: `Select only the ${half(c)}`, keys: 'Alt+click', action: () => selectOnly(c) },
       { label: `Select only the ${half(other)}`, action: () => selectOnly(other) },
+      { line: true },
     ];
   }
   const canLink = sel.length === 2 && sel[0].m === sel[1].m && trackKind(sel[0].track) !== trackKind(sel[1].track);
-  return canLink ? [{ label: 'Link picture and sound', keys: 'Ctrl+L', action: toggleLink }] : [];
+  return canLink ? [{ label: 'Link picture and sound', keys: 'Ctrl+L', action: toggleLink }, { line: true }] : [];
 }
 
 // For clips with sound: the Sound panel, and mixing one song into the next.

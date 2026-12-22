@@ -250,10 +250,10 @@
 
 .tl-razor {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
+  width: 2px;
+  margin-left: -1px;
   background: var(--text);
+  box-shadow: 0 0 0 1px rgba(11, 11, 18, 0.6);
   pointer-events: none;
   z-index: 3;
 }
@@ -295,6 +295,12 @@
 
 .tl-ghost.audio {
   background: rgba(62, 230, 200, 0.25);
+}
+
+.tl-ghost.guess {
+  /* The length isn't known until the drop: let the end fade out. */
+  border-right: none;
+  mask-image: linear-gradient(to right, #000 60%, transparent);
 }
 
 .tl-ghost.insert {

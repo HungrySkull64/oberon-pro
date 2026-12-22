@@ -29,27 +29,10 @@ function edgeAt(el, clientX) {
 
 // ---------- Choosing a tool ----------
 
-const cutLine = document.createElement('div');
-cutLine.className = 'tl-razor';
-
 function setTool(name) {
   tl.tool = name;
-  cutLine.remove();
+  hideCutMarks();
   renderTools();
-}
-
-// The Cut tool: cuts the clip clicked, or with Shift every clip there.
-function cutAt(e) {
-  const el = e.target.closest('.tl-clip');
-  if (!el) return;
-  const t = snapTime(timeAtX(e.clientX), snapPoints(new Set()));
-  const hit = (e.shiftKey ? tl.clips : withLinked([clipById(+el.dataset.id)])).filter(
-    (c) => unlocked(c) && crosses(c, t),
-  );
-  if (!hit.length) return;
-  commit();
-  for (const c of hit) splitClip(c, t);
-  timelineChanged();
 }
 
 // The Push tool: takes hold of everything from here on, on every track (Shift:
@@ -69,20 +52,14 @@ function pushFrom(e) {
 // grab cursor on a clip.
 function hoverCursor(e) {
   const el = e.target.closest('.tl-clip');
-  if (tl.tool === 'cut') {
-    if (!el) {
-      cutLine.remove();
-      return;
-    }
-    cutLine.style.left = `${xOf(snapTime(timeAtX(e.clientX), snapPoints(new Set(), true)))}px`;
-    contentEl.append(cutLine);
-  } else if (tl.tool === 'select') {
+  if (tl.tool === 'cut') showCutMarks(e);
+  else if (tl.tool === 'select') {
     if (!el) lanesEl.style.cursor = '';
     else lanesEl.style.cursor = edgeAt(el, e.clientX) ? 'ew-resize' : 'grab';
   }
 }
 
-lanesEl.addEventListener('pointerleave', () => cutLine.remove());
+lanesEl.addEventListener('pointerleave', hideCutMarks);
 
 // ---------- Buttons ----------
 
