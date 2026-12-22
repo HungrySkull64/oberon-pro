@@ -8,6 +8,10 @@
 //   demo     values that make the library's thumbnail show what it does
 //   demoOn   an effect the thumbnail puts underneath first: [type, values]
 //   single   a clip only ever needs one
+//   words    more words to find it by
+//   delay    for sound: how many samples late it comes out, if it has to hear ahead
+//   tune     for sound: control values for a clip, from what checkSound() heard in it
+//            (sound effects get their group and order from sound-groups.js)
 //   added    keyframes it comes with: { control: [[seconds, value], …] }
 //   filters, points   for filters: what they are and what can be dragged on their curve
 
@@ -37,6 +41,20 @@ const AREA_PARAMS = [
     p.key === 'mix' || p.key === 'area' || (now.area !== 'all' && !(now.area === 'side' && /^area[WH]$/.test(p.key))),
 }));
 
+const SOUND_EFFECTS = [
+  ...SOUND_RESCUE_EFFECTS,
+  ...SOUND_REPAIR_EFFECTS,
+  ...SOUND_LEVEL_EFFECTS,
+  ...SOUND_TONE_EFFECTS,
+  ...SOUND_VOICE_EFFECTS,
+  ...SOUND_SPACE_EFFECTS,
+  ...SOUND_MOTION_EFFECTS,
+  ...SOUND_RHYTHM_EFFECTS,
+  ...SOUND_ORIGINAL_EFFECTS,
+]
+  .map((e) => ({ ...e, group: SOUND_PLACE.get(e.type).group }))
+  .sort((a, b) => SOUND_PLACE.get(a.type).i - SOUND_PLACE.get(b.type).i);
+
 const EFFECTS = [
   ...FRAME_EFFECTS,
   ...COLOR_EFFECTS,
@@ -47,13 +65,7 @@ const EFFECTS = [
   ...TEXTURE_EFFECTS,
   ...DRAWN_EFFECTS,
   ...ORIGINAL_EFFECTS,
-  ...SOUND_LEVEL_EFFECTS,
-  ...SOUND_TONE_EFFECTS,
-  ...SOUND_VOICE_EFFECTS,
-  ...SOUND_SPACE_EFFECTS,
-  ...SOUND_MOTION_EFFECTS,
-  ...SOUND_RHYTHM_EFFECTS,
-  ...SOUND_ORIGINAL_EFFECTS,
+  ...SOUND_EFFECTS,
 ].map((e) => (e.passes ? { ...e, params: [...e.params, ...AREA_PARAMS] } : e));
 const EFFECT_BY_TYPE = new Map(EFFECTS.map((e) => [e.type, e]));
 const effectParam = (type, key) => EFFECT_BY_TYPE.get(type).params.find((p) => p.key === key);

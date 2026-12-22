@@ -112,9 +112,9 @@ function sampleHits() {
 // Sound effects show what they do to those hits.
 function drawSoundThumb(g, item) {
   const { w, h } = THUMB;
-  const { s, frames } = sampleHits();
+  const { s: hits, frames } = sampleHits();
   const def = EFFECT_BY_TYPE.get(item.type);
-  applySoundEffects([makeEffect(item.type, def.demo)], s, frames, 0, {});
+  const s = withSoundEffects([makeEffect(item.type, def.demo)], hits, 0);
   g.fillStyle = '#13131d';
   g.fillRect(0, 0, w, h);
   g.fillStyle = '#3ee6c8';

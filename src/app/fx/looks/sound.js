@@ -3,6 +3,64 @@
 // look doesn't mention keeps its starting value. How they are used: looks.js.
 
 const SOUND_LOOKS = {
+  rescue: {
+    Outdoors: { noise: 24, wind: 70, echo: 0, clear: 50, cut: 100 },
+    'Busy street': { noise: 32, wind: 45, echo: 0, clear: 60, extra: 4, low: 4 },
+    'Strong wind': { noise: 18, wind: 100, echo: 0, reach: 900, cut: 130, clear: 55 },
+    'Lecture hall': { noise: 20, wind: 10, echo: 65, tail: 1.2, clear: 60, even: 90 },
+    'Echoey room': { noise: 14, wind: 10, echo: 75, tail: 0.6, clear: 45 },
+    'Laptop microphone': { noise: 26, wind: 20, echo: 45, clear: 55, high: 3 },
+    'Phone in a pocket': { noise: 24, wind: 60, echo: 0, clear: 100, softs: 20, cut: 110 },
+    'Just a light touch': { noise: 8, wind: 10, echo: 0, clear: 20, even: 40 },
+  },
+  denoise: {
+    Gentle: { amount: 10, extra: 0 },
+    Strong: { amount: 34, extra: 5 },
+    'Air conditioner': { amount: 26, low: 4 },
+    'Tape hiss': { amount: 24, low: -10, high: 5 },
+    Traffic: { amount: 28, extra: 4, low: 6, high: -4 },
+    'Computer fan': { amount: 24, mid: 3 },
+  },
+  wind: {
+    'Light breeze': { amount: 35, reach: 300 },
+    Gusts: { amount: 90, reach: 900, cut: 110 },
+    'Popping P': { amount: 40, reach: 250, cut: 90 },
+    'Rumble only': { amount: 20, reach: 150, cut: 80 },
+  },
+  dry: {
+    'Small room': { amount: 45, tail: 0.35 },
+    Bathroom: { amount: 75, tail: 0.8 },
+    'Lecture hall': { amount: 70, tail: 1.3 },
+    Church: { amount: 85, tail: 2.6 },
+  },
+  hum: {
+    'Americas, 60 Hz': { base: 60 },
+    'Europe and Asia, 50 Hz': { base: 50 },
+    'Loud buzz': { depth: 45, times: 16, width: 5 },
+    'Just the low hum': { times: 2 },
+  },
+  clicks: {
+    'Mouth noises': { amount: 70, longest: 3 },
+    'Old record': { amount: 75, longest: 2 },
+    'Only big clicks': { amount: 25 },
+  },
+  unclip: {
+    'A little too loud': { top: -0.5, level: -2 },
+    'Far too loud': { top: -2, level: -8 },
+  },
+  polish: {
+    Podcast: { warm: 40, clear: 45, punch: 60, air: 30 },
+    'Radio host': { warm: 65, mud: 45, clear: 55, punch: 90, air: 40 },
+    'Bright and clear': { warm: -20, mud: 50, clear: 75, air: 65 },
+    'Close whisper': { warm: 50, clear: 25, air: 80, punch: 80, softs: 65 },
+    Natural: { warm: 10, mud: 20, clear: 20, air: 15, punch: 20 },
+  },
+  even: {
+    Podcast: { level: -16 },
+    Interview: { level: -18, strength: 95, most: 26, speed: 1.8 },
+    'Social media': { level: -13, strength: 90 },
+    'Slow and gentle': { strength: 60, speed: 0.4 },
+  },
   volume: { 'Half as loud': { level: -6 }, 'Background music': { level: -18 }, Louder: { level: 6 } },
   pan: { Left: { pos: -100 }, 'A little left': { pos: -35 }, 'A little right': { pos: 35 }, Right: { pos: 100 } },
   leveler: {

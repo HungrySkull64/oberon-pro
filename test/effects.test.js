@@ -4,35 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
+const files = require('./effect-files');
 
-const files = [
-  'params',
-  'glsl',
-  'sound',
-  'sound-parts',
-  ...[
-    'frame',
-    'color',
-    'blur',
-    'distort',
-    'tiles',
-    'texture',
-    'drawn',
-    'originals',
-    'gradient',
-    'sound-level',
-    'sound-tone',
-    'sound-voice',
-    'sound-space',
-    'sound-motion',
-    'sound-rhythm',
-    'sound-originals',
-  ].map((f) => `effects/${f}`),
-  'catalog',
-  'transitions',
-  'clip-effects',
-  'keys',
-].map((f) => `fx/${f}.js`);
 const cat = load(files, [
   'EFFECTS',
   'TRANSITIONS',
@@ -45,6 +18,8 @@ const cat = load(files, [
   'clipGain',
   'largestScale',
   'applySoundEffects',
+  'soundDelay',
+  'SOUND_GROUPS',
   'valueAt',
   'paramsAt',
   'withKey',
@@ -115,6 +90,12 @@ function testTone() {
   }
   return s;
 }
+
+test('every sound effect stands in one group, and in no other', () => {
+  const listed = plain(cat.SOUND_GROUPS).flatMap(([, types]) => types);
+  assert.deepStrictEqual(listed, plain(soundTypes));
+  assert.strictEqual(new Set(listed).size, listed.length);
+});
 
 test('sound effects give the same result whatever the block size', () => {
   for (const type of soundTypes) {

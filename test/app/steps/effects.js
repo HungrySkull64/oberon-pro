@@ -57,6 +57,7 @@ const effects = [
     'sound effects',
     async ({ click, doubleClick }) => {
       await click('.lib-tabs button:has-text("Sound")');
+      for (const g of ['Volume', 'Rooms', 'better']) await click(`.lib-group-head:has-text("${g}")`);
       await click('.tl-clip.video:has-text("two.mp4") >> nth=1');
       await doubleClick(effect('Echo'));
       await doubleClick(effect('Volume'));
@@ -156,6 +157,18 @@ const effects = [
   ],
   ['change how it runs', ({ choose }) => choose('.fx-card.trans .fx-row:has-text("Runs") .fx-choice', 'soft')],
   ['delete only the transition', ({ key }) => key('Delete')],
+  [
+    'rescue a recording, set up by listening to it',
+    async ({ page, click, doubleClick }) => {
+      await click('.tl-clip.audio >> nth=0');
+      await click('.lib-tabs button:has-text("Sound")');
+      await doubleClick(effect('Rescue Recording'));
+      await page.waitForFunction(() =>
+        document.getElementById('hint').textContent.startsWith('Rescue Recording set up'),
+      );
+    },
+  ],
+  ['take it off again', ({ key }) => key('Control+z')],
 ];
 
 module.exports = [...effects];

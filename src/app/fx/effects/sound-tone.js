@@ -7,7 +7,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'eq',
     kind: 'audio',
-    group: 'Tone',
     name: 'Tone',
     about: 'Bass, middle and treble',
     demo: { low: -18, high: 8 },
@@ -32,7 +31,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'equalizer',
     kind: 'audio',
-    group: 'Tone',
     name: 'Equalizer',
     about: 'Shape every part of the sound: drag the five points on the curve',
     demo: { g1: -15, g3: 10, g5: 12 },
@@ -62,7 +60,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'cut',
     kind: 'audio',
-    group: 'Tone',
     name: 'Low & High Cut',
     about: 'Remove rumble or hiss',
     demo: { low: 500 },
@@ -81,7 +78,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'drive',
     kind: 'audio',
-    group: 'Tone',
     name: 'Drive',
     about: 'Warmth into distortion',
     params: [num('amount', 'Drive', 35, [0, 100], '%'), num('mix', 'Mix', 100, [0, 100], '%')],
@@ -96,7 +92,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'crush',
     kind: 'audio',
-    group: 'Tone',
     name: 'Bit Crush',
     about: 'Old game console crunch',
     demo: { bits: 3 },
@@ -125,7 +120,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'bass',
     kind: 'audio',
-    group: 'Tone',
     name: 'Deep Bass',
     about: 'Bigger bass, with extra notes on top so small speakers show it too',
     params: [
@@ -146,7 +140,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'air',
     kind: 'audio',
-    group: 'Tone',
     name: 'Sparkle',
     about: 'Adds shine that was never in the recording, good on dull sound',
     demo: { amount: 100, freq: 1000 },
@@ -163,7 +156,6 @@ const SOUND_TONE_EFFECTS = [
   {
     type: 'vinyl',
     kind: 'audio',
-    group: 'Tone',
     name: 'Old Record',
     about: 'Crackle, hiss and a slightly bent record',
     demo: { crackle: 100, hiss: 60 },

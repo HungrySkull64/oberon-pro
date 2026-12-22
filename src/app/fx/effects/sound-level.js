@@ -7,7 +7,6 @@ const SOUND_LEVEL_EFFECTS = [
   {
     type: 'volume',
     kind: 'audio',
-    group: 'Level',
     name: 'Volume',
     about: 'Louder or quieter',
     demo: { level: -9 },
@@ -22,7 +21,6 @@ const SOUND_LEVEL_EFFECTS = [
   {
     type: 'pan',
     kind: 'audio',
-    group: 'Level',
     name: 'Pan',
     about: 'Left or right',
     demo: { pos: -75 },
@@ -42,7 +40,6 @@ const SOUND_LEVEL_EFFECTS = [
   {
     type: 'leveler',
     kind: 'audio',
-    group: 'Level',
     name: 'Leveler',
     about: 'Evens out loud and quiet, good on voices',
     params: [
@@ -74,10 +71,10 @@ const SOUND_LEVEL_EFFECTS = [
   {
     type: 'limiter',
     kind: 'audio',
-    group: 'Level',
     name: 'Loud',
     about: 'As loud as you like without ever clipping',
     demo: { boost: 14 },
+    delay: 96, // `wait`, below
     params: [
       num('boost', 'Boost', 8, [0, 30], 'dB'),
       num('top', 'Never above', -1, [-24, 0], 'dB'),
@@ -114,7 +111,6 @@ const SOUND_LEVEL_EFFECTS = [
   {
     type: 'gate',
     kind: 'audio',
-    group: 'Level',
     name: 'Quiet Gaps',
     about: 'Silences room noise between words',
     demo: { threshold: -14, release: 30 },

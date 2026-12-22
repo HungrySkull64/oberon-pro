@@ -1,10 +1,10 @@
 'use strict';
 // The edit's sound: mixes each clip's sound and queues it on the speakers.
-// Applies a clip's sound effects and transitions to a chunk of its sound, in place:
+// Applies a clip's transitions to a chunk of its sound, in place (its effects are on
+// it already: heard-sound.js):
 // `frames` stereo samples starting at timeline time t. Preview and export both
 // use it. `state` lasts as long as the clip plays, for anything needing memory.
 function mixClipSound(c, s, frames, t, state) {
-  applySoundEffects(clipEffects(c, 'audio'), s, frames, soundTime(c, t), state);
   softenCuts(c, s, frames, t);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {
@@ -33,7 +33,7 @@ function startAudio(c, t) {
   let a = prog.audio.get(c.id);
   if (a) return a;
   const from = soundStart(c, t);
-  const player = openSound(c, from);
+  const player = openHeardSound(c, from);
   a = { player, clip: c, next: from, state: {} };
   prog.audio.set(c.id, a);
   return a;
