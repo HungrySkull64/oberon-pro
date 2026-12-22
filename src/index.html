@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self'; script-src 'self'">
-  <title>Wave Cut Pro</title>
+  <title>WaveCut Pro</title>
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/viewer.css">
   <link rel="stylesheet" href="styles/timeline.css">
@@ -27,7 +27,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> Wave Cut Pro</div>
+    <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> WaveCut Pro</div>
     <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button><button id="format" title="Project settings">1920×1080 · 30 fps</button></div>
     <div class="actions">
       <select id="preset" title="Project format">
@@ -39,6 +39,7 @@
         <option value="21:9">21:9 Cinema</option>
         <option value="custom" hidden>Custom size</option>
       </select>
+      <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
       <button id="import" class="btn">Import</button>
       <button id="do-export" class="btn primary" title="Export the finished video (Ctrl+M)">Export</button>
@@ -382,6 +383,8 @@
   <script src="app/media/media.js"></script>
   <script src="app/media/missing.js"></script>
   <script src="app/media/bin-view.js"></script>
+  <script src="app/link/driftwave-words.js"></script>
+  <script src="app/link/driftwave.js"></script>
   <script src="app/media/bin-actions.js"></script>
   <script src="app/media/bin-drag.js"></script>
   <script src="app/export/plan.js"></script>

@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Downloads the FFmpeg build that ships inside Wave Cut Pro (Windows, Linux or Mac),
+ * Downloads the FFmpeg build that ships inside WaveCut Pro (Windows, Linux or Mac),
  * checks it against the published SHA-256 checksum, and unpacks ffmpeg(.exe)
  * plus its licence into build/ffmpeg/. Also writes SOURCE.txt saying exactly
  * which FFmpeg source it was built from (FFmpeg is GPL: its source must stay
@@ -139,7 +139,7 @@ function sourceLines({ commit, release }) {
 function sourceText({ target, name, sha, url, version }) {
   const label = version.build || version.release;
   return [
-    `FFmpeg (${EXE}) included with Wave Cut Pro (${target})`,
+    `FFmpeg (${EXE}) included with WaveCut Pro (${target})`,
     '',
     `Build: ${name}${label ? ` (FFmpeg ${label})` : ''}`,
     `SHA-256 of the downloaded archive: ${sha}`,
@@ -147,7 +147,7 @@ function sourceText({ target, name, sha, url, version }) {
     '',
     ...originLines(url),
     ...sourceLines(version),
-    'A copy of the FFmpeg source is also attached to each Wave Cut Pro release on GitHub:',
+    'A copy of the FFmpeg source is also attached to each WaveCut Pro release on GitHub:',
     'https://github.com/HungrySkull64/wavecut-pro/releases',
     '',
   ].join('\n');

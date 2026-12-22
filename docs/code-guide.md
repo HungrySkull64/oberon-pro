@@ -1,6 +1,6 @@
 # Code guide
 
-How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
+How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
 
 ## The rules
 
@@ -31,6 +31,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
 | `src/app/media/` | The media bin |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work |
+| `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
 | `engine/core/` | The Rust engine, with no ties to Node or the window, so Driftwave can share it |
@@ -68,7 +69,7 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 
 ## Version numbers
 
-Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`Wave-Cut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
+Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
 
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).

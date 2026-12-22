@@ -1,12 +1,12 @@
-<p align="center"><img src="build/icon.png" width="128" alt="Wave Cut Pro logo"></p>
+<p align="center"><img src="build/icon.png" width="128" alt="WaveCut Pro logo"></p>
 
-# Wave Cut Pro
+# WaveCut Pro
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
 > Early days. Import, preview, export to MP4, ProRes, MP3 or WAV, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Text and shapes are layers of their own, with colors, gradients and transparency, and can clip or cut a hole in the video below them. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them. Projects save to `.wavecut` files, with a safety copy of unsaved work in case of a crash.
 
-<p align="center"><img src="docs/screenshot.png" width="720" alt="Wave Cut Pro"></p>
+<p align="center"><img src="docs/screenshot.png" width="720" alt="WaveCut Pro"></p>
 
 ## Plan for v1
 
@@ -38,7 +38,7 @@ npm install
 npm run ffmpeg    # downloads FFmpeg into build/ffmpeg (or put ffmpeg on your PATH)
 npm run speech    # downloads the speech model into build/speech (Touch up uses it)
 npm run engine    # builds the Rust engine (npm run engine:debug for a faster build)
-npm start         # opens Wave Cut Pro
+npm start         # opens WaveCut Pro
 ```
 
 ## How to edit
@@ -63,6 +63,15 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 ## Arrange the window
 
 Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather, Sound), shows and hides panels, and saves your own. Your arrangement is kept between launches.
+
+## Together with Driftwave
+
+If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In WaveCut Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
+
+- Watching something in Driftwave? Press the button and choose **Bring it in at this moment**. The file goes into Media and opens at the same spot, ready to mark.
+- Right-click a clip in Media, in the preview or on the timeline and choose **Play in Driftwave** to watch the original file there.
+
+It is off until you turn it on, stays on this computer, and each app works without the other.
 
 ## Keys
 
@@ -98,7 +107,7 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 
 ## Download
 
-Each CI run on GitHub builds Wave Cut Pro for Windows, Linux and Mac (unsigned). Unzip and run: on Windows, double-click **Wave Cut Pro.exe**. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
+Each CI run on GitHub builds WaveCut Pro for Windows, Linux and Mac (unsigned). Unzip and run: on Windows, double-click **WaveCut Pro.exe**. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
 
 ## License
 

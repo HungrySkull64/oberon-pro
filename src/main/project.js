@@ -10,7 +10,7 @@ const files = require('./project-files');
 
 const RECENT_MAX = 8;
 const HEARD_WITHIN = 8000; // ms the window gets to answer before it is taken to be stuck
-const FILTERS = [{ name: 'Wave Cut Pro project', extensions: [files.PROJECT_EXT] }];
+const FILTERS = [{ name: 'WaveCut Pro project', extensions: [files.PROJECT_EXT] }];
 
 const inAppData = (name) => path.join(app.getPath('userData'), name);
 const recentFile = () => inAppData('recent-projects.json');
@@ -132,7 +132,7 @@ async function recover(win) {
     defaultId: 0,
     cancelId: 0,
     noLink: true,
-    message: `Wave Cut Pro closed before "${copy.name}" was saved.`,
+    message: `WaveCut Pro closed before "${copy.name}" was saved.`,
     detail: 'Bring your work back?',
   });
   if (response === 0) return { ...copy, data: files.locateMedia(copy.data, copy.file && path.dirname(copy.file)) };

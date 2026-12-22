@@ -1,6 +1,6 @@
 # Disclaimer
 
-Copyright (c) 2026 HungrySkull Media. This disclaimer applies to Wave Cut Pro (the "Software") and supplements its [license](LICENSE), the PolyForm Noncommercial License 1.0.0. If they conflict, the license governs.
+Copyright (c) 2026 HungrySkull Media. This disclaimer applies to WaveCut Pro (the "Software") and supplements its [license](LICENSE), the PolyForm Noncommercial License 1.0.0. If they conflict, the license governs.
 
 ## 1. Content and user responsibility
 The Software is a video editor. It works on files the user already has. It does not host, provide, index, recommend or endorse any content. The user is solely responsible for ensuring that any content they edit or export with the Software is used lawfully, including compliance with applicable copyright law. Users should use only content they own, content in the public domain, or content whose license permits it.

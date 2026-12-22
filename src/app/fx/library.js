@@ -19,7 +19,7 @@ const libraryItems = () =>
           type: t.type,
           name: t.name,
           about: t.about,
-          group: t.own ? 'Wave Cut Originals' : 'Between clips, or fades at the ends',
+          group: t.own ? 'WaveCut Originals' : 'Between clips, or fades at the ends',
         })),
         ...SOUND_TRANSITIONS.map(({ type, name, about }) => ({
           kind: 'transition',

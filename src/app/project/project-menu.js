@@ -5,7 +5,7 @@ function showWork() {
   $('project-name').textContent = work.name;
   $('project-btn').classList.toggle('changed', work.changed);
   $('project-btn').title = work.changed ? 'Not saved yet (Ctrl+S saves)' : work.file || 'New, open and save projects';
-  document.title = `${work.changed ? '• ' : ''}${work.name} · Wave Cut Pro`;
+  document.title = `${work.changed ? '• ' : ''}${work.name} · WaveCut Pro`;
 }
 
 async function projectMenu() {
@@ -19,6 +19,7 @@ async function projectMenu() {
     { label: 'Save as…', keys: 'Ctrl+Shift+S', action: () => saveProject(true) },
     { line: true },
     { label: 'Project settings…', action: openSettings },
+    driftwaveSwitch(),
   ];
   if (recent.length) items.push({ line: true }, { heading: 'Recent' });
   for (const r of recent) items.push({ label: r.name, title: r.file, action: () => openProject(r.file) });
