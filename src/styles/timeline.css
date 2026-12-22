@@ -423,3 +423,12 @@
 .tl-mark:hover::after {
   border-color: var(--text);
 }
+
+/* The box drawn on empty space to pick several clips. */
+.tl-box {
+  position: absolute;
+  border: 1px solid var(--accent);
+  background: rgba(139, 124, 255, 0.12);
+  pointer-events: none;
+  z-index: 5;
+}

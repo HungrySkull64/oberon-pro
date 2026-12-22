@@ -26,13 +26,18 @@ lanesEl.addEventListener('pointerdown', (e) => {
   else pressEmptySpace(e);
 });
 
-// Empty space: lets go of the selection and brings the playhead here.
+// Empty space: dragging draws a box that picks clips (box-select.js); a plain
+// click lets go of the selection and brings the playhead here.
 function pressEmptySpace(e) {
-  if (!e.shiftKey && !e.ctrlKey) tl.selected.clear();
-  programSeek(snapFrame(timeAtX(e.clientX)));
+  const adding = e.shiftKey || e.ctrlKey;
+  drag = { ...startBox(e, adding), adding, clientX: e.clientX, clientY: e.clientY, moved: false };
+}
+
+function clickEmptySpace(d) {
+  if (!d.adding) tl.selected.clear();
+  programSeek(snapFrame(timeAtX(d.clientX)));
   renderTimeline();
   renderEffects();
-  drag = { kind: 'playhead' };
 }
 
 function grabClip(el, e) {
@@ -93,8 +98,9 @@ lanesEl.addEventListener('pointermove', (e) => {
     hoverCursor(e);
     return;
   }
-  if (drag.kind === 'playhead') {
-    seekToMouse(e);
+  if (drag.kind === 'box') {
+    drag.moved = drag.moved || Math.hypot(e.clientX - drag.clientX, e.clientY - drag.clientY) >= 4;
+    if (drag.moved) dragBox(drag, e);
     return;
   }
   if (!drag.moved && !movedEnough(e)) return;
@@ -175,7 +181,12 @@ function endDrag() {
   const d = drag;
   drag = null;
   showSnap(null);
-  if (d.kind === 'playhead' || !d.moved) {
+  if (d.kind === 'box') {
+    if (d.moved) endBox();
+    else clickEmptySpace(d);
+    return;
+  }
+  if (!d.moved) {
     renderTimeline();
     return;
   }

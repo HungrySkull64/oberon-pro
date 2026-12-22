@@ -142,7 +142,10 @@ function endNearest(t, track) {
 function markClip() {
   const t = tl.playhead;
   const c = TRACKS.map((tr) => tl.clips.find((x) => x.track === tr.id && isAt(x, t))).find(Boolean);
-  if (!c) return;
+  if (c) markAround(c);
+}
+
+function markAround(c) {
   tl.markIn = c.start;
   tl.markOut = clipEnd(c);
   renderRuler();

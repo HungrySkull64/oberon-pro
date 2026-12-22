@@ -90,7 +90,8 @@
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
       <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
-      <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone; Ctrl+L unlinks.">Link</button>
+      <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
+      <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
       <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
@@ -213,7 +214,9 @@
   <script src="app/timeline/clipboard.js"></script>
   <script src="app/timeline/zoom.js"></script>
   <script src="app/timeline/tools.js"></script>
+  <script src="app/timeline/box-select.js"></script>
   <script src="app/timeline/drag.js"></script>
+  <script src="app/timeline/clip-menu.js"></script>
   <script src="app/timeline/bin-drop.js"></script>
   <script src="app/timeline/file-drop.js"></script>
   <script src="app/playback/clips.js"></script>
