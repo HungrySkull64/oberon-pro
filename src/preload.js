@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('wavecut', {
   engineInfo: () => (engine ? { ...engine.engineInfo(), ffmpeg } : { error: String(loadError && loadError.message) }),
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
+  beats: (file) => need().beats(ffmpeg, file),
   // A player for one clip. Methods only: the page never touches the engine object.
   createPlayer: (opts) => {
     const { Player } = need();

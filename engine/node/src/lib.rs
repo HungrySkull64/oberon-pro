@@ -4,6 +4,7 @@
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::sync::{Arc, Mutex};
+use wavecut_core::beats::{self, Beats};
 use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality};
 use wavecut_core::player::{self, PlayerConfig};
 use wavecut_core::probe::{self, MediaInfo};
@@ -259,6 +260,42 @@ impl Task for PeaksTask {
 #[napi]
 pub fn peaks(ffmpeg: String, path: String, per_second: u32) -> AsyncTask<PeaksTask> {
     AsyncTask::new(PeaksTask { ffmpeg, path, per_second })
+}
+
+// ---- Beats ----
+
+#[napi(object)]
+pub struct JsBeats {
+    pub bpm: f64,
+    /// Seconds to the first beat that sounds like the start of a bar.
+    pub first: f64,
+    /// 0 (no beat) to 1 (a metronome).
+    pub sure: f64,
+}
+
+pub struct BeatsTask {
+    ffmpeg: String,
+    path: String,
+}
+
+impl Task for BeatsTask {
+    type Output = Option<Beats>;
+    type JsValue = Option<JsBeats>;
+
+    fn compute(&mut self) -> Result<Option<Beats>> {
+        beats::beats(&self.ffmpeg, &self.path).map_err(err)
+    }
+
+    fn resolve(&mut self, _env: Env, found: Option<Beats>) -> Result<Option<JsBeats>> {
+        Ok(found.map(|b| JsBeats { bpm: b.bpm, first: b.first, sure: b.sure }))
+    }
+}
+
+/// A file's tempo and first beat, or null if there is nothing to go by. Runs off
+/// the main thread.
+#[napi]
+pub fn beats(ffmpeg: String, path: String) -> AsyncTask<BeatsTask> {
+    AsyncTask::new(BeatsTask { ffmpeg, path })
 }
 
 // ---- Export ----

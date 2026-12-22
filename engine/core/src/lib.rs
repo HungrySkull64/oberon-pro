@@ -8,8 +8,10 @@
 //! - `ffmpeg`: running the FFmpeg program
 //! - `player`: decoding a clip for playback and exact frames for scrubbing
 //! - `export`: writing the finished video
+//! - `beats`: a song's tempo and where its beats fall
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
+pub mod beats;
 pub mod export;
 pub mod ffmpeg;
 pub mod player;
