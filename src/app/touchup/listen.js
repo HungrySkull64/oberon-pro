@@ -5,7 +5,10 @@
 const wordsKnown = new Map(); // file path -> its words
 const wordsAsked = { path: null, promise: null, progress: null };
 
-wc.onWordsProgress((seconds) => wordsAsked.progress?.(seconds));
+// The last of it can arrive after the words themselves: by then it is old news.
+wc.onWordsProgress((seconds) => {
+  if (wordsAsked.path) wordsAsked.progress(seconds);
+});
 
 // Settles with the words in media m, or null if it was stopped. progress(share)
 // is told how far it is, 0 to 1.
