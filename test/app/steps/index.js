@@ -11,6 +11,7 @@ module.exports = [
   ...require('./tracks'),
   ...require('./clip-menu'),
   ...require('./drop-and-cut'),
+  ...require('./ruler-pin'),
   ...require('./sound'),
   ...require('./touchup'),
   ...require('./settings'),
