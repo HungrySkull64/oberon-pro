@@ -7,6 +7,7 @@ const TOUCH_KEY = 'touchup';
 const TOUCH_CHOICES = { ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true };
 // clip: the one on the timeline, or null for media that isn't on it yet
 // words: null until they are known      hears: there is a sound to go by
+// look: { frame, voice }, each null when there is nothing to do; voice is undefined until it is known
 const touch = { m: null, clip: null, range: [0, 0], words: null, cuts: [], how: { ...TOUCH_CHOICES }, look: {} };
 
 const canTouchUp = (m) => !!m.info && !m.missing && m.kind !== 'image' && !isFolder(m);
@@ -42,10 +43,12 @@ function openTouchup(clip = null, m = clip?.m) {
   Object.assign(touch, { ...on, range, hears, words: null, trouble: '', cuts: [], how: savedTouchChoices() });
   touch.look = {
     frame: halves.picture && on.m.info.video ? framing(on.m.info.video, project) : null,
-    boost: hears ? voiceBoost(on.m.peaks, WAVE_PER_SECOND, ...range) : 0,
+    voice: hears ? undefined : null,
   };
   showTouchup();
-  if (hears) listenForWords();
+  if (!hears) return;
+  listenForWords();
+  setUpVoice();
 }
 
 // The part of the media to work on: the clip's, or what is marked in Media.
@@ -63,14 +66,28 @@ function savedTouchChoices() {
   }
 }
 
+// Still the same window as when it worked on this range, not closed or opened again.
+const isTouching = (range) => touch.range === range && !$('touchup').hidden;
+
+// Listens to how the clip was recorded, and sets up the effect that cleans its voice.
+async function setUpVoice() {
+  const { clip, m, range } = touch;
+  const heard = { ...(clip && touchHalves(clip).sound), m, start: 0, in: range[0], out: range[1], effects: [] };
+  const voice = await tunedEffect('rescue', heard).catch(() => null);
+  if (!isTouching(range)) return;
+  touch.look.voice = voice;
+  $('tu-voice-row').hidden = !voice;
+  showTouchSums();
+}
+
 async function listenForWords() {
-  const { m } = touch;
-  const stillHere = () => touch.m === m && !$('touchup').hidden;
+  const { m, range } = touch;
+  const stillHere = () => isTouching(range);
   showListening(0);
   try {
     const words = await wordsOf(m, (share) => stillHere() && showListening(share));
     if (!stillHere() || !words) return;
-    touch.words = words.filter((w) => w.from >= touch.range[0] && w.from < touch.range[1]);
+    touch.words = words.filter((w) => w.from >= range[0] && w.from < range[1]);
   } catch (e) {
     if (!stillHere()) return;
     touch.words = [];
@@ -95,8 +112,7 @@ function showTouchup() {
   for (const key of ['ends', 'slips', 'frame', 'voice', 'fade']) $(`tu-${key}`).checked = how[key];
   $('tu-pause').value = how.pause;
   $('tu-frame-row').hidden = !look.frame;
-  $('tu-voice-row').hidden = !look.boost;
-  $('tu-voice-text').textContent = `Bring up the voice by ${look.boost} dB`;
+  $('tu-voice-row').hidden = look.voice === null;
   $('tu-listening').hidden = true;
   $('touchup').hidden = false;
   for (const el of document.body.children) if (el !== $('touchup')) el.inert = true;
@@ -123,7 +139,8 @@ const cutsOn = () => touch.cuts.filter((c) => c.on);
 
 function showTouchSums() {
   if (touch.hears) drawFound(touch, touch.cuts);
-  const waiting = touch.hears && touch.how.slips && !touch.words;
+  const { how, look, words } = touch;
+  const waiting = touch.hears && ((how.slips && !words) || (how.voice && look.voice === undefined));
   const whole = touch.range[1] - touch.range[0];
   const left = whole - cutSeconds(cutsOn());
   const sums = `${clockText(whole)} becomes ${clockText(left)}`;
@@ -156,7 +173,7 @@ function doTouchup(thenExport) {
   if (!c) return;
   const [from, to] = touchUpClip(c, cuts, {
     frame: how.frame && look.frame,
-    boost: how.voice ? look.boost : 0,
+    voice: how.voice && look.voice,
     fade: how.fade,
   });
   timelineChanged();

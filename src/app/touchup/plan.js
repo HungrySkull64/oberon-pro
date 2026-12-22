@@ -134,17 +134,6 @@ function joinedCuts(cuts) {
 
 const cutSeconds = (cuts) => joinedCuts(cuts).reduce((sum, [x, y]) => sum + y - x, 0);
 
-// How much louder (dB) the voice should be to sound full, going by its usual
-// loud moments rather than its one loudest.
-function voiceBoost(peaks, perSecond, a, b) {
-  const quiet = quietLevel(peaks, perSecond, a, b);
-  const loud = Array.from(peaks.slice(Math.floor(a * perSecond), Math.ceil(b * perSecond))).filter((p) => p > quiet);
-  if (!loud.length) return 0;
-  loud.sort((x, y) => x - y);
-  const usual = 20 * Math.log10(loud[Math.floor(loud.length * 0.75)]);
-  return Math.max(0, Math.min(24, Math.round(-9 - usual)));
-}
-
 // How to frame a picture that is small, or a different shape from the project, over a
 // blurred copy of itself: Backdrop's settings, or null if it already fills the frame.
 function framing(video, project) {
