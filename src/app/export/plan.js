@@ -3,8 +3,8 @@
 // be tested on their own (test/export.test.js).
 
 const EXPORT_FORMATS = {
-  h264: { label: 'MP4 · H.264 (plays everywhere)', ext: 'mp4', video: true, quality: true },
-  hevc: { label: 'MP4 · HEVC (smaller file, slower)', ext: 'mp4', video: true, quality: true },
+  h264: { label: 'MP4 · H.264 (plays everywhere)', ext: 'mp4', video: true, quality: true, card: true },
+  hevc: { label: 'MP4 · HEVC (smaller file, slower)', ext: 'mp4', video: true, quality: true, card: true },
   prores: { label: 'MOV · ProRes (for more editing, huge)', ext: 'mov', video: true },
   mp3: { label: 'MP3 (sound only)', ext: 'mp3', quality: true },
   wav: { label: 'WAV (sound only, uncompressed)', ext: 'wav' },
@@ -22,6 +22,14 @@ const EXPORT_RATES = {
   '60/1': '60 fps',
 };
 const EXPORT_QUALITIES = { small: 'Small file', high: 'High', best: 'Best' };
+const EXPORT_ENCODERS = { card: 'Graphics card if it can (faster)', processor: 'Processor (smaller file)' };
+const ENCODER_NAMES = {
+  processor: 'the processor',
+  nvidia: 'your NVIDIA card',
+  amd: 'your AMD graphics',
+  intel: 'your Intel graphics',
+  apple: "your Mac's video chip",
+};
 const EXPORT_PRESETS = [
   {
     id: 'social',
@@ -78,4 +86,11 @@ function timeLeft(elapsed, done) {
   if (s < 60) return `about ${Math.ceil(s / 5) * 5} s left`;
   if (s < 3600) return `about ${Math.round(s / 60)} min left`;
   return `about ${(s / 3600).toFixed(1)} h left`;
+}
+
+// "12 s with your NVIDIA card".
+function madeText(seconds, encoder) {
+  const s = Math.max(1, Math.round(seconds));
+  const time = s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+  return encoder ? `${time} with ${ENCODER_NAMES[encoder]}` : time;
 }

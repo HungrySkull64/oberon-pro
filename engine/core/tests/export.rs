@@ -1,6 +1,7 @@
 //! Writes real files through FFmpeg and reads them back. Skipped when FFmpeg isn't installed.
 
 use std::process::Command;
+use wavecut_core::encoders::Encoder;
 use wavecut_core::export::{ExportConfig, Exporter, Format, Quality};
 use wavecut_core::player::{exact_frame, PlayerConfig};
 use wavecut_core::probe::probe;
@@ -36,6 +37,7 @@ fn every_format_reads_back() {
             output: output.clone(),
             format,
             quality: Quality::Best,
+            encoder: Encoder::Processor,
             width: W,
             height: H,
             rate: Rate { num: 30, den: 1 },
@@ -80,6 +82,7 @@ fn every_format_reads_back() {
         output: dir.join("missing").join("x.mp4").to_str().unwrap().into(),
         format: Format::H264,
         quality: Quality::High,
+        encoder: Encoder::Processor,
         width: W,
         height: H,
         rate: Rate { num: 30, den: 1 },
