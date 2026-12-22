@@ -6,7 +6,7 @@ const { load, plain } = require('./window-script');
 
 const kinds = { blur: 'video', glow: 'video', echo: 'audio', volume: 'audio' };
 const names = ['tl', 'takesEffects', 'clipForEffect', 'adjustedClips', 'countClips', 'pastedEffects'];
-const files = ['timeline/timeline.js', 'timeline/links.js', 'fx/clip-pair.js'];
+const files = ['timeline/tracks.js', 'timeline/timeline.js', 'timeline/links.js', 'fx/clip-pair.js'];
 const around = { EFFECT_BY_TYPE: new Map(Object.entries(kinds).map(([type, kind]) => [type, { kind }])) };
 const w = load(files, names, around);
 

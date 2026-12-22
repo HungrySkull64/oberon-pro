@@ -14,7 +14,6 @@ setInterval(() => {
   if (document.hidden) activeMode().tick();
 }, 50);
 
-buildTracks();
 buildSheet();
 renderTimeline();
 renderEffects();
@@ -43,6 +42,8 @@ window.__wavecut = {
   programSeek,
   media,
   tl,
+  TRACKS,
+  placeDropped,
   prog,
   src,
   view,

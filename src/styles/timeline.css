@@ -29,7 +29,7 @@
 }
 
 .tl-heads {
-  width: 64px;
+  width: 128px;
   flex: none;
   border-right: 1px solid var(--line);
 }
@@ -37,13 +37,26 @@
 .tl-corner {
   height: var(--ruler-h);
   border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.tl-corner .tool {
+  padding: 1px 6px;
+  font-size: 11px;
 }
 
 .tl-head {
-  height: var(--track-h);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 4px 0 10px;
+  box-sizing: border-box;
+  overflow: hidden;
   color: var(--dim);
   border-bottom: 1px solid var(--line);
   background: var(--panel-2);
@@ -92,7 +105,6 @@
 
 .tl-lane {
   position: relative;
-  height: var(--track-h);
   border-bottom: 1px solid var(--line);
 }
 
@@ -291,4 +303,123 @@
 
 .tl-ghost.insert {
   border-left: 3px solid var(--accent-2);
+}
+
+.tl-head-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  cursor: default;
+}
+
+.tl-head-input {
+  width: 64px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 4px;
+}
+
+.tl-switches {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.tl-switch {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tl-switch:hover {
+  color: var(--text);
+}
+
+.tl-switch.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.tl-head.audio .tl-switch.on {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.tl-head.locked .tl-head-name {
+  opacity: 0.6;
+}
+
+.tl-lane.locked {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(232, 232, 242, 0.04) 6px 12px);
+}
+
+.tl-lane.locked .tl-clip {
+  cursor: not-allowed;
+}
+
+.tl-lane.off .tl-clip {
+  opacity: 0.35;
+}
+
+.tl-range-shade {
+  position: absolute;
+  bottom: 0;
+  background: rgba(139, 124, 255, 0.07);
+  border-left: 1px solid rgba(139, 124, 255, 0.5);
+  border-right: 1px solid rgba(139, 124, 255, 0.5);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* In and Out handles: brackets you can drag along the ruler. */
+.tl-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+  z-index: 2;
+}
+
+.tl-mark::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 6px;
+  border: 2px solid var(--accent);
+}
+
+.tl-mark.in {
+  margin-left: -2px;
+}
+
+.tl-mark.in::after {
+  left: 0;
+  border-right: 0;
+}
+
+.tl-mark.out {
+  margin-left: -10px;
+}
+
+.tl-mark.out::after {
+  right: 0;
+  border-left: 0;
+}
+
+.tl-mark:hover::after {
+  border-color: var(--text);
 }

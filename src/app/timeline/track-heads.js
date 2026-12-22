@@ -1,0 +1,181 @@
+'use strict';
+// The track headers on the left of the timeline and the lanes beside them:
+// names, the mute / solo / lock / hide switches, resizing (drag a header's
+// bottom edge, or Alt+scroll over it), and the right-click menu for adding,
+// removing and renaming tracks. The tracks themselves are data in tracks.js.
+
+const headsEl = $('tl-heads');
+const RESIZE_EDGE = 6; // px at a header's bottom that resize it
+
+// Switches on each header: [field, label, title], by kind.
+const TRACK_SWITCHES = {
+  video: [
+    ['hide', '◉', 'Hide this track (its pictures are not shown or exported)'],
+    ['lock', 'L', 'Lock this track (its clips cannot be changed)'],
+  ],
+  audio: [
+    ['mute', 'M', 'Mute this track'],
+    ['solo', 'S', 'Solo: hear only soloed tracks'],
+    ['lock', 'L', 'Lock this track (its clips cannot be changed)'],
+  ],
+};
+
+let laneLayout = ''; // which tracks the lanes were last built for
+
+// Rebuilds the headers, and the lanes when the tracks changed.
+function renderTracks() {
+  const layout = TRACKS.map((t) => t.id).join();
+  if (layout !== laneLayout) {
+    laneLayout = layout;
+    lanesEl.replaceChildren(...TRACKS.map(makeLane));
+  }
+  for (const lane of lanesEl.children) {
+    const t = trackById(lane.dataset.track);
+    lane.style.height = `${t.h}px`;
+    lane.classList.toggle('locked', t.lock);
+    lane.classList.toggle('off', t.hide || !trackHeardOrVideo(t));
+  }
+  headsEl.replaceChildren(headsEl.firstElementChild, ...TRACKS.map(makeHead));
+}
+
+const trackHeardOrVideo = (t) => t.kind === 'video' || trackHeard(t.id);
+
+function makeLane(t) {
+  const lane = document.createElement('div');
+  lane.className = `tl-lane ${t.kind}`;
+  lane.dataset.track = t.id;
+  return lane;
+}
+
+function makeHead(t) {
+  const h = document.createElement('div');
+  h.className = `tl-head ${t.kind}${t.lock ? ' locked' : ''}`;
+  h.style.height = `${t.h}px`;
+  h.dataset.head = t.id;
+  const name = make('span', 'tl-head-name', trackLabel(t));
+  name.title = `${t.id}: double-click to rename, right-click for more`;
+  name.addEventListener('dblclick', () => renameTrack(t, name));
+  const switches = make('span', 'tl-switches');
+  for (const [field, label, title] of TRACK_SWITCHES[t.kind]) {
+    const b = make('button', `tl-switch${t[field] ? ' on' : ''}`, label);
+    b.title = title;
+    b.addEventListener('click', () => changeTrack(() => (t[field] = !t[field])));
+    switches.append(b);
+  }
+  h.append(name, switches);
+  return h;
+}
+
+// One undo step, then redraw everything that depends on tracks.
+function changeTrack(change) {
+  commit();
+  change();
+  timelineChanged();
+}
+
+function renameTrack(t, nameEl) {
+  const input = make('input', 'tl-head-input');
+  input.value = t.name;
+  input.placeholder = t.id;
+  input.maxLength = 24;
+  nameEl.replaceWith(input);
+  input.focus();
+  input.select();
+  const done = (keep) => {
+    if (keep && input.value.trim() !== t.name) changeTrack(() => (t.name = input.value.trim()));
+    else renderTracks();
+  };
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // typing a name must not trigger shortcuts
+    if (e.key === 'Enter') input.blur();
+    if (e.key === 'Escape') done(false);
+  });
+  input.addEventListener('blur', () => done(true), { once: true });
+}
+
+// ---------- Adding, removing, menus ----------
+
+function addTrackOf(kind) {
+  commit();
+  if (!addTrack(kind)) {
+    tl.undo.pop();
+    setStatusHint(`${MAX_TRACKS} ${kind} tracks is the most there can be`);
+    return;
+  }
+  timelineChanged();
+}
+
+function deleteTrack(id) {
+  commit();
+  const why = removeTrack(id);
+  if (why) {
+    tl.undo.pop();
+    setStatusHint(why);
+    return;
+  }
+  timelineChanged();
+}
+
+headsEl.addEventListener('contextmenu', (e) => {
+  const head = e.target.closest('.tl-head');
+  e.preventDefault();
+  const t = head && trackById(head.dataset.head);
+  const items = [
+    { label: 'Add video track', action: () => addTrackOf('video') },
+    { label: 'Add audio track', action: () => addTrackOf('audio') },
+  ];
+  if (t) {
+    items.push(
+      { line: true },
+      { label: `Rename ${t.id}`, action: () => renameTrack(t, head.querySelector('.tl-head-name')) },
+      { label: 'Reset height', action: () => changeTrack(() => setTrackHeight(t.id, TRACK_HEIGHT.start)) },
+      { label: `Delete ${trackLabel(t)}`, action: () => deleteTrack(t.id) },
+    );
+  }
+  openMenu(e.clientX, e.clientY, items);
+});
+
+$('t-add-video').addEventListener('click', () => addTrackOf('video'));
+$('t-add-audio').addEventListener('click', () => addTrackOf('audio'));
+
+// ---------- Resizing ----------
+
+// Alt+scroll over a header makes that track taller or shorter.
+headsEl.addEventListener(
+  'wheel',
+  (e) => {
+    const head = e.target.closest('.tl-head');
+    if (!e.altKey || !head) return;
+    e.preventDefault();
+    const t = trackById(head.dataset.head);
+    changeTrack(() => setTrackHeight(t.id, t.h + (e.deltaY < 0 ? 8 : -8)));
+  },
+  { passive: false },
+);
+
+let resizing = null;
+headsEl.addEventListener('pointermove', (e) => {
+  if (resizing) {
+    setTrackHeight(resizing.id, resizing.h0 + (e.clientY - resizing.y0));
+    renderTracks();
+    renderClips();
+    return;
+  }
+  const head = e.target.closest('.tl-head');
+  headsEl.style.cursor = head && atBottomEdge(head, e) ? 'ns-resize' : '';
+});
+headsEl.addEventListener('pointerdown', (e) => {
+  const head = e.target.closest('.tl-head');
+  if (e.button !== 0 || !head || !atBottomEdge(head, e)) return;
+  headsEl.setPointerCapture(e.pointerId);
+  const t = trackById(head.dataset.head);
+  commit();
+  resizing = { id: t.id, h0: t.h, y0: e.clientY };
+});
+headsEl.addEventListener('pointerup', () => {
+  if (!resizing) return;
+  resizing = null;
+  timelineChanged();
+});
+
+const atBottomEdge = (head, e) => head.getBoundingClientRect().bottom - e.clientY <= RESIZE_EDGE;

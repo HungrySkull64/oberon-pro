@@ -37,6 +37,10 @@ function pressEmptySpace(e) {
 
 function grabClip(el, e) {
   const c = clipById(+el.dataset.id);
+  if (trackLocked(c.track)) {
+    pressEmptySpace(e);
+    return;
+  }
   selectClip(c, e.shiftKey || e.ctrlKey, e.altKey);
   const edge = edgeAt(el, e.clientX);
   if (edge) startDrag(edge === 'in' ? 'trim-in' : 'trim-out', c, trimmedWith(c, edge, e.altKey), e);
@@ -123,7 +127,8 @@ function dragClips(o, dt, e) {
     c.start = snapFrame(Math.max(0, orig.start + (start - o.start)));
     // Only clips of the grabbed kind change track: a picture moved up to V2
     // leaves its sound on A1.
-    c.track = trackKind(orig.track) === trackKind(o.track) ? trackBelow(orig.track, down) : orig.track;
+    const to = trackKind(orig.track) === trackKind(o.track) ? trackBelow(orig.track, down) : orig.track;
+    c.track = trackLocked(to) ? orig.track : to;
   }
 }
 

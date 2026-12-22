@@ -38,7 +38,7 @@ function buttAgainstLast(track, start) {
 function showGhost(m, e) {
   const d = dropTarget(m, e.clientX, e.clientY);
   placeGhost(ghost, d, d.track, e.ctrlKey ? `Insert ${m.name}` : m.name, e.ctrlKey);
-  const soundTrack = hasPictureAndSound(m) && trackKind(d.track) === 'video' ? SOUND_TRACK_FOR[d.track] : null;
+  const soundTrack = hasPictureAndSound(m) && trackKind(d.track) === 'video' ? soundTrackFor(d.track) : null;
   if (soundTrack) placeGhost(soundGhost, d, soundTrack, m.name, e.ctrlKey);
   else soundGhost.remove();
   showSnap(d.line);
@@ -52,8 +52,9 @@ function placeGhost(el, d, track, text, insert) {
   el.textContent = text;
   el.style.left = `${xOf(d.start)}px`;
   el.style.width = `${Math.max(4, xOf(d.len))}px`;
-  el.style.top = `${lanesEl.offsetTop + lane.offsetTop + 4}px`;
-  el.style.height = `${TRACK_H - 8}px`;
+  // Measured on screen, so it sits on its lane whatever is above it.
+  el.style.top = `${lane.getBoundingClientRect().top - contentEl.getBoundingClientRect().top + 4}px`;
+  el.style.height = `${lane.offsetHeight - 8}px`;
   if (el.parentNode !== contentEl) contentEl.append(el);
 }
 

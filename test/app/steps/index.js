@@ -8,5 +8,6 @@ module.exports = [
   ...require('./effects'),
   ...require('./window'),
   ...require('./output'),
+  ...require('./tracks'),
   ...require('./project'),
 ];

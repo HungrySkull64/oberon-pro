@@ -31,7 +31,7 @@ function timelineWith(...clips) {
     ...['sourceToTimeline', 'liftExtract', 'rippleTrimToPlayhead', 'addTransitions'],
   ];
   const t = load(
-    ['timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js', 'timeline/commands.js'],
+    ['timeline/tracks.js', 'timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js', 'timeline/commands.js'],
     names,
     window,
   );

@@ -79,7 +79,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
 // What the editor holds right now, as plain data that can be compared.
 function readState(page) {
   return page.evaluate(() => {
-    const { tl, media, binFolders, view, project } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, view, project } = window.__wavecut;
     const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
     const clip = ({ m, ...rest }) => {
       const c = { file: m.name };
@@ -91,6 +91,7 @@ function readState(page) {
     const text = (id) => document.getElementById(id).textContent;
     return {
       clips: tl.clips.map(clip),
+      tracks: TRACKS.map((t) => ({ ...t })),
       selected: [...tl.selected],
       playhead: round(tl.playhead),
       markers: tl.markers.map(round),

@@ -80,6 +80,10 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 | Alt+drag | Duplicate a clip |
 | Ctrl+drop | Drop from Media as an insert |
 | Alt+click, Ctrl+L | Pick only the picture or only the sound of a clip; unlink or link them |
+| Alt+scroll on a track header | Make that track taller or shorter (or drag its bottom edge) |
+| +V / +A, right-click a header | Add tracks (up to 30 of each), rename, delete an empty one |
+| M / S / L / ◉ on a header | Mute, solo, lock, hide a track |
+| Drag [ ] on the ruler | Move the In and Out marks |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | = / - / \, S | Zoom in / out / fit, snapping |
 | Shift+1 / Shift+5 / Shift+7 | Media / Adjust / Effects panel |

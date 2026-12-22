@@ -10,7 +10,7 @@ const FILE = 'My film.wavecut';
 // The whole edit as text, to see that nothing is lost on the way to disk.
 const edit = (page) =>
   page.evaluate(() => {
-    const { tl, media, binFolders, project } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, project } = window.__wavecut;
     const { clips, markers, markIn, markOut, playhead, zoom } = tl;
     const plain = clips.map(({ m, effects, ...c }) => ({
       ...c,
@@ -18,7 +18,7 @@ const edit = (page) =>
       effects: effects.map((e) => ({ ...e, id: 0 })),
     }));
     const bin = media.map((m) => [m.name, m.kind, m.folder, m.markIn ?? null, m.markOut ?? null]);
-    return JSON.stringify([plain, markers, markIn, markOut, playhead, zoom, bin, binFolders, project]);
+    return JSON.stringify([plain, TRACKS, markers, markIn, markOut, playhead, zoom, bin, binFolders, project]);
   });
 const settled = (wait) => wait(() => !window.__wavecut.work.busy);
 const isOpen = (wait, name) =>

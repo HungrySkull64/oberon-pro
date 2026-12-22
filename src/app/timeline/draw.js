@@ -1,7 +1,6 @@
 'use strict';
 // Draws the timeline: tracks, ruler, clips with their waveforms and
 // transitions, and the playhead.
-const TRACK_H = 54;
 const RULER_H = 26;
 const WAVE_PER_SECOND = 100;
 
@@ -13,20 +12,6 @@ const playheadEl = $('tl-playhead');
 
 const xOf = (t) => t * tl.zoom;
 const tOf = (x) => Math.max(0, x / tl.zoom);
-
-function buildTracks() {
-  const heads = $('tl-heads');
-  for (const t of TRACKS) {
-    const h = document.createElement('div');
-    h.className = `tl-head ${t.kind}`;
-    h.textContent = t.id;
-    heads.append(h);
-    const lane = document.createElement('div');
-    lane.className = `tl-lane ${t.kind}`;
-    lane.dataset.track = t.id;
-    lanesEl.append(lane);
-  }
-}
 
 function renderRuler() {
   rulerEl.replaceChildren();
@@ -43,16 +28,7 @@ function renderRuler() {
     tick.textContent = step < 1 ? timecode(t, project.fps).slice(3) : timecode(t, project.fps).slice(3, 8);
     rulerEl.append(tick);
   }
-  // In/out range and markers.
-  if (tl.markIn !== null || tl.markOut !== null) {
-    const a = tl.markIn ?? 0;
-    const b = tl.markOut ?? tlDuration();
-    const r = document.createElement('div');
-    r.className = 'tl-range';
-    r.style.left = `${xOf(a)}px`;
-    r.style.width = `${Math.max(1, xOf(b - a))}px`;
-    rulerEl.append(r);
-  }
+  renderMarks();
   for (const t of tl.markers) {
     const mk = document.createElement('div');
     mk.className = 'tl-marker';
@@ -97,7 +73,7 @@ function waveCanvas(c, w) {
   const cv = document.createElement('canvas');
   cv.className = 'wave';
   const audio = trackKind(c.track) === 'audio';
-  const h = TRACK_H - 10;
+  const h = trackById(c.track).h - 10;
   const width = Math.min(Math.ceil(w), 8000);
   cv.width = width;
   cv.height = h;
@@ -131,6 +107,7 @@ function renderTools() {
 }
 
 function renderTimeline() {
+  renderTracks();
   renderRuler();
   renderClips();
   renderPlayhead();
@@ -139,5 +116,4 @@ function renderTimeline() {
   $('t-redo').disabled = !tl.redo.length;
 }
 
-document.documentElement.style.setProperty('--track-h', `${TRACK_H}px`);
 document.documentElement.style.setProperty('--ruler-h', `${RULER_H}px`);
