@@ -75190,6 +75190,8 @@
        "line": 10,
        "lineTone": "#000000",
        "soft": 0,
+       "say": "all",
+       "sayTone": "#ffe14d",
        "back": 0,
        "backTone": "#0b0b12",
        "backRoom": 30,
@@ -75240,6 +75242,196 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "talk.mp4",
+    "id": 46,
+    "track": "V1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 15
+   },
+   {
+    "file": "talk.mp4",
+    "id": 47,
+    "track": "A1",
+    "start": 81,
+    "in": 0,
+    "out": 12,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 15
+   },
+   {
+    "file": "Made here",
+    "id": 54,
+    "track": "V2",
+    "start": 82,
+    "in": 0,
+    "out": 1.79167,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "So here is the plan.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "So",
+       0
+      ],
+      [
+       "here",
+       0.4000000000000057
+      ],
+      [
+       "is",
+       0.7999999999999972
+      ],
+      [
+       "the",
+       1.2083333333333286
+      ],
+      [
+       "plan.",
+       1.5999999999999943
+      ]
+     ]
+    }
+   },
+   {
+    "file": "Made here",
+    "id": 55,
+    "track": "V2",
+    "start": 83.79167,
+    "in": 0,
+    "out": 4.125,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "folks We start small, and then we grow it.",
+       "use": "show",
+       "x": 0,
+       "y": 415,
+       "size": 70,
+       "wide": 864,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "typed",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffffff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 8,
+       "lineTone": "#000000",
+       "soft": 0,
+       "say": "box",
+       "sayTone": "#8b7cff",
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "caption": {
+     "said": [
+      [
+       "folks",
+       0.008333333333325754
+      ],
+      [
+       "We",
+       0.2083333333333286
+      ],
+      [
+       "start",
+       0.6083333333333343
+      ],
+      [
+       "small,",
+       1.0083333333333258
+      ],
+      [
+       "and",
+       1.4166666666666572
+      ],
+      [
+       "then",
+       1.808333333333323
+      ],
+      [
+       "we",
+       2.2083333333333286
+      ],
+      [
+       "grow",
+       2.625
+      ],
+      [
+       "it.",
+       3.0083333333333258
+      ]
+     ]
+    }
    }
   ],
   "tracks": [
@@ -75360,7 +75552,11 @@
    31,
    33,
    44,
-   45
+   45,
+   46,
+   47,
+   54,
+   55
   ],
   "playhead": 0,
   "markers": [
