@@ -28,7 +28,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'pitch',
     kind: 'audio',
-    group: 'Voice',
     name: 'Pitch',
     about: 'Higher or lower without changing speed',
     demo: { shift: 7 },
@@ -55,7 +54,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'harmony',
     kind: 'audio',
-    group: 'Voice',
     name: 'Harmony',
     about: 'Two extra voices singing along',
     demo: { one: 12, two: -12, level: 100 },
@@ -88,7 +86,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'talk',
     kind: 'audio',
-    group: 'Voice',
     name: 'Talking Box',
     about: 'Makes anything say "ah, eh, ee, oh, oo"',
     demo: { vowel: 40, amount: 100 },
@@ -121,7 +118,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'synthvoice',
     kind: 'audio',
-    group: 'Voice',
     name: 'Voice Synth',
     about: 'Speaks through a synthesizer: robots, choirs and whispers',
     params: [
@@ -164,7 +160,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'ring',
     kind: 'audio',
-    group: 'Voice',
     name: 'Robot',
     about: 'Metallic voices, from gentle wobble to alien',
     params: [num('freq', 'Tone', 80, [1, 2000], 'Hz', { step: 1 }), num('mix', 'Mix', 70, [0, 100], '%')],
@@ -184,7 +179,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'deess',
     kind: 'audio',
-    group: 'Voice',
     name: 'Soft S',
     about: 'Tames sharp s and t sounds',
     demo: { amount: 100, from: -50 },
@@ -214,7 +208,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'middle',
     kind: 'audio',
-    group: 'Voice',
     name: 'Vocal Cut',
     about: 'Turns the singer down in a stereo song, or keeps mostly the singer',
     demo: { keep: 'middle' },
@@ -246,7 +239,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'phone',
     kind: 'audio',
-    group: 'Voice',
     name: 'Phone Call',
     about: 'Thin, crunchy phone speaker',
     params: [num('mix', 'Amount', 100, [0, 100], '%')],
@@ -264,7 +256,6 @@ const SOUND_VOICE_EFFECTS = [
   {
     type: 'speaker',
     kind: 'audio',
-    group: 'Voice',
     name: 'Speaker',
     about: 'Heard through a radio, megaphone, walkie-talkie and more',
     demo: { kind: 'walkie' },

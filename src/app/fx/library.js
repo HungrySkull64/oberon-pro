@@ -105,6 +105,7 @@ function putOnClips(clips, item, end) {
       adjust.focus = e.id;
     }
     lookChanged();
+    for (const c of ok) if (fxDef(item).tune) tuneEffect(c, c.effects.at(-1).id);
   }
   revealPanel('fx');
   const count = countClips(ok);
@@ -158,6 +159,7 @@ const libraryItems = () =>
         name: e.name,
         about: e.about,
         group: e.group,
+        words: e.words,
       }));
 
 const tiles = new Map(); // kind/type -> tile, kept so thumbnails are drawn once
@@ -210,22 +212,22 @@ function renderLibraryItems() {
   const list = $('fx-library').querySelector('.lib-list');
   const words = library.find.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (it) => {
-    const text = `${it.name} ${it.about} ${it.group}`.toLowerCase();
+    const text = `${it.name} ${it.about} ${it.group} ${it.words || ''}`.toLowerCase();
     return words.every((w) => text.includes(w));
   };
   const items = libraryItems().filter(matches);
-  list.replaceChildren();
-  let group = null;
-  let grid = null;
-  for (const it of items) {
-    if (it.group !== group) {
-      group = it.group;
-      grid = make('div', 'lib-grid');
-      list.append(make('div', 'fx-section', group), grid);
-    }
-    grid.append(tileFor(it));
-  }
+  const groups = [...new Set(items.map((it) => it.group))];
+  list.replaceChildren(
+    ...groups.map((group) =>
+      libraryGroup(
+        group,
+        items.filter((it) => it.group === group),
+        words.length > 0,
+      ),
+    ),
+  );
   if (!items.length) list.append(make('div', 'fx-empty', 'Nothing by that name here'));
+  if (library.tab === 'audio') list.append(mixingHint());
 }
 
 function buildLibrary() {
@@ -247,11 +249,8 @@ function buildLibrary() {
   const tabs = make('div', 'lib-tabs');
   for (const [id, name] of LIBRARY_TABS) {
     const b = make('button', `tool${library.tab === id ? ' on' : ''}`, name);
-    b.addEventListener('click', () => {
-      library.tab = id;
-      for (const x of tabs.children) x.classList.toggle('on', x === b);
-      renderLibraryItems();
-    });
+    b.dataset.tab = id;
+    b.addEventListener('click', () => showLibraryTab(id));
     tabs.append(b);
   }
   const head = make('div', 'lib-head');

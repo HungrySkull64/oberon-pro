@@ -7,7 +7,6 @@ const SOUND_ORIGINAL_EFFECTS = [
   {
     type: 'submerge',
     kind: 'audio',
-    group: 'Wave Cut Originals',
     name: 'Submerge',
     about: 'Sound from below the surface',
     params: [num('depth', 'Depth', 65, [0, 100], '%'), num('sway', 'Sway', 40, [0, 100], '%')],
@@ -34,7 +33,6 @@ const SOUND_ORIGINAL_EFFECTS = [
   {
     type: 'tide',
     kind: 'audio',
-    group: 'Wave Cut Originals',
     name: 'Tide',
     about: 'Sound rolls in and out, side to side',
     demo: { amount: 100, speed: 1.2 },
@@ -54,7 +52,6 @@ const SOUND_ORIGINAL_EFFECTS = [
   {
     type: 'whirlpool',
     kind: 'audio',
-    group: 'Wave Cut Originals',
     name: 'Whirlpool',
     about: 'Echoes that spin around you and climb or sink with every turn',
     demo: { time: 90, repeat: 85, mix: 80 },
@@ -93,7 +90,6 @@ const SOUND_ORIGINAL_EFFECTS = [
   {
     type: 'siren',
     kind: 'audio',
-    group: 'Wave Cut Originals',
     name: 'Siren Song',
     about: 'A huge reverb that sings back an octave higher',
     demo: { sing: 90, mix: 90 },
@@ -129,7 +125,6 @@ const SOUND_ORIGINAL_EFFECTS = [
   {
     type: 'shoreline',
     kind: 'audio',
-    group: 'Wave Cut Originals',
     name: 'Shoreline',
     about: 'Waves break over the sound and pull it back out',
     demo: { waves: 90, speed: 2.5, pull: 90 },

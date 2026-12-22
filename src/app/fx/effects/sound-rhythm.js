@@ -7,7 +7,6 @@ const SOUND_RHYTHM_EFFECTS = [
   {
     type: 'pump',
     kind: 'audio',
-    group: 'Rhythm',
     name: 'Pump',
     about: 'Ducks on every beat and swells back, like dance music',
     demo: { bpm: 300, depth: 100 },
@@ -37,7 +36,6 @@ const SOUND_RHYTHM_EFFECTS = [
   {
     type: 'chop',
     kind: 'audio',
-    group: 'Rhythm',
     name: 'Chop',
     about: 'Cuts sound on and off in time with a beat',
     demo: { bpm: 480 },
@@ -70,7 +68,6 @@ const SOUND_RHYTHM_EFFECTS = [
   {
     type: 'stutter',
     kind: 'audio',
-    group: 'Rhythm',
     name: 'Stutter',
     about: 'Catches a slice and repeats it',
     demo: { bpm: 200, times: 4 },
@@ -111,7 +108,6 @@ const SOUND_RHYTHM_EFFECTS = [
   {
     type: 'backwards',
     kind: 'audio',
-    group: 'Rhythm',
     name: 'Backwards Bits',
     about: 'Plays the sound in short pieces, each one backwards',
     demo: { length: 250 },
@@ -136,7 +132,6 @@ const SOUND_RHYTHM_EFFECTS = [
   {
     type: 'tapestop',
     kind: 'audio',
-    group: 'Rhythm',
     name: 'Tape Stop',
     about: 'Winds down like a record being stopped. Drag its curve to change when and how fast',
     demo: { speed: 55 },

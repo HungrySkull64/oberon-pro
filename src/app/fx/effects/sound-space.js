@@ -7,7 +7,6 @@ const SOUND_SPACE_EFFECTS = [
   {
     type: 'echo',
     kind: 'audio',
-    group: 'Space',
     name: 'Echo',
     about: 'Repeats that fade away',
     params: [
@@ -33,7 +32,6 @@ const SOUND_SPACE_EFFECTS = [
   {
     type: 'bounce',
     kind: 'audio',
-    group: 'Space',
     name: 'Bouncing Echo',
     about: 'Echoes that jump from ear to ear and get duller',
     demo: { time: 120, repeat: 75, mix: 80 },
@@ -68,7 +66,6 @@ const SOUND_SPACE_EFFECTS = [
   {
     type: 'room',
     kind: 'audio',
-    group: 'Space',
     name: 'Room',
     about: 'Reverb, from a small room to a cathedral',
     params: [
@@ -88,7 +85,6 @@ const SOUND_SPACE_EFFECTS = [
   {
     type: 'nextroom',
     kind: 'audio',
-    group: 'Space',
     name: 'Next Room',
     about: 'Heard through a wall. Keyframe the door to walk in',
     demo: { door: 25 },
@@ -117,7 +113,6 @@ const SOUND_SPACE_EFFECTS = [
   {
     type: 'width',
     kind: 'audio',
-    group: 'Space',
     name: 'Width',
     about: 'From mono to extra wide',
     params: [

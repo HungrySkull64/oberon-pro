@@ -1,0 +1,66 @@
+/* The Effects panel's groups, and the button that sets a sound effect up. */
+.lib-group-head {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 5px 0;
+  margin: 4px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lib-group-head::before {
+  content: '▾';
+  width: 14px;
+}
+.lib-group.closed .lib-group-head::before {
+  content: '▸';
+}
+.lib-group-head:hover {
+  color: var(--text);
+}
+.lib-group.closed .lib-grid {
+  display: none;
+}
+.lib-count {
+  margin-left: auto;
+  opacity: 0.6;
+}
+.lib-hint {
+  width: 100%;
+  margin-top: 14px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.lib-hint:hover {
+  color: var(--accent-2);
+}
+.fx-tune {
+  width: 100%;
+  margin: 1px 0 4px;
+  padding: 5px;
+  border: 1px solid rgba(62, 230, 200, 0.35);
+  border-radius: 5px;
+  background: none;
+  color: var(--accent-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fx-tune:hover:not(:disabled) {
+  background: rgba(62, 230, 200, 0.1);
+}
+.fx-tune:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.fx-card.closed .fx-tune {
+  display: none;
+}

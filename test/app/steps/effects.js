@@ -57,6 +57,7 @@ const effects = [
     'sound effects',
     async ({ click, doubleClick }) => {
       await click('.lib-tabs button:has-text("Sound")');
+      for (const g of ['Volume', 'Rooms', 'better']) await click(`.lib-group-head:has-text("${g}")`);
       await click('.tl-clip.video:has-text("two.mp4") >> nth=1');
       await doubleClick(effect('Echo'));
       await doubleClick(effect('Volume'));
@@ -156,6 +157,20 @@ const effects = [
   ],
   ['change how it runs', ({ choose }) => choose('.fx-card.trans .fx-row:has-text("Runs") .fx-choice', 'soft')],
   ['delete only the transition', ({ key }) => key('Delete')],
+  [
+    'rescue a recording, set up by listening to it',
+    async ({ page, click, doubleClick, key }) => {
+      await click('.tl-clip.audio:has-text("song.wav") >> nth=-1');
+      await click('.lib-tabs button:has-text("Sound")');
+      await doubleClick(effect('Rescue Recording'));
+      await page.waitForFunction(() =>
+        document.getElementById('hint').textContent.startsWith('Rescue Recording set up'),
+      );
+      // What it hears depends a little on the FFmpeg that reads the sound, so it is
+      // taken off again before the edit is written down.
+      await key('Control+z');
+    },
+  ],
 ];
 
 module.exports = [...effects];

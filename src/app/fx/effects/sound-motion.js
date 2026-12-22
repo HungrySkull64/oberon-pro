@@ -7,7 +7,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'sweep',
     kind: 'audio',
-    group: 'Movement',
     name: 'Filter Sweep',
     about: 'One strong filter, made for keyframes and build-ups',
     demo: { freq: 300 },
@@ -30,7 +29,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'wah',
     kind: 'audio',
-    group: 'Movement',
     name: 'Wah',
     about: 'A filter that opens and closes, by itself or with the sound',
     demo: { low: 100, high: 6000 },
@@ -67,7 +65,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'chorus',
     kind: 'audio',
-    group: 'Movement',
     name: 'Chorus',
     about: 'One voice becomes several; short times give a jet-like swirl',
     params: [
@@ -98,7 +95,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'phaser',
     kind: 'audio',
-    group: 'Movement',
     name: 'Phaser',
     about: 'A soft swirl that passes through the sound',
     demo: { speed: 6, depth: 100, back: 85 },
@@ -135,7 +131,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'tremble',
     kind: 'audio',
-    group: 'Movement',
     name: 'Tremble',
     about: 'Quick swells in loudness, together or from ear to ear',
     demo: { speed: 9, depth: 95 },
@@ -160,7 +155,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'wobble',
     kind: 'audio',
-    group: 'Movement',
     name: 'Tape Wobble',
     about: 'Pitch that drifts and flutters like a worn cassette',
     demo: { drift: 100, flutter: 100 },
@@ -191,7 +185,6 @@ const SOUND_MOTION_EFFECTS = [
   {
     type: 'orbit',
     kind: 'audio',
-    group: 'Movement',
     name: 'Orbit',
     about: 'Circles around your head. Best on headphones',
     demo: { speed: 1.2, width: 100 },
