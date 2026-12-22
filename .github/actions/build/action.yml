@@ -30,14 +30,13 @@ runs:
       run: npm run test:engine
       shell: bash
     - name: Package the app (fetches FFmpeg, builds the engine)
-      # On Windows, use Windows' own tar (it opens zips), not Git's.
-      run: |
-        if [ "$RUNNER_OS" = Windows ]; then export PATH="/c/Windows/System32:$PATH"; fi
-        npm run package
-      shell: bash
+      # PowerShell, so that on Windows the scripts find Windows' own tar (it
+      # opens zips), not Git's.
+      run: npm run package
+      shell: pwsh
     - name: App tests
       run: npm test
-      shell: bash
+      shell: pwsh
     - name: Zip the app
       shell: bash
       working-directory: dist
