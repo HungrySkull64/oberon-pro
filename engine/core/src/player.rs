@@ -261,8 +261,7 @@ impl Player {
     pub fn frame_at(&mut self, time: f64) -> Option<Frame> {
         let v = self.video.as_mut()?;
         let mut due: Option<Frame> = v.due.take();
-        loop {
-            let Some(f) = v.take_next() else { break };
+        while let Some(f) = v.take_next() {
             if f.time <= time {
                 v.last = f.index;
                 if let Some(late) = due.replace(f) {
