@@ -1,0 +1,78 @@
+/* Clips on the timeline. */
+
+.tl-clip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.tl-clip.video {
+  background: rgba(139, 124, 255, 0.28);
+  border: 1px solid rgba(139, 124, 255, 0.55);
+}
+
+.tl-clip.audio {
+  background: rgba(62, 230, 200, 0.18);
+  border: 1px solid rgba(62, 230, 200, 0.5);
+}
+
+.tl-clip.still {
+  background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(232, 232, 242, 0.04) 8px 16px);
+}
+
+.tl-clip.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text) inset;
+}
+
+.tl-clip .name {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.tl-clip::before,
+.tl-clip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: rgba(232, 232, 242, 0.25);
+  opacity: 0;
+}
+
+.tl-clip::before {
+  left: 0;
+}
+
+.tl-clip::after {
+  right: 0;
+}
+
+.tl-clip:hover::before,
+.tl-clip:hover::after {
+  opacity: 1;
+}
+
+.tl-clip .wave {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  height: calc(100% - 2px);
+  pointer-events: none;
+}
+
+.tl-clip.disabled {
+  opacity: 0.4;
+  filter: grayscale(1);
+}

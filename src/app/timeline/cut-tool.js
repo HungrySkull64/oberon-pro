@@ -38,8 +38,7 @@ function showCutMarks(e) {
   const plan = cutPlan(e);
   if (!plan) return hideCutMarks();
   while (cutMarks.length < plan.clips.length) {
-    const line = document.createElement('div');
-    line.className = 'tl-razor';
+    const line = make('div', 'tl-razor');
     cutMarks.push(line);
   }
   cutMarks.forEach((line, i) => {

@@ -1,8 +1,8 @@
 'use strict';
 // The Adjust panel: the effects added to the selected clip, top to bottom in
-// the order they run, and its transitions; or the transition picked. A new clip has none; they come from
-// the Effects panel (library.js). Each change is one undo step, and changing a
-// look never stops playback.
+// the order they run, and its transitions; or the transition picked. A new clip
+// has none; they come from the Effects panel (library.js). Each change is one
+// undo step, and changing a look never stops playback.
 
 // After a change to how clips look or sound: redraw, but keep playing.
 function lookChanged() {

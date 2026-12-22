@@ -25,11 +25,6 @@ const partOf = (range) => exportPart(range, tl.markIn, tl.markOut, tlDuration())
 // What will be exported.
 const exportRange = () => partOf(exp.range);
 
-function fillSelect(id, options, value) {
-  $(id).replaceChildren(...Object.entries(options).map(([v, o]) => new Option(o.label || o, v)));
-  $(id).value = value;
-}
-
 // The choice at the top: everything, or only what's between In and Out, with
 // the times of each and a strip showing where on the timeline it is.
 function renderExportRange() {
@@ -122,8 +117,7 @@ function closeExport() {
 // ---------- Controls ----------
 
 for (const p of EXPORT_PRESETS) {
-  const b = document.createElement('button');
-  b.className = 'ex-chip';
+  const b = make('button', 'ex-chip');
   b.dataset.id = p.id;
   b.textContent = p.label;
   b.addEventListener('click', () => {

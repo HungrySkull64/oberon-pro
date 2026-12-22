@@ -41,7 +41,7 @@ function listFound({ m, range }, cuts, changed) {
   const rows = cuts.map((c) => {
     const row = make('div', `tu-cut${c.on ? '' : ' off'}`);
     const label = make('label');
-    const box = document.createElement('input');
+    const box = make('input');
     box.type = 'checkbox';
     box.checked = c.on;
     box.addEventListener('change', () => {

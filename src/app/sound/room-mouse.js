@@ -93,8 +93,7 @@ function pickRoomClip(t) {
   const c = roomSource() ? null : roomClipAt(t);
   if (!c || tl.selected.has(c.id)) return;
   tl.selected = new Set(withLinked([c]).map((x) => x.id));
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }
 
 roomEl.addEventListener('dblclick', (e) => {

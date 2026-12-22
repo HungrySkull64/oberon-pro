@@ -48,7 +48,7 @@ async function srcPlay() {
   const t0 = performance.now();
   while (performance.now() - t0 < 1500 && !src.player.videoReady()) {
     if (token !== src.token) return;
-    await new Promise((r) => setTimeout(r, 4));
+    await pause(4);
   }
   if (token !== src.token) return;
   src.playing = true;
@@ -175,6 +175,13 @@ function closeSource() {
 // it goes onto the timeline.
 function sourceMarksFor(m) {
   return { in: m.markIn ?? null, out: m.markOut ?? null };
+}
+
+// The part of m that goes on the timeline: between its marks, or all of it.
+function markedPart(m) {
+  const marks = sourceMarksFor(m);
+  const from = marks.in ?? 0;
+  return { from, to: marks.out ?? (m.kind === 'image' ? from + STILL_SECONDS : mediaLength(m)) };
 }
 
 function srcMark(which) {

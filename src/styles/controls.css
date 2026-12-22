@@ -1,0 +1,216 @@
+/* The rows of controls in the Adjust panel: sliders, choices and colors. */
+
+.fx-row {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1fr) 18px 70px;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 24px;
+  margin-top: 3px;
+}
+
+.fx-row.choice,
+.fx-row.color {
+  grid-template-columns: 11px 82px minmax(0, 1fr) 18px;
+}
+
+.fx-card.trans .fx-row {
+  grid-template-columns: minmax(0, 1fr) 18px 70px;
+}
+
+.fx-card.trans .fx-row.choice {
+  grid-template-columns: 82px minmax(0, 1fr) 18px;
+}
+
+.fx-under-title {
+  margin: -4px 2px 10px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.fx-label {
+  color: var(--dim);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fx-value {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.fx-val {
+  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  padding: 1px 3px;
+  cursor: ew-resize;
+}
+
+.fx-val:hover {
+  border-color: var(--line);
+}
+
+.fx-val:focus {
+  outline: none;
+  border-color: var(--accent);
+  cursor: text;
+}
+
+.fx-unit {
+  width: 18px;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+/* A number's row is one wide slider, with its name and value lying on it. */
+.fx-row.number > * {
+  grid-row: 1;
+}
+
+.fx-row.number .fx-value {
+  grid-column: -2;
+  pointer-events: none;
+}
+
+.fx-row.number .fx-label {
+  grid-column: -4;
+  padding-left: 9px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fx-row.number .fx-value,
+.fx-row .fx-reset {
+  z-index: 1;
+}
+
+.fx-slider {
+  grid-column: 2 / -1;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: linear-gradient(to right, rgba(139, 124, 255, 0.34) var(--at), var(--bg) var(--at));
+  cursor: ew-resize;
+}
+
+.fx-card.trans .fx-slider {
+  grid-column: 1 / -1;
+}
+
+.fx-card.audio .fx-slider {
+  background: linear-gradient(to right, rgba(62, 230, 200, 0.24) var(--at), var(--bg) var(--at));
+}
+
+.fx-slider:hover {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.fx-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 3px;
+  height: 24px;
+  background: var(--accent);
+}
+
+.fx-card.audio .fx-slider::-webkit-slider-thumb {
+  background: var(--accent-2);
+}
+
+.fx-row.changed .fx-label {
+  color: var(--text);
+}
+
+.fx-reset {
+  grid-column: -3;
+  width: 18px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.fx-row.choice .fx-reset,
+.fx-row.color .fx-reset {
+  grid-column: -2;
+}
+
+.fx-row.changed:hover .fx-reset {
+  visibility: visible;
+}
+
+.fx-reset:hover {
+  color: var(--text);
+}
+
+/* In a narrow panel the names matter more than the units */
+@container (max-width: 230px) {
+  .fx-row {
+    grid-template-columns: 8px minmax(0, 1fr) 12px 42px;
+    column-gap: 3px;
+  }
+  .fx-row.choice,
+  .fx-row.color {
+    grid-template-columns: 8px 62px minmax(0, 1fr) 12px;
+  }
+  .fx-card.trans .fx-row {
+    grid-template-columns: minmax(0, 1fr) 12px 42px;
+  }
+  .fx-card.trans .fx-row.choice {
+    grid-template-columns: 62px minmax(0, 1fr) 12px;
+  }
+  .fx-unit {
+    display: none;
+  }
+  .fx-reset {
+    width: 12px;
+  }
+}
+
+.fx-choice {
+  width: 100%;
+  max-width: none;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.fx-choice option {
+  background: var(--panel);
+}
+
+.fx-color {
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fx-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.fx-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 3px;
+}

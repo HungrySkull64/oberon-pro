@@ -79,20 +79,3 @@ function timeLeft(elapsed, done) {
   if (s < 3600) return `about ${Math.round(s / 60)} min left`;
   return `about ${(s / 3600).toFixed(1)} h left`;
 }
-
-if (typeof module !== 'undefined') {
-  module.exports = {
-    EXPORT_FORMATS,
-    EXPORT_SIZES,
-    EXPORT_RATES,
-    EXPORT_QUALITIES,
-    EXPORT_PRESETS,
-    EXPORT_MAX_LAYER,
-    exportSize,
-    exportLayerSize,
-    exportPart,
-    parseRate,
-    frameCount,
-    timeLeft,
-  };
-}

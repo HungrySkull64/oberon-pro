@@ -36,8 +36,7 @@ function pressEmptySpace(e) {
 function clickEmptySpace(d) {
   if (!d.adding) tl.selected.clear();
   programSeek(snapFrame(timeAtX(d.clientX)));
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }
 
 function grabClip(el, e) {
@@ -50,8 +49,7 @@ function grabClip(el, e) {
   const edge = edgeAt(el, e.clientX);
   if (edge) startDrag(edge === 'in' ? 'trim-in' : 'trim-out', c, trimmedWith(c, edge, e.altKey), e);
   else startMove(c, e, e.altKey);
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }
 
 // Selects a clip and its linked half (`alone`: just this one); with `toggle`
@@ -190,8 +188,7 @@ function endDrag() {
     renderTimeline();
     return;
   }
-  tl.undo.push(d.before);
-  tl.redo = [];
+  commit(d.before);
   // The dragged clips overwrite whatever they now cover.
   const keep = new Set(d.orig.keys());
   for (const c of [...keep].map(clipById)) clearRange(c.track, c.start, clipEnd(c), keep);

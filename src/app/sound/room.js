@@ -143,8 +143,7 @@ function openSoundPanel(c) {
   if (sound) {
     setMode('timeline');
     tl.selected = new Set(withLinked([sound]).map((x) => x.id));
-    renderTimeline();
-    renderEffects();
+    selectionChanged();
   }
   showPanel('sound');
   renderRoom();

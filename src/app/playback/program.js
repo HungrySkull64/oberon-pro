@@ -94,7 +94,7 @@ async function progPlayFrom(start) {
       ![...prog.audio.values()].every(soundReady))
   ) {
     if (token !== prog.token) return;
-    await new Promise((r) => setTimeout(r, 4));
+    await pause(4);
   }
   if (token !== prog.token) return;
   prog.playing = true;

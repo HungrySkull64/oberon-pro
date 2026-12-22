@@ -47,22 +47,17 @@ function repairLinks() {
     const pictures = group.filter((c) => trackKind(c.track) === 'video');
     const sounds = group.filter((c) => trackKind(c.track) === 'audio');
     if (group.length === 2 && pictures.length === 1) continue;
-    let first = true;
+    const paired = new Set();
     for (const p of pictures.sort((a, b) => a.start - b.start)) {
       const s = nearestByStart(sounds, p);
       if (!s) break;
       sounds.splice(sounds.indexOf(s), 1);
-      const link = first ? p.link : tl.nextLink++;
-      first = false;
-      p.link = link;
-      s.link = link;
-      p.paired = true;
-      s.paired = true;
+      // The first pair keeps the link; the others get a new one.
+      if (paired.size) p.link = tl.nextLink++;
+      s.link = p.link;
+      paired.add(p).add(s);
     }
-    for (const c of group) {
-      if (!c.paired) c.link = null;
-      delete c.paired;
-    }
+    for (const c of group) if (!paired.has(c)) c.link = null;
   }
 }
 
@@ -113,18 +108,18 @@ function roomBefore(c, len, moving) {
 function toggleLink() {
   const sel = selectedClips();
   if (!sel.length) return;
-  commit();
   if (sel.some((c) => c.link)) {
+    commit();
     for (const c of sel) c.link = null;
     setStatusHint('Unlinked: picture and sound now move on their own');
   } else {
     const pictures = sel.filter((c) => trackKind(c.track) === 'video');
     const sounds = sel.filter((c) => trackKind(c.track) === 'audio');
     if (pictures.length !== 1 || sounds.length !== 1 || pictures[0].m !== sounds[0].m) {
-      tl.undo.pop();
       setStatusHint('To link, select one picture clip and one sound clip from the same file');
       return;
     }
+    commit();
     const link = tl.nextLink++;
     pictures[0].link = link;
     sounds[0].link = link;

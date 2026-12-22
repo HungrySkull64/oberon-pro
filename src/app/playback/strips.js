@@ -46,7 +46,7 @@ const HOME = 3; // seconds of video that count as the same place
 const SETTLED = 300; // ms to be there
 const home = { t: 0, since: -Infinity };
 const racing = () => performance.now() - home.since < SETTLED;
-const aMoment = () => new Promise((r) => setTimeout(r, 100));
+const aMoment = () => pause(100);
 
 // Call when the user moved the playhead to t (in either viewer).
 function playheadMovedTo(t) {

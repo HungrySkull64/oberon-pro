@@ -13,17 +13,16 @@ document.addEventListener('dragstart', (e) => {
   binDrag = idx ? +idx : null;
 });
 
-const ghost = document.createElement('div');
-ghost.className = 'tl-ghost';
-const soundGhost = document.createElement('div'); // where a video's sound lands
+const ghost = make('div', 'tl-ghost');
+const soundGhost = make('div'); // where a video's sound lands
 
 // Where media m would land for a pointer at (clientX, clientY): its left edge
 // sits under the pointer, and either edge snaps.
 function dropTarget(m, clientX, clientY) {
   const track = trackFor(m, laneAt(clientY));
   const marks = sourceMarksFor(m);
-  const a = marks.in ?? 0;
-  const len = (marks.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m))) - a;
+  const { from, to } = markedPart(m);
+  const len = to - from;
   const free = Math.max(0, timeAtX(clientX));
   const { start, line } = snapSpan(free, len, snapPoints(new Set())) || buttAgainstLast(track, free);
   return { track, start: snapFrame(start), len, line, marks };

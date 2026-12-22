@@ -3,8 +3,7 @@
 // touches (Shift or Ctrl adds them to what was already picked). A plain click
 // on empty space still lets go of the selection and moves the playhead there.
 
-const selectBox = document.createElement('div');
-selectBox.className = 'tl-box';
+const selectBox = make('div', 'tl-box');
 
 // Where the box started, in the timeline's own coordinates (so it keeps up if
 // the timeline scrolls), and what was selected before it.
@@ -51,6 +50,5 @@ function clipsInBox(box, r) {
 
 function endBox() {
   selectBox.remove();
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }

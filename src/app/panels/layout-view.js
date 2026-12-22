@@ -34,7 +34,7 @@ function renderLayout() {
 }
 
 function drawNode(node) {
-  const el = document.createElement('div');
+  const el = make('div');
   if (node.tabs) return drawGroup(node, el);
   el.className = `dock-split ${node.split}`;
   node.kids.forEach((k, i) => {
@@ -49,12 +49,9 @@ function drawNode(node) {
 function drawGroup(node, el) {
   el.className = 'dock-group';
   el.dataset.panel = node.active;
-  const strip = document.createElement('div');
-  strip.className = 'dock-tabs';
+  const strip = make('div', 'dock-tabs');
   for (const id of node.tabs) {
-    const b = document.createElement('button');
-    b.className = `dock-tab${id === node.active ? ' active' : ''}`;
-    b.textContent = PANELS[id].title;
+    const b = make('button', `dock-tab${id === node.active ? ' active' : ''}`, PANELS[id].title);
     b.title = 'Drag to move · double-click to fill the window · right-click for more';
     b.addEventListener('pointerdown', (e) => startTabDrag(e, id, b));
     b.addEventListener('dblclick', () => fillWindow(id));
@@ -72,8 +69,7 @@ function drawGroup(node, el) {
 
 // The border between two parts of a split: drag to resize them.
 function drawBorder(node, i, splitEl) {
-  const b = document.createElement('div');
-  b.className = `dock-border ${node.split}`;
+  const b = make('div', `dock-border ${node.split}`);
   const pos = (e) => (node.split === 'row' ? e.clientX : e.clientY);
   let from = null;
   b.addEventListener('pointerdown', (e) => {

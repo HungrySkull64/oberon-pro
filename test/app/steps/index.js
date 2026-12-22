@@ -16,4 +16,5 @@ module.exports = [
   ...require('./settings'),
   ...require('./shapes'),
   ...require('./project'),
+  ...require('./locked'),
 ];

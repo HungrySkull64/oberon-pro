@@ -23,7 +23,7 @@ function timelineWith(...clips) {
     followPlayhead: nothing,
     setStatusHint: nothing,
     setMode: nothing,
-    sourceMarksFor: () => ({ in: null, out: null }),
+    markedPart: (m) => ({ from: 0, to: m.info.duration }),
     src: { m: null },
     $: () => ({ addEventListener: nothing }),
   };

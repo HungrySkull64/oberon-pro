@@ -21,8 +21,7 @@ function clipOnScreen(e) {
 
 function pickClip(c) {
   tl.selected = new Set(withLinked([c]).map((x) => x.id));
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
   revealPanel('fx');
 }
 

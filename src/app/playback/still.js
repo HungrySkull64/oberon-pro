@@ -60,7 +60,7 @@ async function playheadRests() {
   for (;;) {
     const left = exactProg.moved + SETTLE - performance.now();
     if (left <= 0 || !stripsCover(layersAt(tl.playhead), tl.playhead, expectsStrip)) return;
-    await new Promise((r) => setTimeout(r, left));
+    await pause(left);
   }
 }
 

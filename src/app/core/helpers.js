@@ -2,16 +2,28 @@
 // What every other script in the window builds on: finding page elements, kinds
 // of media, project settings, and small sums. The window's scripts are classic
 // scripts, loaded in the order index.html lists them, sharing one global scope.
-// Shared helpers, constants and project settings for the editor window. The
-// window's scripts are classic scripts loaded in order by index.html and share
-// one global scope.
 const $ = (id) => document.getElementById(id);
 
 const wc = window.wavecut;
 
-const VIDEO = /\.(mp4|mov|m4v|mkv|webm|avi|wmv|mts|m2ts|mpg|mpeg|3gp|flv)$/i;
-const AUDIO = /\.(mp3|wav|flac|ogg|opus|m4a|aac|aif|aiff|wma)$/i;
-const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
+// A new page element.
+const make = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+// Fills a drop-down list: options is { value: name } or { value: { label } }.
+function fillSelect(id, options, value) {
+  $(id).replaceChildren(...Object.entries(options).map(([v, o]) => new Option(o.label || o, v)));
+  $(id).value = value;
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What went wrong, without what Electron puts in front when it comes from the app process.
+const errorText = (e) => String(e.message || e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
 
 const STILL_SECONDS = 5; // how long a picture lasts when dropped on the timeline
 
@@ -26,13 +38,6 @@ const project = {
   mono: false,
   soundRate: 48000, // of exported files; the app itself always mixes at AUDIO_RATE
 };
-
-function kindOf(p) {
-  if (VIDEO.test(p)) return 'video';
-  if (AUDIO.test(p)) return 'audio';
-  if (IMAGE.test(p)) return 'image';
-  return null;
-}
 
 function timecode(sec, fps = 30) {
   const r = Math.round(fps);

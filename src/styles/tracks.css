@@ -1,0 +1,120 @@
+/* The tracks: their names and switches on the left, and their lanes. */
+
+.tl-heads {
+  width: 128px;
+  flex: none;
+  border-right: 1px solid var(--line);
+}
+
+.tl-corner {
+  height: var(--ruler-h);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.tl-corner .tool {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.tl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 4px 0 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--dim);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.tl-head.video {
+  box-shadow: inset 3px 0 var(--video);
+}
+
+.tl-head.audio {
+  box-shadow: inset 3px 0 var(--audio);
+}
+
+.tl-lane {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.tl-lane.drop {
+  background: rgba(139, 124, 255, 0.08);
+}
+
+.tl-head-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  cursor: default;
+}
+
+.tl-head-input {
+  width: 64px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 4px;
+}
+
+.tl-switches {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.tl-switch {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--dim);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tl-switch:hover {
+  color: var(--text);
+}
+
+.tl-switch.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.tl-head.audio .tl-switch.on {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.tl-head.locked .tl-head-name {
+  opacity: 0.6;
+}
+
+.tl-lane.locked {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(232, 232, 242, 0.04) 6px 12px);
+}
+
+.tl-lane.locked .tl-clip {
+  cursor: not-allowed;
+}
+
+.tl-lane.off .tl-clip {
+  opacity: 0.35;
+}

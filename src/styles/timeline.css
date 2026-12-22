@@ -1,4 +1,4 @@
-/* The timeline: tools, ruler, tracks and clips, and what shows while dragging. */
+/* The timeline: tools, ruler, playhead, marks, and what shows while dragging. */
 
 .timeline {
   display: flex;
@@ -26,48 +26,6 @@
   flex: 1;
   display: flex;
   min-height: 0;
-}
-
-.tl-heads {
-  width: 128px;
-  flex: none;
-  border-right: 1px solid var(--line);
-}
-
-.tl-corner {
-  height: var(--ruler-h);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 4px;
-  box-sizing: border-box;
-}
-
-.tl-corner .tool {
-  padding: 1px 6px;
-  font-size: 11px;
-}
-
-.tl-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 4px 0 10px;
-  box-sizing: border-box;
-  overflow: hidden;
-  color: var(--dim);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel-2);
-}
-
-.tl-head.video {
-  box-shadow: inset 3px 0 var(--video);
-}
-
-.tl-head.audio {
-  box-shadow: inset 3px 0 var(--audio);
 }
 
 .tl-scroll {
@@ -101,78 +59,6 @@
   height: 20px;
   white-space: nowrap;
   pointer-events: none;
-}
-
-.tl-lane {
-  position: relative;
-  border-bottom: 1px solid var(--line);
-}
-
-.tl-lane.drop {
-  background: rgba(139, 124, 255, 0.08);
-}
-
-.tl-clip {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  border-radius: 5px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
-  font-size: 11px;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.tl-clip.video {
-  background: rgba(139, 124, 255, 0.28);
-  border: 1px solid rgba(139, 124, 255, 0.55);
-}
-
-.tl-clip.audio {
-  background: rgba(62, 230, 200, 0.18);
-  border: 1px solid rgba(62, 230, 200, 0.5);
-}
-
-.tl-clip.still {
-  background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(232, 232, 242, 0.04) 8px 16px);
-}
-
-.tl-clip.selected {
-  border-color: var(--text);
-  box-shadow: 0 0 0 1px var(--text) inset;
-}
-
-.tl-clip .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-.tl-clip::before,
-.tl-clip::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: rgba(232, 232, 242, 0.25);
-  opacity: 0;
-}
-
-.tl-clip::before {
-  left: 0;
-}
-
-.tl-clip::after {
-  right: 0;
-}
-
-.tl-clip:hover::before,
-.tl-clip:hover::after {
-  opacity: 1;
 }
 
 .tl-playhead {
@@ -210,23 +96,6 @@
 .tl-playhead .time.left {
   left: auto;
   right: 6px;
-}
-
-.tl-clip .wave {
-  position: absolute;
-  left: 0;
-  top: 1px;
-  height: calc(100% - 2px);
-  pointer-events: none;
-}
-
-.tl-clip .name {
-  position: relative;
-}
-
-.tl-clip.disabled {
-  opacity: 0.4;
-  filter: grayscale(1);
 }
 
 .tl-range {
@@ -305,74 +174,6 @@
 
 .tl-ghost.insert {
   border-left: 3px solid var(--accent-2);
-}
-
-.tl-head-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  cursor: default;
-}
-
-.tl-head-input {
-  width: 64px;
-  background: var(--bg);
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  padding: 1px 4px;
-}
-
-.tl-switches {
-  display: flex;
-  gap: 2px;
-  flex: none;
-}
-
-.tl-switch {
-  width: 20px;
-  height: 18px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: none;
-  color: var(--dim);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.tl-switch:hover {
-  color: var(--text);
-}
-
-.tl-switch.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-}
-
-.tl-head.audio .tl-switch.on {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
-}
-
-.tl-head.locked .tl-head-name {
-  opacity: 0.6;
-}
-
-.tl-lane.locked {
-  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(232, 232, 242, 0.04) 6px 12px);
-}
-
-.tl-lane.locked .tl-clip {
-  cursor: not-allowed;
-}
-
-.tl-lane.off .tl-clip {
-  opacity: 0.35;
 }
 
 .tl-range-shade {

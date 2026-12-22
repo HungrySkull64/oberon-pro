@@ -35,8 +35,7 @@ function sideDb({ node, s }) {
 function buildMeter() {
   $('meter-scale').append(
     ...METER_MARKS.map((db) => {
-      const mark = document.createElement('span');
-      mark.textContent = db;
+      const mark = make('span', '', db);
       mark.style.bottom = `${100 * meterHeight(db)}%`;
       return mark;
     }),

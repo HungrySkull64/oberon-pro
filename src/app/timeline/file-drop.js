@@ -85,6 +85,6 @@ async function openedMedia(path) {
     const m = media.find((x) => x.path === path);
     if (m && m.info) return m;
     if ((m && m.error) || Date.now() - started > PROBE_WAIT_MS) return null;
-    await new Promise((r) => setTimeout(r, 100));
+    await pause(100);
   }
 }

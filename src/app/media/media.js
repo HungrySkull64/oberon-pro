@@ -17,7 +17,7 @@ const isFolder = (x) => binFolders.includes(x);
 
 function addMedia(paths, folder = null) {
   for (const p of paths) {
-    const kind = kindOf(p);
+    const kind = wc.kindOf(p);
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null, folder };
     media.push(m);
@@ -98,7 +98,7 @@ function makeThumb(m) {
       const at = m.kind === 'image' ? 0 : Math.floor(Math.min(1, (m.info.duration || 0) / 4) * mediaFps(m));
       const f = await makePlayer(m, size, { audio: false }).exactFrame(at);
       if (!f) return;
-      const c = document.createElement('canvas');
+      const c = make('canvas');
       c.width = size.w;
       c.height = size.h;
       c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.data), size.w, size.h), 0, 0);

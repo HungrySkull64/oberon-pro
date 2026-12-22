@@ -38,9 +38,7 @@ function sourceToTimeline(insert) {
     setStatusHint('Click a clip in Media first, then insert it');
     return;
   }
-  const mk = sourceMarksFor(m);
-  const a = mk.in ?? 0;
-  const b = mk.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m));
+  const { from: a, to: b } = markedPart(m);
   if (!(b > a)) return;
   const t = snapFrame(tl.playhead);
   const len = snapFrame(b - a);
@@ -105,7 +103,7 @@ function rippleTrimToPlayhead(dir) {
 // nearest the playhead on each track of that kind.
 function addTransitions(kinds) {
   const chosen = selectedClips().filter((c) => kinds.includes(trackKind(c.track)));
-  const tracks = TRACKS.filter((tr) => kinds.includes(tr.kind));
+  const tracks = TRACKS.filter((tr) => kinds.includes(tr.kind) && !tr.lock);
   const ends = chosen.length
     ? chosen.flatMap(bothEnds)
     : tracks.map((tr) => endNearest(tl.playhead, tr.id)).filter(Boolean);

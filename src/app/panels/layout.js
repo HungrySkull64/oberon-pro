@@ -88,7 +88,7 @@ function fillWindow(id) {
 // A small drawing of a layout, with the preview and the timeline picked out.
 function layoutPicture(tree) {
   const draw = (node) => {
-    const el = document.createElement('i');
+    const el = make('i');
     if (node.tabs) el.className = FIXED_PANELS.find((p) => node.tabs.includes(p)) || '';
     else {
       el.className = node.split;

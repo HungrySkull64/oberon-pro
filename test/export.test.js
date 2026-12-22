@@ -5,27 +5,42 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const plan = require('../src/app/export/plan');
+const { load, plain } = require('./window-script');
 const { partPath, freeName, samePath } = require('../src/main/export-files');
 
+const plan = load('export/plan.js', [
+  'EXPORT_FORMATS',
+  'EXPORT_SIZES',
+  'EXPORT_RATES',
+  'EXPORT_QUALITIES',
+  'EXPORT_PRESETS',
+  'EXPORT_MAX_LAYER',
+  'exportSize',
+  'exportLayerSize',
+  'exportPart',
+  'parseRate',
+  'frameCount',
+  'timeLeft',
+]);
+
 test('sizes follow the project shape', () => {
-  assert.deepStrictEqual(plan.exportSize(1920, 1080, 1080), { w: 1920, h: 1080 });
-  assert.deepStrictEqual(plan.exportSize(1080, 1920, 2160), { w: 2160, h: 3840 });
-  assert.deepStrictEqual(plan.exportSize(1080, 1080, 720), { w: 720, h: 720 });
-  assert.deepStrictEqual(plan.exportSize(1920, 1080, 720), { w: 1280, h: 720 });
-  assert.deepStrictEqual(plan.exportSize(1280, 544, 'project'), { w: 1280, h: 544 });
+  assert.deepStrictEqual(plain(plan.exportSize(1920, 1080, 1080)), { w: 1920, h: 1080 });
+  assert.deepStrictEqual(plain(plan.exportSize(1080, 1920, 2160)), { w: 2160, h: 3840 });
+  assert.deepStrictEqual(plain(plan.exportSize(1080, 1080, 720)), { w: 720, h: 720 });
+  assert.deepStrictEqual(plain(plan.exportSize(1920, 1080, 720)), { w: 1280, h: 720 });
+  assert.deepStrictEqual(plain(plan.exportSize(1280, 544, 'project')), { w: 1280, h: 544 });
 });
 
 test('enlarged clips are decoded at their real size, not blown up', () => {
   const vertical = { w: 1080, h: 1920 };
   // Not enlarged: just the frame.
-  assert.deepStrictEqual(plan.exportLayerSize(vertical, 1920, 1080, 1), vertical);
+  assert.deepStrictEqual(plain(plan.exportLayerSize(vertical, 1920, 1080, 1)), vertical);
   // A wide clip filling a vertical video: decoded so its 1920 pixels are all there.
   assert.strictEqual(plan.exportLayerSize(vertical, 1920, 1080, 3.17).w, 1920);
   // Never beyond the limit, and never below the frame for small clips.
   const big = plan.exportLayerSize(vertical, 7680, 4320, 5);
   assert.ok(big.w * big.h <= plan.EXPORT_MAX_LAYER * 1.01);
-  assert.deepStrictEqual(plan.exportLayerSize(vertical, 320, 180, 4), vertical);
+  assert.deepStrictEqual(plain(plan.exportLayerSize(vertical, 320, 180, 4)), vertical);
 });
 
 test('presets only use choices that exist', () => {
@@ -41,12 +56,12 @@ test('presets only use choices that exist', () => {
 });
 
 test('exports everything, or only from In to Out', () => {
-  assert.deepStrictEqual(plan.exportPart('all', 2, 5, 10), { from: 0, to: 10 });
-  assert.deepStrictEqual(plan.exportPart('marks', 2, 5, 10), { from: 2, to: 5 });
-  assert.deepStrictEqual(plan.exportPart('marks', 2, null, 10), { from: 2, to: 10 });
-  assert.deepStrictEqual(plan.exportPart('marks', null, 5, 10), { from: 0, to: 5 });
+  assert.deepStrictEqual(plain(plan.exportPart('all', 2, 5, 10)), { from: 0, to: 10 });
+  assert.deepStrictEqual(plain(plan.exportPart('marks', 2, 5, 10)), { from: 2, to: 5 });
+  assert.deepStrictEqual(plain(plan.exportPart('marks', 2, null, 10)), { from: 2, to: 10 });
+  assert.deepStrictEqual(plain(plan.exportPart('marks', null, 5, 10)), { from: 0, to: 5 });
   // Clips were deleted since: never past the timeline's end.
-  assert.deepStrictEqual(plan.exportPart('marks', 2, 12, 10), { from: 2, to: 10 });
+  assert.deepStrictEqual(plain(plan.exportPart('marks', 2, 12, 10)), { from: 2, to: 10 });
 });
 
 test('frame counts', () => {

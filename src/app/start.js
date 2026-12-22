@@ -1,6 +1,7 @@
 'use strict';
 // Runs last: the loop that keeps the viewer going, and drawing everything for
 // the first time.
+
 // One loop drives whichever viewer is active; a timer keeps sound fed even
 // when the window is in the background and animation frames slow down.
 function frameLoop() {
@@ -29,43 +30,21 @@ setStatus(
 
 startWork();
 
-// For tests and debugging from the dev tools.
+// For the walkthrough (test/app/), which can't see the scripts' own names.
 window.__wavecut = {
   work,
-  watchWork,
   openProject,
   addMedia,
-  dropIntoBin,
   binFolders,
-  selectMedia,
-  appendToTimeline,
   addClip,
-  splitAt,
-  deleteSelected,
-  undo,
-  redo,
-  programSeek,
   media,
   tl,
   TRACKS,
   placeDropped,
-  prog,
   src,
   view,
-  setMode,
   project,
-  openExport,
-  startExport,
-  exp,
-  addTransitions,
-  sourceToTimeline,
-  liftExtract,
-  rippleTrimToPlayhead,
-  setTool,
   showPanel,
-  layersAt,
-  toggleSheet,
   openSoundPanel,
-  room,
   roomX,
 };

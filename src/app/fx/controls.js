@@ -7,13 +7,6 @@
 // The undo step is taken before the first change. row.show() reads the value
 // again, for when it changes by itself.
 
-const make = (tag, cls, text) => {
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  if (text !== undefined) el.textContent = text;
-  return el;
-};
-
 // Turns a run of changes into one undo step.
 function oneChange(p, { set, done }) {
   let changing = false;
