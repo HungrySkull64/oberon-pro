@@ -1,0 +1,89 @@
+'use strict';
+// The tracks as data: how many there are, their names and heights, and the
+// switches on each (mute, solo, lock, hide). TRACKS (timeline.js) holds them in
+// the order they are shown, top to bottom: V3 V2 V1, then A1 A2 A3. No page
+// elements here; header drawing is in track-heads.js.
+
+const MAX_TRACKS = 30; // of each kind
+const START_TRACKS = 3; // of each kind
+const TRACK_HEIGHT = { min: 30, start: 54, max: 180 };
+
+const newTrack = (kind, n) => ({
+  id: `${kind === 'video' ? 'V' : 'A'}${n}`,
+  kind,
+  name: '',
+  h: TRACK_HEIGHT.start,
+  mute: false,
+  solo: false,
+  lock: false,
+  hide: false,
+});
+
+const trackById = (id) => TRACKS.find((t) => t.id === id);
+const tracksOf = (kind) => TRACKS.filter((t) => t.kind === kind);
+const trackNumber = (id) => +id.slice(1);
+const trackLabel = (t) => t.name || t.id;
+
+// Puts tracks in display order: video highest number first, then audio lowest first.
+function sortTracks(list) {
+  const v = list.filter((t) => t.kind === 'video').sort((a, b) => trackNumber(b.id) - trackNumber(a.id));
+  const a = list.filter((t) => t.kind === 'audio').sort((x, y) => trackNumber(x.id) - trackNumber(y.id));
+  return [...v, ...a];
+}
+
+// Replaces every track (opening a project, undo). Copies, so callers can keep theirs.
+function setTracks(list) {
+  TRACKS.splice(0, TRACKS.length, ...sortTracks(list.map((t) => ({ ...newTrack(t.kind, trackNumber(t.id)), ...t }))));
+}
+
+function defaultTracks() {
+  const list = [];
+  for (let n = 1; n <= START_TRACKS; n++) list.push(newTrack('video', n), newTrack('audio', n));
+  return sortTracks(list);
+}
+
+// Adds a track of a kind, numbered after the highest; false at the cap.
+function addTrack(kind) {
+  const have = tracksOf(kind);
+  if (have.length >= MAX_TRACKS) return false;
+  const n = Math.max(0, ...have.map((t) => trackNumber(t.id))) + 1;
+  setTracks([...TRACKS, newTrack(kind, n)]);
+  return true;
+}
+
+// Removes a track if it is empty and not the last of its kind. Says why not.
+function removeTrack(id) {
+  const t = trackById(id);
+  if (!t) return 'There is no such track';
+  if (tracksOf(t.kind).length <= 1) return `Keep at least one ${t.kind} track`;
+  if (tl.clips.some((c) => c.track === id)) return `${trackLabel(t)} has clips on it; move or delete them first`;
+  setTracks(TRACKS.filter((x) => x !== t));
+  return null;
+}
+
+function setTrackHeight(id, h) {
+  const t = trackById(id);
+  if (t) t.h = Math.round(Math.max(TRACK_HEIGHT.min, Math.min(TRACK_HEIGHT.max, h)));
+}
+
+// The audio track that goes with a video track (V2 with A2), or the nearest
+// one there is.
+function soundTrackFor(videoId) {
+  const audio = tracksOf('audio');
+  const n = trackNumber(videoId);
+  return (audio.find((t) => trackNumber(t.id) === n) || audio[audio.length - 1]).id;
+}
+
+// Is anything on this track heard? Muted tracks aren't, and when any track is
+// soloed only soloed tracks are.
+function trackHeard(id) {
+  const t = trackById(id);
+  if (!t || t.mute) return false;
+  return !TRACKS.some((x) => x.solo) || t.solo;
+}
+
+const trackLocked = (id) => !!(trackById(id) || {}).lock;
+
+// The track media goes on when none is asked for: V1 and A1, or the lowest
+// numbered one left.
+const baseTrack = (kind) => tracksOf(kind).sort((a, b) => trackNumber(a.id) - trackNumber(b.id))[0].id;

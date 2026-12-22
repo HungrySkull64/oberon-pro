@@ -41,7 +41,7 @@ function transitionMix(c, t) {
 function layersAt(t) {
   const out = [];
   for (const tr of [...TRACKS].reverse()) {
-    if (tr.kind !== 'video') continue;
+    if (tr.kind !== 'video' || tr.hide) continue;
     const here = tl.clips.filter(
       (c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9,
     );
@@ -60,4 +60,5 @@ function layersAt(t) {
 const clipZoom = (c) => largestScale(c) / 100;
 
 // Is the clip heard? Not if it is only the picture of a video whose sound was split off.
-const hasSound = (c) => !!(c.m.info && c.m.info.audio) && c.use !== 'video' && !c.disabled;
+// Muted tracks, and tracks left out of a solo, aren't heard either.
+const hasSound = (c) => !!(c.m.info && c.m.info.audio) && c.use !== 'video' && !c.disabled && trackHeard(c.track);

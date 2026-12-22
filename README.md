@@ -4,7 +4,7 @@
 
 A free, fast desktop video editor for Windows, Mac and Linux. It starts as a lightweight timeline editor and quick clipper, with short-form vertical video as a first-class use case, and grows toward pro-grade editing. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
-> Early days. Import, preview, export to MP4, ProRes, MP3 or WAV, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them.
+> Early days. Import, preview, export to MP4, ProRes, MP3 or WAV, and a working timeline with Premiere-style shortcuts: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them. Projects save to `.wavecut` files, with a safety copy of unsaved work in case of a crash.
 
 <p align="center"><img src="docs/screenshot.png" width="720" alt="Wave Cut Pro"></p>
 
@@ -51,7 +51,7 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
 5. Scroll on the picture to zoom in, drag to look around, double-click (or H) to fit.
 6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
-7. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. Mark an In and Out on the timeline first to export only that part. The file looks and sounds like the preview, at full size.
+7. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
 8. Press `?` in the app for the full list of shortcuts.
 
 ## Arrange the window
@@ -80,6 +80,10 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 | Alt+drag | Duplicate a clip |
 | Ctrl+drop | Drop from Media as an insert |
 | Alt+click, Ctrl+L | Pick only the picture or only the sound of a clip; unlink or link them |
+| Alt+scroll on a track header | Make that track taller or shorter (or drag its bottom edge) |
+| +V / +A, right-click a header | Add tracks (up to 30 of each), rename, delete an empty one |
+| M / S / L / ◉ on a header | Mute, solo, lock, hide a track |
+| Drag [ ] on the ruler | Move the In and Out marks |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | = / - / \, S | Zoom in / out / fit, snapping |
 | Shift+1 / Shift+5 / Shift+7 | Media / Adjust / Effects panel |

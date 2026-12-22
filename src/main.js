@@ -3,6 +3,7 @@
 // requests to the modules in src/main/:
 //   window.js   the editor window
 //   media.js    the Import dialog
+//   project.js  project files: dialogs, recent ones, unsaved work
 //   export.js   saving a finished video: Save dialog, unfinished files
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
@@ -11,14 +12,19 @@ const { app, ipcMain } = require('electron');
 const { createWindow, getWin, focusWindow } = require('./main/window');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
+const { registerProject, openFromOutside } = require('./main/project');
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
+registerProject(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', focusWindow);
+  app.on('second-instance', (e, argv, cwd) => {
+    focusWindow();
+    openFromOutside(getWin(), argv, cwd);
+  });
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());
 }

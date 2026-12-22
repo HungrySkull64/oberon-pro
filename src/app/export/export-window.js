@@ -20,16 +20,35 @@ function loadExportSettings() {
   }
 }
 
-// What will be exported: the marked In-Out range, or everything.
-function exportRange() {
-  const end = tlDuration();
-  if (exp.range !== 'marks') return { from: 0, to: end };
-  return { from: Math.min(tl.markIn ?? 0, end), to: Math.min(tl.markOut ?? end, end) };
-}
+const hasMarks = () => tl.markIn !== null || tl.markOut !== null;
+const partOf = (range) => exportPart(range, tl.markIn, tl.markOut, tlDuration());
+// What will be exported.
+const exportRange = () => partOf(exp.range);
 
 function fillSelect(id, options, value) {
   $(id).replaceChildren(...Object.entries(options).map(([v, o]) => new Option(o.label || o, v)));
   $(id).value = value;
+}
+
+// The choice at the top: everything, or only what's between In and Out, with
+// the times of each and a strip showing where on the timeline it is.
+function renderExportRange() {
+  const marked = hasMarks();
+  for (const r of document.querySelectorAll('#ex-ranges input')) {
+    r.checked = r.value === exp.range;
+    r.disabled = r.value === 'marks' && !marked;
+  }
+  const time = (t) => timecode(t, project.fps).slice(t < 3600 ? 3 : 0);
+  const end = tlDuration();
+  const marks = partOf('marks');
+  $('ex-all-time').textContent = `${time(end)} long\nStart to end`;
+  $('ex-marks-time').textContent = marked
+    ? `${time(Math.max(0, marks.to - marks.from))} long\n${time(marks.from)} to ${time(marks.to)}`
+    : 'Press I and O on the timeline to mark one';
+  const { from, to } = exportRange();
+  $('ex-strip-part').style.left = `${end ? (from / end) * 100 : 0}%`;
+  $('ex-strip-part').style.width = `${end ? Math.max(0, (to - from) / end) * 100 : 0}%`;
+  $('ex-go').textContent = exp.range === 'marks' ? 'Export marked part…' : 'Export whole timeline…';
 }
 
 function renderExport() {
@@ -47,9 +66,6 @@ function renderExport() {
   fillSelect('ex-quality', EXPORT_QUALITIES, s.quality);
   $('ex-size-row').hidden = $('ex-rate-row').hidden = !f.video;
   $('ex-quality-row').hidden = !f.quality;
-  const marked = tl.markIn !== null || tl.markOut !== null;
-  $('ex-range-row').hidden = !marked;
-  $('ex-range').value = exp.range;
   for (const b of $('ex-presets').children) {
     const p = EXPORT_PRESETS.find((x) => x.id === b.dataset.id);
     b.classList.toggle(
@@ -57,14 +73,17 @@ function renderExport() {
       Object.keys(p.set).every((k) => p.set[k] === s[k]),
     );
   }
+  renderExportRange();
   const { from, to } = exportRange();
   const empty = !(to > from);
   const social = $('ex-presets').querySelector('[data-id="social"]').classList.contains('on');
   $('ex-note').textContent = !tl.clips.length
     ? 'Put a clip on the timeline first.'
     : empty
-      ? 'The marked range is empty.'
-      : `${timecode(to - from, project.fps).slice(0, 8)} long${social && project.w > project.h ? '. Your project is wide; for a vertical video, switch it to 9:16 Vertical first.' : ''}`;
+      ? 'The marked part is empty.'
+      : social && project.w > project.h
+        ? 'Your project is wide. For a vertical video, switch it to 9:16 Vertical first.'
+        : '';
   $('ex-go').disabled = empty;
 }
 
@@ -84,7 +103,7 @@ function exportStage(stage) {
 function openExport() {
   if (exp.job || !$('export').hidden) return;
   activeMode().pause();
-  exp.range = tl.markIn !== null || tl.markOut !== null ? 'marks' : 'all';
+  exp.range = hasMarks() ? 'marks' : 'all';
   exportStage('setup');
   renderExport();
   $('export').hidden = false;
@@ -120,7 +139,7 @@ for (const key of ['format', 'size', 'rate', 'quality']) {
   });
 }
 
-$('ex-range').addEventListener('change', (e) => {
+$('ex-ranges').addEventListener('change', (e) => {
   exp.range = e.target.value;
   renderExport();
 });

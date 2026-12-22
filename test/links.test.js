@@ -18,7 +18,7 @@ function timeline() {
     renderEffects() {},
     setStatusHint() {},
   };
-  const code = ['timeline.js', 'links.js', 'edits.js'].map(read).join('\n');
+  const code = ['tracks.js', 'timeline.js', 'links.js', 'edits.js'].map(read).join('\n');
   return vm.runInNewContext(
     `${code}\n;({ tl, addClip, splitAt, deleteSelected, linkedClip, toggleLink, timelineChanged, hasPictureAndSound, clipEnd })`,
     stubs,

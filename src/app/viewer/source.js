@@ -133,6 +133,12 @@ function openSource(m) {
   refreshTransport();
 }
 
+// Empties the Source viewer.
+function closeSource() {
+  srcPause();
+  Object.assign(src, { m: null, player: null, size: null, infoText: '', duration: 0, time: 0 });
+}
+
 // ---------- In and out points ----------
 
 // In and out points marked on a clip in the Source viewer (I and O), used when

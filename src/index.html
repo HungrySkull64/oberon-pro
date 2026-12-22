@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="styles/effects.css">
   <link rel="stylesheet" href="styles/effect-handles.css">
   <link rel="stylesheet" href="styles/keyframes.css">
+  <link rel="stylesheet" href="styles/project.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> Wave Cut Pro</div>
-    <div class="project">Untitled project · <span id="format">1920×1080 · 30 fps</span></div>
+    <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button> · <span id="format">1920×1080 · 30 fps</span></div>
     <div class="actions">
       <select id="preset" title="Project format">
         <option value="16:9">16:9 Landscape</option>
@@ -37,6 +38,7 @@
         <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
         <button class="tool" id="bin-new" title="New folder">+ Folder</button>
       </div>
+      <button class="bin-missing" id="bin-missing" title="These files were moved, renamed or deleted. Show where one is now." hidden></button>
       <ul id="bin-list" tabindex="0"></ul>
       <div class="drop-hint" id="drop-hint">Drop clips or folders here<br><span>or press Ctrl+I</span><br><span>then drag them onto the timeline</span></div>
     </section>
@@ -98,7 +100,7 @@
     </div>
     <div class="tl-body" id="tl-body">
       <div class="tl-heads" id="tl-heads">
-        <div class="tl-corner"></div>
+        <div class="tl-corner"><button class="tool" id="t-add-video" title="Add a video track (right-click a track for more)">+V</button><button class="tool" id="t-add-audio" title="Add an audio track (right-click a track for more)">+A</button></div>
       </div>
       <div class="tl-scroll" id="tl-scroll">
         <div class="tl-content" id="tl-content">
@@ -127,12 +129,16 @@
     <div class="ex-card">
       <h3 id="ex-title">Export</h3>
       <div class="ex-stage setup">
+        <div class="ex-ranges" id="ex-ranges" role="radiogroup" aria-label="What to export">
+          <label class="ex-range"><input type="radio" name="ex-range" value="all"><b>Whole timeline</b><span id="ex-all-time"></span></label>
+          <label class="ex-range"><input type="radio" name="ex-range" value="marks"><b>Marked part</b><span id="ex-marks-time"></span></label>
+        </div>
+        <div class="ex-strip" id="ex-strip"><div id="ex-strip-part"></div></div>
         <div class="ex-presets" id="ex-presets"></div>
         <label class="ex-row" id="ex-format-row"><span>Format</span><select id="ex-format"></select></label>
         <label class="ex-row" id="ex-size-row"><span>Size</span><select id="ex-size"></select></label>
         <label class="ex-row" id="ex-rate-row"><span>Frame rate</span><select id="ex-rate"></select></label>
         <label class="ex-row" id="ex-quality-row"><span>Quality</span><select id="ex-quality"></select></label>
-        <label class="ex-row" id="ex-range-row"><span>What</span><select id="ex-range"><option value="marks">Marked In to Out</option><option value="all">Whole timeline</option></select></label>
         <p class="ex-note" id="ex-note"></p>
         <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="ex-go">Export…</button></div>
       </div>
@@ -194,10 +200,13 @@
   <script src="app/viewer/viewer.js"></script>
   <script src="app/viewer/zoom.js"></script>
   <script src="app/viewer/source.js"></script>
+  <script src="app/timeline/tracks.js"></script>
   <script src="app/timeline/timeline.js"></script>
   <script src="app/timeline/links.js"></script>
   <script src="app/fx/clip-pair.js"></script>
   <script src="app/timeline/draw.js"></script>
+  <script src="app/timeline/marks.js"></script>
+  <script src="app/timeline/track-heads.js"></script>
   <script src="app/timeline/snap.js"></script>
   <script src="app/timeline/edits.js"></script>
   <script src="app/timeline/commands.js"></script>
@@ -206,6 +215,7 @@
   <script src="app/timeline/tools.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/bin-drop.js"></script>
+  <script src="app/timeline/file-drop.js"></script>
   <script src="app/playback/clips.js"></script>
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
@@ -222,6 +232,7 @@
   <script src="app/fx/library.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>
+  <script src="app/media/missing.js"></script>
   <script src="app/media/bin-view.js"></script>
   <script src="app/media/bin-actions.js"></script>
   <script src="app/media/bin-drag.js"></script>
@@ -231,6 +242,11 @@
   <script src="app/export/render-picture.js"></script>
   <script src="app/export/export-window.js"></script>
   <script src="app/export/export-run.js"></script>
+  <script src="app/project/shape.js"></script>
+  <script src="app/project/project-file.js"></script>
+  <script src="app/project/load.js"></script>
+  <script src="app/project/save.js"></script>
+  <script src="app/project/project-menu.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>
 </body>

@@ -5,11 +5,10 @@
 // the same to the other while Linked Selection is on (Alt+click takes just one).
 // Ctrl+L unlinks or links them. No page elements here.
 //
+// The sound goes on the audio track with the same number (soundTrackFor).
+//
 // Each clip also says which part of its media it uses: `use` is 'video' (the
 // picture only), 'audio' (the sound only) or undefined (all of it).
-
-// The audio track that goes with a video track: V1 with A1, V2 with A2.
-const SOUND_TRACK_FOR = { V1: 'A1', V2: 'A2' };
 
 // Does this media have both a picture and sound, so it goes on as a pair?
 const hasPictureAndSound = (m) => m.kind === 'video' && !!(m.info && m.info.video && m.info.audio);
@@ -88,10 +87,12 @@ function closeGaps(gone, partners) {
     if (pair) done.add(p.id);
     const tracks = pair ? [g.track, p.track] : [g.track];
     const len = clipLen(g);
-    const moving = new Set(tl.clips.filter((c) => tracks.includes(c.track) && c.start >= clipEnd(g) - 1e-9));
+    const moving = new Set(
+      tl.clips.filter((c) => unlocked(c) && tracks.includes(c.track) && c.start >= clipEnd(g) - 1e-9),
+    );
     for (const c of [...moving]) {
       const half = linkedClip(c);
-      if (half && !moving.has(half) && roomBefore(half, len, moving)) moving.add(half);
+      if (half && unlocked(half) && !moving.has(half) && roomBefore(half, len, moving)) moving.add(half);
     }
     for (const c of moving) c.start = snapFrame(c.start - len);
   }

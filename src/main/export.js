@@ -54,7 +54,9 @@ function endExport(win, ok) {
     if (ok) fs.renameSync(j.part, j.file);
     else fs.rmSync(j.part, { force: true, maxRetries: 5 });
   } finally {
-    if (quitting) win.destroy();
+    // Closing again, not destroying, so unsaved work is still asked about.
+    if (quitting) setImmediate(() => win.close());
+    quitting = false;
   }
   if (!ok) return null;
   last = j.file;
@@ -76,13 +78,13 @@ function guardClose(win) {
     });
     if (pick !== 1) return;
     if (!job) {
-      win.destroy();
+      setImmediate(() => win.close());
       return;
     } // it finished while we asked
     quitting = true;
     win.webContents.send('export:stop');
     setTimeout(() => {
-      if (!win.isDestroyed()) win.destroy();
+      if (job && !win.isDestroyed()) win.destroy();
     }, 5000);
   });
 }

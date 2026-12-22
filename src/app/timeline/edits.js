@@ -4,6 +4,7 @@
 // over another overwrites it, like Premiere's overwrite edit.
 // Clears [a, b) on a track, cutting into or removing whatever is there.
 function clearRange(track, a, b, keep = new Set()) {
+  if (trackLocked(track)) return;
   const out = [];
   for (const c of tl.clips) {
     if (c.track !== track || keep.has(c.id) || clipEnd(c) <= a + 1e-9 || c.start >= b - 1e-9) {
@@ -24,7 +25,7 @@ function clearRange(track, a, b, keep = new Set()) {
 function trackFor(m, wanted) {
   const kind = m.kind === 'audio' ? 'audio' : 'video';
   if (wanted && (trackKind(wanted) === kind || (trackKind(wanted) === 'audio' && hasPictureAndSound(m)))) return wanted;
-  return kind === 'audio' ? 'A1' : 'V1';
+  return baseTrack(kind);
 }
 
 // Puts media on the timeline (overwriting), using [inPt, outPt) of it if given.
@@ -36,6 +37,10 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
   let b = outPt === undefined || outPt === null ? (m.kind === 'image' ? a + STILL_SECONDS : len) : outPt;
   if (m.kind !== 'image') b = Math.min(b, len);
   if (!(b - a > 0)) return null;
+  if (trackLocked(trackFor(m, track))) {
+    setStatusHint(`${trackLabel(trackById(trackFor(m, track)))} is locked`);
+    return null;
+  }
   if (!noCommit) commit();
   const c = {
     id: tl.nextId++,
@@ -50,7 +55,7 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
     disabled: false,
   };
   let added = [c];
-  if (hasPictureAndSound(m) && trackKind(c.track) === 'video') added = linkedPair(c, SOUND_TRACK_FOR[c.track]);
+  if (hasPictureAndSound(m) && trackKind(c.track) === 'video') added = linkedPair(c, soundTrackFor(c.track));
   else if (hasPictureAndSound(m)) c.use = 'audio';
   for (const x of added) {
     clearRange(x.track, x.start, clipEnd(x));
@@ -74,7 +79,7 @@ function splitClip(c, t) {
 function splitAt(t, allTracks) {
   t = snapFrame(t);
   const useSel = !allTracks && tl.selected.size > 0;
-  const hit = withLinked(tl.clips.filter((c) => !useSel || tl.selected.has(c.id))).filter((c) => crosses(c, t));
+  const hit = withLinked(useSel ? selectedClips() : tl.clips).filter((c) => unlocked(c) && crosses(c, t));
   if (!hit.length) return;
   commit();
   for (const c of hit) splitClip(c, t);
@@ -83,14 +88,14 @@ function splitAt(t, allTracks) {
 
 // Opens a gap of `len` at t on every track (sync lock), cutting clips that cross t.
 function openGap(t, len) {
-  for (const c of [...tl.clips]) if (crosses(c, t)) splitClip(c, t);
-  for (const c of tl.clips) if (c.start >= t - 1e-9) c.start = snapFrame(c.start + len);
+  for (const c of tl.clips.filter(unlocked)) if (crosses(c, t)) splitClip(c, t);
+  for (const c of tl.clips.filter(unlocked)) if (c.start >= t - 1e-9) c.start = snapFrame(c.start + len);
 }
 
 // Removes [a, b) from every track; with close, everything after slides left.
 function removeRange(a, b, close) {
   for (const tr of TRACKS) clearRange(tr.id, a, b);
-  if (close) for (const c of tl.clips) if (c.start >= b - 1e-9) c.start = snapFrame(c.start - (b - a));
+  if (close) for (const c of tl.clips.filter(unlocked)) if (c.start >= b - 1e-9) c.start = snapFrame(c.start - (b - a));
 }
 
 function deleteSelected(ripple) {
@@ -98,7 +103,7 @@ function deleteSelected(ripple) {
   if (!gone.length) return;
   commit();
   const partners = new Map(gone.map((g) => [g.id, linkedClip(g)]));
-  tl.clips = tl.clips.filter((c) => !tl.selected.has(c.id));
+  tl.clips = tl.clips.filter((c) => !gone.includes(c));
   if (ripple) closeGaps(gone, partners);
   tl.selected.clear();
   timelineChanged();

@@ -39,6 +39,15 @@ test('presets only use choices that exist', () => {
   }
 });
 
+test('exports everything, or only from In to Out', () => {
+  assert.deepStrictEqual(plan.exportPart('all', 2, 5, 10), { from: 0, to: 10 });
+  assert.deepStrictEqual(plan.exportPart('marks', 2, 5, 10), { from: 2, to: 5 });
+  assert.deepStrictEqual(plan.exportPart('marks', 2, null, 10), { from: 2, to: 10 });
+  assert.deepStrictEqual(plan.exportPart('marks', null, 5, 10), { from: 0, to: 5 });
+  // Clips were deleted since: never past the timeline's end.
+  assert.deepStrictEqual(plan.exportPart('marks', 2, 12, 10), { from: 2, to: 10 });
+});
+
 test('frame counts', () => {
   assert.strictEqual(plan.frameCount(10, plan.parseRate('30/1')), 300);
   assert.strictEqual(plan.frameCount(10.01, plan.parseRate('30000/1001')), 300);

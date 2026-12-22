@@ -52,6 +52,13 @@ function exportLayerSize(out, mediaW, mediaH, zoom) {
   return { w: evenSize(out.w * k), h: evenSize(out.h * k) };
 }
 
+// The part of a timeline `end` seconds long to export: all of it, or from In to
+// Out. A missing mark means the timeline's own start or end.
+function exportPart(range, markIn, markOut, end) {
+  if (range !== 'marks') return { from: 0, to: end };
+  return { from: Math.min(markIn ?? 0, end), to: Math.min(markOut ?? end, end) };
+}
+
 function parseRate(text) {
   const [num, den] = text.split('/').map(Number);
   return { num, den, fps: num / den };
@@ -82,6 +89,7 @@ if (typeof module !== 'undefined') {
     EXPORT_MAX_LAYER,
     exportSize,
     exportLayerSize,
+    exportPart,
     parseRate,
     frameCount,
     timeLeft,

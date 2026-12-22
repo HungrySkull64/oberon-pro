@@ -1,14 +1,6 @@
 'use strict';
-// Runs last: the project's shape, the loop that keeps the viewer going, and
-// drawing everything for the first time.
-$('preset').addEventListener('change', (e) => {
-  project.preset = e.target.value;
-  Object.assign(project, PRESETS[project.preset]);
-  $('format').textContent = `${project.w}×${project.h} · ${project.fps} fps`;
-  programResize();
-  if (view.mode === 'timeline') view.modes.timeline.enter();
-});
-
+// Runs last: the loop that keeps the viewer going, and drawing everything for
+// the first time.
 // One loop drives whichever viewer is active; a timer keeps sound fed even
 // when the window is in the background and animation frames slow down.
 function frameLoop() {
@@ -22,7 +14,6 @@ setInterval(() => {
   if (document.hidden) activeMode().tick();
 }, 50);
 
-buildTracks();
 buildSheet();
 renderTimeline();
 renderEffects();
@@ -31,8 +22,13 @@ view.modes.timeline.enter();
 const info = wc.engineInfo();
 setStatus(info.error ? `Engine not loaded: run "npm run engine" (${info.error})` : `Engine ${info.version}`);
 
+startWork();
+
 // For tests and debugging from the dev tools.
 window.__wavecut = {
+  work,
+  watchWork,
+  openProject,
   addMedia,
   dropIntoBin,
   binFolders,
@@ -46,6 +42,8 @@ window.__wavecut = {
   programSeek,
   media,
   tl,
+  TRACKS,
+  placeDropped,
   prog,
   src,
   view,

@@ -1,0 +1,60 @@
+/* The project's name and menu in the top bar, and media that went missing. */
+.project-btn {
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.project-btn:hover {
+  background: rgba(139, 124, 255, 0.22);
+}
+.project-btn::after {
+  content: '▾';
+  margin-left: 6px;
+  color: var(--dim);
+}
+/* Unsaved work. */
+.project-btn.changed::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  vertical-align: middle;
+}
+#project-name {
+  display: inline-block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.menu-item kbd {
+  margin-left: auto;
+  padding-left: 24px;
+  color: var(--dim);
+  font: inherit;
+  font-size: 11px;
+}
+.bin-missing {
+  flex: none;
+  margin: 6px 8px 0;
+  padding: 5px 8px;
+  background: rgba(139, 124, 255, 0.14);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.tl-clip.missing {
+  border-style: dashed;
+  opacity: 0.6;
+}

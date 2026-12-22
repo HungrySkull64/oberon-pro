@@ -40,9 +40,11 @@ function makeMedia(dir) {
   return files;
 }
 
-async function openApp({ root = ROOT } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-app-'));
-  const files = makeMedia(dir);
+// `again`: what an earlier openApp gave, to start the app once more as the same user.
+// `answers`: for dialogs that open as the app starts (see answerDialogs).
+async function openApp({ root = ROOT, again, answers } = {}) {
+  const dir = again ? again.dir : fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-app-'));
+  const files = again ? again.files : makeMedia(dir);
   const app = await _electron.launch({
     executablePath: require(path.join(ROOT, 'node_modules', 'electron')),
     // Effects are drawn by the processor, so this also runs without a graphics card.
@@ -54,26 +56,30 @@ async function openApp({ root = ROOT } = {}) {
       `--user-data-dir=${path.join(dir, 'profile')}`,
     ],
   });
+  if (answers) await answerDialogs(app, answers);
   const page = await app.firstWindow();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.waitForFunction(() => window.__wavecut);
-  const close = async () => {
+  const kill = async () => {
     // Not app.close(): after a failure the app may be busy, or asking a question.
     const gone = new Promise((done) => {
       app.process().once('exit', done);
     });
     app.process().kill('SIGKILL');
     await gone;
+  };
+  const close = async () => {
+    await kill();
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   };
-  return { app, page, dir, files, errors, close };
+  return { app, page, dir, files, errors, kill, close };
 }
 
 // What the editor holds right now, as plain data that can be compared.
 function readState(page) {
   return page.evaluate(() => {
-    const { tl, media, binFolders, view, project } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, view, project } = window.__wavecut;
     const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
     const clip = ({ m, ...rest }) => {
       const c = { file: m.name };
@@ -85,6 +91,7 @@ function readState(page) {
     const text = (id) => document.getElementById(id).textContent;
     return {
       clips: tl.clips.map(clip),
+      tracks: TRACKS.map((t) => ({ ...t })),
       selected: [...tl.selected],
       playhead: round(tl.playhead),
       markers: tl.markers.map(round),
@@ -116,4 +123,17 @@ function placeOn(page, track, seconds) {
   );
 }
 
-module.exports = { openApp, readState, placeOn };
+// Answers the app's dialogs from now on: `save` and `open` are the files to
+// pick, `button` the number of the button to press in a question.
+function answerDialogs(app, answers) {
+  return app.evaluate(({ dialog }, { save, open, button }) => {
+    dialog.showSaveDialog = async () => ({ canceled: !save, filePath: save });
+    dialog.showOpenDialog = async () => ({ canceled: !open, filePaths: open ? [open] : [] });
+    dialog.showMessageBox = async (win, { message }) => {
+      dialog.asked = message;
+      return { response: button };
+    };
+  }, answers);
+}
+
+module.exports = { answerDialogs, openApp, readState, placeOn };

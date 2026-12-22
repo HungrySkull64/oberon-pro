@@ -3,6 +3,7 @@
 const { BrowserWindow } = require('electron');
 const path = require('path');
 const { guardClose } = require('./export');
+const { guardUnsaved } = require('./project');
 
 let win = null;
 
@@ -28,6 +29,7 @@ function createWindow() {
   });
   win.removeMenu();
   guardClose(win);
+  guardUnsaved(win);
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', 'index.html'));
   win.on('closed', () => {

@@ -10,6 +10,7 @@ function renderBin() {
   binList.replaceChildren(...binRows(binFolders, media).map(drawBinRow));
   binList.scrollTop = scroll;
   $('bin').classList.toggle('has-media', media.length + binFolders.length > 0);
+  showMissing();
   $('bin-sort').disabled = !media.some((m) => m.folder === null);
 }
 
@@ -35,7 +36,11 @@ function drawBinRow({ folder, item, depth, count }) {
   } else {
     if (item.thumb) icon.append(item.thumb);
     else icon.textContent = { video: '▣', audio: '♪', image: '◩' }[item.kind];
-    if (item.error) {
+    if (item.missing) {
+      li.classList.add('bad');
+      meta.textContent = 'missing';
+      li.title = `Not found: ${item.path}\nRight-click to show where it is now`;
+    } else if (item.error) {
       li.classList.add('bad');
       meta.textContent = "can't read";
       li.title = item.error;
@@ -45,7 +50,7 @@ function drawBinRow({ folder, item, depth, count }) {
       else if (item.kind === 'image') meta.textContent = 'still';
       else if (item.info.duration) meta.textContent = timecode(item.info.duration).slice(3, 8);
     }
-    li.draggable = !!item.info;
+    li.draggable = !!item.info && !item.missing;
   }
   li.append(icon, name, meta);
   return li;
@@ -88,7 +93,7 @@ function selectMedia(i) {
   const m = media[i];
   bin.picked = new Set([m]);
   showPicked();
-  if (m.error || !m.info) return;
+  if (m.error || m.missing || !m.info) return;
   if (src.m === m && view.mode === 'source') return; // already open: keep its place
   try {
     openSource(m);

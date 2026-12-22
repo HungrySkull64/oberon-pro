@@ -12,9 +12,10 @@ const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { openApp, readState, placeOn } = require('./harness');
+const { answerDialogs, openApp, readState, placeOn } = require('./harness');
 const { ffmpegPath } = require('../../src/main/ffmpeg');
 const steps = require('./steps');
+const checkSafety = require('./safety');
 
 const RECORDING = path.join(__dirname, 'walkthrough.json');
 const option = (name) => {
@@ -59,10 +60,8 @@ function hands({ app, page, dir, files }) {
       if (holding) await page.keyboard.up(holding);
     },
     wait: (ready, arg) => page.waitForFunction(ready, arg, { timeout: 60000 }),
-    saveExportTo: (file) =>
-      app.evaluate(({ dialog }, filePath) => {
-        dialog.showSaveDialog = async () => ({ canceled: false, filePath });
-      }, file),
+    answer: (answers) => answerDialogs(app, answers),
+    saveExportTo: (file) => answerDialogs(app, { save: file }),
   };
 }
 
@@ -126,6 +125,7 @@ async function walk() {
 (async () => {
   if (keep) fs.mkdirSync(keep, { recursive: true });
   const seen = JSON.parse(JSON.stringify(await walk()));
+  await checkSafety();
   if (process.argv.includes('--update')) {
     fs.writeFileSync(RECORDING, `${JSON.stringify(seen, null, 1)}\n`);
     console.log(`Recorded ${steps.length} steps`);

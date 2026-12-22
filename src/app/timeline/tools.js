@@ -43,7 +43,9 @@ function cutAt(e) {
   const el = e.target.closest('.tl-clip');
   if (!el) return;
   const t = snapTime(timeAtX(e.clientX), snapPoints(new Set()));
-  const hit = (e.shiftKey ? tl.clips : withLinked([clipById(+el.dataset.id)])).filter((c) => crosses(c, t));
+  const hit = (e.shiftKey ? tl.clips : withLinked([clipById(+el.dataset.id)])).filter(
+    (c) => unlocked(c) && crosses(c, t),
+  );
   if (!hit.length) return;
   commit();
   for (const c of hit) splitClip(c, t);
@@ -55,7 +57,9 @@ function cutAt(e) {
 function pushFrom(e) {
   const t = timeAtX(e.clientX);
   const lane = laneAt(e.clientY);
-  tl.selected = new Set(tl.clips.filter((c) => clipEnd(c) > t && (!e.shiftKey || c.track === lane)).map((c) => c.id));
+  tl.selected = new Set(
+    tl.clips.filter((c) => unlocked(c) && clipEnd(c) > t && (!e.shiftKey || c.track === lane)).map((c) => c.id),
+  );
   const [first] = selectedClips().sort((a, b) => a.start - b.start);
   if (first) startMove(first, e, false);
   renderTimeline();
@@ -92,10 +96,10 @@ function seekToMouse(e) {
 rulerEl.addEventListener('pointerdown', (e) => {
   setMode('timeline');
   rulerEl.setPointerCapture(e.pointerId);
-  seekToMouse(e);
+  if (!grabMark(e)) seekToMouse(e);
 });
 rulerEl.addEventListener('pointermove', (e) => {
-  if (rulerEl.hasPointerCapture(e.pointerId)) seekToMouse(e);
+  if (rulerEl.hasPointerCapture(e.pointerId) && !markDrag) seekToMouse(e);
 });
 rulerEl.addEventListener('pointerup', () => showSnap(null));
 

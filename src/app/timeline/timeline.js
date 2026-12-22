@@ -2,12 +2,8 @@
 // The timeline's data: tracks, clips, and undo. Clips are kept in seconds,
 // snapped to the project's frames. No page elements here (draw.js draws it), so
 // it can be tested on its own (test/timeline.test.js).
-const TRACKS = [
-  { id: 'V2', kind: 'video' },
-  { id: 'V1', kind: 'video' },
-  { id: 'A1', kind: 'audio' },
-  { id: 'A2', kind: 'audio' },
-];
+// Top to bottom; changed in place by tracks.js (setTracks, addTrack, ...).
+const TRACKS = defaultTracks();
 
 const tl = {
   // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link }
@@ -36,7 +32,9 @@ const trackKind = (id) => TRACKS.find((t) => t.id === id).kind;
 const tlDuration = () => tl.clips.reduce((d, c) => Math.max(d, clipEnd(c)), 0);
 const mediaLength = (m) => (m.kind === 'image' ? Infinity : (m.info && m.info.duration) || 0);
 const clipById = (id) => tl.clips.find((c) => c.id === id);
-const selectedClips = () => tl.clips.filter((c) => tl.selected.has(c.id));
+// Clips on locked tracks never count as selected: nothing may change them.
+const selectedClips = () => tl.clips.filter((c) => tl.selected.has(c.id) && !trackLocked(c.track));
+const unlocked = (c) => !trackLocked(c.track);
 // Does t fall inside the clip, not just on its edge?
 const crosses = (c, t) => c.start < t - 1e-9 && clipEnd(c) > t + 1e-9;
 // Is the clip playing at t? (Its first moment counts, its last doesn't.)
@@ -52,12 +50,13 @@ const nextAdjacent = (c) =>
 // ---------- Undo ----------
 
 function snapshot() {
-  return { clips: tl.clips.map((c) => ({ ...c })), markers: [...tl.markers] };
+  return { clips: tl.clips.map((c) => ({ ...c })), markers: [...tl.markers], tracks: TRACKS.map((t) => ({ ...t })) };
 }
 
 function restore(s) {
   tl.clips = s.clips;
   tl.markers = s.markers;
+  setTracks(s.tracks);
   tl.selected = new Set([...tl.selected].filter((id) => clipById(id)));
 }
 

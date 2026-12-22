@@ -6,7 +6,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 
 1. **One job per file.** The comment at the top says what that job is. If it needs an "and" too many, split the file.
 2. **Small enough to read in one go.** At most 300 lines a file and 60 a function, not counting comments. Lint stops anything bigger: split it or name a step, don't raise the limit.
-3. **Sums apart from the screen.** What the app works out (`timeline/timeline.js`, `panels/dock.js`, `media/bin-tree.js`, `export/plan.js`, `fx/catalog.js`) has no page elements in it, and has tests. Drawing and mouse handling sit in other files and call it.
+3. **Sums apart from the screen.** What the app works out (`timeline/timeline.js`, `panels/dock.js`, `media/bin-tree.js`, `export/plan.js`, `project/project-file.js`, `fx/catalog.js`) has no page elements in it, and has tests. Drawing and mouse handling sit in other files and call it.
 4. **Say it once.** Before writing a helper, look in `core/helpers.js` and the area's own files. The preview and the export share the same drawing and mixing code, so they can't drift apart.
 5. **Plain names and plain comments.** Names say what a thing is. Comments say why, or what a caller needs to know, never what the next line plainly does.
 6. **Nothing left lying around.** Code that nothing uses is deleted, not kept for later.
@@ -17,7 +17,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 
 | Folder | What's in it |
 | --- | --- |
-| `src/main.js`, `src/main/` | The app process: window, dialogs, saving exports, finding the engine and FFmpeg |
+| `src/main.js`, `src/main/` | The app process: window, dialogs, project files, saving exports, finding the engine and FFmpeg |
 | `src/preload.js` | The only bridge between the window and the engine |
 | `src/index.html`, `src/styles/` | The window's page, and one stylesheet per area |
 | `src/app/core/` | Helpers, the sound output and pop-up menus, used everywhere |
@@ -27,6 +27,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused |
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `keys.js` works out keyframes, `gpu.js` draws, and `adjust.js` and `library.js` are the two panels |
 | `src/app/media/` | The media bin |
+| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `load.js` puts one in the window, `save.js` keeps track of unsaved work |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
 | `engine/core/` | The Rust engine, with no ties to Node or the window, so Driftwave can share it |
@@ -36,6 +37,15 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 
 The window's scripts are classic scripts sharing one scope, loaded in the order `index.html` lists them. A new file must be added there. `npm run check` finds one that is missing, a name used before it is loaded, and a name used twice.
 
+## Project files
+
+People keep their `.wavecut` files for years, so what is in them must keep its meaning:
+
+- Clips, tracks and effects are saved as they are, so a new field on them is saved by itself. Keep them plain data: no page elements, players or functions.
+- Never rename an effect, a control or a field that has shipped. When a new field is missing (an older file), use a sensible default.
+- Anything new that belongs to a project but isn't on a clip, track or effect must be added to `project-file.js`, both ways, with a test.
+- Raise `PROJECT_FORMAT` only when an older app would misread the file.
+
 ## Checking that everything still works
 
 | Command | What it does |
@@ -43,7 +53,7 @@ The window's scripts are classic scripts sharing one scope, loaded in the order 
 | `npm run check` | Load order and names |
 | `npm run lint` | Mistakes, and files or functions that got too big |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
-| `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording |
+| `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work |
 
 If you changed behaviour on purpose, record again with `npm run test:app -- --update` and check that the difference in `test/app/walkthrough.json` is only what you meant. Add a step to `test/app/steps/` for each new feature.
 

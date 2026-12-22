@@ -79,6 +79,26 @@ contextBridge.exposeInMainWorld('wavecut', {
   onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),
   showExport: () => ipcRenderer.send('export:show'),
   playExport: () => ipcRenderer.send('export:play'),
+  project: {
+    askOpen: () => ipcRenderer.invoke('project:ask-open'),
+    askSave: (file, name) => ipcRenderer.invoke('project:ask-save', file, name),
+    askUnsaved: (name) => ipcRenderer.invoke('project:ask-unsaved', name),
+    findMedia: (name, others) => ipcRenderer.invoke('project:find-media', name, others),
+    problem: (message, detail) => ipcRenderer.invoke('project:problem', message, detail),
+    read: (file) => ipcRenderer.invoke('project:read', file),
+    write: (file, data) => ipcRenderer.invoke('project:write', file, data),
+    recent: () => ipcRenderer.invoke('project:recent'),
+    backup: (copy) => ipcRenderer.invoke('project:backup', copy),
+    recover: () => ipcRenderer.invoke('project:recover'),
+    startFile: () => ipcRenderer.invoke('project:start-file'),
+    onOpen: (fn) => ipcRenderer.on('project:open', (e, file) => fn(file)),
+    onClosing: (fn) =>
+      ipcRenderer.on('project:closing', () => {
+        ipcRenderer.send('project:heard');
+        fn();
+      }),
+    leave: () => ipcRenderer.send('project:leave'),
+  },
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // What's in a dropped folder, or null if it's a file.
   listFolder: (dir) => listFolder(dir, (name) => MEDIA_EXT.includes(name.split('.').pop().toLowerCase())),
