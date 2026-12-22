@@ -59,13 +59,20 @@ function fontControl(p, get, edit) {
       }),
     );
     list.value = now;
+    if (list.matches(':open')) list.selectedOptions[0].focus(); // the arrow keys go on from here
   };
-  list.addEventListener('pointerenter', fill);
-  list.addEventListener('pointerdown', () => readFonts().then(fill));
+  // Not while it is open: the font being clicked would be swapped for a new one.
+  const show = () => {
+    if (!list.matches(':open')) fill();
+  };
+  list.addEventListener('pointerenter', show);
+  list.addEventListener('pointerdown', () => {
+    if (!list.matches(':open') && !askedFonts) readFonts().then(fill);
+  });
   list.addEventListener('change', () => {
     list.blur();
     edit.change(list.value);
     edit.finish();
   });
-  return { parts: [list], show: fill };
+  return { parts: [list], show };
 }

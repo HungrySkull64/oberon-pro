@@ -24,4 +24,5 @@ module.exports = [
   ...require('./locked'),
   ...require('./driftwave'),
   ...require('./scrub-sound'),
+  ...require('./dropdown'),
 ];

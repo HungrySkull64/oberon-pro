@@ -34,7 +34,6 @@
 .cap-same input {
   margin: 0;
   accent-color: var(--accent);
-  color-scheme: dark;
 }
 .cap-listening {
   display: grid;

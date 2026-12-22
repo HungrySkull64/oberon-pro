@@ -20,7 +20,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/main.js`, `src/main/` | The app process: window, dialogs, project files, saving exports, finding the engine and FFmpeg |
 | `src/preload.js` | The only bridge between the window and the engine |
 | `src/index.html`, `src/styles/` | The window's page, and one stylesheet per area |
-| `src/app/core/` | Helpers (`helpers.js` has `make()` for page elements), the sound output and pop-up menus, used everywhere |
+| `src/app/core/` | Helpers (`helpers.js` has `make()` for page elements), the sound output, pop-up menus and the keys of open drop-down lists, used everywhere |
 | `src/app/panels/` | The movable panels: `dock.js` the layout as data, `layout-view.js` drawing it, `tab-drag.js` moving them |
 | `src/app/viewer/` | The viewer: transport buttons, pictures on canvases, zoom, playing a source clip |
 | `src/app/timeline/` | The edit: `timeline.js` the data and undo, `edits.js` the basic edits, `commands.js` what keys and buttons do, then drawing, snapping, tools, dragging and dropping |

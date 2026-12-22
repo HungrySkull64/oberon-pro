@@ -192,10 +192,6 @@
   font-size: 12px;
 }
 
-.fx-choice option {
-  background: var(--panel);
-}
-
 .fx-color {
   width: 100%;
   height: 20px;
