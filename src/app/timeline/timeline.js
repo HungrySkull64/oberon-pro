@@ -51,13 +51,19 @@ const nextAdjacent = (c) =>
 // ---------- Undo ----------
 
 function snapshot() {
-  return { clips: tl.clips.map((c) => ({ ...c })), markers: [...tl.markers], tracks: TRACKS.map((t) => ({ ...t })) };
+  return {
+    clips: tl.clips.map((c) => ({ ...c })),
+    markers: [...tl.markers],
+    tracks: TRACKS.map((t) => ({ ...t })),
+    settings: { ...project },
+  };
 }
 
 function restore(s) {
   tl.clips = s.clips;
   tl.markers = s.markers;
   setTracks(s.tracks);
+  useSettings(s.settings);
   tl.selected = new Set([...tl.selected].filter((id) => clipById(id)));
 }
 

@@ -360,6 +360,8 @@ pub struct ExportOptions {
     pub fps_den: i64,
     /// File holding the mixed sound (raw 48 kHz stereo floats).
     pub audio: Option<String>,
+    /// Samples a second in the finished file.
+    pub audio_rate: u32,
 }
 
 /// Writes a finished video, one frame at a time. Wait for each call before the next.
@@ -413,6 +415,7 @@ impl Exporter {
             height: o.height,
             rate: rate(o.fps_num, o.fps_den)?,
             audio: o.audio,
+            audio_rate: o.audio_rate,
         };
         Ok(Exporter { inner: Arc::new(Mutex::new(CoreExporter::start(&cfg).map_err(err)?)) })
     }

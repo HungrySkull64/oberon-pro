@@ -9,14 +9,11 @@ const path = require('path');
 const { load, plain } = require('./window-script');
 const disk = require('../src/main/project-files');
 
-const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load('project/project-file.js', [
-  'packProject',
-  'unpackProject',
-  'projectWork',
-  'PROJECT_FORMAT',
-]);
+const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load(
+  ['export/plan.js', 'project/settings.js', 'project/project-file.js'],
+  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT'],
+);
 const known = {
-  shape: (s) => ['16:9', '9:16'].includes(s),
   effect: (t) => t === 'blur',
   transition: (t) => t === 'wipe',
 };
@@ -44,7 +41,13 @@ function sample() {
     { id: 'V1', kind: 'video', h: 70, mute: true },
     { id: 'A1', kind: 'audio' },
   ];
-  return { project: { preset: '9:16', fps: 30 }, tl, media: [m], folders, tracks };
+  return {
+    project: { preset: '9:16', w: 1080, h: 1920, rate: '30/1', fps: 30, volume: -3, mono: true, soundRate: 44100 },
+    tl,
+    media: [m],
+    folders,
+    tracks,
+  };
 }
 const packed = () => plain(packProject(sample()));
 
@@ -59,7 +62,7 @@ test('everything in an edit comes back', () => {
   assert.strictEqual(m.folder, 2);
   assert.deepStrictEqual(plain(p.folders), s.folders);
   assert.deepStrictEqual(plain(p.tracks), s.tracks);
-  assert.deepStrictEqual(plain([p.preset, p.markers, p.markIn, p.markOut]), ['9:16', [1.5], 1, null]);
+  assert.deepStrictEqual(plain([p.settings, p.markers, p.markIn, p.markOut]), [s.project, [1.5], 1, null]);
   assert.deepStrictEqual([p.playhead, p.zoom, p.nextId, p.nextLink, p.lost], [2, 80, 8, 4, 0]);
 });
 

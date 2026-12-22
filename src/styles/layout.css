@@ -153,17 +153,10 @@ body.dock-moving * {
   container-type: size;
 }
 .frame {
-  --shape: calc(16 / 9);
   height: auto;
   max-height: none;
   max-width: none;
   width: min(100cqw, 100cqh * var(--shape));
-}
-.frame.portrait {
-  --shape: calc(9 / 16);
-}
-.frame.square {
-  --shape: 1;
 }
 
 /* Pop-up menus */
