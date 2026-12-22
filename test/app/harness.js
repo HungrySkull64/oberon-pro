@@ -71,6 +71,8 @@ async function openApp({ root = ROOT, again, answers } = {}) {
       '--use-fake-ui-for-media-stream',
       `--user-data-dir=${path.join(dir, 'profile')}`,
     ],
+    // Where Linux apps keep their settings: a Driftwave made up for a test listens in there.
+    env: { ...process.env, XDG_CONFIG_HOME: path.join(dir, 'config') },
   });
   await app.evaluate((electron, documents) => electron.app.setPath('documents', documents), dir);
   if (answers) await answerDialogs(app, answers);

@@ -66,6 +66,15 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 
 Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather, Sound), shows and hides panels, and saves your own. Your arrangement is kept between launches.
 
+## Together with Driftwave
+
+If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In WaveCut Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
+
+- Watching something in Driftwave? Press the button and choose **Bring it in at this moment**. The file goes into Media and opens at the same spot, ready to mark.
+- Right-click a clip in Media, in the preview or on the timeline and choose **Play in Driftwave** to watch the original file there.
+
+It is off until you turn it on, stays on this computer, and each app works without the other.
+
 ## Keys
 
 | Key | Action |

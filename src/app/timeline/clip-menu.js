@@ -52,6 +52,7 @@ function clipMenuItems(c, t) {
       : []),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
     ...(isMade(c) ? [] : [{ label: 'Show in Media', action: () => showInMedia(c) }]),
+    ...driftwaveItems(c.m, isMade(c) ? 0 : srcTime(c, t)),
   ];
 }
 
