@@ -9,12 +9,13 @@ const path = require('path');
 const { load, plain } = require('./window-script');
 const disk = require('../src/main/project-files');
 
-const { packProject, unpackProject, projectWork, PROJECT_FORMAT } = load(
-  ['timeline/speed.js', 'export/plan.js', 'project/settings.js', 'project/project-file.js'],
-  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT'],
+const { packProject, unpackProject, projectWork, PROJECT_FORMAT, MADE_MEDIA, isMade } = load(
+  ['timeline/speed.js', 'export/plan.js', 'project/settings.js', 'shapes/made.js', 'project/project-file.js'],
+  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade'],
 );
 const known = {
-  effect: (t) => t === 'blur',
+  effect: (t) => ['blur', 'text'].includes(t),
+  layer: (t) => t === 'text',
   transition: (t) => t === 'wipe',
 };
 
@@ -165,4 +166,30 @@ test('a song keeps its tempo, and only one set by hand counts as work', () => {
   assert.strictEqual(unpackProject(mine, known).media[0].beat.mine, true);
   assert.notStrictEqual(projectWork(mine), projectWork(found));
   assert.strictEqual(unpackProject(pack({ bpm: 'fast' }), known).media[0].beat, null);
+});
+
+test('text and shapes are saved without a file, and older apps are told', () => {
+  const s = sample();
+  assert.strictEqual(packed().format, 1, 'a project without them still opens in older apps');
+  const effects = [{ id: 9, type: 'text', on: true, params: { words: 'Hello' } }];
+  s.tl.clips.push({ ...s.tl.clips[0], id: 8, m: MADE_MEDIA, start: 0, in: 0, out: 5, link: null, effects });
+  const data = plain(packProject(s));
+  assert.deepStrictEqual([data.format, data.media.length, data.clips[1].media], [2, 1, null]);
+  const p = unpackProject(data, known);
+  assert.ok(isMade(p.clips[1]));
+  assert.strictEqual(p.clips[1].effects[0].params.words, 'Hello');
+  data.clips[1].effects = [];
+  assert.strictEqual(unpackProject(data, known).lost, 1, 'one that says nothing about what it is goes');
+});
+
+test('a clip keeps its speed, but not one that makes no sense', () => {
+  const work = sample();
+  const speedOf = (speed) => {
+    work.tl.clips[0].speed = speed;
+    return unpackProject(plain(packProject(work)), known).clips[0].speed;
+  };
+  assert.deepStrictEqual([0.5, 10, 0, -2, 1000, 'fast', null].map(speedOf), [
+    ...[0.5, 10],
+    ...[undefined, undefined, undefined, undefined, undefined],
+  ]);
 });

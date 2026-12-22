@@ -5,6 +5,7 @@
 // still.js.
 const prog = {
   playing: false,
+  starting: false, // play was pressed, and the first pictures and sound are on their way
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
   video: new Map(), // clip id -> { player, clip, key }
@@ -15,6 +16,9 @@ const prog = {
   size: { w: 2, h: 2 }, // of the picture while paused
   playSize: { w: 2, h: 2 }, // and while playing
 };
+
+// Playing, or about to: what a pause has to stop.
+const progOn = () => prog.playing || prog.starting;
 
 const PREROLL = 0.6; // start the next clip's players this many seconds early
 
@@ -68,6 +72,7 @@ function progPlay() {
 async function progPlayFrom(start) {
   if (prog.playing || !tl.clips.length) return;
   const token = ++prog.token;
+  prog.starting = true;
   if (start >= tlDuration() - frameDur()) start = 0;
   tl.playhead = start;
   const t = start;
@@ -78,7 +83,7 @@ async function progPlayFrom(start) {
   }
   stopAll();
   const first = layersAt(t);
-  for (const l of first) startVideo(l.clip, t);
+  for (const l of fromFiles(first)) startVideo(l.clip, t);
   for (const c of tl.clips) if (hasSound(c) && visibleFrom(c) <= t && visibleTo(c) > t) startAudio(c, t);
   // True once a clip's first sound is decoded; it is kept for progPump.
   const soundReady = (a) => {
@@ -89,13 +94,14 @@ async function progPlayFrom(start) {
   // Wait for the first pictures and sound, so both are there from the start.
   const t0 = performance.now();
   while (
+    token === prog.token &&
     performance.now() - t0 < 1500 &&
-    (first.some((l) => !prog.video.get(l.clip.id).player.videoReady()) || ![...prog.audio.values()].every(soundReady))
-  ) {
-    if (token !== prog.token) return;
+    (fromFiles(first).some((l) => !prog.video.get(l.clip.id).player.videoReady()) ||
+      ![...prog.audio.values()].every(soundReady))
+  )
     await pause(4);
-  }
   if (token !== prog.token) return;
+  prog.starting = false;
   prog.playing = true;
   prog.origin = t;
   prog.clockStart = audioCtx.currentTime + 0.1;
@@ -106,6 +112,7 @@ async function progPlayFrom(start) {
 function progPause() {
   prog.token++;
   if (prog.playing) tl.playhead = snapFrame(Math.min(progClock(), tlDuration()));
+  prog.starting = false;
   prog.playing = false;
   stopAll();
   renderPlayhead();
@@ -121,13 +128,13 @@ function progTick() {
   // Picture: every layer now, with the next ones warming up.
   const layers = layersAt(t);
   sizeCanvas(prog.playSize.w, prog.playSize.h);
-  for (const l of layers) {
+  for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
     const picture = layerCanvas(v.key);
     if (v.player.drawFrameAt(srcTime(l.clip, t), picture)) picture.hasFrame = true;
   }
   drawLayers(layers);
-  for (const l of layersAt(t + PREROLL)) startVideo(l.clip, t + PREROLL);
+  for (const l of fromFiles(layersAt(t + PREROLL))) startVideo(l.clip, t + PREROLL);
   for (const [id, v] of prog.video) {
     if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + PREROLL + 0.05) {
       v.player.stop();

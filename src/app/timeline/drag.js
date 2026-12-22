@@ -150,11 +150,11 @@ function trackBelow(track, down) {
 function dragStartEdge(o, dt) {
   const h = snapHit(o.start + dt, drag.pts);
   showSnap(h.hit ? h.t : null);
-  const earliest = o.m.kind === 'image' ? 0 : timeOfMedia(o, 0); // the media's first frame
+  const earliest = isStill(o.m) ? 0 : timeOfMedia(o, 0); // the media's first frame
   const start = Math.max(0, Math.min(Math.max(h.t, earliest), clipEnd(o) - frameDur()));
   for (const [id, was] of drag.orig) {
     const c = clipById(id);
-    const first = was.m.kind === 'image' ? 0 : timeOfMedia(was, 0);
+    const first = isStill(was.m) ? 0 : timeOfMedia(was, 0);
     const s = Math.max(first, Math.min(start, clipEnd(was) - frameDur()));
     c.start = s;
     c.in = mediaTime(was, s);

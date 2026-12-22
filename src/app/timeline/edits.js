@@ -28,6 +28,20 @@ function trackFor(m, wanted) {
   return baseTrack(kind);
 }
 
+// A clip of media m that shows [a, b) of it, with nothing done to it yet.
+const newClip = (m, track, start, a, b) => ({
+  id: tl.nextId++,
+  m,
+  track,
+  start: snapFrame(start),
+  in: a,
+  out: b,
+  effects: [],
+  tin: 0,
+  tout: 0,
+  disabled: false,
+});
+
 // Puts media on the timeline (overwriting), using [inPt, outPt) of it if given.
 // A video with sound goes on as a linked picture and sound pair (see links.js);
 // returns the picture (or the only clip).
@@ -42,18 +56,7 @@ function addClip(m, track, start, inPt, outPt, noCommit) {
     return null;
   }
   if (!noCommit) commit();
-  const c = {
-    id: tl.nextId++,
-    m,
-    track: trackFor(m, track),
-    start: snapFrame(start),
-    in: a,
-    out: b,
-    effects: [],
-    tin: 0,
-    tout: 0,
-    disabled: false,
-  };
+  const c = newClip(m, trackFor(m, track), start, a, b);
   let added = [c];
   if (hasPictureAndSound(m) && trackKind(c.track) === 'video') added = linkedPair(c, soundTrackFor(c.track));
   else if (hasPictureAndSound(m)) c.use = 'audio';

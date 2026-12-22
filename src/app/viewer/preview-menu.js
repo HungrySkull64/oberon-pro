@@ -2,16 +2,20 @@
 // The preview's right-click menu: things to do with the clip under the mouse,
 // the picture as a whole, and how it is shown.
 
-// The top clip whose picture is under the mouse, or null.
-function clipOnScreen(e) {
+// Is the mouse on this clip's picture?
+function mouseOnClip({ clip, t }, e) {
+  if (isMade(clip)) return inBox(madeBox(clip, t), placeOnClip(clip, e));
   const r = canvas.getBoundingClientRect();
   const place = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  const v = clip.m.info && clip.m.info.video;
+  return v && onPicture(clipPlacement(clip, t), { w: v.width, h: v.height }, unitFrame(project), place);
+}
+
+// The top clip whose picture is under the mouse, or null.
+function clipOnScreen(e) {
   const hit = layersAt(tl.playhead)
     .reverse()
-    .find(({ clip, t }) => {
-      const v = clip.m.info && clip.m.info.video;
-      return v && onPicture(clipPlacement(clip, t), { w: v.width, h: v.height }, unitFrame(project), place);
-    });
+    .find((l) => mouseOnClip(l, e));
   return hit ? hit.clip : null;
 }
 
@@ -21,37 +25,54 @@ function pickClip(c) {
   revealPanel('fx');
 }
 
+// Sets controls of effect `id` of a clip for good: keyframes for them would fight
+// it, so they go.
+const settled = (effects, id, values) =>
+  Object.entries(values).reduce((list, [key, v]) => withKeys(list, id, key, [], v), effects);
+
 // Puts a clip in the middle at `size` percent, not turned. It goes into the
 // clip's Transform effect, so it shows in Adjust and can be changed there.
-// Keyframes for its place and size would fight it, so they go.
 function placeClip(c, size) {
   const place = { x: 0, y: 0, scale: size, rotation: 0 };
-  let effects = c.effects;
   const old = findEffect(c, 'transform');
-  if (old) for (const [key, v] of Object.entries(place)) effects = withKeys(effects, old.id, key, [], v);
-  else effects = [makeEffect('transform', place), ...effects.filter((e) => e.type !== 'transform')];
+  const effects = old
+    ? settled(c.effects, old.id, place)
+    : [makeEffect('transform', place), ...c.effects.filter((e) => e.type !== 'transform')];
   tl.selected = new Set(withLinked([c]).map((x) => x.id));
   changeEffects(c, effects);
 }
 
-function clipItems(c) {
+// Sizes and places for a clip with a file.
+function pictureSizeItems(c) {
   const v = c.m.info.video;
-  const locked = trackLocked(c.track);
   return [
-    { heading: c.m.name },
-    { label: 'Select this clip', disabled: locked, action: () => pickClip(c) },
     {
       label: 'Fill the frame',
       title: 'As big as needed to leave no black edges',
-      disabled: locked,
       action: () => placeClip(c, fillingSize({ w: v.width, h: v.height }, project)),
     },
-    {
-      label: 'Fit in the frame',
-      title: 'The whole picture, in the middle',
-      disabled: locked,
-      action: () => placeClip(c, 100),
-    },
+    { label: 'Fit in the frame', title: 'The whole picture, in the middle', action: () => placeClip(c, 100) },
+  ];
+}
+
+// The same for text and shapes, which have a place and size of their own.
+function madeSizeItems(c) {
+  const e = madeEffect(c);
+  const put = (values) => () => {
+    tl.selected = new Set([c.id]);
+    changeEffects(c, settled(c.effects, e.id, values));
+  };
+  const items = [{ label: 'Put it in the middle', action: put({ x: 0, y: 0 }) }];
+  if (e.type === 'text') return [{ label: 'Edit the words', action: () => (pickClip(c), editWords()) }, ...items];
+  return [{ label: 'Fill the frame', action: put({ x: 0, y: 0, turn: 0, ...unitFrame(project) }) }, ...items];
+}
+
+function clipItems(c) {
+  const locked = trackLocked(c.track);
+  return [
+    { heading: clipName(c) },
+    { label: 'Select this clip', disabled: locked, action: () => pickClip(c) },
+    ...(isMade(c) ? madeSizeItems(c) : pictureSizeItems(c)).map((it) => ({ ...it, disabled: locked })),
     {
       label: 'Cut here',
       disabled: locked || !crosses(c, snapFrame(tl.playhead)),

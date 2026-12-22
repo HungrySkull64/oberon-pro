@@ -27,6 +27,7 @@ How Wave Cut Pro's code is laid out and how to keep it easy to read. `npm run li
 | `src/worklets/` | Code that runs beside the window, on the sound card's time: the microphone |
 | `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which |
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `sound-groups.js` sorts the sound ones, `spectrum*.js` and `mend.js` repair recordings, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, `put-on-clips.js` adds them to clips, and `adjust.js` and `library.js` are the two panels |
+| `src/app/shapes/` | Text and shapes, which are clips without a file (`made.js`). Their controls are in `fx/effects/` with the effects. `outline.js`, `text-lines.js` and `box.js` are the sums, `stacks.js` says what a shape cuts, `paint.js` draws them, `frame.js` is the frame to drag on the picture, `add.js` the buttons |
 | `src/app/sound/` | The Sound panel and mixing songs. `room.js` says what the panel shows, `part-edits.js` and `volume-line.js` make its edits, `blend-math.js` and `stretch.js` keep two songs in step, `mixes.js` has the ways to mix them and `song-shape.js` finds where. `levels.js` and `meter.js` are the loudness meter. `voice.js`, `mic.js` and `voice-bar.js` record a voice |
 | `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
 | `src/app/media/` | The media bin |
@@ -48,6 +49,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 - Never rename an effect, a control or a field that has shipped. When a new field is missing (an older file), use a sensible default.
 - Anything new that belongs to a project but isn't on a clip, track or effect must be added to `project-file.js`, both ways, with a test.
 - Effects are set in pixels of a 1080p project (`unitFrame`), so an edit looks the same at any project size.
+- Text and shapes have no media: their `media` is `null`. Only a project that has some is saved as format 2, so older apps can still open the others.
 - Raise `PROJECT_FORMAT` only when an older app would misread the file.
 
 ## Checking that everything still works

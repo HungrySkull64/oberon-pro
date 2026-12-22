@@ -12,8 +12,11 @@ module.exports = [
   ...require('./clip-menu'),
   ...require('./drop-and-cut'),
   ...require('./sound'),
+  ...require('./speed'),
+  ...require('./voice'),
   ...require('./touchup'),
   ...require('./settings'),
+  ...require('./shapes'),
   ...require('./project'),
   ...require('./locked'),
 ];

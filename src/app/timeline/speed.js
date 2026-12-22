@@ -6,7 +6,7 @@
 const SPEED_RANGE = [0.1, 10];
 const SPEED_PRESETS = [0.25, 0.5, 0.75, 1, 1.5, 2, 4];
 
-const isStill = (c) => c.m.kind === 'image';
+const isSpeed = (x) => typeof x === 'number' && x >= SPEED_RANGE[0] && x <= SPEED_RANGE[1];
 const speedText = (speed) => `${+speed.toFixed(2)}×`;
 
 // A slider's place (0..1) for a speed and back: halving and doubling are as far apart.
@@ -31,7 +31,7 @@ function setClipSpeed(c, speed) {
 // Plays clips, and the halves linked to them, at a speed. What follows on their
 // tracks moves along, so nothing is covered and no gap appears.
 function changeSpeed(clips, speed) {
-  const todo = [...new Set(clips.flatMap((c) => [c, linkedClip(c)]))].filter((c) => c && unlocked(c) && !isStill(c));
+  const todo = [...new Set(clips.flatMap((c) => [c, linkedClip(c)]))].filter((c) => c && unlocked(c) && !isStill(c.m));
   todo.sort((a, b) => a.start - b.start);
   while (todo.length) {
     const c = todo.shift();

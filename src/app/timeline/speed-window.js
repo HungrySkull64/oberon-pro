@@ -4,7 +4,7 @@
 const speedDraft = { clips: [], speed: 1 };
 
 function openSpeed() {
-  const clips = withLinked(selectedClips()).filter((c) => !isStill(c));
+  const clips = withLinked(selectedClips()).filter((c) => !isStill(c.m));
   if (!clips.length) {
     setStatusHint('Select a video or a sound on the timeline first');
     return;

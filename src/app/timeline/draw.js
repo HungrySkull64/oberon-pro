@@ -42,7 +42,8 @@ function renderRuler() {
 function clipClasses(c) {
   const is = {
     selected: tl.selected.has(c.id),
-    still: c.m.kind === 'image',
+    still: isStill(c.m),
+    made: isMade(c),
     disabled: c.disabled,
     missing: c.m.missing,
   };
@@ -59,10 +60,11 @@ function renderClips() {
     el.style.width = `${w}px`;
     el.dataset.id = c.id;
     if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
-    const name = make('span', 'name', c.m.name);
+    const name = make('span', 'name', clipName(c));
     el.append(name);
     if (speedOf(c) !== 1) el.append(make('span', 'speed-mark', speedText(speedOf(c))));
-    if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
+    if (addedEffects(c).length) el.append(make('span', 'fx-mark', 'fx'));
+    el.append(...keyMarks(c));
     el.append(...transitionTabs(c));
     lane.append(el);
   }

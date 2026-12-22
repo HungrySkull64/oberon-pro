@@ -15,6 +15,15 @@ setInterval(() => {
   if (document.hidden) activeMode().tick();
 }, 50);
 
+// Hooked up here because the window can change size while the scripts are still
+// loading, and these need all of them.
+window.addEventListener('resize', () => {
+  viewZoom.apply();
+  renderRuler();
+  renderRoom();
+});
+new ResizeObserver(showOnPicture).observe($('frame'));
+
 buildSheet();
 renderTimeline();
 renderEffects();

@@ -37,7 +37,9 @@ const mediaTime = (c, t) => c.in + (t - c.start) * speedOf(c);
 const timeOfMedia = (c, s) => c.start + (s - c.in) / speedOf(c);
 const trackKind = (id) => TRACKS.find((t) => t.id === id).kind;
 const tlDuration = () => tl.clips.reduce((d, c) => Math.max(d, clipEnd(c)), 0);
-const mediaLength = (m) => (m.kind === 'image' ? Infinity : (m.info && m.info.duration) || 0);
+// Media that looks the same at any time, so a clip of it can be any length.
+const isStill = (m) => m.kind === 'image' || m.kind === 'made';
+const mediaLength = (m) => (isStill(m) ? Infinity : (m.info && m.info.duration) || 0);
 const clipById = (id) => tl.clips.find((c) => c.id === id);
 // Clips on locked tracks never count as selected: nothing may change them.
 const selectedClips = () => tl.clips.filter((c) => tl.selected.has(c.id) && !trackLocked(c.track));

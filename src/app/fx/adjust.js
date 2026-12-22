@@ -17,6 +17,12 @@ function changeEffects(c, effects) {
   lookChanged();
 }
 
+// What can be dragged on the picture for the effect last touched.
+function showOnPicture() {
+  spots.show();
+  shapeFrame.show();
+}
+
 const adjust = {
   closed: new Set(), // ids of effects folded shut
   areaOpen: new Set(), // folded parts that are open: effect id and name
@@ -29,12 +35,12 @@ function renderEffects() {
   const box = $('fx-body');
   const top = box.scrollTop;
   box.replaceChildren();
-  adjust.live = [spots];
+  adjust.live = [{ show: showOnPicture }];
   adjust.all = [];
   const picked = pickedTransitions();
   if (picked.length) {
     box.append(...transitionPanel(picked));
-    spots.show();
+    showOnPicture();
     return;
   }
   const clips = adjustedClips();
@@ -47,6 +53,7 @@ function renderEffects() {
         many ? 'Select one clip to adjust its effects' : 'Select a clip or a transition on the timeline',
       ),
     );
+    showOnPicture();
     return;
   }
   box.append(clipTitle(clips[0]));
@@ -54,13 +61,13 @@ function renderEffects() {
     box.append(make('div', 'fx-empty', 'No effects yet. Drag one here from Effects, or double-click it.'));
   for (const c of clips) box.append(...clipCards(c, clips.length > 1));
   box.scrollTop = top;
-  spots.show();
+  showOnPicture();
 }
 
 // The clip's name, with its speed beside it.
 function clipTitle(c) {
-  const title = make('div', 'fx-title', c.m.name);
-  if (isStill(c)) return title;
+  const title = make('div', 'fx-title', clipName(c));
+  if (isStill(c.m)) return title;
   const b = make('button', 'tool speed-button', `Speed ${speedText(speedOf(c))}`);
   b.title = 'Play it faster or slower (Ctrl+R)';
   b.addEventListener('click', openSpeed);
@@ -96,14 +103,14 @@ function effectCard(c, e) {
   const def = EFFECT_BY_TYPE.get(e.type);
   const card = make('div', `fx-card ${def.kind}${e.on ? '' : ' off'}`);
   const head = effectHeader(c, e, def, card);
-  dragToReorder(card, head, c, e);
+  if (def.kind !== 'layer') dragToReorder(card, head, c, e);
   card.classList.toggle('closed', adjust.closed.has(e.id));
   card.append(head);
   card.addEventListener(
     'pointerdown',
     () => {
       adjust.focus = e.id;
-      spots.show();
+      showOnPicture();
     },
     true,
   );
@@ -112,8 +119,16 @@ function effectCard(c, e) {
   if (def.filters) card.append(soundGraph(c, e, def));
   const shown = def.params.filter((p) => !p.shown || p.shown(e.params));
   for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));
-  const folded = shown.filter((x) => x.fold);
-  if (folded.length) card.append(foldedPart(c, e, folded[0].fold, folded));
+  const folds = new Set(shown.flatMap((x) => x.fold || []));
+  for (const name of folds)
+    card.append(
+      foldedPart(
+        c,
+        e,
+        name,
+        shown.filter((x) => x.fold === name),
+      ),
+    );
   const extra = shown.filter((x) => x.extra);
   if (extra.length) card.append(foldedPart(c, e, 'Blend & area', extra));
   return card;
@@ -122,7 +137,8 @@ function effectCard(c, e) {
 function effectHeader(c, e, def, card) {
   const head = make('div', 'fx-head');
   const name = make('span', 'fx-name', def.name);
-  name.title = `${def.about}\nClick to fold · drag to change the order`;
+  const own = def.kind === 'layer'; // what the clip is: always on, and always first
+  name.title = `${def.about}\nClick to fold${own ? '' : ' · drag to change the order'}`;
   name.addEventListener('click', () => {
     if (!adjust.closed.delete(e.id)) adjust.closed.add(e.id);
     card.classList.toggle('closed', adjust.closed.has(e.id));
@@ -132,14 +148,13 @@ function effectHeader(c, e, def, card) {
       c,
       c.effects.map((x) => (x.id === e.id ? change(x) : x)),
     );
-  head.append(
-    iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot'),
-    name,
-    iconButton('↺', 'Back to its starting values', () => {
-      swap((x) => ({ ...makeEffect(e.type), id: x.id, on: x.on }));
-    }),
-    iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id))),
-  );
+  const onOff = iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot');
+  const reset = iconButton('↺', 'Back to its starting values', () => {
+    const start = def.params.filter((p) => p.type === 'words').map((p) => [p.key, e.params[p.key]]);
+    swap((x) => ({ ...makeEffect(e.type, Object.fromEntries(start)), id: x.id, on: x.on }));
+  });
+  const remove = iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id)));
+  head.append(...(own ? [name, reset] : [onOff, name, reset, remove]));
   return head;
 }
 
@@ -148,7 +163,7 @@ function effectHeader(c, e, def, card) {
 function changeLive(c, id, values) {
   for (const [key, v] of Object.entries(values)) c.effects = withValue(c.effects, id, key, v, adjustTime(c));
   for (const x of adjust.all) x.show();
-  spots.show();
+  showOnPicture();
   if (effectOf(c, id).type === 'volume') renderClips();
   redrawProgram();
 }

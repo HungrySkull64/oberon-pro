@@ -2,12 +2,14 @@
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
 // { app, format, shape, media, folders, tracks, clips, markers, marks, view }.
-// A clip names its media by its place in the media list. src/main/project-files.js
+// A clip names its media by its place in the media list; text and shapes have none (null). src/main/project-files.js
 // puts it on disk and adds where the media is, seen from the project file.
 //
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.
-const PROJECT_FORMAT = 1;
+// 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
+const PROJECT_FORMAT = 2;
+const formatFor = (clips) => (clips.some(isMade) ? 2 : 1);
 
 const isList = Array.isArray;
 const isNumber = Number.isFinite;
@@ -18,10 +20,10 @@ const numberOr = (x, other) => (isNumber(x) ? x : other);
 
 function packProject({ project, tl, media, folders, tracks }) {
   // Undo can bring back a clip whose media was taken out of the bin.
-  const items = [...new Set([...media, ...tl.clips.map((c) => c.m)])];
+  const items = [...new Set([...media, ...tl.clips.filter((c) => !isMade(c)).map((c) => c.m)])];
   return {
     app: 'Wave Cut Pro',
-    format: PROJECT_FORMAT,
+    format: formatFor(tl.clips),
     shape: { ...project },
     media: items.map((m) => ({
       path: m.path,
@@ -37,7 +39,7 @@ function packProject({ project, tl, media, folders, tracks }) {
     tracks: tracks.map((t) => ({ ...t })),
     clips: tl.clips.map(({ m, unknownEffects = [], ...c }) => ({
       ...c,
-      media: items.indexOf(m),
+      media: m === MADE_MEDIA ? null : items.indexOf(m),
       effects: [...c.effects, ...unknownEffects],
     })),
     markers: [...tl.markers],
@@ -143,10 +145,11 @@ function readTracks(list) {
 }
 
 function readClip({ media: place, ...c }, media, tracks, known) {
-  const m = media[place];
+  const m = place === null ? MADE_MEDIA : media[place];
   if (!m || !m.info || !tracks.some((t) => t.id === c.track)) return null;
   if (![c.id, c.start, c.in, c.out].every(isNumber) || c.out <= c.in) return null;
   const effects = (isList(c.effects) ? c.effects : []).filter((e) => isThing(e) && isThing(e.params));
+  if (place === null && !effects.some((e) => known.layer(e.type))) return null;
   // Effects from a newer app are set aside, and written back when saving.
   const unknownEffects = effects.filter((e) => !known.effect(e.type));
   const clip = {
@@ -158,8 +161,7 @@ function readClip({ media: place, ...c }, media, tracks, known) {
     tout: numberOr(c.tout, 0),
     ...(unknownEffects.length && { unknownEffects }),
   };
-  // Only what the Speed window can set (timeline/speed.js).
-  if (!(clip.speed >= SPEED_RANGE[0] && clip.speed <= SPEED_RANGE[1])) delete clip.speed;
+  if (!isSpeed(clip.speed)) delete clip.speed;
   for (const kind of ['tinKind', 'toutKind']) if (clip[kind] && !known.transition(clip[kind])) clip[kind] = 'dissolve';
   return clip;
 }
