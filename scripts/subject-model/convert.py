@@ -59,6 +59,21 @@ def turned(x, by):
     return torch.stack((a * cos - b * sin, a * sin + b * cos), dim=-1).flatten(-2)
 
 
+def places(side, step, shift):
+    """The (cos, sin) that `turned` wants for side x side places, `step` apart from `shift` on."""
+    speeds = 1 / (10000.0 ** (torch.arange(0, 256, 4).float() / 256))
+    at = torch.arange(side * side).float()
+    x, y = (at % side) * step + shift, (at // side) * step + shift
+    angles = torch.cat([torch.outer(x, speeds), torch.outer(y, speeds)], -1)
+    return angles.cos(), angles.sin()
+
+
+def halved(x):
+    """The mean of every 2 x 2 of the 64 x 64 places in x."""
+    grid = x.transpose(1, 2).reshape(1, 256, 64, 64)
+    return F.avg_pool2d(grid, 2).flatten(2).transpose(1, 2)
+
+
 def attend(q, k, v, mask=None):
     score = q @ k.transpose(-1, -2) / q.shape[-1] ** 0.5
     if mask is not None:
@@ -147,6 +162,9 @@ class Follow(Heads):
         for name, cis in (("q", cross.freqs_cis_q), ("k", cross.freqs_cis_k)):
             self.register_buffer(f"{name}_cos", cis.real.clone())
             self.register_buffer(f"{name}_sin", cis.imag.clone())
+        # Between the four places that `halved` makes one of.
+        for name, value in zip(("half_cos", "half_sin"), places(32, 2, 0.5)):
+            self.register_buffer(name, value)
         with torch.no_grad():
             self.register_buffer("place", model.image_encoder.neck.position_encoding(torch.zeros(1, 256, 64, 64)))
             flat = model.spatial_perceiver.position_encoding(torch.zeros(1, 64, 16, 16))
@@ -154,9 +172,12 @@ class Follow(Heads):
         self.register_buffer("memory_place", torch.cat([torch.zeros(1, 256, 64), flat], 1))
 
     def self_attention(self, layer, x):
-        by = (self.q_cos, self.q_sin)
+        # Every place looks at a quarter of the places, each the mean of four: a quarter of the
+        # work, for outlines that are the same to within a hundredth.
         y, a = layer.norm1(x), layer.self_attn
-        return x + a.out_proj(attend(turned(a.q_proj(y), by), turned(a.k_proj(y), by), a.v_proj(y)))
+        q = turned(a.q_proj(y), (self.q_cos, self.q_sin))
+        k = turned(halved(a.k_proj(y)), (self.half_cos, self.half_sin))
+        return x + a.out_proj(attend(q, k, halved(a.v_proj(y))))
 
     def cross_attention(self, layer, x, memory, place, mask):
         a = layer.cross_attn_image

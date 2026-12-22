@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const { ffmpegPath } = require('../src/main/ffmpeg');
 const { BALL, makeBallVideo } = require('./ball-video');
-const { alike, openGraphs } = require('../src/main/subject/graphs');
+const { alike, fastestRight, openGraphs, threadsFor } = require('../src/main/subject/graphs');
 const { createFollower } = require('../src/main/subject/follower');
 const { newMemory, remember, recall, SLOTS, TOKENS, POINTER } = require('../src/main/subject/memory');
 const { SIDE, toLevels, fromLevels, joined, bestOutline } = require('../src/main/subject/outline');
@@ -52,6 +52,22 @@ test('a wrong answer from a graphics card is noticed', () => {
   assert.ok(!alike(answer(NaN, 2), answer(1, 2)));
 });
 
+test('the fastest of the cards and the processor is used, if it is right', () => {
+  const tried = (where, ms, v) => ({ where, ms, answer: { a: { data: [v] } } });
+  const tries = [
+    tried('processor', 90, 1),
+    tried('slow card', 200, 1),
+    tried('fast card', 9, 1),
+    tried('broken', 2, 5),
+  ];
+  assert.strictEqual(fastestRight(tries).where, 'fast card');
+  assert.strictEqual(fastestRight(tries.slice(0, 2)).where, 'processor');
+});
+
+test('a core is left for the window', () => {
+  assert.deepStrictEqual([1, 2, 4, 8, 12, 32].map(threadsFor), [1, 1, 3, 4, 6, 8]);
+});
+
 test('a ball is found with a click and followed, ahead and back', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-subject-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -75,7 +91,7 @@ test('a ball is found with a click and followed, ahead and back', async (t) => {
   const things = [{ points: [[BALL.x(2) / 640, 0.5, 1]] }];
   right((await follower.pick(2, things))[0], 2);
   for (const [end, expected] of [
-    [4, [3]],
+    [8, [3, 4, 5, 6, 7]],
     [0, [1, 0]],
   ]) {
     const frames = [];

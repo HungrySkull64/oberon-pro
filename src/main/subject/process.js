@@ -7,12 +7,16 @@
 //   pick    { frame, things }                           -> the outline of each thing
 //   follow  { frame, things, end }                      sends { id, frames, seen } as it goes
 // { stop: true } ends the following under way, which then answers as usual.
+const os = require('os');
 const { SIZE } = require('./frames');
 const { openGraphs } = require('./graphs');
 const { createFollower } = require('./follower');
 
 const SEEN = { w: 480, h: 270 };
 const TELL_EVERY = 250; // ms
+
+// The window, and whatever else is open, goes first.
+os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
 
 let graphs = null;
 let follower = null;

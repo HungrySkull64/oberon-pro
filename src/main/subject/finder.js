@@ -29,17 +29,17 @@ function createFinder({ run, tensor }) {
     return { outline: points.length ? outline.slice() : start, pointer };
   }
 
-  // The memory of a thing after seeing it in one frame.
+  // The outline and the memory of a thing after seeing it in one frame.
   async function meet(features, frame, thing) {
     const { outline, pointer } = await find(features, thing);
     const { memory } = await run('remember', {
       coarse: features.coarse,
       outline: tensor(outline, [1, 1, SIDE, SIDE]),
     });
-    return newMemory([{ frame, memory: memory.data, pointer }]);
+    return { outline, bank: newMemory([{ frame, memory: memory.data, pointer }]) };
   }
 
-  // The outline of a remembered thing in the next frame, which its memory then has too.
+  // The outline of a remembered thing in another frame, which its memory then has too.
   async function findAgain(features, frame, bank) {
     const m = recall(bank, frame);
     const { outline, memory, pointer } = await run('follow', {
@@ -51,7 +51,7 @@ function createFinder({ run, tensor }) {
       pointers_used: tensor(m.pointersUsed, [POINTERS]),
     });
     remember(bank, { frame, memory: memory.data, pointer: pointer.data });
-    return outline.data;
+    return outline.data.slice();
   }
 
   return { look, find, meet, findAgain };
