@@ -242,23 +242,41 @@ impl Player {
 pub struct StripOptions {
     pub ffmpeg: String,
     pub path: String,
+    /// The pictures' longest side.
+    pub longest: u32,
+    /// Pictures per second of the clip; they are counted at this rate from its start.
     pub fps_num: i64,
     pub fps_den: i64,
-    /// The first picture, counted at that rate from the clip's start.
-    pub first: i64,
-    pub count: u32,
-    /// Show the keyframe before the time instead, which is quicker.
-    pub rough: Option<bool>,
 }
 
-pub struct StripTask(StripConfig);
+enum StripPart {
+    Run { first: i64, count: u32 },
+    Overview(Vec<i64>),
+}
+
+pub struct StripTask {
+    cfg: StripConfig,
+    part: StripPart,
+}
+
+impl StripTask {
+    fn start(o: StripOptions, part: StripPart) -> Result<AsyncTask<StripTask>> {
+        let rate = rate(o.fps_num, o.fps_den)?;
+        let cfg = StripConfig { ffmpeg: o.ffmpeg, path: o.path, longest: o.longest, rate };
+        Ok(AsyncTask::new(StripTask { cfg, part }))
+    }
+}
 
 impl Task for StripTask {
     type Output = Vec<Vec<u8>>;
     type JsValue = Vec<Buffer>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        strip::strip(&self.0).map_err(err)
+        match &self.part {
+            StripPart::Run { first, count } => strip::strip(&self.cfg, *first, *count),
+            StripPart::Overview(at) => strip::overview(&self.cfg, at),
+        }
+        .map_err(err)
     }
 
     fn resolve(&mut self, _env: Env, pictures: Self::Output) -> Result<Vec<Buffer>> {
@@ -266,19 +284,17 @@ impl Task for StripTask {
     }
 }
 
-/// Small JPEGs of a stretch of a clip, in order. Runs off the main thread.
+/// `count` JPEGs of a clip from picture `first` on. Runs off the main thread.
 #[napi]
-pub fn strip(o: StripOptions) -> Result<AsyncTask<StripTask>> {
-    let rate = rate(o.fps_num, o.fps_den)?;
-    let cfg = StripConfig {
-        ffmpeg: o.ffmpeg,
-        path: o.path,
-        rate,
-        first: o.first,
-        count: o.count,
-        rough: o.rough.unwrap_or(false),
-    };
-    Ok(AsyncTask::new(StripTask(cfg)))
+pub fn strip(o: StripOptions, first: i64, count: u32) -> Result<AsyncTask<StripTask>> {
+    StripTask::start(o, StripPart::Run { first, count })
+}
+
+/// One rough JPEG for each picture number in `at`, empty where there is none.
+/// Runs off the main thread.
+#[napi]
+pub fn overview(o: StripOptions, at: Vec<i64>) -> Result<AsyncTask<StripTask>> {
+    StripTask::start(o, StripPart::Overview(at))
 }
 
 // ---- Waveforms ----

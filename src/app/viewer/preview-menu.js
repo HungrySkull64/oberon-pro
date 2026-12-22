@@ -137,10 +137,17 @@ $('screen').addEventListener('contextmenu', (e) => {
   e.preventDefault();
   if (view.mode === 'source') {
     const marks = src.m.kind === 'image' ? [] : markItems();
-    openMenu(e.clientX, e.clientY, [...sourceItems(), ...marks, ...pictureItems(), ...viewItems()]);
+    openMenu(e.clientX, e.clientY, [...sourceItems(), ...marks, ...pictureItems(), ...qualityItems(), ...viewItems()]);
     return;
   }
   const c = clipOnScreen(e);
-  const items = [...(c ? clipItems(c) : []), ...pictureItems(), ...markItems(), ...guideItems(), ...viewItems()];
+  const items = [
+    ...(c ? clipItems(c) : []),
+    ...pictureItems(),
+    ...markItems(),
+    ...guideItems(),
+    ...qualityItems(),
+    ...viewItems(),
+  ];
   openMenu(e.clientX, e.clientY, items);
 });

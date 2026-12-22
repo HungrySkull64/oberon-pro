@@ -12,13 +12,16 @@ const prog = {
   sources: [],
   gain: null,
   token: 0,
-  size: { w: 2, h: 2 },
+  size: { w: 2, h: 2 }, // of the picture while paused
+  playSize: { w: 2, h: 2 }, // and while playing
 };
 
 const PREROLL = 0.6; // start the next clip's players this many seconds early
 
-function progSize() {
-  return previewSize(project.w, project.h);
+// Works out both sizes from the project's shape and the preview's quality.
+function sizeProgram() {
+  prog.size = previewSize(project.w, project.h, quality.still());
+  prog.playSize = previewSize(project.w, project.h, quality.playing());
 }
 
 function progClock() {
@@ -31,7 +34,7 @@ function progClock() {
 function startVideo(c, t) {
   let v = prog.video.get(c.id);
   if (v) return v;
-  const player = makePlayer(c.m, prog.size, { audio: false });
+  const player = makePlayer(c.m, prog.playSize, { audio: false });
   player.start(srcTime(c, Math.max(t, visibleFrom(c))));
   v = { player, clip: c, key: `clip${c.id}` };
   forgetLayer(v.key);
@@ -118,10 +121,11 @@ function progTick() {
   progPump(t);
   // Picture: every layer now, with the next ones warming up.
   const layers = layersAt(t);
+  sizeCanvas(prog.playSize.w, prog.playSize.h);
   for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
-    const f = v.player.frameAt(srcTime(l.clip, t));
-    if (f) putFrame(v.key, f);
+    const picture = layerCanvas(v.key);
+    if (v.player.drawFrameAt(srcTime(l.clip, t), picture)) picture.hasFrame = true;
   }
   drawLayers(layers);
   for (const l of fromFiles(layersAt(t + PREROLL))) startVideo(l.clip, t + PREROLL);

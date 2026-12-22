@@ -43,9 +43,9 @@ function putPicture(key, picture) {
   const c = layerCanvas(key);
   const g = c.getContext('2d');
   const scale = Math.min(c.width / picture.width, c.height / picture.height);
-  const [w, h] = [picture.width * scale, picture.height * scale];
+  const [w, h] = [picture.width, picture.height].map((side) => Math.round(side * scale));
   g.clearRect(0, 0, c.width, c.height);
-  g.drawImage(picture, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  g.drawImage(picture, Math.floor((c.width - w) / 2), Math.floor((c.height - h) / 2), w, h);
   c.hasFrame = true;
   return c;
 }
@@ -68,8 +68,9 @@ function composite(layers, out = VIEWER_OUT) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#000';
   g.fillRect(0, 0, width, height);
+  const plain = out === VIEWER_OUT && !quality.effects;
   stackLayers(
-    layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)),
+    layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)).map((l) => ({ ...l, plain })),
     g,
     width,
     height,

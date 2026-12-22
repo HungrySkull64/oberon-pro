@@ -1,7 +1,7 @@
 {
   "name": "wavecut-pro",
   "productName": "Wave Cut Pro",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A free, fast desktop video editor that shares its engine with Driftwave",
   "main": "src/main.js",
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -20,7 +20,8 @@
     "test": "node --test test/*.test.js",
     "test:app": "node test/app/walkthrough.js",
     "test:engine": "cargo test --manifest-path engine/Cargo.toml",
-    "package": "node scripts/package.js"
+    "package": "node scripts/package.js",
+    "speech": "node scripts/fetch-speech.js"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
@@ -31,5 +32,8 @@
     "globals": "^17.15.0",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "sherpa-onnx-node": "^2.0.4"
   }
 }

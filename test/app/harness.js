@@ -40,6 +40,19 @@ function makeMedia(dir) {
   return files;
 }
 
+// The app's helper processes can still be writing for a moment after it is gone.
+async function removeFolder(dir, tries = 15) {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true });
+  } catch (e) {
+    if (tries <= 1) throw e;
+    await new Promise((r) => {
+      setTimeout(r, 200);
+    });
+    await removeFolder(dir, tries - 1);
+  }
+}
+
 // `again`: what an earlier openApp gave, to start the app once more as the same user.
 // `answers`: for dialogs that open as the app starts (see answerDialogs).
 async function openApp({ root = ROOT, again, answers } = {}) {
@@ -71,7 +84,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
   };
   const close = async () => {
     await kill();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    await removeFolder(dir);
   };
   return { app, page, dir, files, errors, kill, close };
 }

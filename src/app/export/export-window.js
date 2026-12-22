@@ -2,7 +2,7 @@
 // The Export window: pick a preset or your own settings. Running the export is
 // in export-run.js.
 const EXPORT_DEFAULTS = { ...EXPORT_PRESETS[0].set };
-const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null };
+const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null, name: null };
 
 function loadExportSettings() {
   try {
@@ -100,9 +100,11 @@ function exportStage(stage) {
   }[stage];
 }
 
-function openExport() {
+// name: what to call the file, instead of the project's name.
+function openExport(name = null) {
   if (exp.job || !$('export').hidden) return;
   activeMode().pause();
+  exp.name = name;
   exp.range = hasMarks() ? 'marks' : 'all';
   exportStage('setup');
   renderExport();
@@ -142,7 +144,7 @@ $('ex-ranges').addEventListener('change', (e) => {
   exp.range = e.target.value;
   renderExport();
 });
-$('do-export').addEventListener('click', openExport);
+$('do-export').addEventListener('click', () => openExport());
 $('ex-back').addEventListener('click', () => {
   exportStage('setup');
   renderExport();

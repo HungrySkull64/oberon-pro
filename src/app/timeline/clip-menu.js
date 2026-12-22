@@ -45,7 +45,11 @@ function clipMenuItems(c, t) {
     },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
+    { label: 'Touch up…', keys: 'Shift+T', disabled: locked || isMade(c), action: () => openTouchup(c) },
     ...soundItems(c),
+    ...(takesEffects(clipForEffect(c, 'video'), 'video')
+      ? [{ label: 'Cut to a shape', disabled: locked, action: cutToAShape }]
+      : []),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },
     ...(isMade(c) ? [] : [{ label: 'Show in Media', action: () => showInMedia(c) }]),
   ];

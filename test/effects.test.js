@@ -14,6 +14,7 @@ const files = [
     'frame',
     'shape',
     'text',
+    'backdrop',
     'color',
     'blur',
     'distort',

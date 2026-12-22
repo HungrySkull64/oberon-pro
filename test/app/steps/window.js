@@ -38,6 +38,18 @@ const view = [
     },
   ],
   [
+    'lower the preview quality and raise it again',
+    async ({ click, wait }) => {
+      const pick = async (label, lines) => {
+        await click('#v-quality');
+        await click(`.menu-item:has-text("${label}")`);
+        await wait((n) => document.getElementById('canvas').height === n, lines);
+      };
+      await pick('Low', 360);
+      await pick('Automatic', 720);
+    },
+  ],
+  [
     'save a picture of the edit',
     async (user) => {
       const file = path.join(user.dir, 'frame.png');

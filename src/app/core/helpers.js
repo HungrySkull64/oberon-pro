@@ -13,9 +13,6 @@ const VIDEO = /\.(mp4|mov|m4v|mkv|webm|avi|wmv|mts|m2ts|mpg|mpeg|3gp|flv)$/i;
 const AUDIO = /\.(mp3|wav|flac|ogg|opus|m4a|aac|aif|aiff|wma)$/i;
 const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
-// Preview frames are decoded at most this size; the viewer scales them up.
-const PREVIEW_MAX = { w: 1280, h: 720 };
-
 const STILL_SECONDS = 5; // how long a picture lasts when dropped on the timeline
 
 // What the project is made in (see project/settings.js).
@@ -54,12 +51,6 @@ function fileUrl(p) {
       .map((part, i) => (i === 0 && /^[A-Za-z]:$/.test(part) ? part : encodeURIComponent(part)))
       .join('/')
   );
-}
-
-function previewSize(w, h) {
-  const s = Math.min(PREVIEW_MAX.w / w, PREVIEW_MAX.h / h, 1);
-  const even = (n) => Math.max(2, Math.round((n * s) / 2) * 2);
-  return { w: even(w), h: even(h) };
 }
 
 function setStatus(text) {

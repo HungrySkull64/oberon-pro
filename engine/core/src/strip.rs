@@ -1,67 +1,77 @@
-//! Small pictures of a stretch of a clip, as JPEGs kept in memory. Getting one
+//! Quick pictures of a stretch of a clip, as JPEGs kept in memory. Getting one
 //! exact frame means starting FFmpeg and decoding from the last keyframe, far too
 //! slow to follow a moving playhead; these are ready before they're needed.
 
 use crate::ffmpeg;
 use crate::time::Rate;
 use std::io::{self, Read};
-
-/// The longest side of a picture. Soft next to the exact frame, but clear in motion.
-const LONGEST: u32 = 640;
+use std::process::Command;
+use std::thread;
 
 #[derive(Clone, Debug)]
 pub struct StripConfig {
     pub ffmpeg: String,
     pub path: String,
+    /// The pictures' longest side.
+    pub longest: u32,
     /// Pictures per second of the clip.
     pub rate: Rate,
-    /// The first picture, counted at `rate` from the clip's start.
-    pub first: i64,
-    pub count: u32,
-    /// Show the keyframe before each picture's time instead: quick to get from
-    /// anywhere in a long clip. For a single picture.
-    pub rough: bool,
 }
 
-/// The pictures asked for, in order. Fewer than `count` when the clip ends first.
-pub fn strip(cfg: &StripConfig) -> io::Result<Vec<Vec<u8>>> {
-    if !cfg.rough {
-        let pictures = decode(cfg, true)?;
-        if !pictures.is_empty() {
-            return Ok(pictures);
+/// `count` pictures from the `first` on, counted at the rate from the clip's
+/// start. Fewer when the clip ends first.
+pub fn strip(cfg: &StripConfig, first: i64, count: u32) -> io::Result<Vec<Vec<u8>>> {
+    let run = |hardware: bool| {
+        let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
+        if hardware {
+            cmd.args(["-hwaccel", "auto"]);
         }
+        add_source(&mut cmd, cfg, first);
+        cmd.args(["-r", &format!("{}/{}", cfg.rate.num, cfg.rate.den), "-frames:v", &count.to_string()]);
+        read_jpegs(cmd)
+    };
+    let pictures = run(true)?;
+    if !pictures.is_empty() {
+        return Ok(pictures);
     }
     // Some computers offer hardware decoding that then gives no pictures at all.
-    decode(cfg, false)
+    run(false)
 }
 
-fn decode(cfg: &StripConfig, hardware: bool) -> io::Result<Vec<Vec<u8>>> {
-    let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
-    cmd.args(["-loglevel", "error"]);
-    if hardware {
-        cmd.args(["-hwaccel", "auto"]);
-    }
-    if cfg.rough {
-        cmd.args(["-skip_frame", "nokey", "-noaccurate_seek"]);
-    }
+/// One picture for each number in `at`, all made at the same time. Each shows the
+/// keyframe before its time, which is quick to get from anywhere in a long clip;
+/// empty when there is none.
+pub fn overview(cfg: &StripConfig, at: &[i64]) -> io::Result<Vec<Vec<u8>>> {
+    let one = |n: i64| {
+        let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
+        cmd.args(["-threads", "1", "-skip_frame", "nokey", "-noaccurate_seek"]);
+        add_source(&mut cmd, cfg, n);
+        // The keyframe is from before the start, where a steady rate would drop it.
+        cmd.args(["-fps_mode", "passthrough", "-frames:v", "1"]);
+        Ok(read_jpegs(cmd)?.pop().unwrap_or_default())
+    };
+    thread::scope(|s| {
+        let running: Vec<_> = at.iter().map(|&n| s.spawn(move || one(n))).collect();
+        running.into_iter().map(|r| r.join().expect("no panics in here")).collect()
+    })
+}
+
+/// The clip from picture `first` on, made small.
+fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64) {
+    let longest = cfg.longest;
     // By way of RGB, as the exact frames are, so the colours match theirs.
     let filter = format!(
-        "scale={LONGEST}:{LONGEST}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgb24,\
+        "scale={longest}:{longest}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgb24,\
          scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p"
     );
-    cmd.args(["-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(cfg.first))])
+    cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(first))])
         .arg("-i")
         .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter])
-        .args(["-frames:v", &cfg.count.to_string()])
-        .args(["-c:v", "mjpeg", "-q:v", "4", "-f", "image2pipe"]);
-    if cfg.rough {
-        // The keyframe is from before the start, where a steady rate would drop it.
-        cmd.args(["-fps_mode", "passthrough"]);
-    } else {
-        cmd.args(["-r", &format!("{}/{}", cfg.rate.num, cfg.rate.den)]);
-    }
-    cmd.arg("pipe:1");
+        .args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]);
+}
+
+fn read_jpegs(mut cmd: Command) -> io::Result<Vec<Vec<u8>>> {
+    cmd.args(["-c:v", "mjpeg", "-q:v", "4", "-f", "image2pipe", "pipe:1"]);
     let mut running = ffmpeg::spawn(cmd)?;
     let mut data = Vec::new();
     running.0.stdout.take().unwrap().read_to_end(&mut data)?;
