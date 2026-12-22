@@ -38,6 +38,18 @@ const view = [
     },
   ],
   [
+    'lower the preview quality and raise it again',
+    async ({ click, wait }) => {
+      const pick = async (label, lines) => {
+        await click('#v-quality');
+        await click(`.menu-item:has-text("${label}")`);
+        await wait((n) => document.getElementById('canvas').height === n, lines);
+      };
+      await pick('Low', 360);
+      await pick('Automatic', 720);
+    },
+  ],
+  [
     'save a picture of the edit',
     async (user) => {
       const file = path.join(user.dir, 'frame.png');
@@ -77,6 +89,18 @@ const view = [
       await click('#layout-btn');
       await click('.menu-item:has-text("Edit")');
       await choose('#preset', '16:9');
+    },
+  ],
+  [
+    'Adjust sits beside Effects, left of the preview',
+    async ({ page, click }) => {
+      const left = async (name) => (await page.locator(`.dock-tab:has-text("${name}")`).boundingBox()).x;
+      for (const layout of ['Cutting', 'Effects', 'Edit']) {
+        await click('#layout-btn');
+        await click(`.menu-item:has-text("${layout}") >> nth=0`);
+        const [effects, adjust, preview] = [await left('Effects'), await left('Adjust'), await left('Preview')];
+        assert.ok(effects < adjust && adjust < preview, `${layout}: ${effects}, ${adjust}, ${preview}`);
+      }
     },
   ],
 ];

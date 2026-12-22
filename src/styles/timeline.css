@@ -194,6 +194,24 @@
   clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
+/* The time next to the playhead while it is dragged. */
+.tl-playhead .time {
+  position: absolute;
+  top: calc(var(--ruler-h) + 4px);
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-2);
+  color: var(--bg);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-playhead .time.left {
+  left: auto;
+  right: 6px;
+}
+
 .tl-clip .wave {
   position: absolute;
   left: 0;
@@ -232,10 +250,10 @@
 
 .tl-razor {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
+  width: 2px;
+  margin-left: -1px;
   background: var(--text);
+  box-shadow: 0 0 0 1px rgba(11, 11, 18, 0.6);
   pointer-events: none;
   z-index: 3;
 }
@@ -277,6 +295,12 @@
 
 .tl-ghost.audio {
   background: rgba(62, 230, 200, 0.25);
+}
+
+.tl-ghost.guess {
+  /* The length isn't known until the drop: let the end fade out. */
+  border-right: none;
+  mask-image: linear-gradient(to right, #000 60%, transparent);
 }
 
 .tl-ghost.insert {

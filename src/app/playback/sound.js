@@ -6,6 +6,7 @@
 function mixClipSound(c, s, frames, t, state) {
   applySoundEffects(clipEffects(c, 'audio'), s, frames, soundTime(c, t), state);
   softenCuts(c, s, frames, t);
+  applyBlendMix(c, s, frames, t, state);
   const master = dbGain(project.volume);
   // Worked out every 256 samples.
   for (let i = 0; i < frames; i += 256) {

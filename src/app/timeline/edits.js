@@ -86,6 +86,16 @@ function splitAt(t, allTracks) {
   timelineChanged();
 }
 
+// The clips the Cut tool cuts at t when clicking `clicked`: just that clip
+// ('one'), that clip and its linked half ('linked', the default), or every
+// track ('all'). Locked tracks are never cut.
+function clipsToCut(clicked, t, how) {
+  let from = [clicked];
+  if (how === 'all') from = tl.clips;
+  else if (how === 'linked') from = withLinked(from);
+  return from.filter((c) => unlocked(c) && crosses(c, t));
+}
+
 // Opens a gap of `len` at t on every track (sync lock), cutting clips that cross t.
 function openGap(t, len) {
   for (const c of tl.clips.filter(unlocked)) if (crosses(c, t)) splitClip(c, t);

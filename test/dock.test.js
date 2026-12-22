@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
-const { DOCK_LAYOUTS, dockPanels, dockFind, dockRemove, dockPlace, dockRestore, dockCheck } = load('panels/dock.js', [
+const dock = load('panels/dock.js', [
   'DOCK_LAYOUTS',
   'dockPanels',
   'dockFind',
@@ -11,7 +11,11 @@ const { DOCK_LAYOUTS, dockPanels, dockFind, dockRemove, dockPlace, dockRestore, 
   'dockPlace',
   'dockRestore',
   'dockCheck',
+  'dockShape',
+  'dockRenew',
+  'DOCK_WAS',
 ]);
+const { DOCK_LAYOUTS, dockPanels, dockFind, dockRemove, dockPlace, dockRestore, dockCheck } = dock;
 
 const ALL = ['effects', 'fx', 'media', 'timeline', 'viewer'];
 const sizesOk = (n) =>
@@ -88,4 +92,37 @@ test('damaged or outdated saved layouts', () => {
 test('the Sound panel opens as a tab beside the preview', () => {
   const t = dockRestore(DOCK_LAYOUTS.Edit(), 'sound');
   assert.deepStrictEqual(plain(dockFind(t, 'sound').tabs), ['viewer', 'sound']);
+});
+
+// The Edit layout as it was in 0.7.0, with a border dragged.
+const group = (...tabs) => ({ tabs, active: tabs[0] });
+const oldEdit = (viewer = group('viewer')) => ({
+  split: 'col',
+  sizes: [0.5, 0.5],
+  kids: [
+    { split: 'row', sizes: [0.3, 0.5, 0.2], kids: [group('effects'), viewer, group('fx')] },
+    { split: 'row', sizes: [0.2, 0.8], kids: [group('media'), group('timeline')] },
+  ],
+});
+
+test('Adjust is right beside Effects', () => {
+  assert.ok(dock.dockShape(DOCK_LAYOUTS.Edit()).includes('effects|fx|viewer'));
+});
+
+test('someone still on an old ready-made layout gets its new form', () => {
+  assert.deepStrictEqual(plain(dock.dockRenew(oldEdit(), 'Edit')), plain(DOCK_LAYOUTS.Edit()));
+  const withSound = dock.dockRenew(oldEdit(group('viewer', 'sound')), 'Edit');
+  assert.deepStrictEqual(plain(dockFind(withSound, 'sound')), { tabs: ['viewer', 'sound'], active: 'viewer' });
+});
+
+test('a layout someone arranged by hand is left alone', () => {
+  const moved = dockPlace(oldEdit(), 'media', 'effects', 'center');
+  assert.strictEqual(dock.dockRenew(moved, 'Edit'), moved);
+  const mine = oldEdit();
+  assert.strictEqual(dock.dockRenew(mine, 'My own'), mine);
+});
+
+test('no ready-made layout is still in a form listed as old', () => {
+  for (const [name, was] of Object.entries(dock.DOCK_WAS))
+    assert.ok(!was.includes(dock.dockShape(DOCK_LAYOUTS[name]())), name);
 });

@@ -10,6 +10,7 @@ module.exports = [
   ...require('./output'),
   ...require('./tracks'),
   ...require('./clip-menu'),
+  ...require('./drop-and-cut'),
   ...require('./sound'),
   ...require('./touchup'),
   ...require('./settings'),

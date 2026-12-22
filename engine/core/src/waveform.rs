@@ -10,7 +10,7 @@ const RATE: u32 = 8_000;
 /// sound track, mixed to mono.
 pub fn peaks(ffmpeg_path: &str, path: &str, per_second: u32) -> Result<Vec<f32>, String> {
     let per_second = per_second.clamp(1, 1000);
-    let mut cmd = ffmpeg::command(ffmpeg_path);
+    let mut cmd = ffmpeg::background_command(ffmpeg_path);
     cmd.args(["-loglevel", "error", "-i"]).arg(path).args([
         "-map",
         "0:a:0",

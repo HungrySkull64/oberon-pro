@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
+  <link rel="stylesheet" href="styles/meter.css">
 </head>
 <body>
   <header class="topbar">
@@ -64,6 +65,7 @@
         <button class="tool back-to-edit" id="back-to-edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
         <span class="clip-info" id="clip-info"></span>
         <span class="spacer"></span>
+        <button class="tool" id="v-quality" title="How sharp the preview is. Lower is easier on your computer. Exports are always full quality."></button>
         <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
         <button class="tool v-zoom" id="v-zoom" title="Scroll on the picture to zoom in, drag it to look around, double-click to fit (H)">Fit</button>
         <button class="tool" id="v-zoom-in" title="Zoom the picture in">+</button>
@@ -142,6 +144,11 @@
           <div class="tl-lanes" id="tl-lanes"></div>
           <div class="tl-playhead" id="tl-playhead"><div class="cap"></div></div>
         </div>
+      </div>
+      <div class="meter" id="meter" title="How loud it is, left and right. The line rests at the latest peak">
+        <div class="meter-bars" id="meter-bars"><div></div><div></div></div>
+        <div class="meter-scale" id="meter-scale"></div>
+        <div class="meter-word" id="meter-word"></div>
       </div>
     </div>
   </section>
@@ -270,6 +277,7 @@
   <script src="app/fx/gpu.js"></script>
   <script src="app/fx/layers.js"></script>
   <script src="app/viewer/picture.js"></script>
+  <script src="app/viewer/preview-size.js"></script>
   <script src="app/viewer/viewer.js"></script>
   <script src="app/viewer/zoom.js"></script>
   <script src="app/playback/strip-plan.js"></script>
@@ -290,18 +298,25 @@
   <script src="app/timeline/commands.js"></script>
   <script src="app/timeline/clipboard.js"></script>
   <script src="app/timeline/zoom.js"></script>
+  <script src="app/timeline/cut-tool.js"></script>
   <script src="app/timeline/tools.js"></script>
+  <script src="app/timeline/scrub.js"></script>
   <script src="app/timeline/box-select.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/transition-drag.js"></script>
   <script src="app/timeline/clip-menu.js"></script>
   <script src="app/timeline/bin-drop.js"></script>
+  <script src="app/timeline/dropped-files.js"></script>
   <script src="app/timeline/file-drop.js"></script>
   <script src="app/playback/clips.js"></script>
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/viewer/quality-menu.js"></script>
+  <script src="app/sound/song-shape.js"></script>
   <script src="app/sound/blend-math.js"></script>
+  <script src="app/sound/mixes.js"></script>
+  <script src="app/sound/sound-transitions.js"></script>
   <script src="app/fx/controls.js"></script>
   <script src="app/fx/key-lane.js"></script>
   <script src="app/fx/transition-cards.js"></script>
@@ -323,6 +338,8 @@
   <script src="app/sound/room-draw.js"></script>
   <script src="app/sound/room-mouse.js"></script>
   <script src="app/sound/actions.js"></script>
+  <script src="app/sound/room-loop.js"></script>
+  <script src="app/sound/levels.js"></script>
   <script src="app/sound/meter.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>

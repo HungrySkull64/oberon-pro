@@ -25,6 +25,7 @@
 }
 .lib-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 8px;
 }
@@ -80,6 +81,7 @@
 }
 
 .fx-body {
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
@@ -306,6 +308,30 @@
 }
 .fx-reset:hover {
   color: var(--text);
+}
+
+/* In a narrow panel the names matter more than the units */
+@container (max-width: 230px) {
+  .fx-row {
+    grid-template-columns: 8px minmax(0, 1fr) 12px 42px;
+    column-gap: 3px;
+  }
+  .fx-row.choice,
+  .fx-row.color {
+    grid-template-columns: 8px 62px minmax(0, 1fr) 12px;
+  }
+  .fx-card.trans .fx-row {
+    grid-template-columns: minmax(0, 1fr) 12px 42px;
+  }
+  .fx-card.trans .fx-row.choice {
+    grid-template-columns: 62px minmax(0, 1fr) 12px;
+  }
+  .fx-unit {
+    display: none;
+  }
+  .fx-reset {
+    width: 12px;
+  }
 }
 
 /* The row of ready-made settings */

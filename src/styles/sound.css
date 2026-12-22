@@ -128,10 +128,6 @@
   background: var(--accent-2);
 }
 
-.snd-meter i.hot {
-  background: var(--text);
-}
-
 .snd-part[hidden],
 .snd-head[hidden],
 .snd-gain[hidden],

@@ -240,6 +240,7 @@ body.dock-moving * {
   flex: 1;
   justify-content: flex-end;
   gap: 2px;
+  white-space: nowrap;
 }
 .bin ul {
   list-style: none;

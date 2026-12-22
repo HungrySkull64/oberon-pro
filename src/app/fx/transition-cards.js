@@ -64,10 +64,10 @@ function pictureControls(holder) {
   return rows;
 }
 
-// Whether two sounds just cross over or have their beats brought in step.
+// How one sound turns into the next: a crossfade, or one of the blends for songs.
 function soundStyleRow({ clip }) {
-  return controlRow(pick('tinKind', 'Sound', 'dissolve', SOUND_TRANSITIONS), {
-    get: () => clip.tinKind ?? 'dissolve',
+  return controlRow(pick('tinKind', 'Sound', 'dissolve', SOUND_STYLES), {
+    get: () => soundStyleOf(clip),
     set: (v) => setSoundStyle(clip, v),
     done: timelineChanged,
   });

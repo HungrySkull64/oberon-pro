@@ -1,10 +1,14 @@
 'use strict';
-// Small pictures of the clips in use, made in the background and kept in memory,
-// so the viewer can follow the playhead while it is dragged. The exact frame
+// Pictures of the clips in use, made in the background and kept in memory, so
+// the viewer can follow the playhead while it is dragged. The exact frame
 // replaces them once it stops.
-const STRIP_BYTES = 300 << 20; // roughly 5 to 10 minutes of video around the playhead
+const LITTLE_MEMORY = navigator.deviceMemory < 8;
+const STRIP_BYTES = (LITTLE_MEMORY ? 200 : 500) << 20; // a few minutes of video around the playhead
+const OVERVIEW_BYTES = (LITTLE_MEMORY ? 60 : 200) << 20;
 
 const strips = new Map(); // stripKey -> { pictures: [JPEG bytes], bytes }
+const overview = { pictures: new Map(), bytes: 0 }; // overviewKey -> JPEG bytes, or null if there is none
+let stripSize = 0; // the longest side of all of these
 
 function stripWants() {
   if (view.mode === 'source')
@@ -19,27 +23,85 @@ function stripWants() {
     }));
 }
 
-async function makeStrip({ key, m, make }) {
-  let pictures = [];
-  try {
-    pictures = await wc.strip({ path: m.path, ...make });
-  } catch {
-    // Kept as empty, so it isn't tried forever: exact frames still work.
-  }
-  strips.set(key, { pictures, bytes: pictures.reduce((n, p) => n + p.byteLength, 0) });
+// Settings for the engine: pictures no bigger than the video itself.
+function stripOptions(m, rate) {
+  const { width, height } = m.info.video;
+  return { path: m.path, longest: Math.round(Math.min(stripSize, Math.max(width, height))), ...rate };
 }
 
-// Makes what is missing, one part at a time. Call it whenever the playhead or
-// the edit changed. Playing and exporting go first.
-const fillStrips = newestWins(async () => {
-  for (;;) {
-    if (activeMode().playing() || exp.job) return;
+const mayMakeStrips = () => !activeMode().playing() && !exp.job;
+
+// Pictures of another size than the preview now wants are no use any more.
+function checkStripSize() {
+  if (stripSize === quality.dragging()) return;
+  stripSize = quality.dragging();
+  strips.clear();
+  overview.pictures.clear();
+  overview.bytes = 0;
+}
+
+// Racing over the timeline, or staying around one place? Making pictures takes the
+// computer's time, which a fast drag needs for itself.
+const HOME = 3; // seconds of video that count as the same place
+const SETTLED = 300; // ms to be there
+const home = { t: 0, since: -Infinity };
+const racing = () => performance.now() - home.since < SETTLED;
+const aMoment = () => new Promise((r) => setTimeout(r, 100));
+
+// Call when the user moved the playhead to t (in either viewer).
+function playheadMovedTo(t) {
+  if (Math.abs(t - home.t) > HOME) Object.assign(home, { t, since: performance.now() });
+}
+
+// Can the pictures there are show the one place that is wanted now?
+const stripsReady = () =>
+  view.mode === 'source' ? hasStrip(src.m, src.time) : stripsCover(layersAt(tl.playhead), tl.playhead);
+
+// What could not be made is kept as empty, so it isn't tried forever: exact
+// frames still work.
+const fillNear = newestWins(async () => {
+  while (mayMakeStrips()) {
+    if (racing()) {
+      await aMoment();
+      continue;
+    }
     const { next, drop } = planStrips(stripWants(), strips, STRIP_BYTES);
     if (!next) return;
     for (const key of drop) strips.delete(key);
-    await makeStrip(next);
+    const size = stripSize;
+    const first = next.part * STRIP_PART;
+    const pictures = await wc.strip(stripOptions(next.m, stripRate(next.m)), first, STRIP_PART).catch(() => []);
+    if (size === stripSize) strips.set(next.key, { pictures, bytes: pictures.reduce((n, p) => n + p.byteLength, 0) });
   }
 });
+
+const fillOverview = newestWins(async () => {
+  while (mayMakeStrips() && overview.bytes < OVERVIEW_BYTES) {
+    if (racing() && stripsReady()) {
+      await aMoment();
+      continue;
+    }
+    const next = planOverview(stripWants(), overview.pictures);
+    if (!next) return;
+    const size = stripSize;
+    const options = stripOptions(next.m, { fpsNum: 1, fpsDen: overviewStep(next.m) });
+    const pictures = await wc.overview(options, next.at).catch(() => []);
+    if (size !== stripSize) continue;
+    next.at.forEach((n, i) => {
+      const picture = pictures[i] && pictures[i].byteLength ? pictures[i] : null;
+      overview.pictures.set(overviewKey(next.m, n), picture);
+      overview.bytes += picture ? picture.byteLength : 0;
+    });
+  }
+});
+
+// Makes what is missing. Call it whenever the playhead or the edit changed.
+// Playing and exporting go first.
+function fillStrips() {
+  checkStripSize();
+  fillNear();
+  fillOverview();
+}
 
 function stripBytes(m, t) {
   if (!m || !canStrip(m)) return null;
@@ -53,15 +115,22 @@ function stripBytes(m, t) {
 function overviewBytes(m, t) {
   const n = Math.floor(t / overviewStep(m));
   for (const near of [n, n + 1, n - 1]) {
-    const strip = strips.get(overviewKey(m, near));
-    if (strip && strip.pictures.length) return strip.pictures[0];
+    const picture = overview.pictures.get(overviewKey(m, near));
+    if (picture) return picture;
   }
   return null;
 }
 
 const hasStrip = (m, t) => !!stripBytes(m, t);
 
-// The small picture at media time t, or null if it isn't there (yet).
+// Is there one, or will there be soon? Then an exact frame, which takes longer and
+// keeps the computer busy, can wait until the playhead rests.
+function expectsStrip(m, t) {
+  if (hasStrip(m, t)) return true;
+  return canStrip(m) && overview.pictures.get(overviewKey(m, Math.floor(t / overviewStep(m)))) !== null;
+}
+
+// The picture ready for media time t, or null if it isn't there (yet).
 async function stripPicture(m, t) {
   const bytes = stripBytes(m, t);
   if (!bytes) return null;

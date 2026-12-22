@@ -26,8 +26,8 @@ function loadLayout() {
     }
     const tree = checkLayout(s.tree);
     if (tree) {
-      layout.tree = tree;
       layout.name = String(s.name || '');
+      layout.tree = s.version === DOCK_VERSION ? tree : dockRenew(tree, layout.name);
     }
   } catch {
     /* nothing saved yet, or unreadable: start with Edit */
@@ -35,7 +35,8 @@ function loadLayout() {
 }
 
 function saveLayout() {
-  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ tree: layout.tree, name: layout.name, saved: layout.saved }));
+  const { tree, name, saved } = layout;
+  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ version: DOCK_VERSION, tree, name, saved }));
 }
 
 // ---------- Changing the layout ----------

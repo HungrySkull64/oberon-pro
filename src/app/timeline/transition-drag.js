@@ -141,9 +141,9 @@ function transitionMenu(holders) {
   const sound = holders.find((h) => trackKind(h.clip.track) === 'audio' && joinsClips(h));
   const soundStyles = !sound
     ? []
-    : SOUND_TRANSITIONS.map(([type, label]) => ({
+    : SOUND_STYLES.map(([type, label]) => ({
         label,
-        checked: (sound.clip.tinKind || 'dissolve') === type,
+        checked: soundStyleOf(sound.clip) === type,
         action: change((h) => {
           if (h === sound) setSoundStyle(h.clip, type);
         }),
