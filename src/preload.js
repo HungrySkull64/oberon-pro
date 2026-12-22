@@ -101,6 +101,8 @@ contextBridge.exposeInMainWorld('wavecut', {
       }),
     leave: () => ipcRenderer.send('project:leave'),
   },
+  savePicture: (png, name) => ipcRenderer.invoke('picture:save', png, name),
+  copyPicture: (png) => ipcRenderer.invoke('picture:copy', png),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // What's in a dropped folder, or null if it's a file.
   listFolder: (dir) => listFolder(dir, (name) => MEDIA_EXT.includes(name.split('.').pop().toLowerCase())),

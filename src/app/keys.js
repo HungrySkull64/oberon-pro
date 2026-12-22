@@ -37,8 +37,8 @@ const KEYMAP = [
   ['Ctrl+Shift+X', 'Clear In and Out', 'Marking', () => activeMode().clearMarks()],
   ['M', 'Add marker', 'Marking', () => toggleMarker()],
 
-  [',', 'Insert (Source In-Out at the playhead)', 'Editing', () => sourceToTimeline(true)],
-  ['.', 'Overwrite (Source In-Out at the playhead)', 'Editing', () => sourceToTimeline(false)],
+  [',', 'Insert the clip picked in Media at the playhead', 'Editing', () => sourceToTimeline(true)],
+  ['.', 'Overwrite with the clip picked in Media', 'Editing', () => sourceToTimeline(false)],
   [';', 'Lift (remove In-Out, leave a gap)', 'Editing', () => liftExtract(false)],
   ["'", 'Extract (remove In-Out, close the gap)', 'Editing', () => liftExtract(true)],
   ['Q', 'Trim the start of this clip to the playhead, close the gap', 'Editing', () => rippleTrimToPlayhead(-1)],
@@ -94,8 +94,9 @@ const KEYMAP = [
   ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
   ['Shift+7', 'Effects panel', 'View', () => showPanel('effects')],
   ['`', 'Fill the window with the panel under the mouse', 'View', () => fillWindow(layout.full || panelUnderMouse)],
-  ['Shift+2', 'Source viewer', 'View', () => setMode('source')],
-  ['Shift+4', 'Timeline viewer', 'View', () => setMode('timeline')],
+  ['Shift+2', 'Look at the clip picked in Media', 'View', () => src.m && setMode('source')],
+  ['Shift+4', 'Back to the edit', 'View', () => setMode('timeline')],
+  ['F', 'Preview over the full screen', 'View', () => toggleFullScreen()],
   ['Ctrl+I', 'Import media', 'View', () => importMedia()],
   ['Ctrl+M', 'Export', 'View', () => openExport()],
   ['?', 'Show this list', 'View', () => toggleSheet()],
@@ -105,6 +106,7 @@ const KEYMAP = [
     null,
     () => {
       if (!$('sheet').hidden) toggleSheet();
+      else if (view.mode === 'source') setMode('timeline');
       else {
         tl.selected.clear();
         renderTimeline();

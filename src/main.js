@@ -5,6 +5,7 @@
 //   media.js    the Import dialog
 //   project.js  project files: dialogs, recent ones, unsaved work
 //   export.js   saving a finished video: Save dialog, unfinished files
+//   picture.js  saving or copying one picture from the preview
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
 // The Rust engine itself runs in the window's preload (src/preload.js).
@@ -12,10 +13,12 @@ const { app, ipcMain } = require('electron');
 const { createWindow, getWin, focusWindow } = require('./main/window');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
+const { registerPicture } = require('./main/picture');
 const { registerProject, openFromOutside } = require('./main/project');
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
+registerPicture(ipcMain, getWin);
 registerProject(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {

@@ -45,7 +45,7 @@ npm start         # opens Wave Cut Pro
 It works like Premiere Pro, with Premiere's default shortcuts.
 
 1. Drop clips, music and pictures into **Media** at the bottom left (or Ctrl+I). Drop a whole folder and it stays a folder. **+ Folder** makes your own, and **Sort** files loose clips into Videos, Photos and Audio.
-2. Click one to open it in the **Source** viewer, mark In (I) and Out (O), then press `,` to insert or `.` to overwrite at the playhead. You can also drag it onto the timeline or double-click it.
+2. Click one to look at it in the preview, mark In (I) and Out (O), then press `,` to insert or `.` to overwrite at the playhead. **Back to the edit** (Esc) shows your edit again. You can also drag it onto the timeline or double-click it.
    A video with sound goes on as two linked clips: the picture on a video track and its sound on the audio track below (V1 with A1, V2 with A2). They move, trim, cut and delete together. Alt+click picks one half alone, and Ctrl+L (or the Link button) unlinks them.
 3. Cut with the Cut tool (C) or Ctrl+K. Move clips and trim their edges with the Select tool (V); they snap to edges, the playhead and markers, and a bright line shows the snap. The Push tool (A) grabs everything from where you click onwards and slides it. Q and W trim the clip under the playhead to it. Hold Ctrl while dropping from Media to insert instead of overwrite.
 4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
@@ -56,7 +56,7 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 
 ## Arrange the window
 
-Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple), shows and hides panels, and saves your own. Your arrangement is kept between launches.
+Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather), shows and hides panels, and saves your own. Your arrangement is kept between launches.
 
 ## Keys
 
@@ -68,7 +68,8 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 | ← / → (Shift: 5 frames) | Previous / next frame |
 | ↑ / ↓, Home / End | Previous / next edit, start / end |
 | I / O / X, Ctrl+Shift+X | Mark In / Out / clip, clear marks |
-| `,` / `.` | Insert / Overwrite from the Source viewer |
+| `,` / `.` | Insert / Overwrite with the clip picked in Media |
+| F | Preview over the full screen |
 | `;` / `'` | Lift / Extract the marked range |
 | Q / W | Trim the clip's start / end to the playhead and close the gap |
 | Ctrl+K, Ctrl+Shift+K | Cut at the playhead, on all tracks |
