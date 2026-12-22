@@ -1,43 +1,92 @@
 'use strict';
-// Timeline mode while paused: the exact frame under the playhead, moving the
+// Timeline mode while paused: the frame under the playhead, moving the
 // playhead, and catching up after an edit.
-// Paused: decode the exact frames under the playhead and layer them.
-// One render at a time; the newest request wins.
 const stillPlayers = new Map(); // media path + size -> player
+const stillImages = new Map(); // the same -> its frame: a picture looks the same at any time
+const MAX_STILL_IMAGES = 24;
+// A picture may have been changed in another app.
+window.addEventListener('focus', () => stillImages.clear());
 
-const exactProg = { busy: false, again: false, shown: null };
+// shown: the exact frames on screen, if that is what's there. moved: when the playhead last did.
+const exactProg = { shown: null, wanted: 0, moved: -Infinity };
+const SETTLE = 60; // ms the playhead must rest before exact frames are worth decoding
 
-async function showProgramExact() {
-  if (view.mode !== 'timeline' || prog.playing) return;
-  if (exactProg.busy) {
-    exactProg.again = true;
-    return;
-  }
-  exactProg.busy = true;
-  do {
-    exactProg.again = false;
-    const t = tl.playhead;
-    const layers = layersAt(t);
-    const frames = await Promise.all(
-      layers.map(async (l) => {
-        const c = l.clip;
-        const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
-        if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
-        try {
-          return await stillPlayers.get(key).exactFrame(Math.floor(srcTime(c, t) * mediaFps(c.m) + 1e-6));
-        } catch (e) {
-          setStatus(`Could not decode frame: ${e.message}`);
-          return null;
-        }
-      }),
-    );
-    if (!exactProg.again && !prog.playing && view.mode === 'timeline') {
-      const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null }));
-      exactProg.shown = { t, canvases: new Map(shown.map((l) => [l.clip.id, l.canvas])) };
-      composite(shown);
+async function exactPicture(c, t) {
+  const key = `${c.m.path}|${prog.size.w}x${prog.size.h}`;
+  if (stillImages.has(key)) return stillImages.get(key);
+  if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, prog.size, { audio: false }));
+  try {
+    const f = await stillPlayers.get(key).exactFrame(Math.floor(srcTime(c, t) * mediaFps(c.m) + 1e-6));
+    if (f && c.m.kind === 'image') {
+      if (stillImages.size >= MAX_STILL_IMAGES) stillImages.clear();
+      stillImages.set(key, f);
     }
-  } while (exactProg.again);
-  exactProg.busy = false;
+    return f;
+  } catch (e) {
+    setStatus(`Could not decode frame: ${e.message}`);
+    return null;
+  }
+}
+
+const showsStill = () => !prog.playing && view.mode === 'timeline';
+
+// Can the small pictures (strips.js) show these layers?
+const stripsCover = (layers, t) =>
+  layers.every((l) => l.clip.m.kind === 'image' || hasStrip(l.clip.m, srcTime(l.clip, t)));
+
+// At once: the small pictures, if every layer has one.
+const showProgramStrips = newestWins(async () => {
+  const t = tl.playhead;
+  const layers = layersAt(t);
+  if (!stripsCover(layers, t)) return;
+  const pictures = await Promise.all(
+    layers.map(({ clip }) =>
+      clip.m.kind === 'image' ? exactPicture(clip, t) : stripPicture(clip.m, srcTime(clip, t)),
+    ),
+  );
+  // Not over the exact frame, if that got there first.
+  if (!showsStill() || (exactProg.shown && exactProg.shown.t === tl.playhead)) return;
+  exactProg.shown = null;
+  composite(
+    layers.map((l, i) => {
+      const [key, picture] = [`strip${i}`, pictures[i]];
+      return { ...l, canvas: picture && (picture.data ? putFrame(key, picture) : putPicture(key, picture)) };
+    }),
+  );
+});
+
+// Waits until the playhead rests, as long as the small pictures can follow it.
+async function playheadRests() {
+  for (;;) {
+    const left = exactProg.moved + SETTLE - performance.now();
+    if (left <= 0 || !stripsCover(layersAt(tl.playhead), tl.playhead)) return;
+    await new Promise((r) => setTimeout(r, left));
+  }
+}
+
+// Then: the exact frames.
+const showProgramFrames = newestWins(async () => {
+  await playheadRests();
+  if (!showsStill()) return;
+  const { wanted } = exactProg;
+  const t = tl.playhead;
+  const layers = layersAt(t);
+  const frames = await Promise.all(layers.map((l) => exactPicture(l.clip, t)));
+  if (!showsStill()) return;
+  // Late: worth showing only if the playhead moved on and nothing better follows it.
+  const late = wanted !== exactProg.wanted;
+  if (late && (t === tl.playhead || stripsCover(layersAt(tl.playhead), tl.playhead))) return;
+  const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null }));
+  exactProg.shown = { t, canvases: new Map(shown.map((l) => [l.clip.id, l.canvas])) };
+  composite(shown);
+});
+
+function showProgramExact() {
+  if (!showsStill()) return;
+  exactProg.wanted++;
+  showProgramStrips();
+  showProgramFrames();
+  fillStrips();
 }
 
 // Redraws the frame on screen after a change to how clips look, without
@@ -56,6 +105,7 @@ function redrawProgram() {
 function programSeek(t) {
   if (prog.playing) progPause();
   tl.playhead = Math.max(0, t);
+  exactProg.moved = performance.now();
   renderPlayhead();
   refreshTransport();
   showProgramExact();
@@ -77,6 +127,7 @@ function programEdited() {
 function programResize() {
   prog.size = progSize();
   stillPlayers.clear();
+  stillImages.clear();
   if (view.mode === 'timeline') {
     sizeCanvas(prog.size.w, prog.size.h);
     programEdited();

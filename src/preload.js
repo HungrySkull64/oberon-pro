@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('wavecut', {
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
   beats: (file) => need().beats(ffmpeg, file),
+  // Small JPEGs of a stretch of a clip, for scrubbing.
+  strip: (opts) => need().strip({ ...opts, ffmpeg }),
   // A player for one clip. Methods only: the page never touches the engine object.
   createPlayer: (opts) => {
     const { Player } = need();

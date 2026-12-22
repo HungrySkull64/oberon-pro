@@ -32,6 +32,7 @@ function hands({ app, page, dir, files }) {
     page,
     dir,
     files,
+    placeOn: (place) => placeOn(page, ...place),
     key: (combo) => page.keyboard.press(combo),
     click: (selector, options) => button(selector).click(options),
     doubleClick: (selector) => button(selector).dblclick(),

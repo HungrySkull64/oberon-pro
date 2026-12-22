@@ -70,6 +70,26 @@ function setStatusHint(text) {
   h.classList.add('flash');
 }
 
+// Wraps slow work that only matters for the latest call: it runs one at a time,
+// and calls made meanwhile become a single run afterwards.
+function newestWins(job) {
+  let busy = false;
+  let again = false;
+  return async () => {
+    again = true;
+    if (busy) return;
+    busy = true;
+    try {
+      while (again) {
+        again = false;
+        await job();
+      }
+    } finally {
+      busy = false;
+    }
+  };
+}
+
 // A player for one media file at a given preview size (see preload.js).
 function makePlayer(m, size, opts = {}) {
   const v = m.info && m.info.video;
