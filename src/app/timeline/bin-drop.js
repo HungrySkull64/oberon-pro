@@ -21,8 +21,8 @@ const soundGhost = make('div'); // where a video's sound lands
 function dropTarget(m, clientX, clientY) {
   const track = trackFor(m, laneAt(clientY));
   const marks = sourceMarksFor(m);
-  const a = marks.in ?? 0;
-  const len = (marks.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m))) - a;
+  const { from, to } = markedPart(m);
+  const len = to - from;
   const free = Math.max(0, timeAtX(clientX));
   const { start, line } = snapSpan(free, len, snapPoints(new Set())) || buttAgainstLast(track, free);
   return { track, start: snapFrame(start), len, line, marks };

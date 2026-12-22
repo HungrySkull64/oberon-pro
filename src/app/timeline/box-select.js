@@ -50,6 +50,5 @@ function clipsInBox(box, r) {
 
 function endBox() {
   selectBox.remove();
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }

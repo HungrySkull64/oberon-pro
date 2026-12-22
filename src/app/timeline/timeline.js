@@ -2,6 +2,7 @@
 // The timeline's data: tracks, clips, and undo. Clips are kept in seconds,
 // snapped to the project's frames. No page elements here (draw.js draws it), so
 // it can be tested on its own (test/timeline.test.js).
+
 // Top to bottom; changed in place by tracks.js (setTracks, addTrack, ...).
 const TRACKS = defaultTracks();
 
@@ -113,5 +114,11 @@ function timelineChanged() {
   fitTransitions();
   renderTimeline();
   programEdited();
+  renderEffects();
+}
+
+// Redraws what shows which clips or transitions are picked. The edit is the same.
+function selectionChanged() {
+  renderTimeline();
   renderEffects();
 }

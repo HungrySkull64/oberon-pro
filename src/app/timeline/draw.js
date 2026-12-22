@@ -39,14 +39,21 @@ function renderRuler() {
   }
 }
 
+function clipClasses(c) {
+  const is = {
+    selected: tl.selected.has(c.id),
+    still: c.m.kind === 'image',
+    disabled: c.disabled,
+    missing: c.m.missing,
+  };
+  return ['tl-clip', trackKind(c.track), ...Object.keys(is).filter((name) => is[name])].join(' ');
+}
+
 function renderClips() {
   for (const lane of lanesEl.children) lane.replaceChildren();
   for (const c of tl.clips) {
     const lane = lanesEl.querySelector(`[data-track="${c.track}"]`);
-    const el = make(
-      'div',
-      `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`,
-    );
+    const el = make('div', clipClasses(c));
     el.style.left = `${xOf(c.start)}px`;
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;

@@ -64,6 +64,23 @@ struct VideoStream {
     ended: bool,
 }
 
+impl VideoStream {
+    /// The next frame, if one has been read. `ended` says whether more will come.
+    fn take_next(&mut self) -> Option<Frame> {
+        if self.next.is_some() {
+            return self.next.take();
+        }
+        match self.frames.try_recv() {
+            Ok(f) => Some(f),
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => {
+                self.ended = true;
+                None
+            }
+        }
+    }
+}
+
 type SharedProcess = Arc<Mutex<Option<Running>>>;
 
 impl Drop for VideoStream {
@@ -245,17 +262,7 @@ impl Player {
         let v = self.video.as_mut()?;
         let mut due: Option<Frame> = v.due.take();
         loop {
-            let f = match v.next.take() {
-                Some(f) => f,
-                None => match v.frames.try_recv() {
-                    Ok(f) => f,
-                    Err(TryRecvError::Empty) => break,
-                    Err(TryRecvError::Disconnected) => {
-                        v.ended = true;
-                        break;
-                    }
-                },
-            };
+            let Some(f) = v.take_next() else { break };
             if f.time <= time {
                 v.last = f.index;
                 if let Some(late) = due.replace(f) {
@@ -289,17 +296,7 @@ impl Player {
         let want = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
         let Some(v) = self.video.as_mut() else { return true };
         while v.last < want && v.next.as_ref().is_none_or(|f| f.index <= want) {
-            let f = match v.next.take() {
-                Some(f) => f,
-                None => match v.frames.try_recv() {
-                    Ok(f) => f,
-                    Err(TryRecvError::Empty) => return false,
-                    Err(TryRecvError::Disconnected) => {
-                        v.ended = true;
-                        return true;
-                    }
-                },
-            };
+            let Some(f) = v.take_next() else { return v.ended };
             if f.index <= want {
                 v.last = f.index;
                 if let Some(late) = v.due.replace(f) {

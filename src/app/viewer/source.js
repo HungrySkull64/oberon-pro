@@ -177,6 +177,13 @@ function sourceMarksFor(m) {
   return { in: m.markIn ?? null, out: m.markOut ?? null };
 }
 
+// The part of m that goes on the timeline: between its marks, or all of it.
+function markedPart(m) {
+  const marks = sourceMarksFor(m);
+  const from = marks.in ?? 0;
+  return { from, to: marks.out ?? (m.kind === 'image' ? from + STILL_SECONDS : mediaLength(m)) };
+}
+
 function srcMark(which) {
   if (!src.m || src.m.kind === 'image') return;
   const t = Math.round(src.time * src.fps) / src.fps;

@@ -22,14 +22,8 @@ function openMenu(x, y, items) {
 }
 
 function menuItem(it) {
-  if (it.line) {
-    const d = make('div', 'menu-line');
-    return d;
-  }
-  if (it.heading) {
-    const d = make('div', 'menu-head', it.heading);
-    return d;
-  }
+  if (it.line) return make('div', 'menu-line');
+  if (it.heading) return make('div', 'menu-head', it.heading);
   if (it.input) {
     const f = make('input', 'menu-input');
     f.placeholder = it.input;

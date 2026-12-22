@@ -14,8 +14,7 @@ lanesEl.addEventListener('contextmenu', (e) => {
   const c = clipById(+el.dataset.id);
   if (!tl.selected.has(c.id)) {
     tl.selected = new Set(withLinked([c]).map((x) => x.id));
-    renderTimeline();
-    renderEffects();
+    selectionChanged();
   }
   openMenu(e.clientX, e.clientY, clipMenuItems(c, t));
 });
@@ -104,14 +103,12 @@ function laneMenuItems(t) {
 
 function selectOnly(c) {
   tl.selected = new Set([c.id]);
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }
 
 function selectWhere(test) {
   tl.selected = new Set(tl.clips.filter((c) => unlocked(c) && test(c)).map((c) => c.id));
-  renderTimeline();
-  renderEffects();
+  selectionChanged();
 }
 
 function pasteAt(t) {

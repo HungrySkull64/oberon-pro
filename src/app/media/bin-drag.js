@@ -1,6 +1,7 @@
 'use strict';
 // Dragging in the media bin: into folders, out to the timeline, and files
 // dropped anywhere on the window from the computer.
+
 // The folder a drop on this element goes to: a folder row, the folder of a
 // clip's row, or the top level.
 function dropFolderAt(el) {

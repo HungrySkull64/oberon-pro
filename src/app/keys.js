@@ -69,8 +69,7 @@ const KEYMAP = [
     'Clipboard',
     () => {
       tl.selected = new Set(tl.clips.map((c) => c.id));
-      renderTimeline();
-      renderEffects();
+      selectionChanged();
     },
   ],
   [
@@ -80,8 +79,7 @@ const KEYMAP = [
     () => {
       tl.selected.clear();
       tl.trans = null;
-      renderTimeline();
-      renderEffects();
+      selectionChanged();
     },
   ],
   ['Ctrl+Z', 'Undo', 'Clipboard', () => undo()],
@@ -113,8 +111,7 @@ const KEYMAP = [
       else {
         tl.selected.clear();
         tl.trans = null;
-        renderTimeline();
-        renderEffects();
+        selectionChanged();
       }
     },
   ],
@@ -178,7 +175,6 @@ window.addEventListener('blur', () => {
 
 // ---------- The shortcut sheet (?) ----------
 
-// The shortcut sheet (?).
 function buildSheet() {
   const cols = $('sheet-cols');
   const groups = [...new Set(KEYMAP.map((k) => k[2]).filter(Boolean))];

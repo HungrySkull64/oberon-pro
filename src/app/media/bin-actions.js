@@ -1,6 +1,7 @@
 'use strict';
 // What you can do in the media bin: make, name and remove folders, the
 // right-click menu, and the keys that work while the bin has focus.
+
 // Makes a folder and lets you name it. Clips given go straight in.
 function newBinFolder(things = [], parent = importFolder()) {
   const f = binAddFolder(binFolders, 'New folder', parent);

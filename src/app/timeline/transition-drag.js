@@ -24,11 +24,6 @@ function transitionAt(e) {
   return { holder, where: 'body' };
 }
 
-function showPickedTransition() {
-  renderTimeline();
-  renderEffects();
-}
-
 lanesEl.addEventListener(
   'pointerdown',
   (e) => {
@@ -53,7 +48,7 @@ lanesEl.addEventListener(
       moved: false,
       pts: snapPoints(new Set()),
     };
-    showPickedTransition();
+    selectionChanged();
     revealPanel('fx');
   },
   true,
@@ -116,7 +111,7 @@ lanesEl.addEventListener(
     e.preventDefault();
     e.stopPropagation();
     pickTransition(at.holder, e.altKey);
-    showPickedTransition();
+    selectionChanged();
     openMenu(e.clientX, e.clientY, transitionMenu(pickedTransitions()));
   },
   true,

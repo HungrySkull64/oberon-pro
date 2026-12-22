@@ -24,7 +24,7 @@ function applySettings() {
   changeSettings(draft.set);
 }
 
-function change(set) {
+function changeDraft(set) {
   draft.set = readSettings({ ...draft.set, ...set });
   renderSettings();
 }
@@ -71,25 +71,25 @@ function videoToMatch() {
 
 for (const p of PROJECT_PRESETS) {
   const b = make('button', 'ex-chip', p.label);
-  b.addEventListener('click', () => change(p.set));
+  b.addEventListener('click', () => changeDraft(p.set));
   $('ps-presets').append(b);
 }
 
 const onPick = (id, use) => $(id).addEventListener('change', (e) => use(e.target.value));
-onPick('ps-shape', (shape) => shape !== 'custom' && change(shapeSize(shape, Math.min(draft.set.w, draft.set.h))));
+onPick('ps-shape', (shape) => shape !== 'custom' && changeDraft(shapeSize(shape, Math.min(draft.set.w, draft.set.h))));
 onPick('ps-size', (short) => {
   if (short === 'custom') return;
-  change(shapeSize(draft.set.preset === 'custom' ? '16:9' : draft.set.preset, +short));
+  changeDraft(shapeSize(draft.set.preset === 'custom' ? '16:9' : draft.set.preset, +short));
 });
-onPick('ps-w', (w) => change({ w: +w || draft.set.w }));
-onPick('ps-h', (h) => change({ h: +h || draft.set.h }));
-onPick('ps-rate', (rate) => change({ rate }));
-onPick('ps-mono', (mono) => change({ mono: mono === 'true' }));
-onPick('ps-sound-rate', (rate) => change({ soundRate: rate }));
-$('ps-volume').addEventListener('input', (e) => change({ volume: +e.target.value }));
-$('ps-volume').addEventListener('dblclick', () => change({ volume: 0 }));
-$('ps-swap').addEventListener('click', () => change({ w: draft.set.h, h: draft.set.w }));
-$('ps-match').addEventListener('click', () => change(settingsOfVideo(videoToMatch().info.video)));
+onPick('ps-w', (w) => changeDraft({ w: +w || draft.set.w }));
+onPick('ps-h', (h) => changeDraft({ h: +h || draft.set.h }));
+onPick('ps-rate', (rate) => changeDraft({ rate }));
+onPick('ps-mono', (mono) => changeDraft({ mono: mono === 'true' }));
+onPick('ps-sound-rate', (rate) => changeDraft({ soundRate: rate }));
+$('ps-volume').addEventListener('input', (e) => changeDraft({ volume: +e.target.value }));
+$('ps-volume').addEventListener('dblclick', () => changeDraft({ volume: 0 }));
+$('ps-swap').addEventListener('click', () => changeDraft({ w: draft.set.h, h: draft.set.w }));
+$('ps-match').addEventListener('click', () => changeDraft(settingsOfVideo(videoToMatch().info.video)));
 $('ps-cancel').addEventListener('click', closeSettings);
 $('ps-apply').addEventListener('click', applySettings);
 $('format').addEventListener('click', openSettings);

@@ -2,6 +2,7 @@
 // The basic edits every command and drag is made of: adding, clearing, cutting
 // and deleting clips, and opening and closing gaps. Dropping or moving a clip
 // over another overwrites it, like Premiere's overwrite edit.
+
 // Clears [a, b) on a track, cutting into or removing whatever is there.
 function clearRange(track, a, b, keep = new Set()) {
   if (trackLocked(track)) return;

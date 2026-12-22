@@ -2,6 +2,7 @@
 // When clips are on screen or heard, and how strongly: their reach into
 // transitions, and which pictures are layered at a given time. The preview and
 // the export both follow this. No page elements here.
+
 // Where in its media a clip is at timeline time t (held at the media's ends).
 function srcTime(c, t) {
   const s = c.in + (t - c.start);

@@ -133,7 +133,7 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
             add(&["-tag:v", "hvc1", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
         Format::ProRes => add(&["-c:v", "prores_ks", "-profile:v", "3", "-vendor", "apl0", "-c:a", "pcm_s24le"]),
-        Format::Mp3 => add(&["-c:a", "libmp3lame", "-b:a", c.quality.pick("160k", "256k", "320k")]),
+        Format::Mp3 => add(&["-c:a", "libmp3lame", "-b:a", sound_rate]),
         Format::Wav => add(&["-c:a", "pcm_s24le"]),
     }
     add(&[&c.output]);

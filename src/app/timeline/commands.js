@@ -38,9 +38,7 @@ function sourceToTimeline(insert) {
     setStatusHint('Click a clip in Media first, then insert it');
     return;
   }
-  const mk = sourceMarksFor(m);
-  const a = mk.in ?? 0;
-  const b = mk.out ?? (m.kind === 'image' ? a + STILL_SECONDS : mediaLength(m));
+  const { from: a, to: b } = markedPart(m);
   if (!(b > a)) return;
   const t = snapFrame(tl.playhead);
   const len = snapFrame(b - a);
