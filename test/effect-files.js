@@ -5,6 +5,8 @@ const files = [
   'timeline/timeline.js',
   ...[
     'params',
+    '../color/curve',
+    '../color/lut',
     'glsl',
     'sound',
     'sound-parts',
@@ -18,6 +20,7 @@ const files = [
       'text',
       'backdrop',
       'color',
+      'grade',
       'blur',
       'distort',
       'tiles',

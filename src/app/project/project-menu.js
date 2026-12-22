@@ -8,6 +8,23 @@ function showWork() {
   document.title = `${work.changed ? '• ' : ''}${work.name} · WaveCut Pro`;
 }
 
+// Windows only: whether double-clicking a project in a folder opens it here.
+function doubleClickItem(on) {
+  return {
+    label: 'Open projects by double-click',
+    checked: on,
+    title: 'Tells Windows to open .wavecut files with this app. Click again to undo that.',
+    action: async () => {
+      try {
+        await wc.setOpensByDoubleClick(!on);
+        setStatusHint(on ? 'Windows no longer opens projects here' : 'Double-click a project in any folder to open it');
+      } catch (e) {
+        await wc.project.problem("Couldn't change how Windows opens projects", errorText(e));
+      }
+    },
+  };
+}
+
 async function projectMenu() {
   $('project-btn').blur(); // so the keys go back to editing
   const recent = (await wc.project.recent()).filter((r) => r.file !== work.file);
@@ -17,10 +34,17 @@ async function projectMenu() {
     { line: true },
     { label: 'Save', keys: 'Ctrl+S', action: () => saveProject() },
     { label: 'Save as…', keys: 'Ctrl+Shift+S', action: () => saveProject(true) },
+    {
+      label: 'Collect into one folder…',
+      title: 'Copies the project with all its media, to move or keep safe',
+      action: openCollect,
+    },
     { line: true },
     { label: 'Project settings…', action: openSettings },
     driftwaveSwitch(),
   ];
+  const doubleClick = await wc.opensByDoubleClick();
+  if (doubleClick !== null) items.push(doubleClickItem(doubleClick));
   if (recent.length) items.push({ line: true }, { heading: 'Recent' });
   for (const r of recent) items.push({ label: r.name, title: r.file, action: () => openProject(r.file) });
   const r = $('project-btn').getBoundingClientRect();

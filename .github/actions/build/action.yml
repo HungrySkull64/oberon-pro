@@ -37,6 +37,10 @@ runs:
     - name: App tests
       run: npm test
       shell: pwsh
+    - name: Open projects with a double-click (Windows)
+      if: runner.os == 'Windows'
+      run: node test/app/double-click.js "dist/${{ inputs.folder }}/WaveCut Pro.exe"
+      shell: pwsh
     - name: Zip the app
       shell: bash
       working-directory: dist

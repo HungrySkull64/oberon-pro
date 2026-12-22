@@ -24,8 +24,9 @@ const sizesOk = (n) =>
     n.sizes.length === n.kids.length &&
     n.kids.every(sizesOk));
 
-// Only the Sound layout starts with the Sound panel showing; it can be opened in any.
-const panelsOf = (name) => (name === 'Sound' ? [...ALL, 'sound'].sort() : ALL);
+// Sound and Scopes only show in their own layouts to begin with; they can be opened in any.
+const EXTRA = { Sound: ['sound'], Color: ['scopes'] };
+const panelsOf = (name) => [...ALL, ...(EXTRA[name] || [])].sort();
 
 test('every built-in layout holds each of its panels once', () => {
   for (const [name, make] of Object.entries(DOCK_LAYOUTS)) {

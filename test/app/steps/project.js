@@ -74,6 +74,25 @@ module.exports = [
     },
   ],
   [
+    'collect it into one folder',
+    async ({ page, dir, click, answer, wait }) => {
+      await click('#project-btn');
+      await click('.menu-item:has-text("Collect into one folder")');
+      await wait(() => !document.getElementById('collect').hidden);
+      const out = path.join(dir, 'collected');
+      fs.mkdirSync(out);
+      await answer({ open: out });
+      await click('#co-go');
+      await wait(() => document.getElementById('collect').dataset.stage === 'done');
+      await click('#collect .ex-stage.done .ex-close');
+      const copy = path.join(out, 'My film', FILE);
+      const { media } = JSON.parse(fs.readFileSync(copy, 'utf8'));
+      assert.ok(media.length && media.every((m) => fs.existsSync(m.path) && m.near.startsWith('Media/')));
+      const file = await page.evaluate(() => window.__wavecut.work.file);
+      assert.strictEqual(file, path.join(dir, FILE), 'the project that was open still is');
+    },
+  ],
+  [
     'stop before a missing file has started',
     async ({ page, dir, click, wait }) => {
       const moved = path.join(dir, 'moved');

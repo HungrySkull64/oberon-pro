@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles/controls.css">
   <link rel="stylesheet" href="styles/effect-handles.css">
   <link rel="stylesheet" href="styles/keyframes.css">
+  <link rel="stylesheet" href="styles/color.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/shapes.css">
   <link rel="stylesheet" href="styles/project.css">
@@ -97,6 +98,11 @@
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
+    </section>
+
+    <section class="panel" id="scopes">
+      <div class="scope-bar"><div class="scope-tabs" id="scope-tabs"></div><span class="scope-word" id="scope-word"></span></div>
+      <div class="scope-views" id="scope-views"></div>
     </section>
 
     <section class="panel sound" id="sound">
@@ -221,6 +227,31 @@
     </div>
   </div>
 
+  <div class="export" id="collect" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="co-title" hidden>
+    <div class="ex-card">
+      <h3 id="co-title">Collect into one folder</h3>
+      <div class="ex-stage setup">
+        <p class="ex-text" id="co-what"></p>
+        <p class="ex-note" id="co-missing"></p>
+        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="co-go">Choose where…</button></div>
+      </div>
+      <div class="ex-stage busy">
+        <div class="ex-bar"><div class="ex-fill" id="co-fill"></div></div>
+        <div class="ex-line"><span id="co-now"></span><span id="co-percent"></span></div>
+        <div class="ex-actions"><button class="btn" id="co-stop">Stop</button></div>
+      </div>
+      <div class="ex-stage done">
+        <p class="ex-text" id="co-result"></p>
+        <p class="ex-note" id="co-left-out"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn primary" id="co-show">Show in folder</button></div>
+      </div>
+      <div class="ex-stage failed">
+        <p class="ex-text" id="co-error"></p>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn primary" id="co-back">Back</button></div>
+      </div>
+    </div>
+  </div>
+
   <div class="export" id="export" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="ex-title" hidden>
     <div class="ex-card">
       <h3 id="ex-title">Export</h3>
@@ -284,6 +315,8 @@
   <script src="app/panels/layout-view.js"></script>
   <script src="app/panels/tab-drag.js"></script>
   <script src="app/fx/params.js"></script>
+  <script src="app/color/curve.js"></script>
+  <script src="app/color/lut.js"></script>
   <script src="app/fx/glsl.js"></script>
   <script src="app/fx/sound.js"></script>
   <script src="app/fx/sound-parts.js"></script>
@@ -296,6 +329,7 @@
   <script src="app/fx/effects/text.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
+  <script src="app/fx/effects/grade.js"></script>
   <script src="app/fx/effects/gradient.js"></script>
   <script src="app/fx/effects/blur.js"></script>
   <script src="app/fx/effects/distort.js"></script>
@@ -383,6 +417,9 @@
   <script src="app/fx/look-row.js"></script>
   <script src="app/fx/sound-graph.js"></script>
   <script src="app/fx/spots.js"></script>
+  <script src="app/color/lut-shelf.js"></script>
+  <script src="app/color/wheels.js"></script>
+  <script src="app/color/curve-editor.js"></script>
   <script src="app/shapes/controls.js"></script>
   <script src="app/shapes/box.js"></script>
   <script src="app/shapes/frame.js"></script>
@@ -390,6 +427,10 @@
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
+  <script src="app/color/scope-sums.js"></script>
+  <script src="app/color/scopes.js"></script>
+  <script src="app/color/match-sums.js"></script>
+  <script src="app/color/match.js"></script>
   <script src="app/fx/listen.js"></script>
   <script src="app/fx/tune.js"></script>
   <script src="app/fx/library-groups.js"></script>
@@ -440,6 +481,7 @@
   <script src="app/project/load.js"></script>
   <script src="app/project/save.js"></script>
   <script src="app/project/settings-window.js"></script>
+  <script src="app/project/collect-window.js"></script>
   <script src="app/project/project-menu.js"></script>
   <script src="app/keys.js"></script>
   <script src="app/start.js"></script>

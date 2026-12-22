@@ -117,7 +117,8 @@ function effectCard(c, e) {
   if (looksOf(e.type).length > 1 || def.params.length > 1) card.append(lookRow(c, e));
   if (def.tune) card.append(tuneButton(c, e));
   if (def.filters) card.append(soundGraph(c, e, def));
-  const shown = def.params.filter((p) => !p.shown || p.shown(e.params));
+  if (def.face) card.append(...{ wheels: wheelsFace, curves: curveFace }[def.face](c, e, def));
+  const shown = def.params.filter((p) => !p.onFace && (!p.shown || p.shown(e.params)));
   for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));
   const folds = new Set(shown.flatMap((x) => x.fold || []));
   for (const name of folds)
@@ -188,7 +189,7 @@ function effectControl(c, e, p) {
 // Controls that are folded away until wanted.
 function foldedPart(c, e, name, params) {
   const id = `${e.id} ${name}`;
-  const used = params.some((p) => p.extra && (isKeyed(e, p.key) || (e.params[p.key] ?? p.v) !== p.v));
+  const used = params.some((p) => isKeyed(e, p.key) || (p.extra && (e.params[p.key] ?? p.v) !== p.v));
   const part = make('div', `fx-area${used || adjust.areaOpen.has(id) ? ' open' : ''}`);
   const title = make('button', 'fx-area-title', name);
   title.addEventListener('click', () => {

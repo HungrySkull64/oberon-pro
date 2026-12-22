@@ -107,7 +107,7 @@ function newProject() {
 
 // Opens a file, or asks which.
 function openProject(file) {
-  if (!$('export').hidden) return false; // not while exporting this one
+  if (!$('export').hidden || !$('collect').hidden) return false; // not while exporting or copying this one
   return withWork("Couldn't open the project", async () => {
     const path = file || (await wc.project.askOpen());
     if (!path) return;

@@ -1,7 +1,7 @@
 'use strict';
 // What a project file (.wavecut) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
-// { app, format, shape, media, folders, tracks, clips, markers, marks, view }.
+// { app, format, shape, media, folders, tracks, clips, luts, markers, marks, view }.
 // A clip names its media by its place in the media list; text and shapes have none (null). src/main/project-files.js
 // puts it on disk and adds where the media is, seen from the project file.
 //
@@ -22,7 +22,14 @@ const numberOr = (x, other) => (isNumber(x) ? x : other);
 
 // ---------- Saving ----------
 
-function packProject({ project, tl, media, folders, tracks }) {
+// The look files (color/lut.js) that these effects use.
+const lutsUsed = (effects) =>
+  effects
+    .filter((e) => e.type === 'lut')
+    .flatMap((e) => [e.params.look, ...(e.keys?.look || []).map((k) => k.v)])
+    .filter(Boolean);
+
+function packProject({ project, tl, media, folders, tracks, luts = new Map() }) {
   // Undo can bring back a clip whose media was taken out of the bin.
   const items = [...new Set([...media, ...tl.clips.filter((c) => !isMade(c)).map((c) => c.m)])];
   return {
@@ -46,6 +53,7 @@ function packProject({ project, tl, media, folders, tracks }) {
       media: m === MADE_MEDIA ? null : items.indexOf(m),
       effects: [...c.effects, ...unknownEffects],
     })),
+    luts: [...new Set(tl.clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
     markers: [...tl.markers],
     marks: { in: tl.markIn, out: tl.markOut },
     view: { playhead: tl.playhead, zoom: tl.zoom },
@@ -58,6 +66,7 @@ function projectWork(data) {
   return JSON.stringify({
     ...data,
     view: null,
+    luts: null, // big, and clips name the ones they use
     media: data.media.map((m) => ({ ...m, info: null, beat: m.beat?.mine ? m.beat : null })),
     folders: data.folders.map((f) => ({ ...f, open: null })),
   });
@@ -94,6 +103,7 @@ function unpackProject(data, known) {
     folders,
     tracks,
     clips,
+    luts: list(data.luts).filter(isLut),
     lost: list(data.clips).length - clips.length,
     markers: (isList(data.markers) ? data.markers : []).filter(isNumber),
     markIn: numberOr(data.marks?.in, null),
