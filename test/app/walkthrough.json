@@ -8300,7 +8300,7 @@
       "type": "transform",
       "on": true,
       "params": {
-       "x": -92.5546875,
+       "x": -90,
        "y": 0,
        "scale": 100,
        "rotation": 0

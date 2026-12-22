@@ -12,10 +12,16 @@ const effects = [
   ],
   [
     'drag a slider',
-    async ({ drag, page }) => {
+    async ({ page }) => {
       const box = await page.locator('.fx-card:has-text("Blur") .fx-slider').first().boundingBox();
       await page.mouse.click(box.x + box.width * 0.7, box.y + box.height / 2);
-      await drag('.fx-card:has-text("Transform") .fx-val', '.fx-card:has-text("Transform") .fx-name');
+      // A set distance, not onto another control: where those are depends on the fonts.
+      const value = await page.locator('.fx-card:has-text("Transform") .fx-val').first().boundingBox();
+      const y = value.y + value.height / 2;
+      await page.mouse.move(value.x + 20, y);
+      await page.mouse.down();
+      await page.mouse.move(value.x - 70, y, { steps: 6 });
+      await page.mouse.up();
     },
   ],
   [
