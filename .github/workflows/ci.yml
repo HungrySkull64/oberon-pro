@@ -9,14 +9,22 @@ permissions:
   contents: write
 
 jobs:
+  # Windows on its own, so its zip can go out without waiting for the others
+  # (GitHub's Mac machines are sometimes slow to free up).
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build
+        with:
+          artifact: Wave-Cut-Pro-win-x64
+          folder: Wave Cut Pro-win32-x64
+
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            artifact: Wave-Cut-Pro-win-x64
-            folder: Wave Cut Pro-win32-x64
           - os: ubuntu-latest
             artifact: Wave-Cut-Pro-linux-x64
             folder: Wave Cut Pro-linux-x64
@@ -26,44 +34,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/build
         with:
-          node-version: 22
-          cache: npm
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: engine
-      - run: npm ci
-      - name: Health check (syntax and script load order)
-        run: npm run check
-      - name: Lint (mistakes, and files or functions that got too big)
-        run: npm run lint
-      - name: Engine tests (Rust)
-        run: npm run test:engine
-      - name: Package the app (fetches FFmpeg, builds the engine)
-        run: npm run package
-      - name: App tests
-        run: npm test
-      - name: Zip the app
-        shell: bash
-        working-directory: dist
-        # The version from package.json goes in the name: Wave-Cut-Pro-0.7.0-win-x64.zip
-        run: |
-          version=$(node -p "require('../package.json').version")
-          artifact="${{ matrix.artifact }}"
-          zipfile="../${artifact/Wave-Cut-Pro-/Wave-Cut-Pro-$version-}.zip"
-          case "$RUNNER_OS" in
-            Windows) 7z a -tzip -mx=7 "$zipfile" "${{ matrix.folder }}" > /dev/null ;;
-            macOS) ditto -c -k --keepParent "${{ matrix.folder }}" "$zipfile" ;;
-            *) zip -qry -9 "$zipfile" "${{ matrix.folder }}" ;;
-          esac
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: Wave-Cut-Pro-*.zip
-          compression-level: 0
-          retention-days: 30
+          artifact: ${{ matrix.artifact }}
+          folder: ${{ matrix.folder }}
 
   # Uses the real app with mouse and keys, and compares every step with the
   # recording in test/app/walkthrough.json.
@@ -100,19 +74,18 @@ jobs:
 
   # Puts the newest builds on one draft release, "Latest build". A draft is
   # visible only to the repo's owner; Lux decides what gets published.
-  # Runs even if one system's build didn't (GitHub's Mac runners are sometimes
-  # unavailable), as long as none failed
-  # and the walkthrough passed.
+  # Goes out as soon as the Windows build and the walkthrough pass, with
+  # whatever other builds are done by then; latest-build-rest adds the others.
   latest-build:
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.result != 'failure' && needs.walkthrough.result == 'success'
-    needs: [build, walkthrough]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-windows, walkthrough]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: zips
           merge-multiple: true
-      - name: Need at least the Windows build
+      - name: Need the Windows build
         run: ls zips/Wave-Cut-Pro-*-win-x64.zip
       - uses: actions/checkout@v4
         with:
@@ -135,3 +108,29 @@ jobs:
           gh release create latest-build --draft --title "Latest build" \
             --notes "Version $(node -p "require('./src/package.json').version"), built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). When publishing, tag it v$(node -p "require('./src/package.json').version"). Windows: unzip and double-click Wave Cut Pro.exe." \
             --target "$GITHUB_SHA" zips/*.zip
+
+  # Adds the Linux and Mac zips that finished after the draft went out, if the
+  # draft is still this commit's. A system whose build didn't run is left out.
+  latest-build-rest:
+    if: always() && needs.latest-build.result == 'success'
+    needs: [latest-build, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+      - name: Add the other systems' zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          draft=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '[.[] | select(.draft and .name == "Latest build")][0]')
+          if [ "$(echo "$draft" | jq -r .target_commitish)" != "$GITHUB_SHA" ]; then
+            echo "Latest build is from another commit now"; exit 0
+          fi
+          tag=$(echo "$draft" | jq -r .tag_name)
+          for z in zips/*.zip; do
+            if echo "$draft" | jq -e --arg n "$(basename "$z")" '.assets | any(.name == $n)' > /dev/null; then continue; fi
+            gh release upload "$tag" "$z"
+          done

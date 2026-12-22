@@ -1,0 +1,56 @@
+name: Build and zip the app
+description: Checks, tests and packages Wave Cut Pro on one system, and uploads the zip.
+inputs:
+  artifact:
+    description: Name of the zip, before the version is added (Wave-Cut-Pro-win-x64)
+    required: true
+  folder:
+    description: The packaged app's folder in dist/
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - uses: dtolnay/rust-toolchain@stable
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: engine
+    - run: npm ci
+      shell: bash
+    - name: Health check (syntax and script load order)
+      run: npm run check
+      shell: bash
+    - name: Lint (mistakes, and files or functions that got too big)
+      run: npm run lint
+      shell: bash
+    - name: Engine tests (Rust)
+      run: npm run test:engine
+      shell: bash
+    - name: Package the app (fetches FFmpeg, builds the engine)
+      run: npm run package
+      shell: bash
+    - name: App tests
+      run: npm test
+      shell: bash
+    - name: Zip the app
+      shell: bash
+      working-directory: dist
+      # The version from package.json goes in the name: Wave-Cut-Pro-0.7.0-win-x64.zip
+      run: |
+        version=$(node -p "require('../package.json').version")
+        artifact="${{ inputs.artifact }}"
+        zipfile="../${artifact/Wave-Cut-Pro-/Wave-Cut-Pro-$version-}.zip"
+        case "$RUNNER_OS" in
+          Windows) 7z a -tzip -mx=7 "$zipfile" "${{ inputs.folder }}" > /dev/null ;;
+          macOS) ditto -c -k --keepParent "${{ inputs.folder }}" "$zipfile" ;;
+          *) zip -qry -9 "$zipfile" "${{ inputs.folder }}" ;;
+        esac
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact }}
+        path: Wave-Cut-Pro-*.zip
+        compression-level: 0
+        retention-days: 30
