@@ -105,6 +105,7 @@
 .dock-tabs .tl-bar {
   flex: 1;
   min-width: 0;
+  flex-wrap: nowrap; /* one row that scrolls sideways; a second row would be cut off */
   border: 0;
   padding: 0 0 0 6px;
   overflow-x: auto;
