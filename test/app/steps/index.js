@@ -15,5 +15,6 @@ module.exports = [
   ...require('./touchup'),
   ...require('./settings'),
   ...require('./project'),
+  ...require('./color'),
   ...require('./locked'),
 ];

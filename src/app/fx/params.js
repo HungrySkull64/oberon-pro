@@ -16,6 +16,9 @@ const num = (key, label, v, [min, max], unit = '', more = {}) => ({
   ...more,
 });
 const color = (key, label, v) => ({ key, label, type: 'color', v });
+// Kinds that reach a shader as a number or a color. A curve or a look file reaches it
+// as a table instead (see `table` in catalog.js).
+const isPlainParam = (p) => p.type === 'number' || p.type === 'color' || p.type === 'choice';
 const pick = (key, label, v, options) => ({ key, label, type: 'choice', v, options });
 
 // How far along its slider a value sits (0..1; a soft slider's can lie beyond),

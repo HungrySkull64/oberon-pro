@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles/controls.css">
   <link rel="stylesheet" href="styles/effect-handles.css">
   <link rel="stylesheet" href="styles/keyframes.css">
+  <link rel="stylesheet" href="styles/color.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/project.css">
   <link rel="stylesheet" href="styles/settings.css">
@@ -93,6 +94,11 @@
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
+    </section>
+
+    <section class="panel" id="scopes">
+      <div class="scope-bar"><div class="scope-tabs" id="scope-tabs"></div><span class="scope-word" id="scope-word"></span></div>
+      <div class="scope-views" id="scope-views"></div>
     </section>
 
     <section class="panel sound" id="sound">
@@ -250,6 +256,8 @@
   <script src="app/panels/layout-view.js"></script>
   <script src="app/panels/tab-drag.js"></script>
   <script src="app/fx/params.js"></script>
+  <script src="app/color/curve.js"></script>
+  <script src="app/color/lut.js"></script>
   <script src="app/fx/glsl.js"></script>
   <script src="app/fx/sound.js"></script>
   <script src="app/fx/sound-parts.js"></script>
@@ -260,6 +268,7 @@
   <script src="app/fx/effects/frame.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
+  <script src="app/fx/effects/grade.js"></script>
   <script src="app/fx/effects/gradient.js"></script>
   <script src="app/fx/effects/blur.js"></script>
   <script src="app/fx/effects/distort.js"></script>
@@ -337,10 +346,17 @@
   <script src="app/fx/look-row.js"></script>
   <script src="app/fx/sound-graph.js"></script>
   <script src="app/fx/spots.js"></script>
+  <script src="app/color/lut-shelf.js"></script>
+  <script src="app/color/wheels.js"></script>
+  <script src="app/color/curve-editor.js"></script>
   <script src="app/fx/adjust.js"></script>
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
+  <script src="app/color/scope-sums.js"></script>
+  <script src="app/color/scopes.js"></script>
+  <script src="app/color/match-sums.js"></script>
+  <script src="app/color/match.js"></script>
   <script src="app/fx/listen.js"></script>
   <script src="app/fx/tune.js"></script>
   <script src="app/fx/library-groups.js"></script>
