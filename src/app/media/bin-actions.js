@@ -63,6 +63,12 @@ $('bin-sort').addEventListener('click', () => {
   renderBin();
 });
 
+// Only for a single clip.
+const oneClipItems = (m) => [
+  ...(canTouchUp(m) ? [{ label: 'Touch up…', action: () => openTouchup(null, m) }] : []),
+  ...driftwaveItems(m),
+];
+
 $('bin').addEventListener('contextmenu', (e) => {
   if (e.target.closest('input')) return;
   e.preventDefault();
@@ -85,7 +91,7 @@ $('bin').addEventListener('contextmenu', (e) => {
       { label: 'Import…', action: importMedia },
     );
   }
-  if (x && things.length === 1 && canTouchUp(x)) items.push({ label: 'Touch up…', action: () => openTouchup(null, x) });
+  if (x && things.length === 1) items.push(...oneClipItems(x));
   if (x && x.missing) items.push({ label: 'Find file…', action: () => findMissing(x) });
   if (things.length) items.push({ label: 'Remove from Media', action: () => removeFromBin(things) });
   openMenu(e.clientX, e.clientY, items);
