@@ -90,6 +90,7 @@ const sourceItems = () => [
   { label: 'Insert at the playhead', keys: ',', action: () => sourceToTimeline(true) },
   { label: 'Overwrite at the playhead', keys: '.', action: () => sourceToTimeline(false) },
   { label: 'Add to the end', action: () => appendToTimeline(src.m) },
+  ...driftwaveItems(src.m, src.time),
   { label: 'Back to the edit', keys: 'Esc', action: () => setMode('timeline') },
   { line: true },
 ];
