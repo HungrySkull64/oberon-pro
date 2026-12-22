@@ -1,4 +1,4 @@
-# Wave Cut Pro: v1 spec
+# WaveCut Pro: v1 spec
 
 The living version of this spec is a shared doc; this copy is kept in the repo for contributors.
 

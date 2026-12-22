@@ -1,6 +1,6 @@
 [package]
 name = "wavecut-node"
-description = "Node/Electron bindings for the Wave Cut Pro engine"
+description = "Node/Electron bindings for the WaveCut Pro engine"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

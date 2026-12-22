@@ -117,7 +117,7 @@ test('damaged parts are left out, and the rest opens', () => {
 });
 
 test('other files and newer projects say why they do not open', () => {
-  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a Wave Cut Pro project/);
+  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a WaveCut Pro project/);
   assert.throws(() => unpackProject({ ...packed(), format: PROJECT_FORMAT + 1 }, known), /newer version/);
   assert.throws(() => unpackProject({ ...packed(), tracks: [] }, known), /damaged/);
 });
@@ -180,4 +180,10 @@ test('text and shapes are saved without a file, and older apps are told', () => 
   assert.strictEqual(p.clips[1].effects[0].params.words, 'Hello');
   data.clips[1].effects = [];
   assert.strictEqual(unpackProject(data, known).lost, 1, 'one that says nothing about what it is goes');
+});
+
+test('projects saved before the name became one word still open', () => {
+  const data = packed();
+  data.app = 'Wave Cut Pro';
+  assert.doesNotThrow(() => unpackProject(data, known));
 });

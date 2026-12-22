@@ -1,5 +1,5 @@
 'use strict';
-// Downloads the speech model that ships with Wave Cut Pro (it runs on the user's own
+// Downloads the speech model that ships with WaveCut Pro (it runs on the user's own
 // computer), checks it against a known SHA-256, and unpacks it into build/speech/
 // with a note on who made it and its license.
 //
@@ -18,14 +18,14 @@ const SHA256 = {
 };
 const OUT = path.join(__dirname, '..', 'build', 'speech');
 
-const NOTICE = `Speech model included with Wave Cut Pro
+const NOTICE = `Speech model included with WaveCut Pro
 
 Parakeet TDT-CTC 110M (English), by NVIDIA and Suno.ai
 https://huggingface.co/nvidia/parakeet-tdt_ctc-110m
 License: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/legalcode
 
 Changed from the original: converted to ONNX and made smaller (int8) by the
-sherpa-onnx project. Wave Cut Pro uses that conversion as it is:
+sherpa-onnx project. WaveCut Pro uses that conversion as it is:
 ${URL}
 `;
 
