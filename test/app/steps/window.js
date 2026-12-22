@@ -79,6 +79,18 @@ const view = [
       await choose('#preset', '16:9');
     },
   ],
+  [
+    'Adjust sits beside Effects, left of the preview',
+    async ({ page, click }) => {
+      const left = async (name) => (await page.locator(`.dock-tab:has-text("${name}")`).boundingBox()).x;
+      for (const layout of ['Cutting', 'Effects', 'Edit']) {
+        await click('#layout-btn');
+        await click(`.menu-item:has-text("${layout}") >> nth=0`);
+        const [effects, adjust, preview] = [await left('Effects'), await left('Adjust'), await left('Preview')];
+        assert.ok(effects < adjust && adjust < preview, `${layout}: ${effects}, ${adjust}, ${preview}`);
+      }
+    },
+  ],
 ];
 
 module.exports = [...view];
