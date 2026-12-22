@@ -1,0 +1,114 @@
+'use strict';
+// The look files people have opened (lut.js), kept on this computer for every
+// project. A project also carries the ones it uses, so it looks the same elsewhere.
+
+const lutShelf = new Map(); // id -> look
+
+const LUT_DB = 'looks';
+const openLutDb = () =>
+  new Promise((done, fail) => {
+    const ask = indexedDB.open(LUT_DB, 1);
+    ask.onupgradeneeded = () => ask.result.createObjectStore(LUT_DB, { keyPath: 'id' });
+    ask.onsuccess = () => done(ask.result);
+    ask.onerror = () => fail(ask.error);
+  });
+
+// Runs one request on the kept looks and gives its answer.
+async function askLutDb(mode, request) {
+  const db = await openLutDb();
+  try {
+    return await new Promise((done, fail) => {
+      const ask = request(db.transaction(LUT_DB, mode).objectStore(LUT_DB));
+      ask.onsuccess = () => done(ask.result);
+      ask.onerror = () => fail(ask.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+// Puts a look on the shelf, and with `keep` on this computer too.
+function shelveLut(lut, keep) {
+  if (lutShelf.has(lut.id) && !keep) return;
+  lutShelf.set(lut.id, lut);
+  if (keep) askLutDb('readwrite', (store) => store.put(lut)).catch(() => setStatusHint(`Couldn't keep ${lut.name}`));
+}
+
+// Takes a look off this computer. Clips that use it keep it while the app is open.
+function forgetLut(id) {
+  askLutDb('readwrite', (store) => store.delete(id)).catch(() => {});
+  if (!tl.clips.some((c) => lutsUsed(c.effects).includes(id))) lutShelf.delete(id);
+}
+
+askLutDb('readonly', (store) => store.getAll())
+  .then((all) => {
+    for (const lut of all.filter(isLut)) shelveLut(lut);
+    lookChanged();
+  })
+  .catch(() => {}); // nothing kept, or not allowed to: start with none
+
+// Asks for .cube files, or null if none was picked. Gives the first look.
+function pickLutFiles() {
+  return new Promise((done) => {
+    const input = make('input');
+    input.type = 'file';
+    input.accept = '.cube';
+    input.multiple = true;
+    input.addEventListener('cancel', () => done(null));
+    input.addEventListener('change', async () => done(await shelveFiles([...input.files])));
+    input.click();
+  });
+}
+
+async function shelveFiles(files) {
+  let first = null;
+  for (const file of files) {
+    try {
+      const lut = readCube(await file.text(), file.name.replace(/\.cube$/i, ''));
+      shelveLut(lut, true);
+      first ||= lut;
+    } catch (e) {
+      setStatusHint(`${file.name}: ${e.message}`);
+    }
+  }
+  return first;
+}
+
+// The control that picks a look, in the Adjust panel (see fx/controls.js).
+function lutControl(p, get, edit) {
+  const b = make('button', 'fx-choice fx-lut');
+  const put = (id) => {
+    edit.change(id);
+    edit.finish();
+  };
+  const open = async () => {
+    const lut = await pickLutFiles();
+    if (lut) put(lut.id);
+  };
+  b.addEventListener('click', () => {
+    if (!lutShelf.size) {
+      open();
+      return;
+    }
+    const now = get();
+    const looks = [...lutShelf.values()].sort((a, c) => a.name.localeCompare(c.name));
+    const items = looks.map((l) => ({ label: l.name, checked: l.id === now, action: () => put(l.id) }));
+    items.push({ line: true }, { label: 'Open a .cube file…', action: open });
+    if (lutShelf.has(now)) {
+      const { name } = lutShelf.get(now);
+      items.push({ label: `Forget "${name}"`, action: () => forgetAndClear(now, put) });
+    }
+    const r = b.getBoundingClientRect();
+    openMenu(r.left, r.bottom + 2, items);
+  });
+  const show = () => {
+    const lut = lutShelf.get(get());
+    b.textContent = lut ? lut.name : get() ? 'This look is missing' : 'Open a .cube file…';
+  };
+  return { parts: [b], show };
+}
+
+function forgetAndClear(id, put) {
+  put('');
+  forgetLut(id);
+}

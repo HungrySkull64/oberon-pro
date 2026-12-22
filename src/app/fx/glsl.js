@@ -45,6 +45,13 @@ vec2 chroma(vec3 c) { return vec2(dot(c, vec3(-0.169, -0.331, 0.5)), dot(c, vec3
 vec3 screened(vec3 a, vec3 b) { return 1.0 - (1.0 - a) * (1.0 - b); }
 `;
 
+// Opens the shaders of effects that have a table (catalog.js): three-dimensional, with
+// uTable entries each way, looked up smoothly with 0..1 from its first to its last.
+const TABLE_HEAD = `uniform highp sampler3D L;
+uniform vec3 uTable;
+vec4 tableAt(vec3 at) { return texture(L, (clamp(at, 0.0, 1.0) * (uTable - 1.0) + 0.5) / uTable); }
+`;
+
 // A smooth Gaussian blur in two passes; reads from smaller copies of the
 // picture (mipmaps) so that wide blurs stay smooth. R is the radius in output pixels.
 const blurPass = (R, dir) => ({
