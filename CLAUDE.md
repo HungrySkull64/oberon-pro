@@ -15,6 +15,7 @@ Before every push, all of these must pass:
 npm run format
 npm run check
 npm run lint
+npm run lint:engine
 npm test
 npm run test:engine
 xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app

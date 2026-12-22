@@ -62,7 +62,7 @@ jobs:
           npm run format:check
           cargo fmt --all --check --manifest-path engine/Cargo.toml
       - name: Engine lint
-        run: cargo clippy --all-targets --manifest-path engine/Cargo.toml -- -D warnings
+        run: npm run lint:engine
       - name: Fetch Electron, FFmpeg and the speech model, build the engine
         run: |
           node node_modules/electron/install.js
