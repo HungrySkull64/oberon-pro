@@ -64355,6 +64355,26 @@
        "areaSoft": 30,
        "areaFlip": "in"
       }
+     },
+     {
+      "type": "cutout",
+      "on": true,
+      "params": {
+       "keep": "in",
+       "shape": "oval",
+       "x": 0,
+       "y": 0,
+       "w": 600,
+       "h": 800,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 5,
+       "depth": 55,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
      }
     ],
     "tin": 0,
@@ -64928,6 +64948,93 @@
     "tin": 0,
     "tout": 0,
     "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 44,
+    "track": "V2",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "text",
+      "on": true,
+      "params": {
+       "words": "Big news\ntoday",
+       "use": "show",
+       "x": 0,
+       "y": 0,
+       "size": 140,
+       "wide": 918,
+       "turn": 0,
+       "font": "Arial",
+       "weight": "900",
+       "lean": "normal",
+       "caps": "upper",
+       "align": "center",
+       "spacing": 0,
+       "leading": 115,
+       "fill": "color",
+       "tone": "#ffe14d",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 100,
+       "middle": 50,
+       "slant": 90,
+       "line": 10,
+       "lineTone": "#000000",
+       "soft": 0,
+       "back": 0,
+       "backTone": "#0b0b12",
+       "backRoom": 30,
+       "backRound": 30
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "Made here",
+    "id": 45,
+    "track": "V3",
+    "start": 0,
+    "in": 0,
+    "out": 5,
+    "effects": [
+     {
+      "type": "shape",
+      "on": true,
+      "params": {
+       "use": "keep",
+       "shape": "star",
+       "x": 0,
+       "y": 0,
+       "w": 480,
+       "h": 480,
+       "turn": 0,
+       "round": 0,
+       "sides": 6,
+       "points": 7,
+       "depth": 55,
+       "fill": "gradient",
+       "tone": "#8b7cff",
+       "see": 100,
+       "tone2": "#3ee6c8",
+       "see2": 20,
+       "middle": 50,
+       "slant": 90,
+       "line": 0,
+       "lineTone": "#ffffff",
+       "soft": 0
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
    }
   ],
   "tracks": [
@@ -65046,15 +65153,17 @@
    29,
    30,
    31,
-   33
+   33,
+   44,
+   45
   ],
   "playhead": 0,
   "markers": [
    0.45833
   ],
   "marks": [
-   0,
-   1.20833
+   0.20833,
+   0.83333
   ],
   "steps": [
    8,
