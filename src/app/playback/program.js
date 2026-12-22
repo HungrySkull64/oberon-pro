@@ -2,7 +2,7 @@
 // Timeline mode: plays the edit. Each clip gets its own engine players (one for
 // picture, one for sound) started just before they're needed. The clock is the
 // sound card's, so picture follows sound. What shows on screen while paused is in
-// still.js.
+// still.js; playing backwards in rewind.js.
 const prog = {
   playing: false,
   starting: false, // play was pressed, and the first pictures and sound are on their way
@@ -18,9 +18,10 @@ const prog = {
 };
 
 // Playing, or about to: what a pause has to stop.
-const progOn = () => prog.playing || prog.starting;
+const progOn = () => prog.playing || prog.starting || rewind.on;
 
 const PREROLL = 0.6; // start the next clip's players this many seconds early
+const preroll = () => PREROLL * pace.speed; // in seconds of the edit
 
 // Works out both sizes from the project's shape and the preview's quality.
 function sizeProgram() {
@@ -30,7 +31,7 @@ function sizeProgram() {
 
 function progClock() {
   if (!prog.playing) return tl.playhead;
-  return prog.origin + Math.max(0, heardTime() - prog.clockStart);
+  return prog.origin + Math.max(0, heardTime() - prog.clockStart) * pace.speed;
 }
 
 // ---------- Players ----------
@@ -46,12 +47,16 @@ function startVideo(c, t) {
   return v;
 }
 
-function stopAll() {
-  for (const v of prog.video.values()) v.player.stop();
+function stopProgSound() {
   for (const a of prog.audio.values()) a.player.stop();
-  prog.video.clear();
   prog.audio.clear();
   stopSources(prog.sources);
+}
+
+function stopAll() {
+  for (const v of prog.video.values()) v.player.stop();
+  prog.video.clear();
+  stopProgSound();
 }
 
 // ---------- Play and pause ----------
@@ -65,8 +70,30 @@ function drawLayers(layers) {
   );
 }
 
-function progPlay() {
-  return progPlayFrom(tl.playhead);
+// Plays from the playhead, or goes on from there at another speed (below 0: backwards).
+function progPlayAt(speed) {
+  if (!tl.clips.length) return;
+  if (prog.playing && speed > 0) {
+    changeProgSpeed(speed);
+    return;
+  }
+  if (!rewind.on && progOn()) progPause();
+  stopRewind();
+  setPace(speed);
+  if (speed > 0) progPlayFrom(tl.playhead);
+  else startRewind();
+  showPace();
+}
+
+// The pictures play on; the sound still to come was made for the old speed.
+function changeProgSpeed(speed) {
+  const t = progClock();
+  stopProgSound();
+  setPace(speed);
+  prog.origin = t;
+  prog.clockStart = heardTime();
+  progPump(t, t + (audioCtx.currentTime - prog.clockStart + SOUND_RESTART) * speed);
+  refreshTransport();
 }
 
 async function progPlayFrom(start) {
@@ -114,6 +141,8 @@ function progPause() {
   if (prog.playing) tl.playhead = snapFrame(Math.min(progClock(), tlDuration()));
   prog.starting = false;
   prog.playing = false;
+  stopRewind();
+  endPace();
   stopAll();
   renderPlayhead();
   refreshTransport();
@@ -121,6 +150,7 @@ function progPause() {
 }
 
 function progTick() {
+  if (rewind.on) rewindTick(rewindProgram);
   if (!prog.playing) return;
   const t = progClock();
   tl.playhead = t;
@@ -131,12 +161,14 @@ function progTick() {
   for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
     const picture = layerCanvas(v.key);
-    if (v.player.drawFrameAt(srcTime(l.clip, t), picture)) picture.hasFrame = true;
+    const at = srcTime(l.clip, t);
+    if (v.player.drawFrameAt(at, picture)) picture.hasFrame = true;
+    if (picture.hasFrame) keepUp(v, at, pace.speed * speedOf(l.clip));
   }
   drawLayers(layers);
-  for (const l of fromFiles(layersAt(t + PREROLL))) startVideo(l.clip, t + PREROLL);
+  for (const l of fromFiles(layersAt(t + preroll()))) startVideo(l.clip, t + preroll());
   for (const [id, v] of prog.video) {
-    if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + PREROLL + 0.05) {
+    if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + preroll() + 0.05) {
       v.player.stop();
       prog.video.delete(id);
     }

@@ -122,9 +122,11 @@
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
         <button class="mark" id="mark-in" title="Mark In (I)">{</button>
+        <button class="icon pace" id="rewind" title="Rewind: click again to go faster (J)">◀◀</button>
         <button class="icon" id="back" title="Previous frame (←)">⏮</button>
         <button class="icon" id="play" title="Play / pause (Space)">▶</button>
         <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
+        <button class="icon pace" id="fast" title="Fast forward at 1.5×: click again for 2×, 2.5× and 3× (L)">▶▶</button>
         <button class="mark" id="mark-out" title="Mark Out (O)">}</button>
         <button class="mark" id="do-insert" title="Insert (,): puts this clip in at the playhead and pushes everything after it to the right">Insert</button>
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
@@ -411,6 +413,8 @@
   <script src="app/viewer/picture.js"></script>
   <script src="app/viewer/preview-size.js"></script>
   <script src="app/viewer/viewer.js"></script>
+  <script src="app/playback/pace.js"></script>
+  <script src="app/viewer/pace-buttons.js"></script>
   <script src="app/viewer/zoom.js"></script>
   <script src="app/playback/strip-plan.js"></script>
   <script src="app/playback/strips.js"></script>
@@ -450,6 +454,7 @@
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
+  <script src="app/playback/rewind.js"></script>
   <script src="app/sequences/sound.js"></script>
   <script src="app/sequences/player.js"></script>
   <script src="app/sequences/strips.js"></script>

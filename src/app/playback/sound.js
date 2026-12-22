@@ -37,46 +37,67 @@ function softenCuts(c, s, frames, t) {
   }
 }
 
+// Clip c's sound from timeline time `from`, as it is heard in the edit.
+function mixedSound(c, from) {
+  const player = openHeardSound(c, from);
+  const end = Math.ceil((visibleTo(c) - from) * AUDIO_RATE);
+  const state = {};
+  let at = 0; // sample frames read
+  return {
+    ...player,
+    readAudio(most) {
+      const s = player.readAudio(most);
+      const frames = Math.max(0, Math.min(s.length / 2, end - at));
+      if (frames) mixClipSound(c, s, frames, from + at / AUDIO_RATE, state);
+      at += s.length / 2;
+      return s;
+    },
+  };
+}
+
 function startAudio(c, t) {
   let a = prog.audio.get(c.id);
   if (a) return a;
   const from = soundStart(c, t);
-  const player = openHeardSound(c, from);
-  a = { player, clip: c, next: from, state: {} };
+  a = { player: atPace(mixedSound(c, from)), clip: c, next: from };
   prog.audio.set(c.id, a);
   return a;
 }
 
-// Queues sound for every clip that plays in the next AUDIO_AHEAD seconds.
-function progPump(t) {
-  const until = t + AUDIO_AHEAD;
+const SOUND_RESTART = 0.1; // seconds until sound is back after a change of speed
+
+// Queues sound for every clip that plays in the next AUDIO_AHEAD seconds. A clip not
+// queued yet starts at `from`.
+function progPump(t, from = t) {
+  const until = t + AUDIO_AHEAD * pace.speed;
   for (const c of tl.clips) {
-    if (!hasSound(c) || visibleTo(c) <= t || visibleFrom(c) >= until + PREROLL) continue;
-    startAudio(c, t);
+    if (!hasSound(c) || visibleTo(c) <= t || visibleFrom(c) >= until + preroll()) continue;
+    startAudio(c, from);
   }
   for (const [id, a] of prog.audio) {
-    const c = a.clip;
-    const end = visibleTo(c);
-    if (end <= t || !tl.clips.includes(c)) {
+    if (visibleTo(a.clip) <= t || !tl.clips.includes(a.clip)) {
       a.player.stop();
       prog.audio.delete(id);
-      continue;
+    } else queueSound(a, until);
+  }
+}
+
+// Queues clip sound `a` up to timeline time `until`. Once it is all queued it stays
+// listed until it has been heard, or it would be started again from here and its last
+// half second would play twice.
+function queueSound(a, until) {
+  const { speed } = pace;
+  const end = visibleTo(a.clip);
+  while (a.next < until && a.next < end - 1e-6) {
+    const s = a.head || a.player.readAudio(AUDIO_RATE / 4);
+    a.head = null;
+    if (!s.length) {
+      if (a.player.ended()) a.next = end;
+      break;
     }
-    // All queued. It stays listed until it has been heard, or it would be started
-    // again from here and its last half second would play twice.
-    if (a.next >= end - 1e-6) continue;
-    while (a.next < until && a.next < end) {
-      const s = a.head || a.player.readAudio(AUDIO_RATE / 4);
-      a.head = null;
-      if (!s.length) {
-        if (a.player.ended()) a.next = end;
-        break;
-      }
-      const frames = Math.min(s.length / 2, Math.ceil((end - a.next) * AUDIO_RATE));
-      mixClipSound(c, s, frames, a.next, a.state);
-      const when = prog.clockStart + (a.next - prog.origin);
-      if (when >= audioCtx.currentTime) scheduleSamples(s, frames, when, prog.gain, prog.sources);
-      a.next += frames / AUDIO_RATE;
-    }
+    const frames = Math.min(s.length / 2, Math.ceil(((end - a.next) / speed) * AUDIO_RATE));
+    const when = prog.clockStart + (a.next - prog.origin) / speed;
+    if (when >= audioCtx.currentTime) scheduleSamples(s, frames, when, prog.gain, prog.sources);
+    a.next += (frames / AUDIO_RATE) * speed;
   }
 }

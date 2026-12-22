@@ -1,7 +1,7 @@
 'use strict';
 // The viewer: one canvas that shows the edit ('timeline'), or one clip from the
 // media bin while you look at it ('source'), plus the scrub bar and buttons.
-// Each mode is an object with play/pause/toggle/step/seek/time/duration/fps.
+// Each mode is an object with play/playAt/pause/toggle/step/seek/time/duration/fps.
 const view = { mode: 'timeline', modes: {} };
 
 function activeMode() {
@@ -53,6 +53,7 @@ function refreshTransport() {
     range.style.display = 'block';
   } else range.style.display = 'none';
   $('play').textContent = m.playing() ? '❚❚' : '▶';
+  showPace();
 }
 
 $('back-to-edit').addEventListener('click', () => setMode('timeline'));

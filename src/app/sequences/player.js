@@ -95,7 +95,7 @@ function openParts(m, size, fine) {
     },
     // Starts the clips that come next, and stops those that are over.
     lookAhead(at) {
-      for (const l of fromFiles(layersAt(at + PREROLL))) of(l.clip, at);
+      for (const l of fromFiles(layersAt(at + Math.max(PREROLL, preroll())))) of(l.clip, at);
       for (const [id, p] of open) {
         if (visibleTo(p.clip) > at) continue;
         p.player.stop();

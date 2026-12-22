@@ -1,7 +1,6 @@
 'use strict';
 // The keyboard: every shortcut in one list, and the sheet that shows them.
 let kHeld = false;
-const reverseHint = () => setStatusHint('Playing backwards (J) is coming soon. Hold K and tap J to step back a frame.');
 
 // [keys, what it does, group, action]. Keys are written as the sheet shows them.
 const KEYMAP = [
@@ -17,9 +16,9 @@ const KEYMAP = [
   ['H', 'Fit the picture in the viewer', 'Tools', () => viewZoom.fit()],
 
   ['Space', 'Play / stop', 'Playback', () => activeMode().toggle()],
-  ['L', 'Play', 'Playback', () => (kHeld ? activeMode().step(1) : activeMode().play())],
+  ['L', 'Play; press again for 1.5×, 2×, 2.5× and 3×', 'Playback', () => (kHeld ? activeMode().step(1) : pressPlay(1))],
   ['K', 'Stop (hold K and tap J or L to step)', 'Playback', () => activeMode().pause()],
-  ['J', 'Play backwards (coming soon)', 'Playback', () => (kHeld ? activeMode().step(-1) : reverseHint())],
+  ['J', 'Play backwards; press again to go faster', 'Playback', () => (kHeld ? activeMode().step(-1) : pressPlay(-1))],
   ['←', 'Back one frame', 'Playback', () => activeMode().step(-1)],
   ['→', 'Forward one frame', 'Playback', () => activeMode().step(1)],
   ['Shift+←', 'Back five frames', 'Playback', () => activeMode().step(-5)],

@@ -10,10 +10,16 @@ const strips = new Map(); // stripKey -> { pictures: [JPEG bytes], bytes }
 const overview = { pictures: new Map(), bytes: 0 }; // overviewKey -> JPEG bytes, or null if there is none
 let stripSize = 0; // the longest side of all of these
 
+// How long making a part took last time, in seconds.
+let partTook = 0;
+
 function stripWants() {
-  if (view.mode === 'source')
-    return src.m && canStrip(src.m) ? [{ m: src.m, from: 0, to: src.duration, at: src.time }] : [];
-  return videosWanted(0, Infinity, tl.playhead);
+  const now = activeMode().time();
+  // While rewinding only what is still to come, first what can be ready before it is shown.
+  const to = rewind.on ? now : Infinity;
+  const at = rewind.on ? Math.max(0, now + partTook * pace.speed) : now;
+  if (view.mode !== 'source') return videosWanted(0, to, at);
+  return src.m && canStrip(src.m) ? [{ m: src.m, from: 0, to: Math.min(to, src.duration), at }] : [];
 }
 
 // Settings for the engine: pictures no bigger than the video itself.
@@ -22,7 +28,7 @@ function stripOptions(m, rate) {
   return { path: m.path, longest: Math.round(Math.min(stripSize, Math.max(width, height))), ...rate };
 }
 
-const mayMakeStrips = () => !activeMode().playing() && !exp.job;
+const mayMakeStrips = () => (rewind.on || !activeMode().playing()) && !exp.job;
 
 // Pictures of another size than the preview now wants are no use any more.
 function checkStripSize() {
@@ -63,7 +69,9 @@ const fillNear = newestWins(async () => {
     for (const key of drop) strips.delete(key);
     const size = stripSize;
     const first = next.part * STRIP_PART;
+    const began = performance.now();
     const pictures = await wc.strip(stripOptions(next.m, stripRate(next.m)), first, STRIP_PART).catch(() => []);
+    partTook = (performance.now() - began) / 1000;
     if (size === stripSize) strips.set(next.key, { pictures, bytes: pictures.reduce((n, p) => n + p.byteLength, 0) });
   }
 });

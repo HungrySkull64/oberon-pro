@@ -149,11 +149,17 @@ async function scrubSoundLoop() {
 function scrubSoundAt(t) {
   if (!scrubSound.on || isRecording()) return; // the microphone would hear it
   const { want } = scrubSound;
-  if (want && want.t !== t) scrubSound.back = t < want.t;
+  soundFollows(t, want && want.t !== t ? t < want.t : scrubSound.active && scrubSound.back);
+}
+
+// The same for a playhead that moves by itself (rewind.js).
+function soundFollows(t, back) {
+  const { want } = scrubSound;
+  scrubSound.back = back;
   if (!want || want.t !== t) scrubSound.want = { t, at: performance.now() };
   if (scrubSound.active) return;
   // The edit may have changed since the last drag: read its sound again.
-  Object.assign(scrubSound, { active: true, back: false, next: 0, pieces: [], before: null, heard: null });
+  Object.assign(scrubSound, { active: true, next: 0, pieces: [], before: null, heard: null });
   scrubSoundLoop();
 }
 
@@ -164,7 +170,7 @@ function endScrubSound() {
 function toggleScrubSound() {
   scrubSound.on = !scrubSound.on;
   localStorage.setItem(SCRUB_SOUND_KEY, scrubSound.on ? 'on' : 'off');
-  if (!scrubSound.on) endScrubSound();
+  if (!scrubSound.on && !rewind.on) endScrubSound();
   showScrubSound();
   setStatusHint(scrubSound.on ? 'You hear the sound while dragging the playhead' : 'Dragging the playhead is silent');
 }

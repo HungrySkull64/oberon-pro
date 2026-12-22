@@ -109,12 +109,22 @@ function redrawProgram() {
 
 function programSeek(t) {
   if (progOn()) progPause();
+  playheadMovedTo(Math.max(0, t));
+  showProgramAt(t);
+}
+
+function showProgramAt(t) {
   tl.playhead = Math.max(0, t);
   exactProg.moved = performance.now();
-  playheadMovedTo(tl.playhead);
   renderPlayhead();
   refreshTransport();
   showProgramExact();
+}
+
+function rewindProgram(t) {
+  if (snapFrame(t) === tl.playhead) return;
+  showProgramAt(snapFrame(t));
+  followPlayhead();
 }
 
 // After an edit: what's on screen may have changed.
@@ -139,10 +149,11 @@ function programResize() {
 }
 
 view.modes.timeline = {
-  play: progPlay,
+  play: () => progPlayAt(1),
+  playAt: progPlayAt,
   pause: progPause,
-  toggle: () => (progOn() ? progPause() : progPlay()),
-  playing: () => prog.playing,
+  toggle: () => (progOn() ? progPause() : progPlayAt(1)),
+  playing: () => prog.playing || rewind.on,
   seek: (t) => programSeek(snapFrame(t)),
   step: (n) => programSeek(snapFrame(tl.playhead + n * frameDur())),
   time: () => tl.playhead,

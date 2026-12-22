@@ -144,6 +144,18 @@
   color: var(--accent-2);
 }
 
+.icon.pace {
+  width: 44px;
+  font-size: 13px;
+  letter-spacing: -2px;
+  white-space: nowrap;
+}
+
+.icon.pace.on {
+  color: var(--accent-2);
+  letter-spacing: 0;
+}
+
 .viewer-tabs {
   display: flex;
   align-items: center;

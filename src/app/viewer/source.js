@@ -4,7 +4,9 @@
 // when there is sound) and draws whichever frame is due.
 const src = {
   m: null, // the media item
-  player: null,
+  player: null, // for exact frames
+  picture: null, // while playing: { player, behind }
+  sound: null, // and the sound's own player, so a picture that skips ahead leaves it alone
   fps: 30,
   duration: 0,
   playing: false,
@@ -19,8 +21,8 @@ const src = {
 
 function srcClock() {
   if (!src.playing) return src.time;
-  if (src.m.info.audio) return src.origin + Math.max(0, heardTime() - src.clockStart);
-  return src.origin + (performance.now() - src.clockStart) / 1000;
+  if (src.m.info.audio) return src.origin + Math.max(0, heardTime() - src.clockStart) * pace.speed;
+  return src.origin + ((performance.now() - src.clockStart) / 1000) * pace.speed;
 }
 
 function srcLastFrame() {
@@ -31,25 +33,61 @@ function srcPump() {
   if (!src.playing || !src.m.info.audio) return;
   if (src.nextAudio < audioCtx.currentTime) src.nextAudio = audioCtx.currentTime + 0.02;
   while (src.nextAudio - audioCtx.currentTime < AUDIO_AHEAD) {
-    const s = src.player.readAudio(AUDIO_RATE / 2);
+    const s = src.sound.readAudio(AUDIO_RATE / 2);
     if (!s.length) break;
     scheduleSamples(s, s.length / 2, src.nextAudio, null, src.sources);
     src.nextAudio += s.length / 2 / AUDIO_RATE;
   }
 }
 
+function openSrcSound(t) {
+  src.sound?.stop();
+  src.sound = null;
+  if (!src.m.info.audio) return;
+  const player = makePlayer(src.m, { w: 2, h: 2 }, { video: false });
+  player.start(t);
+  src.sound = atPace(player);
+}
+
+// Plays from where it is, or goes on from there at another speed (below 0: backwards).
+function srcPlayAt(speed) {
+  if (!src.player || src.m.kind === 'image') return;
+  if (src.playing && speed > 0) {
+    changeSrcSpeed(speed);
+    return;
+  }
+  if (!rewind.on) srcPause();
+  stopRewind();
+  setPace(speed);
+  if (speed > 0) srcPlay();
+  else startRewind();
+  showPace();
+}
+
+// The picture plays on; the sound still to come was made for the old speed.
+function changeSrcSpeed(speed) {
+  const t = srcClock();
+  stopSources(src.sources);
+  setPace(speed);
+  src.origin = t;
+  if (src.sound) {
+    src.clockStart = heardTime();
+    src.nextAudio = audioCtx.currentTime + SOUND_RESTART;
+    openSrcSound(t + (src.nextAudio - src.clockStart) * speed);
+  } else src.clockStart = performance.now();
+  refreshTransport();
+}
+
 async function srcPlay() {
-  if (!src.player || src.playing || src.m.kind === 'image') return;
   const token = ++src.token;
   if (src.duration && src.time >= src.duration - 1 / src.fps) src.time = 0;
-  src.player.start(src.time);
+  src.picture = { player: makePlayer(src.m, src.size, { audio: false }), behind: null };
+  if (src.m.info.video) src.picture.player.start(src.time);
+  openSrcSound(src.time);
   if (src.m.info.audio) await audioOut();
   // Start the clock once the first frame is ready.
   const t0 = performance.now();
-  while (performance.now() - t0 < 1500 && !src.player.videoReady()) {
-    if (token !== src.token) return;
-    await pause(4);
-  }
+  while (token === src.token && performance.now() - t0 < 1500 && !src.picture.player.videoReady()) await pause(4);
   if (token !== src.token) return;
   src.playing = true;
   src.origin = src.time;
@@ -65,19 +103,28 @@ async function srcPlay() {
 
 function srcPause() {
   src.token++;
+  stopRewind();
   if (!src.player) return;
   if (src.playing) src.time = Math.min(srcClock(), src.duration || Infinity);
   src.playing = false;
+  endPace();
   stopSources(src.sources);
-  src.player.stop();
+  src.picture?.player.stop();
+  src.sound?.stop();
+  src.picture = null;
+  src.sound = null;
   refreshTransport();
 }
 
 function srcSeek(t) {
   if (!src.player) return;
-  if (src.playing) srcPause();
+  if (src.playing || rewind.on) srcPause();
+  playheadMovedTo(Math.max(0, Math.min(t, src.duration || t)));
+  showSourceAt(t);
+}
+
+function showSourceAt(t) {
   src.time = Math.max(0, Math.min(t, src.duration || t));
-  playheadMovedTo(src.time);
   refreshTransport();
   if (src.m.info.video) {
     src.shown = null;
@@ -103,14 +150,19 @@ const showSourceStrip = newestWins(async () => {
   }
 });
 
+const srcEnded = () => (!src.m.info.video || src.picture.player.ended()) && (!src.sound || src.sound.ended());
+
 function srcTick() {
+  if (rewind.on) rewindTick(showSourceAt);
   if (!src.playing) return;
   srcPump();
   const t = srcClock();
-  const f = src.player.frameAt(t);
+  const { picture } = src;
+  const f = picture.player.frameAt(t);
   if (f) draw(f);
+  if (src.m.info.video) keepUp(picture, t, pace.speed);
   src.time = t;
-  if ((src.duration && t >= src.duration) || src.player.ended()) {
+  if ((src.duration && t >= src.duration) || (srcEnded() && !src.sources.length)) {
     srcPause();
     src.time = Math.min(t, src.duration || t);
   }
@@ -207,10 +259,11 @@ view.modes.source = {
   markOut: () => srcMark('out'),
   clearMarks: () => srcMark('clear'),
   marks: () => (src.m ? { in: src.m.markIn ?? null, out: src.m.markOut ?? null } : { in: null, out: null }),
-  play: srcPlay,
+  play: () => srcPlayAt(1),
+  playAt: srcPlayAt,
   pause: srcPause,
-  toggle: () => (src.playing ? srcPause() : srcPlay()),
-  playing: () => src.playing,
+  toggle: () => (src.playing || rewind.on ? srcPause() : srcPlayAt(1)),
+  playing: () => src.playing || rewind.on,
   seek: srcSeek,
   step: (n) => {
     if (src.player)
