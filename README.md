@@ -57,8 +57,10 @@ It works like Premiere Pro, with Premiere's default shortcuts.
 9. To rescue a bad recording, drop **Rescue Recording** (Effects > Sound > Fix a recording) on it. It listens to the clip and sets itself up to take out noise, wind and hum and even out the voice, and every part of it can be adjusted. The same group has a separate tool for each problem.
 10. The meter at the right of the timeline shows how loud things are, left and right, and sums it up in a word: Quiet, Good or Too loud.
 11. To tidy up a talk in one go, click it and press **✦ Touch up** (Shift+T). It listens to the clip and lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear any of them with ▶ and untick what should stay. It can also frame a small picture over a blurred copy of itself, clean up the voice (noise, hum and echo out, loudness even) and fade out at the end. The listening happens on your computer (English only), and the result is ordinary clips and effects you can change.
-12. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
-13. Press `?` in the app for the full list of shortcuts.
+12. To play a clip faster or slower, right-click it and choose **Speed** (Ctrl+R). Picture and sound change together, voices keep their pitch, and what follows moves along.
+13. To talk over your video, put the playhead where you want to start and press **● Record voice** (Shift+R). Pick your microphone, check that the bar moves, and record while the edit plays. Space stops, and the take lands on a free track. The files are in Documents, in WaveCut Pro Recordings.
+14. Press **Export** (Ctrl+M), pick a preset, choose where to save, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size.
+15. Press `?` in the app for the full list of shortcuts.
 
 ## Arrange the window
 
