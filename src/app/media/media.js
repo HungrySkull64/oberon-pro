@@ -98,7 +98,7 @@ function makeThumb(m) {
       const at = m.kind === 'image' ? 0 : Math.floor(Math.min(1, (m.info.duration || 0) / 4) * mediaFps(m));
       const f = await makePlayer(m, size, { audio: false }).exactFrame(at);
       if (!f) return;
-      const c = document.createElement('canvas');
+      const c = make('canvas');
       c.width = size.w;
       c.height = size.h;
       c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.data), size.w, size.h), 0, 0);

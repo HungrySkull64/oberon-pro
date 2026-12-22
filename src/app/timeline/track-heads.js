@@ -41,15 +41,13 @@ function renderTracks() {
 const trackHeardOrVideo = (t) => t.kind === 'video' || trackHeard(t.id);
 
 function makeLane(t) {
-  const lane = document.createElement('div');
-  lane.className = `tl-lane ${t.kind}`;
+  const lane = make('div', `tl-lane ${t.kind}`);
   lane.dataset.track = t.id;
   return lane;
 }
 
 function makeHead(t) {
-  const h = document.createElement('div');
-  h.className = `tl-head ${t.kind}${t.lock ? ' locked' : ''}`;
+  const h = make('div', `tl-head ${t.kind}${t.lock ? ' locked' : ''}`);
   h.style.height = `${t.h}px`;
   h.dataset.head = t.id;
   const name = make('span', 'tl-head-name', trackLabel(t));

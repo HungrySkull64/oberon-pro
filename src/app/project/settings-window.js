@@ -70,9 +70,7 @@ function videoToMatch() {
 // ---------- Controls ----------
 
 for (const p of PROJECT_PRESETS) {
-  const b = document.createElement('button');
-  b.className = 'ex-chip';
-  b.textContent = p.label;
+  const b = make('button', 'ex-chip', p.label);
   b.addEventListener('click', () => change(p.set));
   $('ps-presets').append(b);
 }

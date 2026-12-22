@@ -3,7 +3,7 @@
 // faintly, over the tracks), and their handles, which can be dragged along the
 // ruler and snap like clips do. Export can send out just this range.
 
-const rangeShade = document.createElement('div'); // over the tracks
+const rangeShade = make('div'); // over the tracks
 rangeShade.className = 'tl-range-shade';
 let markDrag = null; // 'in' or 'out' while a handle is dragged
 

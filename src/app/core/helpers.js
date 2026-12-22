@@ -6,6 +6,25 @@ const $ = (id) => document.getElementById(id);
 
 const wc = window.wavecut;
 
+// A new page element.
+const make = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+// Fills a drop-down list: options is { value: name } or { value: { label } }.
+function fillSelect(id, options, value) {
+  $(id).replaceChildren(...Object.entries(options).map(([v, o]) => new Option(o.label || o, v)));
+  $(id).value = value;
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What went wrong, without what Electron puts in front when it comes from the app process.
+const errorText = (e) => String(e.message || e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
+
 const STILL_SECONDS = 5; // how long a picture lasts when dropped on the timeline
 
 // What the project is made in (see project/settings.js).

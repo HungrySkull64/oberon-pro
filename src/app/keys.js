@@ -183,18 +183,14 @@ function buildSheet() {
   const cols = $('sheet-cols');
   const groups = [...new Set(KEYMAP.map((k) => k[2]).filter(Boolean))];
   for (const g of groups) {
-    const col = document.createElement('div');
-    const h = document.createElement('h4');
-    h.textContent = g;
+    const col = make('div');
+    const h = make('h4', '', g);
     col.append(h);
     for (const [keys, what, group] of KEYMAP) {
       if (group !== g) continue;
-      const row = document.createElement('div');
-      row.className = 'sheet-row';
-      const k = document.createElement('kbd');
-      k.textContent = keys;
-      const d = document.createElement('span');
-      d.textContent = what;
+      const row = make('div', 'sheet-row');
+      const k = make('kbd', '', keys);
+      const d = make('span', '', what);
       row.append(k, d);
       col.append(row);
     }

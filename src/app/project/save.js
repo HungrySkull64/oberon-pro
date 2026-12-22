@@ -60,10 +60,7 @@ async function withWork(title, job) {
     return await job();
   } catch (e) {
     // Electron puts its own words in front of errors from the app process.
-    await wc.project.problem(
-      title,
-      String(e.message || e).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, ''),
-    );
+    await wc.project.problem(title, errorText(e));
     return false;
   } finally {
     work.busy = false;

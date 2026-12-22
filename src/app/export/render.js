@@ -8,7 +8,6 @@ const RENDER_SOUND_SHARE = 0.05; // of the progress bar
 const RENDER_STUCK_MS = 60000;
 
 class ExportStopped extends Error {}
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Waits until ready() is true, giving up if a file can't be read at all.
 async function waitFor(ready, m, job) {

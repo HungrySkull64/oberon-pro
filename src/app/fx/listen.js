@@ -69,7 +69,7 @@ async function readClipSound(c, t, seconds) {
     got += Math.min(part.length, want - got);
     if (part.length) continue;
     if (player.ended()) break;
-    await new Promise((r) => setTimeout(r, 5));
+    await pause(5);
   }
   player.stop();
   return got ? s : null;

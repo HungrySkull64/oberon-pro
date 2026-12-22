@@ -39,9 +39,7 @@ function snapSpan(start, len, pts) {
 }
 
 // The bright line that shows where something snapped.
-const snapLine = document.createElement('div');
-
-snapLine.className = 'tl-snap';
+const snapLine = make('div', 'tl-snap');
 
 function showSnap(t) {
   if (t === null || t === undefined) {

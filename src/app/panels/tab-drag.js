@@ -2,8 +2,7 @@
 // Dragging a panel's tab to a new place in the window, with a box that shows
 // where it would land. Loaded last of the panel scripts, so it also draws the
 // layout for the first time.
-const dropBox = document.createElement('div');
-dropBox.className = 'dock-drop';
+const dropBox = make('div', 'dock-drop');
 
 // Where a dragged tab would land: { target, side, box } or null.
 function dropSpot(x, y) {

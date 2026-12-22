@@ -5,8 +5,7 @@
 const FREE_PX = 3; // how far the mouse must move before a press becomes a drag
 const EDGE_PX = 30; // how near the edge scrolling starts
 
-const timeTag = document.createElement('div');
-timeTag.className = 'time';
+const timeTag = make('div', 'time');
 let scrubbing = null; // { x0, x, shift, moved } while the button is down
 
 // Puts the playhead at x on the screen.

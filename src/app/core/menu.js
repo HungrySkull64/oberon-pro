@@ -13,8 +13,7 @@ function closeMenu() {
 
 function openMenu(x, y, items) {
   closeMenu();
-  menuEl = document.createElement('div');
-  menuEl.className = 'menu';
+  menuEl = make('div', 'menu');
   for (const it of items) menuEl.append(menuItem(it));
   document.body.append(menuEl);
   // Keep it inside the window.
@@ -24,19 +23,15 @@ function openMenu(x, y, items) {
 
 function menuItem(it) {
   if (it.line) {
-    const d = document.createElement('div');
-    d.className = 'menu-line';
+    const d = make('div', 'menu-line');
     return d;
   }
   if (it.heading) {
-    const d = document.createElement('div');
-    d.className = 'menu-head';
-    d.textContent = it.heading;
+    const d = make('div', 'menu-head', it.heading);
     return d;
   }
   if (it.input) {
-    const f = document.createElement('input');
-    f.className = 'menu-input';
+    const f = make('input', 'menu-input');
     f.placeholder = it.input;
     f.maxLength = 40;
     f.addEventListener('keydown', (e) => {
@@ -50,17 +45,13 @@ function menuItem(it) {
     });
     return f;
   }
-  const b = document.createElement('button');
-  b.className = 'menu-item';
+  const b = make('button', 'menu-item');
   b.disabled = !!it.disabled;
-  const tick = document.createElement('span');
-  tick.className = 'tick';
-  tick.textContent = it.checked ? '✓' : '';
+  const tick = make('span', 'tick', it.checked ? '✓' : '');
   b.append(tick, ...(it.picture ? [it.picture] : []), document.createTextNode(it.label));
   if (it.title) b.title = it.title;
   if (it.keys) {
-    const k = document.createElement('kbd');
-    k.textContent = it.keys;
+    const k = make('kbd', '', it.keys);
     b.append(k);
   }
   b.addEventListener('click', () => {

@@ -15,18 +15,14 @@ function renderBin() {
 }
 
 function drawBinRow({ folder, item, depth, count }) {
-  const li = document.createElement('li');
+  const li = make('li');
   const x = folder || item;
   li.binThing = x;
   li.style.paddingLeft = `${8 + depth * 14}px`;
   li.classList.toggle('selected', bin.picked.has(x));
-  const icon = document.createElement('span');
-  icon.className = 'kind';
-  const name = document.createElement('span');
-  name.className = 'bin-name';
-  name.textContent = x.name;
-  const meta = document.createElement('span');
-  meta.className = 'meta';
+  const icon = make('span', 'kind');
+  const name = make('span', 'bin-name', x.name);
+  const meta = make('span', 'meta');
   if (folder) {
     li.classList.add('folder');
     icon.textContent = folder.open ? '▾' : '▸';

@@ -13,9 +13,8 @@ document.addEventListener('dragstart', (e) => {
   binDrag = idx ? +idx : null;
 });
 
-const ghost = document.createElement('div');
-ghost.className = 'tl-ghost';
-const soundGhost = document.createElement('div'); // where a video's sound lands
+const ghost = make('div', 'tl-ghost');
+const soundGhost = make('div'); // where a video's sound lands
 
 // Where media m would land for a pointer at (clientX, clientY): its left edge
 // sits under the pointer, and either edge snaps.

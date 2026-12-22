@@ -78,7 +78,7 @@ async function startExport() {
       return;
     }
     // Electron puts its own words in front of errors from the app process.
-    $('ex-error').textContent = String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+    $('ex-error').textContent = errorText(e);
     exportStage('failed');
   }
 }

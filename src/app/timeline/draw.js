@@ -26,15 +26,14 @@ function renderRuler() {
   const first = Math.floor(tOf(scrollEl.scrollLeft) / step) * step;
   const last = tOf(scrollEl.scrollLeft + scrollEl.clientWidth) + step;
   for (let t = first; t <= last; t += step) {
-    const tick = document.createElement('span');
+    const tick = make('span');
     tick.style.left = `${xOf(t)}px`;
     tick.textContent = step < 1 ? timecode(t, project.fps).slice(3) : timecode(t, project.fps).slice(3, 8);
     rulerEl.append(tick);
   }
   renderMarks();
   for (const t of tl.markers) {
-    const mk = document.createElement('div');
-    mk.className = 'tl-marker';
+    const mk = make('div', 'tl-marker');
     mk.style.left = `${xOf(t)}px`;
     rulerEl.append(mk);
   }
@@ -44,16 +43,16 @@ function renderClips() {
   for (const lane of lanesEl.children) lane.replaceChildren();
   for (const c of tl.clips) {
     const lane = lanesEl.querySelector(`[data-track="${c.track}"]`);
-    const el = document.createElement('div');
-    el.className = `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`;
+    const el = make(
+      'div',
+      `tl-clip ${trackKind(c.track)}${tl.selected.has(c.id) ? ' selected' : ''}${c.m.kind === 'image' ? ' still' : ''}${c.disabled ? ' disabled' : ''}${c.m.missing ? ' missing' : ''}`,
+    );
     el.style.left = `${xOf(c.start)}px`;
     const w = Math.max(2, xOf(clipLen(c)));
     el.style.width = `${w}px`;
     el.dataset.id = c.id;
     if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, w));
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = c.m.name;
+    const name = make('span', 'name', c.m.name);
     el.append(name);
     if (c.effects.length) el.append(make('span', 'fx-mark', 'fx'), ...keyMarks(c));
     el.append(...transitionTabs(c));
@@ -65,8 +64,7 @@ function renderClips() {
 
 // Draws a clip's sound as a waveform, scaled by its volume.
 function waveCanvas(c, w) {
-  const cv = document.createElement('canvas');
-  cv.className = 'wave';
+  const cv = make('canvas', 'wave');
   const audio = trackKind(c.track) === 'audio';
   const h = trackById(c.track).h - 10;
   const width = Math.min(Math.ceil(w), 8000);

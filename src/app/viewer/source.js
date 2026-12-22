@@ -48,7 +48,7 @@ async function srcPlay() {
   const t0 = performance.now();
   while (performance.now() - t0 < 1500 && !src.player.videoReady()) {
     if (token !== src.token) return;
-    await new Promise((r) => setTimeout(r, 4));
+    await pause(4);
   }
   if (token !== src.token) return;
   src.playing = true;
