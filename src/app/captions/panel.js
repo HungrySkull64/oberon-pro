@@ -156,8 +156,14 @@ function showCaptionLook(clips) {
 
 function putCaptionLook(name) {
   const look = captionLookNamed(name);
-  const c = styledCaption(captionClips());
+  const all = captionClips();
+  const c = styledCaption(all.filter(unlocked));
   if (!look) return;
+  if (all.length && !c) {
+    showCaptionLook(all);
+    setStatusHint('These captions are on a locked track');
+    return;
+  }
   setCaptionHow({ look: name });
   if (!c) return;
   commit();

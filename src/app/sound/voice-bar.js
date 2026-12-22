@@ -96,22 +96,30 @@ async function startVoice() {
   if (voice.stage !== 'ready' || !voiceBar.mic) return;
   setVoiceStage('count');
   $('vo-stop').focus();
+  const { opening } = voiceBar;
+  const stopped = () => opening !== voiceBar.opening;
   for (let n = 3; n > 0; n--) {
     voiceSays(`Recording in ${n}`);
     await pause(700);
-    if (voice.stage !== 'count') return;
+    if (stopped()) return;
   }
+  let file;
   try {
-    voiceBar.file = await wc.newVoiceFile(AUDIO_RATE);
+    file = await wc.newVoiceFile(AUDIO_RATE);
   } catch (e) {
+    if (stopped()) return;
     setVoiceStage('ready');
     voiceSays(`Could not make a file for it: ${errorText(e)}`);
     return;
   }
-  if (voice.stage !== 'count') return;
-  voiceBar.take = voiceTake((s) => voiceBar.file.write(s));
+  if (stopped()) {
+    file.discard();
+    return;
+  }
+  voiceBar.file = file;
+  voiceBar.take = voiceTake((s) => file.write(s));
   await playForVoice();
-  if (voice.stage !== 'count') return;
+  if (stopped()) return;
   setVoiceStage('on');
   voiceSays('');
   showVoiceGhost();
@@ -132,7 +140,7 @@ async function playForVoice() {
   voiceBar.began = audioCtx.currentTime;
 }
 
-// Stops and keeps the take. `why`: what to say first, if it wasn't the user.
+// Stops, and keeps the take if there is anything in it. `why`: what to say first, if it wasn't the user.
 async function endVoice(why = '') {
   const { take, file } = voiceBar;
   const { stage } = voice;
@@ -140,11 +148,12 @@ async function endVoice(why = '') {
   progPause();
   closeVoice();
   programSeek(voice.from);
-  file?.close();
   if (stage !== 'on' || !(take.seconds() > 0.2)) {
+    file?.discard();
     if (why) setStatusHint(why);
     return;
   }
+  file.close();
   const m = await voiceMedia(file.path);
   const c = m.info && placeVoice(m, voice.from);
   setStatusHint(

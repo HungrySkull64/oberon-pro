@@ -72,6 +72,16 @@ module.exports = [
     },
   ],
   [
+    'forget the look, and get it back on the clip with Undo',
+    async ({ click, key, wait }) => {
+      await click('.fx-lut');
+      await click('.menu-item:has-text("Forget")');
+      await wait(() => document.querySelector('.fx-lut').textContent === 'Open a .cube file…');
+      await key('Control+z');
+      await wait(() => document.querySelector('.fx-lut').textContent === 'Swap');
+    },
+  ],
+  [
     'show the scopes',
     async ({ page, key, wait }) => {
       await page.press('.lib-find', 'Escape');

@@ -48,6 +48,20 @@ module.exports = [
     },
   ],
   [
+    'captions on a locked track keep their look',
+    async ({ page, choose, click }) => {
+      const looks = () => page.evaluate(() => window.__wavecut.tl.clips.filter((c) => c.caption).map((c) => c.effects));
+      const track = await page.evaluate(() => window.__wavecut.tl.clips.find((c) => c.caption).track);
+      const lock = `.tl-head[data-head="${track}"] .tl-switch:text-is("L")`;
+      const before = await looks();
+      await page.locator(lock).scrollIntoViewIfNeeded();
+      await click(lock);
+      await choose('#cap-look', 'Word in a box');
+      assert.deepStrictEqual(await looks(), before);
+      await click(lock);
+    },
+  ],
+  [
     'show two lines at once, in another look',
     async ({ page, choose }) => {
       const words = (await captions(page)).join(' ');

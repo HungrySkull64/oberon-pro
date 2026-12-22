@@ -3,6 +3,7 @@
 // project. A project also carries the ones it uses, so it looks the same elsewhere.
 
 const lutShelf = new Map(); // id -> look
+const forgottenLuts = new Set(); // ids still on the shelf for clips and Undo, but not offered
 
 const LUT_DB = 'looks';
 const openLutDb = () =>
@@ -29,15 +30,17 @@ async function askLutDb(mode, request) {
 
 // Puts a look on the shelf, and with `keep` on this computer too.
 function shelveLut(lut, keep) {
+  forgottenLuts.delete(lut.id);
   if (lutShelf.has(lut.id) && !keep) return;
   lutShelf.set(lut.id, lut);
   if (keep) askLutDb('readwrite', (store) => store.put(lut)).catch(() => setStatusHint(`Couldn't keep ${lut.name}`));
 }
 
-// Takes a look off this computer. Clips that use it keep it while the app is open.
+// Takes a look off this computer. Clips that use it, or get it back with Undo, still
+// have it while the app is open.
 function forgetLut(id) {
   askLutDb('readwrite', (store) => store.delete(id)).catch(() => {});
-  if (!tl.clips.some((c) => lutsUsed(c.effects).includes(id))) lutShelf.delete(id);
+  forgottenLuts.add(id);
 }
 
 askLutDb('readonly', (store) => store.getAll())
@@ -46,6 +49,12 @@ askLutDb('readonly', (store) => store.getAll())
     lookChanged();
   })
   .catch(() => {}); // nothing kept, or not allowed to: start with none
+
+// The looks to pick from, by name. `now` is the one in use.
+const offeredLuts = (now) =>
+  [...lutShelf.values()]
+    .filter((l) => l.id === now || !forgottenLuts.has(l.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
 // Asks for .cube files, or null if none was picked. Gives the first look.
 function pickLutFiles() {
@@ -86,15 +95,15 @@ function lutControl(p, get, edit) {
     if (lut) put(lut.id);
   };
   b.addEventListener('click', () => {
-    if (!lutShelf.size) {
+    const now = get();
+    const looks = offeredLuts(now);
+    if (!looks.length) {
       open();
       return;
     }
-    const now = get();
-    const looks = [...lutShelf.values()].sort((a, c) => a.name.localeCompare(c.name));
     const items = looks.map((l) => ({ label: l.name, checked: l.id === now, action: () => put(l.id) }));
     items.push({ line: true }, { label: 'Open a .cube file…', action: open });
-    if (lutShelf.has(now)) {
+    if (lutShelf.has(now) && !forgottenLuts.has(now)) {
       const { name } = lutShelf.get(now);
       items.push({ label: `Forget "${name}"`, action: () => forgetAndClear(now, put) });
     }

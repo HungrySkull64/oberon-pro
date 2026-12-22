@@ -9,14 +9,17 @@ const MIC_TROUBLE = {
 };
 const micTrouble = (e) => MIC_TROUBLE[e.name] || `The microphone did not start: ${errorText(e)}`;
 
-let micModule = null; // loads once
+let micModule = null; // loads once, and again if that failed
 
 // Opens a microphone ('' for the usual one). onSound gets each piece: { at, s }, `at`
 // being when it was said, in AudioContext time. onLost: it was unplugged.
 async function openMic(id, onSound, onLost) {
   if (!(await wc.micAllowed())) throw new DOMException('', 'NotAllowedError');
   const ctx = await audioOut();
-  micModule ||= ctx.audioWorklet.addModule('worklets/mic.js');
+  micModule ||= ctx.audioWorklet.addModule('worklets/mic.js').catch((e) => {
+    micModule = null;
+    throw e;
+  });
   await micModule;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
