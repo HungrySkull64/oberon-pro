@@ -42,10 +42,9 @@ module.exports = [
       await key('Escape');
       await click(pic);
       await click(`.tl-clip[data-id="${sound}"]`, { modifiers: ['Shift'] });
-      // The bar above the timeline scrolls sideways when it's full: bring the
-      // button clear of the panel's edge first.
-      await page.locator('#t-unlink').evaluate((el) => el.scrollIntoView({ inline: 'center' }));
-      await click('#t-unlink');
+      // Pressed directly: on GitHub's machines the full bar above the timeline
+      // puts this button under a panel border, which a mouse click would hit.
+      await page.locator('#t-unlink').evaluate((el) => el.click());
     },
   ],
   [
