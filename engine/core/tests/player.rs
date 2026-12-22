@@ -5,6 +5,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 use wavecut_core::player::{exact_frame, Player, PlayerConfig};
 use wavecut_core::probe::probe;
+use wavecut_core::time::Rate;
 
 fn ffmpeg() -> Option<String> {
     let bin = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
@@ -13,8 +14,8 @@ fn ffmpeg() -> Option<String> {
 
 /// A 3 s, 25 fps, 320x180 clip whose frame number is burned into the colour of
 /// the top-left pixel (red = frame * 3), with a 440 Hz tone.
-fn clip(ffmpeg: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("wavecut-test-{}.mp4", std::process::id()));
+fn clip(ffmpeg: &str, name: &str) -> PathBuf {
+    let path = std::env::temp_dir().join(format!("wavecut-test-{name}-{}.mp4", std::process::id()));
     let ok = Command::new(ffmpeg)
         .args([
             "-y",
@@ -60,7 +61,7 @@ fn probe_exact_frames_and_playback() {
         eprintln!("FFmpeg not found, skipping");
         return;
     };
-    let path = clip(&ff);
+    let path = clip(&ff, "playback");
     let info = probe(&ff, path.to_str().unwrap()).unwrap();
     let v = info.video.clone().unwrap();
     assert_eq!((v.width, v.height, v.rate.num, v.rate.den), (320, 180, 25, 1));
@@ -128,4 +129,43 @@ fn probe_exact_frames_and_playback() {
     assert!((295..=305).contains(&peaks.len()), "{} peaks", peaks.len());
     assert!((0.1..0.15).contains(&peaks[100]), "peak {}", peaks[100]);
     let _ = std::fs::remove_file(path);
+}
+
+/// Some computers offer hardware decoding that then gives no pictures. Stood in
+/// for here by an FFmpeg that fails whenever it is asked for it.
+#[cfg(unix)]
+#[test]
+fn plays_when_hardware_decoding_fails() {
+    use std::os::unix::fs::PermissionsExt;
+    let Some(ff) = ffmpeg() else {
+        eprintln!("FFmpeg not found, skipping");
+        return;
+    };
+    let path = clip(&ff, "hardware");
+    let broken = path.with_extension("sh");
+    std::fs::write(&broken, format!("#!/bin/sh\ncase \"$*\" in *-hwaccel*) exit 1;; esac\nexec {ff} \"$@\"\n"))
+        .unwrap();
+    std::fs::set_permissions(&broken, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let mut player = Player::new(PlayerConfig {
+        ffmpeg: broken.to_string_lossy().into(),
+        path: path.to_string_lossy().into(),
+        width: 320,
+        height: 180,
+        rate: Rate { num: 25, den: 1 },
+        has_video: true,
+        has_audio: false,
+        still: false,
+        fine: false,
+    });
+    player.start(1.0).unwrap();
+    let asked = Instant::now();
+    while !player.frame_ready(1.0) {
+        assert!(asked.elapsed() < Duration::from_secs(20), "no picture arrived");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(player.frame_at(1.0).map(|f| f.index), Some(25));
+    player.stop();
+    let _ = std::fs::remove_file(&path);
+    let _ = std::fs::remove_file(&broken);
 }

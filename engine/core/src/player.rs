@@ -8,7 +8,9 @@
 use crate::ffmpeg::{self, Running};
 use crate::time::Rate;
 use std::io::{self, Read};
+use std::process::{ChildStdout, Command};
 use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, TryRecvError};
+use std::sync::{Arc, Mutex};
 use std::thread;
 
 /// Sound always comes out as 48 kHz stereo 32-bit float, interleaved.
@@ -47,7 +49,8 @@ pub struct PlayerConfig {
 }
 
 struct VideoStream {
-    _proc: Running,
+    /// The FFmpeg decoding it. Its reading thread may start another; None once stopped.
+    proc: SharedProcess,
     frames: Receiver<Frame>,
     /// Used-up frames go back to the reading thread to be filled again: asking
     /// the system for fresh memory for every big frame is slow.
@@ -59,6 +62,15 @@ struct VideoStream {
     /// The newest frame that has come due.
     last: i64,
     ended: bool,
+}
+
+type SharedProcess = Arc<Mutex<Option<Running>>>;
+
+impl Drop for VideoStream {
+    fn drop(&mut self) {
+        // Stops FFmpeg, and tells the reading thread not to start another.
+        self.proc.lock().unwrap().take();
+    }
 }
 
 struct AudioStream {
@@ -79,6 +91,43 @@ fn scale_filter(cfg: &PlayerConfig) -> String {
     // Fit inside w x h, keep the shape. The rest is see-through, so a picture
     // on a higher track shows the one below around its edges.
     format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags={flags},format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
+}
+
+/// FFmpeg writing the clip's pictures from frame `first` on, one after another.
+fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
+    let rate = cfg.rate;
+    let mut cmd = ffmpeg::command(&cfg.ffmpeg);
+    cmd.args(["-loglevel", "error"]);
+    if cfg.still {
+        cmd.args(["-loop", "1"]);
+    } else {
+        if hardware {
+            // Decode on the graphics card when there is one that can.
+            cmd.args(["-hwaccel", "auto"]);
+        }
+        cmd.args(["-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first))]);
+    }
+    cmd.arg("-i").arg(&cfg.path).args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(cfg)]).args([
+        "-r",
+        &format!("{}/{}", rate.num, rate.den),
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "pipe:1",
+    ]);
+    cmd
+}
+
+/// Swaps a stream's FFmpeg for another and returns its output, unless the stream
+/// has been stopped meanwhile.
+fn restart(shared: &SharedProcess, cmd: Command) -> Option<ChildStdout> {
+    let mut proc = shared.lock().unwrap();
+    proc.as_ref()?;
+    let mut running = ffmpeg::spawn(cmd).ok()?;
+    let out = running.0.stdout.take();
+    *proc = Some(running);
+    out
 }
 
 impl Player {
@@ -114,29 +163,30 @@ impl Player {
 
     fn start_video(&self, first: i64) -> io::Result<VideoStream> {
         let rate = self.cfg.rate;
-        let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
-        cmd.args(["-loglevel", "error"]);
-        if self.cfg.still {
-            cmd.args(["-loop", "1"]);
-        } else {
-            // Decode on the graphics card when it can (falls back to the CPU by itself).
-            cmd.args(["-hwaccel", "auto", "-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first))]);
-        }
-        cmd.arg("-i")
-            .arg(&self.cfg.path)
-            .args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(&self.cfg)])
-            .args(["-r", &format!("{}/{}", rate.num, rate.den), "-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
-        let mut proc = ffmpeg::spawn(cmd)?;
-        let mut out = proc.0.stdout.take().unwrap();
+        let mut running = ffmpeg::spawn(video_command(&self.cfg, first, true))?;
+        let mut out = running.0.stdout.take().unwrap();
+        let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
         let size = self.frame_bytes();
         let (tx, rx) = sync_channel((VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD));
         let (spare, spares) = channel::<Vec<u8>>();
+        let (cfg, shared) = (self.cfg.clone(), proc.clone());
         thread::Builder::new().name("wavecut-video".into()).spawn(move || {
             let mut index = first;
+            let mut retried = cfg.still;
             loop {
                 let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
                 if out.read_exact(&mut data).is_err() {
-                    break;
+                    // Some computers offer hardware decoding that then gives no
+                    // pictures at all: try once more without it.
+                    if index > first || retried {
+                        break;
+                    }
+                    retried = true;
+                    match restart(&shared, video_command(&cfg, first, false)) {
+                        Some(again) => out = again,
+                        None => break,
+                    }
+                    continue;
                 }
                 if tx.send(Frame { time: rate.frame_seconds(index), index, data }).is_err() {
                     break;
@@ -144,7 +194,7 @@ impl Player {
                 index += 1;
             }
         })?;
-        Ok(VideoStream { _proc: proc, frames: rx, spare, next: None, due: None, last: first - 1, ended: false })
+        Ok(VideoStream { proc, frames: rx, spare, next: None, due: None, last: first - 1, ended: false })
     }
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
