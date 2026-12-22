@@ -69,6 +69,10 @@ function drawThumb(cv, item, t) {
     drawSoundThumb(g, item);
     return;
   }
+  if (item.sound) {
+    drawBlendThumb(g, item.type, t);
+    return;
+  }
   if (item.kind === 'transition') {
     const p = t === null ? (/^(black|white)$/.test(item.type) ? 0.3 : 0.5) : Math.min(1, (t % 1.8) / 1.2);
     const tr = { type: item.type, dir: 'left', p, alone: false };
@@ -88,6 +92,36 @@ function drawThumb(cv, item, t) {
   const under = def.demoOn ? [makeEffect(...def.demoOn)] : [];
   const clip = { start: 0, in: 0, effects: [...under, makeEffect(item.type, def.demo)] };
   stackLayers([{ canvas: scenes[0], alpha: 1, clip, t: 1.3 + (t || 0) }], g, w, h);
+}
+
+// Two waveforms, one giving way to the other as the mix does it. `t` runs a
+// line along them.
+function drawBlendThumb(g, type, t) {
+  const { w, h } = THUMB;
+  g.fillStyle = '#13131d';
+  g.fillRect(0, 0, w, h);
+  const levels = MIX_LEVELS[SOUND_TRANSITION_BY_TYPE.get(type).mix] || MIX_LEVELS[type === 'smart' ? 'bass' : 'smooth'];
+  const echo = type === 'echo';
+  for (let x = 0; x < w; x += 4) {
+    const p = between(x / w, 0.15, 0.85);
+    const beat = 1 - ((x % 24) / 24) * 0.7;
+    const hit = Math.floor(x / 24) - 4;
+    const first = echo ? (hit < 0 ? 1 : Math.pow(0.6, hit + 1)) : levels.leaving(p);
+    const second = echo ? +(hit >= 0) : levels.arriving(p);
+    const wild = type === 'dissolve' ? 0.6 + 0.4 * Math.sin(x * 1.7) : beat;
+    g.fillStyle = '#8b7cff';
+    g.fillRect(x, h * 0.48 - first * wild * h * 0.36, 2.5, Math.max(1, first * wild * h * 0.36));
+    g.fillStyle = '#3ee6c8';
+    g.fillRect(x, h * 0.52, 2.5, Math.max(1, second * wild * h * 0.36));
+  }
+  if (type === 'smart') {
+    g.fillStyle = '#e8e8f2';
+    g.font = '22px sans-serif';
+    g.fillText('✦', w - 28, 26);
+  }
+  if (t === null) return;
+  g.fillStyle = '#e8e8f2';
+  g.fillRect(((t % 1.8) / 1.8) * w, 0, 1.5, h);
 }
 
 // A few drum-like hits, 0.6 seconds long.

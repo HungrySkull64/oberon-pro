@@ -1,8 +1,15 @@
 'use strict';
-// The Sound panel's loudness meter, and the loop that keeps the panel moving
-// while something plays.
-const METER_FLOOR = -54; // dB at the left end
-const meter = { sides: null, shown: [METER_FLOOR, METER_FLOOR], room: '' };
+// The loudness meters: the tall one beside the timeline, always in view, and the
+// small one in the Sound panel. Both show what goes to the speakers, left and
+// right. What they show is worked out in levels.js.
+const meter = { sides: null, levels: [newLevel(), newLevel()], word: newWord(), last: 0, shown: '' };
+
+const METER_ABOUT = {
+  '': 'How loud it is, left and right. The line rests at the latest peak',
+  Quiet: 'Quiet: hard to hear on a phone. Turn the volume up a little',
+  Good: 'Good: loud enough, and nothing is cut off',
+  'Too loud': 'Too loud: the top of the sound is being cut off, which crackles. Turn something down',
+};
 
 // Listens in on what goes to the speakers, left and right.
 function meterSides() {
@@ -20,45 +27,51 @@ function meterSides() {
   return meter.sides;
 }
 
-function showMeter() {
+function sideDb({ node, s }) {
+  node.getFloatTimeDomainData(s);
+  return levelDb(s.reduce((most, x) => Math.max(most, Math.abs(x)), 0));
+}
+
+function buildMeter() {
+  $('meter-scale').append(
+    ...METER_MARKS.map((db) => {
+      const mark = document.createElement('span');
+      mark.textContent = db;
+      mark.style.bottom = `${100 * meterHeight(db)}%`;
+      return mark;
+    }),
+  );
+}
+
+function meterLoop(now) {
+  requestAnimationFrame(meterLoop);
+  const seconds = Math.min(0.1, (now - meter.last) / 1000);
+  meter.last = now;
   const sides = meterSides();
   if (!sides) return;
-  sides.forEach(({ node, s }, ch) => {
-    node.getFloatTimeDomainData(s);
-    const peak = s.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
-    const db = Math.max(METER_FLOOR, 20 * Math.log10(peak + 1e-9));
-    // Jumps up at once and falls back slowly, so peaks can be read.
-    meter.shown[ch] = Math.max(db, meter.shown[ch] - 0.7);
-    const bar = $('snd-meter').children[ch].firstElementChild;
-    bar.style.width = `${100 * Math.min(1, 1 - meter.shown[ch] / METER_FLOOR)}%`;
-    bar.classList.toggle('hot', meter.shown[ch] > -0.5);
+  const loud = sides.map(sideDb);
+  loud.forEach((db, ch) => moveLevel(meter.levels[ch], db, seconds));
+  moveWord(meter.word, Math.max(...loud), seconds, activeMode().playing());
+  showMeters();
+}
+
+function showMeters() {
+  const { levels, word } = meter;
+  const heights = levels.map((l) => [l.bar, l.line].map((db) => `${(100 * meterHeight(db)).toFixed(1)}%`));
+  // Nothing is touched while all is still.
+  const shown = [heights, word.word].join();
+  if (shown === meter.shown) return;
+  meter.shown = shown;
+  heights.forEach(([bar, line], ch) => {
+    const tall = $('meter-bars').children[ch];
+    tall.style.setProperty('--bar', bar);
+    tall.style.setProperty('--line-at', line);
+    $('snd-meter').children[ch].firstElementChild.style.width = bar;
   });
+  $('meter').dataset.word = word.word;
+  $('meter').title = METER_ABOUT[word.word];
+  $('meter-word').textContent = word.word;
 }
 
-function roomLoop() {
-  requestAnimationFrame(roomLoop);
-  watchRoomPart();
-  if (!roomOpen()) return;
-  const mode = activeMode();
-  // The viewer can change what is shown without the timeline being drawn again.
-  const now = [view.mode, src.m?.path, src.m?.markIn, src.m?.markOut, mode.playing()].join();
-  if (now !== meter.room) {
-    meter.room = now;
-    $('snd-play').textContent = mode.playing() ? '■ Stop' : '▶ Play';
-    renderRoom();
-  }
-  if (mode.playing()) followRoomHead(mode.time());
-  placeRoomHead();
-  showMeter();
-}
-
-// Turns the page when the playhead runs off the right.
-function followRoomHead(t) {
-  const width = roomEl.clientWidth;
-  if (roomDrag || (roomX(t) >= 0 && roomX(t) <= width)) return;
-  room.from = t - 20 / room.zoom;
-  renderRoom();
-}
-
-requestAnimationFrame(roomLoop);
-window.addEventListener('resize', renderRoom);
+buildMeter();
+requestAnimationFrame(meterLoop);

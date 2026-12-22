@@ -54,7 +54,7 @@ const clipsOf = (page, name) =>
     (n) =>
       window.__wavecut.tl.clips
         .filter((c) => c.m.name === n)
-        .map((c) => ({ id: c.id, start: c.start, end: c.start + c.out - c.in, tin: c.tin, kind: c.tinKind })),
+        .map((c) => ({ id: c.id, start: c.start, end: c.start + c.out - c.in, tin: c.tin, kind: c.tinKind, mix: c.tinMix })),
     name,
   );
 
@@ -129,10 +129,27 @@ module.exports = [
       await wait(() => window.__wavecut.tl.clips.some((c) => c.tinKind === 'beat'));
       const [fast] = await clipsOf(page, 'fast.wav');
       assert.ok(fast.tin > 4 && fast.start < last.end, 'they overlap');
+      assert.strictEqual(fast.mix, 'filter', 'mixed the way that suits these tempos');
       // Playing goes straight through it.
       await key('Space');
       await wait((t) => window.__wavecut.tl.playhead > t, fast.start - fast.tin / 2 + 0.5);
+      // The meter beside the timeline shows it, and says how loud it is.
+      await wait(() => document.getElementById('meter').dataset.word);
+      assert.ok((await page.evaluate(() => meter.levels.map((l) => l.line))).every((db) => db > -30));
       await key('Space');
+      await key('Control+z');
+    },
+  ],
+  [
+    'mix two songs with a transition from the Effects panel, then undo it',
+    async ({ page, wait, click, key }) => {
+      await click('.fx-tabs >> text=Transitions');
+      const [fast] = await clipsOf(page, 'fast.wav');
+      await page.locator('.fx-item', { hasText: 'Echo Out' }).dragTo(page.locator(`.tl-clip[data-id="${fast.id}"]`), {
+        targetPosition: { x: 4, y: 12 },
+      });
+      await wait(() => window.__wavecut.tl.clips.some((c) => c.tinMix === 'echo'));
+      await click('.fx-tabs >> text=Video');
       await key('Control+z');
       await key('Home');
       await page.evaluate(() => window.__wavecut.showPanel('viewer'));

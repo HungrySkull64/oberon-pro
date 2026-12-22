@@ -184,7 +184,8 @@ function drawBlends(g, c, parts, h) {
     g.fillStyle = ROOM_COLORS.blend;
     g.fillRect(roomX(p.from), ROOM_RULER, (p.to - p.from) * room.zoom, h);
     g.fillStyle = ROOM_COLORS.line;
-    if ((p.to - p.from) * room.zoom > 90) g.fillText('Beat blend', roomX(p.from) + 6, ROOM_RULER + 14);
+    const name = transitionName({ clip: c, side: 'tin' });
+    if ((p.to - p.from) * room.zoom > 90) g.fillText(name, roomX(p.from) + 6, ROOM_RULER + 14);
   }
 }
 
