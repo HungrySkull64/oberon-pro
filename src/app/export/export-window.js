@@ -2,7 +2,7 @@
 // The Export window: pick a preset or your own settings. Running the export is
 // in export-run.js.
 const EXPORT_DEFAULTS = { ...EXPORT_PRESETS[0].set, encoder: 'card' };
-const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null, name: null };
+const exp = { set: { ...EXPORT_DEFAULTS }, range: 'all', job: null };
 
 function loadExportSettings() {
   try {
@@ -44,7 +44,7 @@ function renderExportRange() {
   const { from, to } = exportRange();
   $('ex-strip-part').style.left = `${end ? (from / end) * 100 : 0}%`;
   $('ex-strip-part').style.width = `${end ? Math.max(0, (to - from) / end) * 100 : 0}%`;
-  $('ex-go').textContent = exp.range === 'marks' ? 'Export marked part…' : 'Export whole timeline…';
+  $('ex-go').textContent = exp.range === 'marks' ? 'Export marked part' : 'Export whole timeline';
 }
 
 function renderExport() {
@@ -72,6 +72,7 @@ function renderExport() {
     );
   }
   renderExportRange();
+  renderExportPlace();
   const { from, to } = exportRange();
   const empty = !(to > from);
   const social = $('ex-presets').querySelector('[data-id="social"]').classList.contains('on');
@@ -102,7 +103,7 @@ function exportStage(stage) {
 function openExport(name = null) {
   if (exp.job || !$('export').hidden) return;
   activeMode().pause();
-  exp.name = name;
+  $('ex-name').value = name || (work.file ? work.name : 'My edit');
   exp.range = hasMarks() ? 'marks' : 'all';
   exportStage('setup');
   renderExport();

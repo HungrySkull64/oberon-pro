@@ -18,9 +18,25 @@ function freeName(dir, name, ext) {
   }
 }
 
-function samePath(a, b) {
-  const norm = (p) => (process.platform === 'linux' ? path.resolve(p) : path.resolve(p).toLowerCase());
-  return norm(a) === norm(b);
+// A typed name as Windows allows it: without the characters it refuses, dots or
+// spaces at the end, or the names it keeps for devices.
+function plainName(name) {
+  const plain = name
+    .replace(/[<>:"/\\|?*]/g, '-')
+    .trim()
+    .replace(/[. ]+$/, '');
+  return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(plain) ? `_${plain}` : plain;
 }
 
-module.exports = { partPath, freeName, samePath };
+// Where an export goes: the picked folder, or `fallback` if that is gone, and a
+// name that no file there has yet. `taken` says the typed name was in use.
+function exportPlace({ folder, name, ext }, fallback) {
+  const ending = `.${ext}`;
+  const typed = name.trim().toLowerCase().endsWith(ending) ? name.trim().slice(0, -ending.length) : name;
+  const wanted = `${plainName(typed) || 'My edit'}${ending}`;
+  const dir = folder && fs.existsSync(folder) ? folder : fallback;
+  const file = freeName(dir, wanted.slice(0, -ending.length), ext);
+  return { folder: dir, file: path.basename(file), taken: path.basename(file) !== wanted && wanted };
+}
+
+module.exports = { partPath, freeName, plainName, exportPlace };

@@ -284,8 +284,13 @@
         <label class="ex-row" id="ex-rate-row"><span>Frame rate</span><select id="ex-rate"></select></label>
         <label class="ex-row" id="ex-quality-row"><span>Quality</span><select id="ex-quality"></select></label>
         <label class="ex-row" id="ex-encoder-row"><span>Made by</span><select id="ex-encoder"></select></label>
+        <div class="ex-place">
+          <label class="ex-row"><span>File name</span><div class="ex-named"><input type="text" id="ex-name" maxlength="150" placeholder="My edit" spellcheck="false"><span id="ex-ext"></span></div></label>
+          <div class="ex-row"><span>Save in</span><div class="ex-named"><span id="ex-folder"></span><button class="btn" id="ex-pick" aria-label="Choose the folder to save in">Choose folder…</button></div></div>
+          <p class="ex-note" id="ex-taken" role="status" hidden></p>
+        </div>
         <p class="ex-note" id="ex-note"></p>
-        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="ex-go">Export…</button></div>
+        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="ex-go">Export</button></div>
       </div>
       <div class="ex-stage busy">
         <canvas id="ex-picture"></canvas>
@@ -488,6 +493,7 @@
   <script src="app/viewer/grab-frame.js"></script>
   <script src="app/viewer/preview-menu.js"></script>
   <script src="app/export/export-window.js"></script>
+  <script src="app/export/export-place.js"></script>
   <script src="app/export/export-run.js"></script>
   <script src="app/touchup/slips.js"></script>
   <script src="app/touchup/plan.js"></script>

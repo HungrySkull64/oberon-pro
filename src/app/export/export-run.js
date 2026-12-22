@@ -1,5 +1,5 @@
 'use strict';
-// Running an export: choose where to save, show how far it is, stop, and say how
+// Running an export: show how far it is, stop, and say how
 // it went. The rendering itself is in render.js.
 function stopExport() {
   if (!exp.job) return;
@@ -36,15 +36,11 @@ async function startExport() {
   const f = EXPORT_FORMATS[exp.set.format];
   localStorage.setItem('export-settings', JSON.stringify(exp.set));
   const job = { stopped: false, started: performance.now(), shown: 0, progress: exportProgress };
-  exp.job = job; // also keeps the window from closing under the Save dialog
+  exp.job = job;
   let begun = false;
   try {
-    const file = await wc.chooseExport({ name: exp.name || (work.file ? work.name : 'My edit'), ext: f.ext });
-    if (!file) {
-      exp.job = null;
-      return;
-    }
-    const paths = await wc.beginExport([...new Set(tl.clips.map((c) => c.m.path))]);
+    if (!exportTo.folder) await renderExportPlace(); // clicked before it was known
+    const paths = await wc.beginExport(wantedFile(), [...new Set(tl.clips.map((c) => c.m.path))]);
     begun = true;
     job.began = job.started = performance.now();
     const size = exportSize(project.w, project.h, exp.set.size);

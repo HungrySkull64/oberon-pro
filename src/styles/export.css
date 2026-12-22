@@ -125,6 +125,38 @@
   width: 100%;
   background: var(--panel);
 }
+.ex-place {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.ex-named {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#ex-name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+}
+#ex-folder {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-named .btn {
+  flex: none;
+}
 .ex-note {
   color: var(--dim);
   font-size: 12px;

@@ -1,6 +1,8 @@
 'use strict';
 // Playing the edit and exporting it.
+const assert = require('node:assert');
 const fs = require('node:fs');
+const path = require('node:path');
 const { exportTo } = require('./export-to');
 const { row } = require('./places');
 
@@ -29,7 +31,7 @@ const playing = [
 
 // Marks are set, but the whole timeline was chosen: the sound must run to its end.
 async function exportWhole(user) {
-  const out = await exportTo('whole.wav', { format: 'wav' }, 'all')(user);
+  const out = await exportTo('whole', { format: 'wav' }, 'all')(user);
   const seconds = await user.page.evaluate(() => {
     const ends = window.__wavecut.tl.clips.map((c) => c.start + c.out - c.in);
     return Math.max(...ends);
@@ -39,13 +41,19 @@ async function exportWhole(user) {
   return out;
 }
 
+// The name is in use by then: the new file gets a number and the old one stays.
+async function exportAgain(user) {
+  const settings = { format: 'h264', size: '720', rate: '24/1', encoder: 'processor' };
+  const out = await exportTo('edit', settings)(user);
+  assert.strictEqual(out, path.join(user.dir, 'edit 2.mp4'));
+  assert.ok(fs.existsSync(path.join(user.dir, 'edit.mp4')));
+  return out;
+}
+
 const exporting = [
-  ['export a video', exportTo('edit.mp4', { format: 'h264', size: '720', rate: '24/1' })],
-  [
-    'export a video without the graphics card',
-    exportTo('edit-2.mp4', { format: 'h264', size: '720', rate: '24/1', encoder: 'processor' }),
-  ],
-  ['export the sound', exportTo('edit.wav', { format: 'wav' })],
+  ['export a video', exportTo('edit', { format: 'h264', size: '720', rate: '24/1' })],
+  ['export a video without the graphics card', exportAgain],
+  ['export the sound', exportTo('edit', { format: 'wav' })],
   ['export the whole timeline while a part is marked', exportWhole],
 ];
 

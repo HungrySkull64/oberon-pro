@@ -92,8 +92,9 @@ contextBridge.exposeInMainWorld('wavecut', {
       cancel: () => x.cancel(),
     };
   },
-  chooseExport: (o) => ipcRenderer.invoke('export:choose', o),
-  beginExport: (sources) => ipcRenderer.invoke('export:begin', sources),
+  exportPlace: (wanted) => ipcRenderer.invoke('export:place', wanted),
+  askExportFolder: (current) => ipcRenderer.invoke('export:ask-folder', current),
+  beginExport: (wanted, sources) => ipcRenderer.invoke('export:begin', wanted, sources),
   endExport: (ok) => ipcRenderer.invoke('export:end', ok),
   exportProgress: (p) => ipcRenderer.send('export:progress', p),
   onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),

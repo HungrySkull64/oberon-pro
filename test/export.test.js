@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { load, plain } = require('./window-script');
-const { partPath, freeName, samePath } = require('../src/main/export-files');
+const { partPath, freeName, plainName, exportPlace } = require('../src/main/export-files');
 
 const plan = load('export/plan.js', [
   'EXPORT_FORMATS',
@@ -90,5 +90,25 @@ test('unfinished files keep their type and names never collide', () => {
   fs.writeFileSync(path.join(dir, 'My edit.mp4'), '');
   assert.strictEqual(freeName(dir, 'My edit', 'mp4'), path.join(dir, 'My edit 2.mp4'));
   fs.rmSync(dir, { recursive: true });
-  assert.ok(samePath('/a/b/../c.mp4', '/a/c.mp4'));
+});
+
+test('typed names become names Windows allows', () => {
+  assert.strictEqual(plainName(' Ep. 3: what? '), 'Ep. 3- what-');
+  assert.strictEqual(plainName('Trip...'), 'Trip');
+  assert.strictEqual(plainName('con'), '_con');
+  assert.strictEqual(plainName('Control'), 'Control');
+});
+
+test('an export goes to the picked folder and never over another file', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-place-'));
+  const place = (name, folder = dir) => exportPlace({ folder, name, ext: 'mp4' }, dir);
+  assert.deepStrictEqual(place('Trip'), { folder: dir, file: 'Trip.mp4', taken: false });
+  assert.strictEqual(place('Trip.MP4').file, 'Trip.mp4');
+  assert.strictEqual(place('  ').file, 'My edit.mp4');
+  fs.writeFileSync(path.join(dir, 'Trip.mp4'), '');
+  assert.deepStrictEqual(place('Trip'), { folder: dir, file: 'Trip 2.mp4', taken: 'Trip.mp4' });
+  // The folder is gone (a drive taken out), or none was picked yet.
+  assert.strictEqual(place('Trip', path.join(dir, 'gone')).folder, dir);
+  assert.strictEqual(place('Trip', null).folder, dir);
+  fs.rmSync(dir, { recursive: true });
 });
