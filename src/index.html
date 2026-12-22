@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles/project.css">
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/sound.css">
+  <link rel="stylesheet" href="styles/meter.css">
 </head>
 <body>
   <header class="topbar">
@@ -141,6 +142,11 @@
           <div class="tl-lanes" id="tl-lanes"></div>
           <div class="tl-playhead" id="tl-playhead"><div class="cap"></div></div>
         </div>
+      </div>
+      <div class="meter" id="meter" title="How loud it is, left and right. The line rests at the latest peak">
+        <div class="meter-bars" id="meter-bars"><div></div><div></div></div>
+        <div class="meter-scale" id="meter-scale"></div>
+        <div class="meter-word" id="meter-word"></div>
       </div>
     </div>
   </section>
@@ -283,7 +289,10 @@
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
   <script src="app/viewer/quality-menu.js"></script>
+  <script src="app/sound/song-shape.js"></script>
   <script src="app/sound/blend-math.js"></script>
+  <script src="app/sound/mixes.js"></script>
+  <script src="app/sound/sound-transitions.js"></script>
   <script src="app/fx/controls.js"></script>
   <script src="app/fx/key-lane.js"></script>
   <script src="app/fx/transition-cards.js"></script>
@@ -305,6 +314,8 @@
   <script src="app/sound/room-draw.js"></script>
   <script src="app/sound/room-mouse.js"></script>
   <script src="app/sound/actions.js"></script>
+  <script src="app/sound/room-loop.js"></script>
+  <script src="app/sound/levels.js"></script>
   <script src="app/sound/meter.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/media.js"></script>

@@ -23,13 +23,23 @@ function openSound(c, from) {
   const parts = bentParts(c);
   if (!parts.length) {
     player.start(mediaTime(c, from));
-    return player;
+    return blendsOf(c).some((b) => b.mix === 'echo' && b.side === 'leaving') ? thenSilence(player) : player;
   }
   const first = Math.max(0, soundTime(c, from, parts) - (2 * STRETCH_REACH) / AUDIO_RATE);
   player.start(first);
   const at = (t) => Math.round(soundTime(c, t, parts) * AUDIO_RATE);
   return stretched(player, Math.round(first * AUDIO_RATE), from, at);
 }
+
+// An echo goes on after the song's own sound has run out.
+const thenSilence = (player) => ({
+  readAudio(most) {
+    const s = player.readAudio(most);
+    return s.length || !player.ended() ? s : new Float32Array(STRETCH_PIECE * 2);
+  },
+  ended: () => false,
+  stop: () => player.stop(),
+});
 
 // Reads `player`, whose first sample is number `first` of the media, bent so that
 // media sample at(t) is heard at timeline time t.

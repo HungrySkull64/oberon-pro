@@ -5,7 +5,7 @@ const packWork = () => packProject({ project, tl, media, folders: binFolders, tr
 
 const KNOWN_PARTS = {
   effect: (type) => EFFECT_BY_TYPE.has(type),
-  transition: (type) => TRANSITION_BY_TYPE.has(type) || SOUND_TRANSITIONS.some(([t]) => t === type),
+  transition: (type) => TRANSITION_BY_TYPE.has(type) || type === 'beat',
 };
 
 // Shows a project. Throws, with nothing changed, if the data isn't one.

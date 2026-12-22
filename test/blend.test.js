@@ -13,7 +13,9 @@ const files = [
   'timeline/links.js',
   'fx/clip-effects.js',
   'fx/transition-span.js',
+  'sound/song-shape.js',
   'sound/blend-math.js',
+  'sound/mixes.js',
   'sound/stretch.js',
 ];
 const names = ['tl', 'beatBlend', 'bentParts', 'soundTime', 'planBlend', 'musicSpan', 'countBeatsBy', 'openSound'];
@@ -88,13 +90,16 @@ test('outside the blend both songs play as they are', () => {
   assert.strictEqual(t.bentParts(b).length, 0, 'an ordinary crossfade until the tempo is known');
 });
 
+// Where a song has music, all of it about as full.
+const music = (from, to) => ({ span: [from, to], bars: [] });
+
 test('a new blend trims whole songs just enough to overlap, and lines up bars', () => {
   const t = page();
   const a = clip(1, song(100, 0.3), 0, 0, 60);
   const b = clip(2, song(125, 0.2), 60, 0, 60);
-  const p = t.planBlend(a, b, [0, 58], [1, 60]);
-  assert.ok(p.len > 6 && p.len <= 12);
-  assert.ok(p.out < 58 && p.out > 50, `stops at ${p.out}`);
+  const p = t.planBlend(a, b, music(0, 58), music(1, 60), 'smooth');
+  assert.ok(p.len > 6 && p.len <= 16);
+  assert.ok(p.out < 58 && p.out > 46, `stops at ${p.out}`);
   assert.ok(p.in > 1 && p.in < 10, `begins at ${p.in}`);
   Object.assign(a, { out: p.out });
   Object.assign(b, { start: p.out, in: p.in, tin: p.len, tinKind: 'beat' });
@@ -105,7 +110,11 @@ test('a new blend trims whole songs just enough to overlap, and lines up bars', 
   const bars = (m, s) => ((s - m.beat.first) * m.beat.bpm) / 240;
   const gap = bars(a.m, blend.a(58)) - bars(b.m, blend.b(58));
   assert.ok(Math.abs(gap - Math.round(gap)) < 0.01, `bars are ${gap} apart`);
-  assert.strictEqual(t.planBlend(clip(3, a.m, 0, 0, 1), b, [0, 58], [0, 60]), null, 'too short to blend');
+  assert.strictEqual(
+    t.planBlend(clip(3, a.m, 0, 0, 1), b, music(0, 58), music(0, 60), 'smooth'),
+    null,
+    'too short to blend',
+  );
 });
 
 test('finds where the music starts and stops', () => {
