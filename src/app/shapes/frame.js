@@ -179,4 +179,3 @@ $('screen').addEventListener(
   },
   true,
 );
-new ResizeObserver(() => shapeFrame.show()).observe($('frame'));

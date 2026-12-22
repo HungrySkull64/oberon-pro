@@ -112,4 +112,3 @@ const letSpotGo = () => {
 spots.dot.addEventListener('pointerup', letSpotGo);
 spots.dot.addEventListener('pointercancel', letSpotGo);
 spots.dot.addEventListener('dblclick', (ev) => ev.stopPropagation());
-new ResizeObserver(() => spots.show()).observe($('frame'));

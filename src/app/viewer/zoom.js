@@ -78,4 +78,3 @@ $('frame').addEventListener('dblclick', () => viewZoom.fit());
 $('v-zoom').addEventListener('click', () => (viewZoom.z === 1 ? viewZoom.by(2) : viewZoom.fit()));
 $('v-zoom-in').addEventListener('click', () => viewZoom.by(1.5));
 $('v-zoom-out').addEventListener('click', () => viewZoom.by(1 / 1.5));
-window.addEventListener('resize', () => viewZoom.apply());

@@ -27,4 +27,3 @@ function followRoomHead(t) {
 }
 
 requestAnimationFrame(roomLoop);
-window.addEventListener('resize', renderRoom);
