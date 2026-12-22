@@ -57,6 +57,7 @@ module.exports = [
       assert.ok(made[0].in > 1.5 && made[3].out < 10.5, 'the loose ends are gone');
       assert.ok(made[2].in - made[0].out > 2.3, 'the pause is short');
       assert.deepStrictEqual(made.find((c) => c.track[0] === 'V').effects, ['backdrop']);
+      assert.deepStrictEqual(made.find((c) => c.track[0] === 'A').effects, ['rescue']);
       assert.ok(made[3].tout > 1, 'it fades out');
       await key('Control+z');
       assert.strictEqual((await pieces(page)).length, 0);

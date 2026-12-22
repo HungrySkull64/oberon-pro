@@ -1,7 +1,7 @@
 'use strict';
-// Puts a touch-up on the timeline: the cuts, the picture's frame, the voice's level
-// and the fade at the end. They are ordinary cuts and effects, so
-// everything can be changed afterwards. No page elements here.
+// Puts a touch-up on the timeline: the cuts, the picture's frame, the cleaner
+// voice and the fade at the end. They are ordinary cuts and effects, so everything
+// can be changed afterwards. No page elements here.
 
 const TOUCH_FADE = 1.2; // seconds
 
@@ -14,10 +14,8 @@ function touchHalves(c) {
   };
 }
 
-// The effects with one of this type put in, in place of any there was.
-function withFresh(effects, type, params) {
-  return [...effects.filter((e) => e.type !== type), makeEffect(type, params)];
-}
+// The effects with this one put in, in place of any there was of its type.
+const withFresh = (effects, fresh) => [...effects.filter((e) => e.type !== fresh.type), fresh];
 
 // Takes [from, to) of the media out of what was clip c, starting at `start`. Later
 // cuts go first, so the times before them still hold.
@@ -28,12 +26,12 @@ function cutClip({ track, start, in: from, out }, cuts) {
   }
 }
 
-// look: { frame: Backdrop's settings or null, boost: dB, fade: true or false }.
+// look: { frame: Backdrop's settings or null, voice: an effect or null, fade: true or false }.
 // Gives the stretch of timeline the result takes: [from, to].
 function touchUpClip(c, cuts, look) {
   const { picture, sound } = touchHalves(c);
-  if (picture && look.frame) picture.effects = withFresh(picture.effects, 'backdrop', look.frame);
-  if (sound && look.boost > 0) sound.effects = withFresh(sound.effects, 'limiter', { boost: look.boost });
+  if (picture && look.frame) picture.effects = withFresh(picture.effects, makeEffect('backdrop', look.frame));
+  if (sound && look.voice) sound.effects = withFresh(sound.effects, look.voice);
   const whole = { ...(sound || picture) };
   // What the clip becomes, piece by piece: everything here that wasn't here before.
   const others = new Set(tl.clips.filter((x) => x !== picture && x !== sound).map((x) => x.id));

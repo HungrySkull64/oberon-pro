@@ -96,6 +96,7 @@ function putOnClips(clips, item, end) {
       adjust.focus = e.id;
     }
     lookChanged();
+    for (const c of ok) if (fxDef(item).tune) tuneEffect(c, c.effects.at(-1).id);
   }
   revealPanel('fx');
   const count = countClips(ok);

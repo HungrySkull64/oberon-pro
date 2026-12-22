@@ -97,6 +97,7 @@ function effectCard(c, e) {
     true,
   );
   if (looksOf(e.type).length > 1 || def.params.length > 1) card.append(lookRow(c, e));
+  if (def.tune) card.append(tuneButton(c, e));
   if (def.filters) card.append(soundGraph(c, e, def));
   const shown = def.params.filter((p) => !p.shown || p.shown(e.params));
   for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));

@@ -38,12 +38,12 @@ async function listenTo(item, b) {
   const from = c ? Math.max(c.start, Math.min(tl.playhead, clipEnd(c) - 1)) : 0;
   const s = (c && (await readClipSound(c, from, LISTEN_SECONDS))) || drumBeat();
   if (listening.button !== b) return; // stopped, or another one was pressed
-  const frames = s.length / 2;
   const sound = c || { start: 0, in: 0, out: LISTEN_SECONDS, effects: [] };
   const effects = [...clipEffects(sound, 'audio'), newEffect(item.type, sound, from)];
-  applySoundEffects(effects, s, frames, mediaTime(sound, from), {});
+  const heard = withSoundEffects(effects, s, mediaTime(sound, from));
+  const frames = heard.length / 2;
   const until = audioCtx.currentTime + 0.05 + frames / AUDIO_RATE;
-  scheduleSamples(s, frames, audioCtx.currentTime + 0.05, null, listening.sources);
+  scheduleSamples(heard, frames, audioCtx.currentTime + 0.05, null, listening.sources);
   listening.timer = setInterval(() => {
     if (audioCtx.currentTime > until || activeMode().playing()) stopListening();
   }, 100);

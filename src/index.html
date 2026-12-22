@@ -131,7 +131,7 @@
       <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
-      <button class="tool" id="t-touchup" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and bring up the voice (Shift+T)">✦ Touch up</button>
+      <button class="tool" id="t-touchup" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
       <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
@@ -233,7 +233,7 @@
         <label><input type="checkbox" id="tu-slips"> Take out slips and restarts</label>
         <label class="tu-pick"><span>Pauses</span><select id="tu-pause"><option value="0">Leave them</option><option value="1.5">Shorten long ones</option><option value="0.7">Keep it tight</option></select></label>
         <label id="tu-frame-row"><input type="checkbox" id="tu-frame"> <span>Frame it over a blurred copy</span></label>
-        <label id="tu-voice-row"><input type="checkbox" id="tu-voice"> <span id="tu-voice-text">Bring up the voice</span></label>
+        <label id="tu-voice-row"><input type="checkbox" id="tu-voice"> Clean up the voice: less noise, hum and echo, and evenly loud</label>
         <label><input type="checkbox" id="tu-fade"> Fade out at the end</label>
       </div>
       <p class="ex-note" id="tu-note"></p>
@@ -253,6 +253,10 @@
   <script src="app/fx/glsl.js"></script>
   <script src="app/fx/sound.js"></script>
   <script src="app/fx/sound-parts.js"></script>
+  <script src="app/fx/spectrum.js"></script>
+  <script src="app/fx/spectrum-clean.js"></script>
+  <script src="app/fx/mend.js"></script>
+  <script src="app/fx/sound-check.js"></script>
   <script src="app/fx/effects/frame.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
@@ -263,6 +267,8 @@
   <script src="app/fx/effects/texture.js"></script>
   <script src="app/fx/effects/drawn.js"></script>
   <script src="app/fx/effects/originals.js"></script>
+  <script src="app/fx/effects/sound-repair.js"></script>
+  <script src="app/fx/effects/sound-rescue.js"></script>
   <script src="app/fx/effects/sound-level.js"></script>
   <script src="app/fx/effects/sound-tone.js"></script>
   <script src="app/fx/effects/sound-voice.js"></script>
@@ -270,6 +276,7 @@
   <script src="app/fx/effects/sound-motion.js"></script>
   <script src="app/fx/effects/sound-rhythm.js"></script>
   <script src="app/fx/effects/sound-originals.js"></script>
+  <script src="app/fx/sound-groups.js"></script>
   <script src="app/fx/catalog.js"></script>
   <script src="app/fx/transitions.js"></script>
   <script src="app/fx/clip-effects.js"></script>
@@ -313,6 +320,7 @@
   <script src="app/timeline/dropped-files.js"></script>
   <script src="app/timeline/file-drop.js"></script>
   <script src="app/playback/clips.js"></script>
+  <script src="app/playback/heard-sound.js"></script>
   <script src="app/playback/sound.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
@@ -334,6 +342,8 @@
   <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
   <script src="app/fx/listen.js"></script>
+  <script src="app/fx/tune.js"></script>
+  <script src="app/fx/library-groups.js"></script>
   <script src="app/fx/put-on-clips.js"></script>
   <script src="app/fx/library.js"></script>
   <script src="app/fx/library-drop.js"></script>
