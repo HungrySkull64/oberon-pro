@@ -16,6 +16,8 @@ const need = () => {
 };
 
 contextBridge.exposeInMainWorld('wavecut', {
+  // The app's version (package.json), shown in the title and status bar.
+  appVersion: require('../package.json').version,
   engineInfo: () => (engine ? { ...engine.engineInfo(), ffmpeg } : { error: String(loadError && loadError.message) }),
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),

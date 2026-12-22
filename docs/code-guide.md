@@ -60,3 +60,12 @@ If you changed behaviour on purpose, record again with `npm run test:app -- --up
 To compare two versions down to the pixels, save both with `npm run test:app -- --keep DIR` and compare the folders. Only the fading hint at the bottom right may differ.
 
 The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app`. The first time, run `node node_modules/electron/install.js`.
+
+## Version numbers
+
+Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`Wave-Cut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
+
+- Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
+- For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).
+- 1.0.0 is for when the v1 list in `docs/spec.md` is done.
+- A published release is tagged `v` and the number, like `v0.7.0`.

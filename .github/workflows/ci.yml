@@ -48,16 +48,20 @@ jobs:
       - name: Zip the app
         shell: bash
         working-directory: dist
+        # The version from package.json goes in the name: Wave-Cut-Pro-0.7.0-win-x64.zip
         run: |
+          version=$(node -p "require('../package.json').version")
+          artifact="${{ matrix.artifact }}"
+          zipfile="../${artifact/Wave-Cut-Pro-/Wave-Cut-Pro-$version-}.zip"
           case "$RUNNER_OS" in
-            Windows) 7z a -tzip -mx=7 "../${{ matrix.artifact }}.zip" "${{ matrix.folder }}" > /dev/null ;;
-            macOS) ditto -c -k --keepParent "${{ matrix.folder }}" "../${{ matrix.artifact }}.zip" ;;
-            *) zip -qry -9 "../${{ matrix.artifact }}.zip" "${{ matrix.folder }}" ;;
+            Windows) 7z a -tzip -mx=7 "$zipfile" "${{ matrix.folder }}" > /dev/null ;;
+            macOS) ditto -c -k --keepParent "${{ matrix.folder }}" "$zipfile" ;;
+            *) zip -qry -9 "$zipfile" "${{ matrix.folder }}" ;;
           esac
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact }}.zip
+          path: Wave-Cut-Pro-*.zip
           compression-level: 0
           retention-days: 30
 
@@ -108,7 +112,12 @@ jobs:
           path: zips
           merge-multiple: true
       - name: Need at least the Windows build
-        run: test -f zips/Wave-Cut-Pro-win-x64.zip
+        run: ls zips/Wave-Cut-Pro-*-win-x64.zip
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+          path: src
       - name: Replace the "Latest build" draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -123,5 +132,5 @@ jobs:
             gh api -X DELETE "repos/$GH_REPO/releases/$id"
           done
           gh release create latest-build --draft --title "Latest build" \
-            --notes "Built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: unzip and double-click Wave Cut Pro.exe." \
+            --notes "Version $(node -p "require('./src/package.json').version"), built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). When publishing, tag it v$(node -p "require('./src/package.json').version"). Windows: unzip and double-click Wave Cut Pro.exe." \
             --target "$GITHUB_SHA" zips/*.zip

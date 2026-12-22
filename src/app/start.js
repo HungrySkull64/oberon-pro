@@ -20,7 +20,12 @@ renderEffects();
 view.modes.timeline.enter();
 
 const info = wc.engineInfo();
-setStatus(info.error ? `Engine not loaded: run "npm run engine" (${info.error})` : `Engine ${info.version}`);
+document.title = `Wave Cut Pro ${wc.appVersion}`;
+setStatus(
+  info.error
+    ? `Engine not loaded: run "npm run engine" (${info.error})`
+    : `Wave Cut Pro ${wc.appVersion} · Engine ${info.version}`,
+);
 
 startWork();
 
