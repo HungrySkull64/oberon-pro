@@ -56,6 +56,19 @@ const DOCK_LAYOUTS = {
       dockGroup('fx'),
       dockSplit('col', [0.66, 0.34], dockGroup('viewer'), dockGroup('timeline')),
     ),
+  Color: () =>
+    dockSplit(
+      'col',
+      [0.74, 0.26],
+      dockSplit(
+        'row',
+        [0.17, 0.24, 0.59],
+        dockGroup('effects', 'media'),
+        dockGroup('fx'),
+        dockSplit('col', [0.64, 0.36], dockGroup('viewer'), dockGroup('scopes')),
+      ),
+      dockGroup('timeline'),
+    ),
   Gather: () =>
     dockSplit(
       'col',
@@ -85,6 +98,7 @@ const LAYOUT_ABOUT = {
   Simple: 'A big preview, with the other panels tucked together',
   Cutting: 'A tall timeline, for many tracks and fine cuts',
   Effects: 'Effects and their settings at full height, side by side',
+  Color: 'Color settings and scopes around the preview',
   Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
   Sound: 'A big waveform, for music, voices and mixing songs together',
 };
@@ -174,6 +188,8 @@ function dockRestore(tree, panel) {
   if (dockFind(tree, panel)) return tree;
   // The waveform wants width: a tab beside the preview.
   if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
+  // The scopes are read while looking at the picture.
+  if (panel === 'scopes' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'bottom', 0.36);
   // Beside Effects, so a caption's style in Adjust stays in sight.
   const usual = panel === 'captions' ? ['effects', 'media', 'fx'] : ['media', 'effects', 'fx'];
   const near = usual.find((p) => p !== panel && dockFind(tree, p));

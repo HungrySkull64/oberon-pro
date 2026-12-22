@@ -9,6 +9,7 @@ const PANELS = {
   media: { title: 'Media', el: $('bin'), extra: $('bin-tools') },
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },
+  scopes: { title: 'Scopes', el: $('scopes') },
   captions: { title: 'Captions', el: $('captions') },
 };
 

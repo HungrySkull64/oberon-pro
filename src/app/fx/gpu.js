@@ -16,13 +16,11 @@ function createFxGpu() {
   });
   if (!gl) return null;
   const deep = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  coverAll(gl);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const program = shaderStore(gl);
   const targets = targetStore(gl, deep);
+  const useTable = tableStore(gl);
 
   // Draws one pass into `to`, or onto the surface if there is none. The shader sees
   // the picture so far (T), the one before this effect (O) and the saved one (S).
@@ -32,6 +30,7 @@ function createFxGpu() {
     bindTexture(gl, prog, 1, 'O', pics.before.tex, false);
     bindTexture(gl, prog, 2, 'S', (pics.saved || pics.before).tex, false);
     bindTexture(gl, prog, 0, 'T', pics.now.tex, pass.mip);
+    if (step.table && pass !== AREA_PASS) useTable(prog, step.table);
     setValues(gl, prog, { flip: to ? 1 : -1, ...about, ...step.values });
     gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fbo : null);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -50,7 +49,7 @@ function createFxGpu() {
     return targets.input;
   }
 
-  // steps: [{ passes, head, values }]. px: picture pixels per project pixel.
+  // steps: [{ passes, head, values, table }]. px: picture pixels per project pixel.
   function run(source, steps, px, time) {
     const about = { uRes: [source.width, source.height], uPx: px, uTime: time };
     let now = load(source);
@@ -85,9 +84,9 @@ const effectHeads = new Map();
 // The shader opening for an effect type, with one variable per control.
 function effectHead(def) {
   if (!effectHeads.has(def.type)) {
-    const own = def.params.filter((p) => !p.extra);
+    const own = def.params.filter((p) => !p.extra && isPlainParam(p));
     const lines = own.map((p) => `uniform ${p.type === 'color' ? 'vec3' : 'float'} u_${p.key};\n`);
-    effectHeads.set(def.type, GLSL_HEAD + lines.join(''));
+    effectHeads.set(def.type, GLSL_HEAD + (def.table ? TABLE_HEAD : '') + lines.join(''));
   }
   return effectHeads.get(def.type);
 }
@@ -97,7 +96,7 @@ function effectStep(e, t) {
   const def = EFFECT_BY_TYPE.get(e.type);
   const now = paramsAt(e, t);
   const values = {};
-  for (const p of def.params) {
+  for (const p of def.params.filter(isPlainParam)) {
     const v = now[p.key] ?? p.v;
     let value = v;
     if (p.type === 'color') value = hexToRgb(v);
@@ -105,7 +104,8 @@ function effectStep(e, t) {
     values[`u_${p.key}`] = value;
   }
   const partial = values.u_mix < 100 || values.u_area > 0;
-  return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values };
+  const table = def.table && def.table(now);
+  return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table };
 }
 
 const DIR_VECTORS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };

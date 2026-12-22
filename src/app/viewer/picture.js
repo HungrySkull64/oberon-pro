@@ -53,6 +53,7 @@ function putPicture(key, picture) {
 function forgetLayer(key) {
   layerCanvases.delete(key);
 }
+let pictureCount = 0; // goes up whenever the viewer's picture is drawn again
 const VIEWER_OUT = { canvas, ctx: ctx2d };
 
 // Layers pictures onto `out`: the viewer, or the export's full-size canvas, so
@@ -68,6 +69,7 @@ function composite(layers, out = VIEWER_OUT) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#000';
   g.fillRect(0, 0, width, height);
+  if (out === VIEWER_OUT) pictureCount++;
   const plain = out === VIEWER_OUT && !quality.effects;
   stackLayers(
     layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)).map((l) => ({ ...l, plain })),

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="styles/controls.css">
   <link rel="stylesheet" href="styles/effect-handles.css">
   <link rel="stylesheet" href="styles/keyframes.css">
+  <link rel="stylesheet" href="styles/color.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/shapes.css">
   <link rel="stylesheet" href="styles/project.css">
@@ -111,6 +112,11 @@
       </div>
     </section>
 
+    <section class="panel" id="scopes">
+      <div class="scope-bar"><div class="scope-tabs" id="scope-tabs"></div><span class="scope-word" id="scope-word"></span></div>
+      <div class="scope-views" id="scope-views"></div>
+    </section>
+
     <section class="panel sound" id="sound">
       <div class="snd-bar">
         <button class="btn" id="snd-play" title="Play this part, or from the playhead (Space)">▶ Play</button>
@@ -144,7 +150,7 @@
       <span class="sep"></span>
       <button class="tool" id="t-text" title="Add text at the playhead (T)">T Text</button>
       <button class="tool" id="t-shape" title="Add a shape at the playhead, or cut a clip to one (U)">◆ Shape</button>
-      <button class="tool" id="t-captions" title="Turn what is said into captions (Shift+8)">❝ Captions</button>
+      <button class="tool" id="t-captions" title="Turn what is said into captions (Shift+9)">❝ Captions</button>
       <span class="sep"></span>
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -272,6 +278,8 @@
   <script src="app/panels/layout-view.js"></script>
   <script src="app/panels/tab-drag.js"></script>
   <script src="app/fx/params.js"></script>
+  <script src="app/color/curve.js"></script>
+  <script src="app/color/lut.js"></script>
   <script src="app/fx/glsl.js"></script>
   <script src="app/fx/sound.js"></script>
   <script src="app/fx/sound-parts.js"></script>
@@ -284,6 +292,7 @@
   <script src="app/fx/effects/text.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
+  <script src="app/fx/effects/grade.js"></script>
   <script src="app/fx/effects/gradient.js"></script>
   <script src="app/fx/effects/blur.js"></script>
   <script src="app/fx/effects/distort.js"></script>
@@ -370,6 +379,9 @@
   <script src="app/fx/look-row.js"></script>
   <script src="app/fx/sound-graph.js"></script>
   <script src="app/fx/spots.js"></script>
+  <script src="app/color/lut-shelf.js"></script>
+  <script src="app/color/wheels.js"></script>
+  <script src="app/color/curve-editor.js"></script>
   <script src="app/shapes/controls.js"></script>
   <script src="app/shapes/box.js"></script>
   <script src="app/shapes/frame.js"></script>
@@ -377,6 +389,10 @@
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
+  <script src="app/color/scope-sums.js"></script>
+  <script src="app/color/scopes.js"></script>
+  <script src="app/color/match-sums.js"></script>
+  <script src="app/color/match.js"></script>
   <script src="app/fx/listen.js"></script>
   <script src="app/fx/tune.js"></script>
   <script src="app/fx/library-groups.js"></script>

@@ -31,6 +31,7 @@ const CONTROLS = {
   choice: choiceControl,
   words: (...how) => wordsControl(...how), // shapes/controls.js, which loads later
   font: (...how) => fontControl(...how),
+  lut: (...how) => lutControl(...how), // color/lut-shelf.js
 };
 
 function controlRow(p, access) {

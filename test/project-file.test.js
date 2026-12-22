@@ -10,7 +10,14 @@ const { load, plain } = require('./window-script');
 const disk = require('../src/main/project-files');
 
 const { packProject, unpackProject, projectWork, PROJECT_FORMAT, MADE_MEDIA, isMade } = load(
-  ['export/plan.js', 'project/settings.js', 'shapes/made.js', 'project/project-file.js'],
+  [
+    'color/curve.js',
+    'color/lut.js',
+    'export/plan.js',
+    'project/settings.js',
+    'shapes/made.js',
+    'project/project-file.js',
+  ],
   ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade'],
 );
 const known = {
@@ -65,6 +72,22 @@ test('everything in an edit comes back', () => {
   assert.deepStrictEqual(plain(p.tracks), s.tracks);
   assert.deepStrictEqual(plain([p.settings, p.markers, p.markIn, p.markOut]), [s.project, [1.5], 1, null]);
   assert.deepStrictEqual([p.playhead, p.zoom, p.nextId, p.nextLink, p.lost], [2, 80, 8, 4, 0]);
+});
+
+test('look files that clips use travel with the project', () => {
+  const s = sample();
+  const lut = { id: 'a-2x1x1', name: 'Film', size: [2, 1, 1], text: 'A'.repeat(16) };
+  s.luts = new Map([
+    [lut.id, lut],
+    ['b', { ...lut, id: 'b' }],
+  ]);
+  s.tl.clips[0].effects = [{ id: 5, type: 'lut', on: true, params: { look: lut.id } }];
+  const data = plain(packProject(s));
+  assert.deepStrictEqual(data.luts, [lut], 'only the one in use');
+  assert.deepStrictEqual(plain(unpackProject(data, known).luts), [lut]);
+  assert.deepStrictEqual(plain(unpackProject({ ...data, luts: [{ ...lut, text: 'short' }] }, known).luts), []);
+  assert.deepStrictEqual(plain(unpackProject(packed(), known).luts), []);
+  assert.ok(!projectWork(data).includes(lut.text), 'and is not compared every second');
 });
 
 test('waveforms and thumbnails stay out of the file', () => {

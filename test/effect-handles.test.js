@@ -8,7 +8,7 @@ const { load, plain } = require('./window-script');
 
 // The effects' own scripts, in the order the page loads them.
 const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
-const scripts = [...page.matchAll(/src="app\/(fx\/[^"]+)"/g)].map((m) => m[1]);
+const scripts = [...page.matchAll(/src="app\/((?:fx|color)\/[^"]+)"/g)].map((m) => m[1]);
 const files = scripts.slice(0, scripts.indexOf('fx/looks.js') + 1);
 const kept = {};
 const localStorage = {

@@ -25,7 +25,7 @@ module.exports = [
         wordsKnown.set(talk.path, said);
         addClip(talk, null, Math.max(...tl.clips.map((c) => c.start + c.out - c.in)));
       }, WORDS);
-      await key('Shift+Digit8');
+      await key('Shift+Digit9');
       await click('#cap-make');
       await wait(() => window.__wavecut.tl.clips.some((c) => c.caption));
       assert.strictEqual((await captions(page)).join(' '), WORDS.join(' '));
