@@ -93,6 +93,10 @@ function renderPlayhead() {
 function renderTools() {
   for (const name of Object.keys(TOOLS)) $(`tool-${name}`).classList.toggle('on', tl.tool === name);
   $('t-link').classList.toggle('on', tl.linked);
+  const sel = selectedClips();
+  const linked = sel.some((c) => c.link);
+  $('t-unlink').textContent = linked || sel.length !== 2 ? 'Unlink' : 'Link';
+  $('t-unlink').disabled = !linked && !(sel.length === 2 && sel[0].m === sel[1].m);
   lanesEl.style.cursor = TOOLS[tl.tool].cursor;
 }
 

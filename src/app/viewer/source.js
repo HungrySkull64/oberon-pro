@@ -1,5 +1,5 @@
 'use strict';
-// Source mode: plays one clip from the media bin on the Rust engine. The
+// Source mode: plays one clip from the media bin, by itself, on the Rust engine. The
 // engine decodes frames and sound ahead; this owns the clock (the sound card's
 // when there is sound) and draws whichever frame is due.
 const src = {

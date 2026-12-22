@@ -6,6 +6,7 @@ function useShape(preset) {
   $('preset').value = preset;
   $('format').textContent = `${project.w}×${project.h} · ${project.fps} fps`;
   programResize();
+  guides.show();
   if (view.mode === 'timeline') view.modes.timeline.enter();
 }
 

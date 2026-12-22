@@ -62,7 +62,7 @@ const building = [
       await key('i');
       for (let i = 0; i < 4; i++) await key('Shift+ArrowRight');
       await key('o');
-      await clickAt('#tab-timeline');
+      await clickAt('#back-to-edit');
     },
   ],
   ['insert it', press('Home', 'ArrowDown', ',')],

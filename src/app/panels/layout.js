@@ -83,6 +83,26 @@ function fillWindow(id) {
 
 // ---------- Menus ----------
 
+// A small drawing of a layout, with the preview and the timeline picked out.
+function layoutPicture(tree) {
+  const draw = (node) => {
+    const el = document.createElement('i');
+    if (node.tabs) el.className = FIXED_PANELS.find((p) => node.tabs.includes(p)) || '';
+    else {
+      el.className = node.split;
+      node.kids.forEach((k, i) => {
+        const kid = draw(k);
+        kid.style.flexGrow = node.sizes[i];
+        el.append(kid);
+      });
+    }
+    return el;
+  };
+  const el = draw(tree);
+  el.classList.add('layout-picture');
+  return el;
+}
+
 function panelMenu(e, id) {
   openMenu(e.clientX, e.clientY, [
     { label: layout.full === id ? 'Back to all panels' : 'Fill the window', action: () => fillWindow(id) },
@@ -92,7 +112,13 @@ function panelMenu(e, id) {
 
 function layoutMenu() {
   const mine = Object.keys(layout.saved);
-  const pick = (name) => ({ label: name, checked: layout.name === name, action: () => useLayout(name) });
+  const pick = (name) => ({
+    label: name,
+    checked: layout.name === name,
+    title: LAYOUT_ABOUT[name],
+    picture: layoutPicture(layout.saved[name] || DOCK_LAYOUTS[name]()),
+    action: () => useLayout(name),
+  });
   const items = [{ heading: 'Layouts' }, ...Object.keys(DOCK_LAYOUTS).map(pick)];
   if (mine.length) items.push({ heading: 'My layouts' }, ...mine.map(pick));
   items.push({

@@ -110,6 +110,7 @@ $('t-undo').addEventListener('click', undo);
 $('t-redo').addEventListener('click', redo);
 $('t-snap').addEventListener('click', () => toggleSnap());
 $('t-link').addEventListener('click', toggleLinkedSelection);
+$('t-unlink').addEventListener('click', toggleLink);
 $('t-zoom-in').addEventListener('click', () => zoomBy(1.5));
 $('t-zoom-out').addEventListener('click', () => zoomBy(1 / 1.5));
 $('t-fit').addEventListener('click', zoomFit);

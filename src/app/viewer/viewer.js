@@ -1,6 +1,6 @@
 'use strict';
-// The viewer: one canvas that shows either the Source (a clip from the media
-// bin) or the Timeline (the edit), plus the scrub bar and transport buttons.
+// The viewer: one canvas that shows the edit ('timeline'), or one clip from the
+// media bin while you look at it ('source'), plus the scrub bar and buttons.
 // Each mode is an object with play/pause/toggle/step/seek/time/duration/fps.
 const view = { mode: 'timeline', modes: {} };
 
@@ -23,9 +23,10 @@ function setMode(name) {
     old.leave && old.leave();
   }
   view.mode = name;
-  $('tab-source').classList.toggle('active', name === 'source');
-  $('tab-timeline').classList.toggle('active', name === 'timeline');
+  $('viewer').classList.toggle('one-clip', name === 'source');
+  $('viewer-tabs').classList.toggle('one-clip', name === 'source');
   activeMode().enter();
+  guides.show();
   refreshTransport();
 }
 
@@ -53,8 +54,7 @@ function refreshTransport() {
   $('play').textContent = m.playing() ? '❚❚' : '▶';
 }
 
-$('tab-source').addEventListener('click', () => setMode('source'));
-$('tab-timeline').addEventListener('click', () => setMode('timeline'));
+$('back-to-edit').addEventListener('click', () => setMode('timeline'));
 $('play').addEventListener('click', () => activeMode().toggle());
 $('back').addEventListener('click', () => activeMode().step(-1));
 $('fwd').addEventListener('click', () => activeMode().step(1));

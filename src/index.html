@@ -54,8 +54,7 @@
 
     <section class="panel viewer" id="viewer">
       <div class="viewer-tabs" id="viewer-tabs">
-        <button class="tab" id="tab-source">Source</button>
-        <button class="tab active" id="tab-timeline">Timeline</button>
+        <button class="tool back-to-edit" id="back-to-edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
         <span class="clip-info" id="clip-info"></span>
         <span class="spacer"></span>
         <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
@@ -77,8 +76,8 @@
         <button class="icon" id="play" title="Play / pause (Space)">▶</button>
         <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
         <button class="mark" id="mark-out" title="Mark Out (O)">}</button>
-        <button class="mark" id="do-insert" title="Insert (,): puts the Source clip in at the playhead and pushes everything after it to the right">Insert</button>
-        <button class="mark" id="do-overwrite" title="Overwrite (.): lays the Source clip over whatever is at the playhead; nothing moves">Overwrite</button>
+        <button class="mark" id="do-insert" title="Insert (,): puts this clip in at the playhead and pushes everything after it to the right">Insert</button>
+        <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
     </section>
@@ -92,7 +91,8 @@
       <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
       <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
       <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
-      <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone; Ctrl+L unlinks.">Link</button>
+      <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
+      <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
       <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
@@ -200,6 +200,7 @@
   <script src="app/viewer/picture.js"></script>
   <script src="app/viewer/viewer.js"></script>
   <script src="app/viewer/zoom.js"></script>
+  <script src="app/viewer/on-picture.js"></script>
   <script src="app/viewer/source.js"></script>
   <script src="app/timeline/tracks.js"></script>
   <script src="app/timeline/timeline.js"></script>
@@ -216,8 +217,10 @@
   <script src="app/timeline/clipboard.js"></script>
   <script src="app/timeline/zoom.js"></script>
   <script src="app/timeline/tools.js"></script>
+  <script src="app/timeline/box-select.js"></script>
   <script src="app/timeline/drag.js"></script>
   <script src="app/timeline/transition-drag.js"></script>
+  <script src="app/timeline/clip-menu.js"></script>
   <script src="app/timeline/bin-drop.js"></script>
   <script src="app/timeline/file-drop.js"></script>
   <script src="app/playback/clips.js"></script>
@@ -231,6 +234,8 @@
   <script src="app/fx/sound-graph.js"></script>
   <script src="app/fx/spots.js"></script>
   <script src="app/fx/adjust.js"></script>
+  <script src="app/viewer/guides.js"></script>
+  <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
   <script src="app/fx/listen.js"></script>
   <script src="app/fx/library.js"></script>
@@ -244,6 +249,8 @@
   <script src="app/export/render.js"></script>
   <script src="app/export/render-sound.js"></script>
   <script src="app/export/render-picture.js"></script>
+  <script src="app/viewer/grab-frame.js"></script>
+  <script src="app/viewer/preview-menu.js"></script>
   <script src="app/export/export-window.js"></script>
   <script src="app/export/export-run.js"></script>
   <script src="app/project/shape.js"></script>

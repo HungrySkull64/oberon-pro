@@ -39,6 +39,38 @@ const DOCK_LAYOUTS = {
       dockGroup('viewer'),
       dockSplit('row', [0.22, 0.78], dockGroup('media', 'effects', 'fx'), dockGroup('timeline')),
     ),
+  Cutting: () =>
+    dockSplit(
+      'col',
+      [0.45, 0.55],
+      dockSplit('row', [0.3, 0.45, 0.25], dockGroup('media'), dockGroup('viewer'), dockGroup('fx', 'effects')),
+      dockGroup('timeline'),
+    ),
+  Effects: () =>
+    dockSplit(
+      'row',
+      [0.24, 0.5, 0.26],
+      dockGroup('effects', 'media'),
+      dockSplit('col', [0.66, 0.34], dockGroup('viewer'), dockGroup('timeline')),
+      dockGroup('fx'),
+    ),
+  Gather: () =>
+    dockSplit(
+      'col',
+      [0.7, 0.3],
+      dockSplit('row', [0.45, 0.55], dockGroup('media', 'effects', 'fx'), dockGroup('viewer')),
+      dockGroup('timeline'),
+    ),
+};
+
+// What each is good for, shown when the mouse rests on it in the Layout menu.
+const LAYOUT_ABOUT = {
+  Edit: 'A bit of everything',
+  Vertical: 'A tall preview down the side, for vertical video',
+  Simple: 'A big preview, with the other panels tucked together',
+  Cutting: 'A tall timeline, for many tracks and fine cuts',
+  Effects: 'Effects and their settings at full height on each side',
+  Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
 };
 
 const dockCopy = (node) => JSON.parse(JSON.stringify(node));
