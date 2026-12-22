@@ -38,6 +38,18 @@ function putFrame(key, frame) {
   return c;
 }
 
+// Like putFrame, for a picture of any size: fitted and centered, as the engine does.
+function putPicture(key, picture) {
+  const c = layerCanvas(key);
+  const g = c.getContext('2d');
+  const scale = Math.min(c.width / picture.width, c.height / picture.height);
+  const [w, h] = [picture.width * scale, picture.height * scale];
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(picture, (c.width - w) / 2, (c.height - h) / 2, w, h);
+  c.hasFrame = true;
+  return c;
+}
+
 function forgetLayer(key) {
   layerCanvases.delete(key);
 }

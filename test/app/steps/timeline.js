@@ -44,6 +44,25 @@ const mouse = [
     },
   ],
   ['drag the playhead on the ruler', ({ drag }) => drag('#tl-ruler', ['V1', 3])],
+  [
+    'see the video while dragging the playhead',
+    async ({ page, placeOn }) => {
+      const picture = () => page.evaluate(() => document.getElementById('canvas').toDataURL('image/jpeg', 0.3));
+      const ruler = await page.locator('#tl-ruler').boundingBox();
+      const move = async (t) => page.mouse.move((await placeOn(['V1', t])).x, ruler.y + ruler.height / 2);
+      await move(1);
+      await page.mouse.down();
+      const seen = new Set();
+      // Never at rest: the picture must not wait for that.
+      for (let i = 0; seen.size < 6; i++) {
+        if (i > 600) throw new Error(`only ${seen.size} pictures showed during the drag`);
+        await move(1 + (i % 40) / 20);
+        if (i % 5 === 0) seen.add(await picture());
+      }
+      await move(3);
+      await page.mouse.up();
+    },
+  ],
   ['click empty space', ({ clickAt }) => clickAt(['V2', 9])],
 ];
 

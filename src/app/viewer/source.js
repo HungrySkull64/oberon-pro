@@ -9,6 +9,7 @@ const src = {
   duration: 0,
   playing: false,
   time: 0,
+  shown: null, // the exact frame on screen, if it is one
   origin: 0,
   clockStart: 0,
   sources: [],
@@ -78,11 +79,28 @@ function srcSeek(t) {
   src.time = Math.max(0, Math.min(t, src.duration || t));
   refreshTransport();
   if (src.m.info.video) {
-    requestExact(src.player, Math.floor(src.time * src.fps + 1e-6), (f) => {
-      if (f && !src.playing && view.mode === 'source') draw(f);
+    src.shown = null;
+    showSourceStrip();
+    fillStrips();
+    requestExact(src.player, srcFrame(), (f) => {
+      if (!f || src.playing || view.mode !== 'source') return;
+      // Late: while the small pictures keep up, an older one would jump back.
+      if (f.index !== srcFrame() && hasStrip(src.m, src.time)) return;
+      src.shown = f.index;
+      draw(f);
     });
   }
 }
+
+const srcFrame = () => Math.floor(src.time * src.fps + 1e-6);
+
+// The small picture for where the playhead is, until the exact frame is there.
+const showSourceStrip = newestWins(async () => {
+  const picture = await stripPicture(src.m, src.time);
+  if (picture && !src.playing && view.mode === 'source' && src.shown !== srcFrame()) {
+    composite([{ canvas: putPicture('source', picture), alpha: 1 }]);
+  }
+});
 
 function srcTick() {
   if (!src.playing) return;

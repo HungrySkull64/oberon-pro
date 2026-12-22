@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality};
 use wavecut_core::player::{self, PlayerConfig};
 use wavecut_core::probe::{self, MediaInfo};
+use wavecut_core::strip::{self, StripConfig};
 use wavecut_core::time::{Rate, TICKS_PER_SECOND};
 
 fn err(e: impl std::fmt::Display) -> Error {
@@ -232,6 +233,51 @@ impl Player {
     pub fn exact_frame(&self, index: i64) -> AsyncTask<ExactFrameTask> {
         AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), index })
     }
+}
+
+// ---- Pictures for scrubbing ----
+
+#[napi(object)]
+pub struct StripOptions {
+    pub ffmpeg: String,
+    pub path: String,
+    pub fps_num: i64,
+    pub fps_den: i64,
+    /// The first picture, counted at that rate from the clip's start.
+    pub first: i64,
+    pub count: u32,
+    /// Show the keyframe before the time instead, which is quicker.
+    pub rough: Option<bool>,
+}
+
+pub struct StripTask(StripConfig);
+
+impl Task for StripTask {
+    type Output = Vec<Vec<u8>>;
+    type JsValue = Vec<Buffer>;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        strip::strip(&self.0).map_err(err)
+    }
+
+    fn resolve(&mut self, _env: Env, pictures: Self::Output) -> Result<Vec<Buffer>> {
+        Ok(pictures.into_iter().map(Buffer::from).collect())
+    }
+}
+
+/// Small JPEGs of a stretch of a clip, in order. Runs off the main thread.
+#[napi]
+pub fn strip(o: StripOptions) -> Result<AsyncTask<StripTask>> {
+    let rate = rate(o.fps_num, o.fps_den)?;
+    let cfg = StripConfig {
+        ffmpeg: o.ffmpeg,
+        path: o.path,
+        rate,
+        first: o.first,
+        count: o.count,
+        rough: o.rough.unwrap_or(false),
+    };
+    Ok(AsyncTask::new(StripTask(cfg)))
 }
 
 // ---- Waveforms ----
