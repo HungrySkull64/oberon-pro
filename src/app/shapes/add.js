@@ -1,19 +1,20 @@
 'use strict';
 // Adding text and shapes: the buttons above the timeline, and where a new one goes.
 
-// Puts new text or a new shape at the playhead, over whatever is there.
+// Puts new text or a new shape at the playhead, over whatever is there. Says
+// whether there was a track for it.
 function addMade(type, params = {}) {
   setMode('timeline');
   activeMode().pause();
   const start = snapFrame(tl.playhead);
   const end = start + STILL_SECONDS;
-  commit();
+  const before = snapshot();
   const track = trackOnTop(start, end);
   if (!track) {
-    tl.undo.pop();
     setStatusHint('There is no free video track to put it on');
-    return;
+    return false;
   }
+  commit(before);
   const e = makeEffect(type, params);
   const c = { ...newClip(MADE_MEDIA, track, start, 0, STILL_SECONDS), effects: [e] };
   tl.clips.push(c);
@@ -22,18 +23,18 @@ function addMade(type, params = {}) {
   timelineChanged();
   lanesEl.querySelector(`[data-id="${c.id}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   revealPanel('fx');
+  return true;
 }
 
 function addText() {
   // Lines that fit a tall picture too.
-  addMade('text', { wide: Math.round(unitFrame(project).w * 0.85) });
+  if (!addMade('text', { wide: Math.round(unitFrame(project).w * 0.85) })) return;
   setStatusHint('Type your words. Drag the text on the picture to move it');
   editWords();
 }
 
 function addShape(shape) {
-  addMade('shape', { shape });
-  setStatusHint('Drag it on the picture to move it, or its corners to resize it');
+  if (addMade('shape', { shape })) setStatusHint('Drag it on the picture to move it, or its corners to resize it');
 }
 
 const cutToAShape = () => addFx({ kind: 'video', type: 'cutout' });
