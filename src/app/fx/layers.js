@@ -35,15 +35,20 @@ function dissolveAlpha(transitions) {
 
 // Empty canvases to work on: `placed` holds a layer on its way through a
 // transition, `pair` clips drawn as one, `stencil` what cuts them, `made` a text or
-// shape and `cut` a picture cut to a shape.
-const scratch = { placed: null, pair: null, stencil: null, made: null, cut: null };
+// shape and `cut` a picture cut to a shape. Drawing for a file (renderCanvas) has a
+// set of its own in ordinary memory: fetching a picture back from the graphics card
+// for every frame made exports much slower.
+const emptyScratch = (inMemory) => ({ inMemory, placed: null, pair: null, stencil: null, made: null, cut: null });
+const screenScratch = emptyScratch(false);
+const fileScratch = emptyScratch(true);
+let scratch = screenScratch; // the set in use: stackLayers picks it
 function scratchCanvas(name, width, height) {
   const c = (scratch[name] ||= document.createElement('canvas'));
   if (c.width !== width || c.height !== height) {
     c.width = width;
     c.height = height;
   }
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: scratch.inMemory });
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, width, height);
   return g;
@@ -66,6 +71,7 @@ function drawPlaced(g, picture, at, width, height) {
 // even all over, also where one of them doesn't fill the frame. What text and
 // shapes above cut is drawn by itself first too.
 function stackLayers(layers, g, width, height) {
+  scratch = g.getContextAttributes().willReadFrequently ? fileScratch : screenScratch;
   for (const { layers: together, cutters } of stacksOf(layers)) {
     const { blend } = clipPlacement(together[0].clip, together[0].t);
     if (together.length === 1 && !cutters.length) {

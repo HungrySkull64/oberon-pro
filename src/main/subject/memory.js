@@ -26,7 +26,8 @@ function remember(bank, one) {
 function recall(bank, frame) {
   const far = (m) => Math.abs(m.frame - frame);
   const picked = [...bank.picked].sort((a, b) => far(a) - far(b)).slice(0, MOST_PICKED);
-  const recent = bank.recent.filter((m) => m.memory && far(m) < SLOTS).slice(0, SLOTS - picked.length);
+  const near = bank.recent.filter((m) => m.memory && far(m) < SLOTS).sort((a, b) => far(a) - far(b));
+  const recent = near.slice(0, SLOTS - picked.length);
   const seen = [...picked.map((m) => [m, PICKED_AGE]), ...recent.map((m) => [m, far(m) - 1])];
   const out = {
     memories: new Float32Array(SLOTS * TOKENS),

@@ -2,8 +2,9 @@
 
 use std::process::Command;
 use wavecut_core::encoders::Encoder;
+use wavecut_core::exact::{exact_frame, Stop};
 use wavecut_core::export::{ExportConfig, Exporter, Format, Quality};
-use wavecut_core::player::{exact_frame, PlayerConfig};
+use wavecut_core::player::PlayerConfig;
 use wavecut_core::probe::probe;
 use wavecut_core::time::Rate;
 
@@ -70,7 +71,7 @@ fn every_format_reads_back() {
             still: false,
             fine: true,
         };
-        let px = exact_frame(&cfg, 20).unwrap().unwrap().data[(90 * 320 + 160) * 4..][..3].to_vec();
+        let px = exact_frame(&cfg, 20, &Stop::default()).unwrap().unwrap().data[(90 * 320 + 160) * 4..][..3].to_vec();
         for (got, want) in px.iter().zip([200u8, 80, 20]) {
             assert!(got.abs_diff(want) <= 4, "{name}: colour {px:?}");
         }

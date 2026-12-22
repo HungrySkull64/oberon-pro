@@ -102,7 +102,7 @@ pub struct Player {
     audio: Option<AudioStream>,
 }
 
-fn scale_filter(cfg: &PlayerConfig) -> String {
+pub(crate) fn scale_filter(cfg: &PlayerConfig) -> String {
     let (w, h) = (cfg.width, cfg.height);
     let flags = if cfg.fine { "bicubic+accurate_rnd+full_chroma_int" } else { "bilinear" };
     // Fit inside w x h, keep the shape. The rest is see-through, so a picture
@@ -347,29 +347,4 @@ impl Player {
         let a = self.audio.as_ref().is_none_or(|a| a.ended);
         (self.video.is_some() || self.audio.is_some()) && v && a
     }
-}
-
-/// Decodes exactly frame `index` (for scrubbing and frame stepping).
-/// Returns None past the end of the clip.
-pub fn exact_frame(cfg: &PlayerConfig, index: i64) -> io::Result<Option<Frame>> {
-    let rate = cfg.rate;
-    let index = index.max(0);
-    let mut cmd = ffmpeg::command(&cfg.ffmpeg);
-    cmd.args(["-loglevel", "error"]);
-    if !cfg.still {
-        cmd.args(["-ss", &ffmpeg::seconds_arg(rate.frame_seconds(index))]);
-    }
-    cmd.arg("-i")
-        .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg)])
-        .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
-    let mut proc = ffmpeg::spawn(cmd)?;
-    let mut data = Vec::new();
-    proc.0.stdout.take().unwrap().read_to_end(&mut data)?;
-    let size = cfg.width as usize * cfg.height as usize * 4;
-    if data.len() < size {
-        return Ok(None);
-    }
-    data.truncate(size);
-    Ok(Some(Frame { time: rate.frame_seconds(index), index, data }))
 }

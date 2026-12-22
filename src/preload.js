@@ -42,7 +42,7 @@ contextBridge.exposeInMainWorld('wavecut', {
   },
   // JPEGs of a clip, for scrubbing: a stretch of it, or single ones from all over.
   strip: (opts, first, count) => need().strip({ ...opts, ffmpeg }, first, count),
-  overview: (opts, at) => need().overview({ ...opts, ffmpeg }, at),
+  overview: (opts, at, run) => need().overview({ ...opts, ffmpeg }, at, run),
   // A player for one clip. Methods only: the page never touches the engine object.
   createPlayer: (opts) => {
     const { Player } = need();
@@ -72,6 +72,8 @@ contextBridge.exposeInMainWorld('wavecut', {
         still = still || new Player({ ...opts, ffmpeg });
         return still.exactFrame(i);
       },
+      // The exact frame asked for last is no longer wanted: it comes back as null.
+      dropExactFrame: () => still && still.dropExactFrame(),
     };
   },
   // Export: the mixed sound goes to a temporary file, the pictures to the engine.

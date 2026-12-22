@@ -8,6 +8,7 @@ const OVERVIEW_BYTES = (LITTLE_MEMORY ? 60 : 200) << 20;
 
 const strips = new Map(); // stripKey -> { pictures: [JPEG bytes], bytes }
 const overview = { pictures: new Map(), bytes: 0 }; // overviewKey -> JPEG bytes, or null if there is none
+const overviewPace = new Map(); // media path -> how quickly they are made (strip-plan.js)
 let stripSize = 0; // the longest side of all of these
 
 // How long making a part took last time, in seconds.
@@ -52,15 +53,20 @@ function playheadMovedTo(t) {
   if (Math.abs(t - home.t) > HOME) Object.assign(home, { t, since: performance.now() });
 }
 
-// Can the pictures there are show the one place that is wanted now?
+// Is there a picture from close by for the one place that is wanted now?
 const stripsReady = () =>
-  view.mode === 'source' ? hasStrip(src.m, src.time) : stripsCover(layersAt(tl.playhead), tl.playhead);
+  view.mode === 'source'
+    ? hasCloseStrip(src.m, src.time)
+    : stripsCover(layersAt(tl.playhead), tl.playhead, hasCloseStrip);
+
+// An exact frame someone waits for goes before what is made ahead.
+const stripsWait = () => racing() || exactProg.busy;
 
 // What could not be made is kept as empty, so it isn't tried forever: exact
 // frames still work.
 const fillNear = newestWins(async () => {
   while (mayMakeStrips()) {
-    if (racing()) {
+    if (stripsWait()) {
       await aMoment();
       continue;
     }
@@ -76,25 +82,37 @@ const fillNear = newestWins(async () => {
   }
 });
 
+const paceOf = (m) => overviewPace.get(m.path) || firstPace();
+
 const fillOverview = newestWins(async () => {
   while (mayMakeStrips() && overview.bytes < OVERVIEW_BYTES) {
-    if (racing() && stripsReady()) {
+    if (stripsWait() && stripsReady()) {
       await aMoment();
       continue;
     }
-    const next = planOverview(stripWants(), overview.pictures);
+    const next = planOverview(stripWants(), overview.pictures, paceOf);
     if (!next) return;
+    if (racing()) next.at.length = 1; // the drag needs the computer more
     const size = stripSize;
     const options = stripOptions(next.m, { fpsNum: 1, fpsDen: overviewStep(next.m) });
-    const pictures = await wc.overview(options, next.at).catch(() => []);
+    const began = performance.now();
+    const pictures = await wc.overview(options, next.at, next.run).catch(() => []);
     if (size !== stripSize) continue;
-    next.at.forEach((n, i) => {
-      const picture = pictures[i] && pictures[i].byteLength ? pictures[i] : null;
-      overview.pictures.set(overviewKey(next.m, n), picture);
-      overview.bytes += picture ? picture.byteLength : 0;
-    });
+    const count = next.at.length * next.run;
+    overviewPace.set(next.m.path, nextPace(paceOf(next.m), next.run, count, performance.now() - began));
+    keepOverview(next, pictures);
   }
 });
+
+function keepOverview({ m, at, run }, pictures) {
+  for (let i = 0; i < at.length * run; i++) {
+    const key = overviewKey(m, at[Math.floor(i / run)] + (i % run));
+    if (overview.pictures.has(key)) continue;
+    const picture = pictures[i] && pictures[i].byteLength ? pictures[i] : null;
+    overview.pictures.set(key, picture);
+    overview.bytes += picture ? picture.byteLength : 0;
+  }
+}
 
 // Makes what is missing. Call it whenever the playhead or the edit changed.
 // Playing and exporting go first.
@@ -104,25 +122,30 @@ function fillStrips() {
   fillOverview();
 }
 
-function stripBytes(m, t) {
+function stripBytes(m, t, reach) {
   if (!m || !canStrip(m)) return null;
   const { part, index } = stripPlace(m, t);
   const strip = strips.get(stripKey(m, part));
   // Past the last picture (the media's length is often rounded up): hold it.
-  return (strip && strip.pictures[Math.min(index, strip.pictures.length - 1)]) || overviewBytes(m, t);
+  return (strip && strip.pictures[Math.min(index, strip.pictures.length - 1)]) || overviewBytes(m, t, reach);
 }
 
-// The overview's picture nearest to t, if there is one close by.
-function overviewBytes(m, t) {
+// While racing over a clip that was only just added, a picture from farther away is
+// better than none. Otherwise it would only mislead.
+const overviewReach = () => (racing() ? OVERVIEW_ROUGH : 1);
+
+// The overview's picture nearest to t, at most `reach` pictures away.
+function overviewBytes(m, t, reach = overviewReach()) {
   const n = Math.floor(t / overviewStep(m));
-  for (const near of [n, n + 1, n - 1]) {
-    const picture = overview.pictures.get(overviewKey(m, near));
+  for (let away = 0; away <= reach; away++) {
+    const picture = overview.pictures.get(overviewKey(m, n + away)) || overview.pictures.get(overviewKey(m, n - away));
     if (picture) return picture;
   }
   return null;
 }
 
 const hasStrip = (m, t) => (isSequence(m) ? sequenceCovered(m, t, hasStrip) : !!stripBytes(m, t));
+const hasCloseStrip = (m, t) => (isSequence(m) ? sequenceCovered(m, t, hasCloseStrip) : !!stripBytes(m, t, 1));
 
 // Is there one, or will there be soon? Then an exact frame, which takes longer and
 // keeps the computer busy, can wait until the playhead rests.

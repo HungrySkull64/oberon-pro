@@ -6,6 +6,7 @@ use napi_derive::napi;
 use std::sync::{Arc, Mutex};
 use wavecut_core::beats::{self, Beats};
 use wavecut_core::encoders::Encoder;
+use wavecut_core::exact::{self, Stop};
 use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality, Stopper};
 use wavecut_core::player::{self, PlayerConfig};
 use wavecut_core::probe::{self, MediaInfo};
@@ -142,6 +143,7 @@ pub struct PlayerOptions {
 pub struct ExactFrameTask {
     cfg: PlayerConfig,
     index: i64,
+    stop: Stop,
 }
 
 impl Task for ExactFrameTask {
@@ -149,7 +151,7 @@ impl Task for ExactFrameTask {
     type JsValue = Option<JsFrame>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        player::exact_frame(&self.cfg, self.index).map_err(err)
+        exact::exact_frame(&self.cfg, self.index, &self.stop).map_err(err)
     }
 
     fn resolve(&mut self, _env: Env, f: Self::Output) -> Result<Self::JsValue> {
@@ -162,6 +164,8 @@ impl Task for ExactFrameTask {
 #[napi]
 pub struct Player {
     inner: player::Player,
+    /// Stops the exact frame asked for last.
+    exact: Mutex<Stop>,
 }
 
 #[napi]
@@ -182,7 +186,7 @@ impl Player {
             still: o.still.unwrap_or(false),
             fine: o.fine.unwrap_or(false),
         };
-        Ok(Player { inner: player::Player::new(cfg) })
+        Ok(Player { inner: player::Player::new(cfg), exact: Mutex::default() })
     }
 
     /// Starts decoding from `time` seconds.
@@ -234,7 +238,16 @@ impl Player {
     /// Decodes exactly frame `index`, off the main thread. Null past the end.
     #[napi]
     pub fn exact_frame(&self, index: i64) -> AsyncTask<ExactFrameTask> {
-        AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), index })
+        // Not `&mut self`: the app may ask for the next one while this one is locked.
+        let stop = Stop::default();
+        *self.exact.lock().unwrap() = stop.clone();
+        AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), index, stop })
+    }
+
+    /// Gives up on the exact frame asked for last, which then comes back as null.
+    #[napi]
+    pub fn drop_exact_frame(&self) {
+        self.exact.lock().unwrap().stop();
     }
 }
 
@@ -253,7 +266,7 @@ pub struct StripOptions {
 
 enum StripPart {
     Run { first: i64, count: u32 },
-    Overview(Vec<i64>),
+    Overview { at: Vec<i64>, run: u32 },
 }
 
 pub struct StripTask {
@@ -276,7 +289,7 @@ impl Task for StripTask {
     fn compute(&mut self) -> Result<Self::Output> {
         match &self.part {
             StripPart::Run { first, count } => strip::strip(&self.cfg, *first, *count),
-            StripPart::Overview(at) => strip::overview(&self.cfg, at),
+            StripPart::Overview { at, run } => strip::overview(&self.cfg, at, *run),
         }
         .map_err(err)
     }
@@ -292,11 +305,11 @@ pub fn strip(o: StripOptions, first: i64, count: u32) -> Result<AsyncTask<StripT
     StripTask::start(o, StripPart::Run { first, count })
 }
 
-/// One rough JPEG for each picture number in `at`, empty where there is none.
-/// Runs off the main thread.
+/// `run` rough JPEGs in a row from each picture number in `at` on, empty where there
+/// is none. Runs off the main thread.
 #[napi]
-pub fn overview(o: StripOptions, at: Vec<i64>) -> Result<AsyncTask<StripTask>> {
-    StripTask::start(o, StripPart::Overview(at))
+pub fn overview(o: StripOptions, at: Vec<i64>, run: u32) -> Result<AsyncTask<StripTask>> {
+    StripTask::start(o, StripPart::Overview { at, run })
 }
 
 // ---- Waveforms ----

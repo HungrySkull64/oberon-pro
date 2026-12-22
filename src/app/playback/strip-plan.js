@@ -75,28 +75,47 @@ function planStrips(wants, held, limit) {
 const OVERVIEW_FROM = 6; // seconds a clip must last to get one
 const OVERVIEW_MOST = 900; // pictures in one
 const OVERVIEW_BATCH = 4; // made at the same time
+const OVERVIEW_ROUGH = 32; // first, one picture for so many
+const RUN_FIRST = 4; // pictures in the first runs tried
 
 // Whole seconds between a clip's overview pictures.
 const overviewStep = (m) => Math.max(2, Math.ceil(mediaLength(m) / OVERVIEW_MOST));
 const overviewKey = (m, n) => `${m.path}|overview${n}`;
 
-// The next overview pictures to make, all of one clip: { m, at: [picture numbers] }, or
-// null. First those around the playhead; then each round halves the gaps, so the
-// whole clip is covered soon.
-function planOverview(wants, held) {
+// Making pictures in runs, a stretch of the file at a time, is mostly much quicker
+// for each, but not when the file is nearly all keyframes. So runs get longer as long
+// as they pay off. pace: { run, single }, the pictures in a run now and the ms that one
+// picture made by itself took.
+const firstPace = () => ({ run: RUN_FIRST, single: Infinity });
+
+// The pace after `count` pictures took `ms` in all, made in runs of `run`.
+function nextPace(pace, run, count, ms) {
+  const each = ms / count;
+  if (run === 1) return { ...pace, single: each };
+  return { ...pace, run: each > pace.single ? 1 : Math.min(OVERVIEW_ROUGH, run * 2) };
+}
+
+// The next overview pictures to make, all of one clip: { m, at: [picture numbers], run },
+// `run` in a row from each number on, or null. First those around the playhead; then
+// each round halves the gaps. Once there is a rough one everywhere, runs fill it in,
+// from the playhead outwards.
+function planOverview(wants, held, paceOf = firstPace) {
   const missing = [];
   for (const { m, from, to, at } of wants) {
     if (mediaLength(m) < OVERVIEW_FROM) continue;
     const step = overviewStep(m);
     for (let n = Math.floor(from / step); n * step < to; n++) {
       if (held.has(overviewKey(m, n))) continue;
-      const round = n ? 1 / (n & -n) : 0;
-      missing.push({ m, n, order: Math.abs(n * step - at) <= step ? -1 : round });
+      const away = Math.abs(n * step - at);
+      missing.push({ m, n, away, order: away <= step ? -1 : n ? 1 / (n & -n) : 0 });
     }
   }
   if (!missing.length) return null;
   missing.sort((a, b) => a.order - b.order);
-  const { m } = missing[0];
-  const same = missing.filter((p) => p.m.path === m.path).map((p) => p.n);
-  return { m, at: [...new Set(same)].slice(0, OVERVIEW_BATCH) };
+  const { m, order } = missing[0];
+  const same = missing.filter((p) => p.m.path === m.path);
+  const run = order > 1 / OVERVIEW_ROUGH ? paceOf(m).run : 1;
+  if (run > 1) same.sort((a, b) => a.away - b.away);
+  const starts = new Set(same.map((p) => p.n - (p.n % run)));
+  return { m, at: [...starts].slice(0, OVERVIEW_BATCH), run };
 }

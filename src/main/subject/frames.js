@@ -54,4 +54,37 @@ async function* framesBack(video, first, end) {
   }
 }
 
-module.exports = { SIZE, framesFrom, framesBack };
+// The same frames, read up to `count` ahead while others are being worked on.
+async function* readAhead(frames, count) {
+  const coming = [];
+  const ask = () => {
+    const next = frames.next();
+    next.catch(() => {}); // reported when its turn comes
+    coming.push(next);
+  };
+  for (let i = 0; i < count; i++) ask();
+  try {
+    for (;;) {
+      const { value, done } = await coming.shift();
+      if (done) return;
+      ask();
+      yield value;
+    }
+  } finally {
+    await frames.return();
+  }
+}
+
+// The same frames, `count` at a time; the last group can be smaller.
+async function* inGroups(frames, count) {
+  let group = [];
+  for await (const frame of frames) {
+    group.push(frame);
+    if (group.length < count) continue;
+    yield group;
+    group = [];
+  }
+  if (group.length) yield group;
+}
+
+module.exports = { SIZE, framesFrom, framesBack, inGroups, readAhead };

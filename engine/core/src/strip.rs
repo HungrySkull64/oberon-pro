@@ -26,7 +26,7 @@ pub fn strip(cfg: &StripConfig, first: i64, count: u32) -> io::Result<Vec<Vec<u8
         if hardware {
             cmd.args(["-hwaccel", "auto"]);
         }
-        add_source(&mut cmd, cfg, first);
+        add_source(&mut cmd, cfg, first, "");
         cmd.args(["-r", &format!("{}/{}", cfg.rate.num, cfg.rate.den), "-frames:v", &count.to_string()]);
         read_jpegs(cmd)
     };
@@ -38,31 +38,63 @@ pub fn strip(cfg: &StripConfig, first: i64, count: u32) -> io::Result<Vec<Vec<u8
     run(false)
 }
 
-/// One picture for each number in `at`, all made at the same time. Each shows the
-/// keyframe before its time, which is quick to get from anywhere in a long clip;
-/// empty when there is none.
-pub fn overview(cfg: &StripConfig, at: &[i64]) -> io::Result<Vec<Vec<u8>>> {
-    let one = |n: i64| {
-        let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
-        cmd.args(["-threads", "1", "-skip_frame", "nokey", "-noaccurate_seek"]);
-        add_source(&mut cmd, cfg, n);
-        // The keyframe is from before the start, where a steady rate would drop it.
-        cmd.args(["-fps_mode", "passthrough", "-frames:v", "1"]);
-        Ok(read_jpegs(cmd)?.pop().unwrap_or_default())
-    };
-    thread::scope(|s| {
+/// `run` pictures in a row from each number in `at` on; the runs are made at the
+/// same time. Each picture shows the keyframe before its time, which is quick to
+/// get from anywhere in a long clip; empty when there is none.
+pub fn overview(cfg: &StripConfig, at: &[i64], run: u32) -> io::Result<Vec<Vec<u8>>> {
+    let run = run.max(1);
+    let one = |n: i64| if run == 1 { keyframe(cfg, n) } else { keyframes(cfg, n, run) };
+    let runs: io::Result<Vec<_>> = thread::scope(|s| {
         let running: Vec<_> = at.iter().map(|&n| s.spawn(move || one(n))).collect();
         running.into_iter().map(|r| r.join().expect("no panics in here")).collect()
-    })
+    });
+    Ok(runs?.into_iter().flatten().collect())
 }
 
-/// The clip from picture `first` on, made small.
-fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64) {
+/// One picture, by going straight to it.
+fn keyframe(cfg: &StripConfig, n: i64) -> io::Result<Vec<Vec<u8>>> {
+    let mut cmd = keyframes_only(cfg);
+    add_source(&mut cmd, cfg, n, "");
+    // The keyframe is from before the start, where a steady rate would drop it.
+    cmd.args(["-fps_mode", "passthrough", "-frames:v", "1"]);
+    Ok(vec![read_jpegs(cmd)?.pop().unwrap_or_default()])
+}
+
+/// Exactly `run` pictures, by reading all of that stretch of the file once. Opening a
+/// long file takes most of the time a single picture needs, so this is far quicker
+/// for each, unless the file is nearly all keyframes.
+fn keyframes(cfg: &StripConfig, first: i64, run: u32) -> io::Result<Vec<Vec<u8>>> {
+    let mut cmd = keyframes_only(cfg);
+    // Where the file allows it, what lies between the keyframes isn't even read.
+    cmd.args(["-discard:v", "nokey"]);
+    // Holds each keyframe until the next one's time.
+    let steady = format!(",fps=fps={}/{}:start_time=0:round=up", cfg.rate.num, cfg.rate.den);
+    add_source(&mut cmd, cfg, first, &steady);
+    cmd.args(["-frames:v", &run.to_string()]);
+    let mut pictures = read_jpegs(cmd)?;
+    if pictures.is_empty() {
+        // No other keyframe up to the clip's end: all of it shows the one before.
+        pictures = keyframe(cfg, first)?;
+    }
+    // After the last keyframe there is nothing new to see.
+    let last = pictures.last().cloned().unwrap_or_default();
+    pictures.resize(run as usize, last);
+    Ok(pictures)
+}
+
+fn keyframes_only(cfg: &StripConfig) -> Command {
+    let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
+    cmd.args(["-threads", "1", "-skip_frame", "nokey", "-noaccurate_seek"]);
+    cmd
+}
+
+/// The clip from picture `first` on, made small. `then`: more filters, each after a comma.
+fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64, then: &str) {
     let longest = cfg.longest;
     // By way of RGB, as the exact frames are, so the colours match theirs.
     let filter = format!(
         "scale={longest}:{longest}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgb24,\
-         scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p"
+         scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p{then}"
     );
     cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(first))])
         .arg("-i")
