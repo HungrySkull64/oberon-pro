@@ -42,6 +42,14 @@ contextBridge.exposeInMainWorld('wavecut', {
     stop: () => ipcRenderer.send('subject:stop'),
     close: () => ipcRenderer.send('subject:close'),
   },
+  // Lighter copies of heavy videos (src/main/light-copies.js).
+  lightCopy: {
+    make: (file, video) => ipcRenderer.invoke('light-copy:make', file, video),
+    stop: () => ipcRenderer.send('light-copy:stop'),
+    onProgress: (fn) => ipcRenderer.on('light-copy:progress', (e, file, made) => fn(file, made)),
+    bytes: () => ipcRenderer.invoke('light-copy:bytes'),
+    delete: () => ipcRenderer.invoke('light-copy:delete'),
+  },
   // JPEGs of a clip, for scrubbing: a stretch of it, or single ones from all over.
   strip: (opts, first, count) => need().strip({ ...opts, ffmpeg }, first, count),
   overview: (opts, at, run) => need().overview({ ...opts, ffmpeg }, at, run),

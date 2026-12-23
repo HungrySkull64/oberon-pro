@@ -23,6 +23,7 @@ module.exports = [
   ...require('./project'),
   ...require('./color'),
   ...require('./subject'),
+  ...require('./light-copies'),
   ...require('./locked'),
   ...require('./driftwave'),
   ...require('./scrub-sound'),

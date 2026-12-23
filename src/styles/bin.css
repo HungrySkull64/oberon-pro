@@ -35,6 +35,13 @@
 .bin li.selected {
   background: rgba(139, 124, 255, 0.22);
 }
+/* A lighter copy is being made: the line shows how much of it there is. */
+.bin li.lightening {
+  background-image: linear-gradient(var(--accent-2), var(--accent-2));
+  background-position: 0 100%;
+  background-size: calc(var(--made) * 100%) 2px;
+  background-repeat: no-repeat;
+}
 .bin li.drop {
   border-color: var(--accent);
   background: rgba(139, 124, 255, 0.14);
