@@ -3,7 +3,7 @@
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { effect } = require('./places');
+const { effect, panelPlaces } = require('./places');
 
 const CARD = '.fx-card:has-text("Color Wheels")';
 
@@ -166,17 +166,9 @@ module.exports = [
   [
     'go back to editing from the top left, with every panel still in its place',
     async ({ page, click }) => {
-      const places = () =>
-        page.evaluate(() =>
-          ['Effects', 'Adjust', 'Preview', 'Media', 'Timeline'].map((title) => {
-            const tab = [...document.querySelectorAll('.dock-tab')].find((b) => b.textContent === title);
-            const { x, y } = tab.closest('.dock-group').getBoundingClientRect();
-            return [title, ...[x, y].map(Math.round)];
-          }),
-        );
-      const inside = await places();
+      const inside = await panelPlaces(page);
       await click('.dock-group:has(.dock-tab:text-is("Looks")) .space-back:has-text("Back to editing")');
-      assert.deepStrictEqual(await places(), inside);
+      assert.deepStrictEqual(await panelPlaces(page), inside);
       assert.ok(await page.locator('.dock-tabs:has-text("Adjust") #color-btn:text-is("Color")').isVisible());
     },
   ],

@@ -3,6 +3,7 @@
 // The Sound space: the mixer, loudness, and repairing a noise in the pitch view.
 const assert = require('node:assert');
 const { namelessControls } = require('./names');
+const { panelPlaces } = require('./places');
 
 const undoSteps = (page) => page.evaluate(() => window.__wavecut.tl.undo.length);
 const strip = (id) => `.mx-strip[data-id="${id}"]`;
@@ -104,8 +105,14 @@ module.exports = [
       await click('#snd-spot-back');
       assert.deepStrictEqual(await spots(), []);
       await click('#snd-pitches');
-      await key('d');
+      const kept = ['Effects', 'Adjust', 'Media', 'Timeline'];
+      const inside = await panelPlaces(page, kept);
+      await click('.space-back:has-text("Back to editing")');
       assert.strictEqual(await page.evaluate(() => layout.name), before.layout);
+      for (const [i, [title, x, y]] of (await panelPlaces(page, kept)).entries()) {
+        const off = Math.max(Math.abs(x - inside[i][1]), Math.abs(y - inside[i][2]));
+        assert.ok(off <= 2, `${title} moved ${off} pixels`);
+      }
       while ((await undoSteps(page)) > before.undo) await key('Control+z');
       await key('Home');
     },

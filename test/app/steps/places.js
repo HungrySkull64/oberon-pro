@@ -10,4 +10,16 @@ const press =
     for (const k of keys) await key(k);
   };
 
-module.exports = { clip, row, effect, press };
+// Where the top left corner of each panel's group is, by the title on its tab.
+const panelPlaces = (page, titles = ['Effects', 'Adjust', 'Preview', 'Media', 'Timeline']) =>
+  page.evaluate(
+    (all) =>
+      all.map((title) => {
+        const tab = [...document.querySelectorAll('.dock-tab')].find((b) => b.textContent === title);
+        const { x, y } = tab.closest('.dock-group').getBoundingClientRect();
+        return [title, ...[x, y].map(Math.round)];
+      }),
+    titles,
+  );
+
+module.exports = { clip, row, effect, press, panelPlaces };
