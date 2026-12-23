@@ -3,7 +3,7 @@
 // room they may take.
 const test = require('node:test');
 const assert = require('node:assert');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -64,6 +64,7 @@ test('a changed file gets a new copy', () => {
   const stat = { size: 5, mtimeMs: 7 };
   assert.strictEqual(copyName('a', stat), copyName('a', { ...stat }));
   assert.notStrictEqual(copyName('a', stat), copyName('a', { ...stat, size: 6 }));
+  assert.notStrictEqual(copyName('a', stat), copyName('a', stat, true), 'one from before copies kept 10 bits');
 });
 
 test('the longest unused copies make room, never those in use', () => {
@@ -130,4 +131,21 @@ test('a copy has the same frames, also when it was stopped halfway', async (t) =
   );
   removeCopy(dir, 'copy');
   assert.deepStrictEqual(fs.readdirSync(dir), ['film.mp4']);
+});
+
+test('the copy of a 10-bit video has 10 bits', async (t) => {
+  const ffmpeg = ffmpegPath();
+  if (spawnSync(ffmpeg, ['-version']).status !== 0) {
+    t.skip('FFmpeg not found');
+    return;
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-light-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'film.mov');
+  const picture = 'color=gray:s=320x180:r=10:d=1,format=yuv422p10le';
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', picture, '-c:v', 'prores_ks', file]);
+  const files = copyFiles(dir, 'copy');
+  const video = { width: 320, height: 180, fpsNum: 10, fpsDen: 1, duration: 1, deep: true };
+  assert.strictEqual(await makeCopy({ ffmpeg, file, video, files, progress: () => {} }).done, true);
+  assert.match(spawnSync(ffmpeg, ['-i', files.done]).stderr.toString(), /Video: h264.* yuv420p10le/);
 });

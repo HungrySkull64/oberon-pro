@@ -23,6 +23,7 @@ fn a_card_is_used_only_when_it_passes() {
         format: Format::H264,
         quality: Quality::High,
         encoder: Encoder::Processor,
+        deep: false,
         width: 320,
         height: 180,
         rate: Rate { num: 30000, den: 1001 },
@@ -32,6 +33,7 @@ fn a_card_is_used_only_when_it_passes() {
     // Safe: the only test in this program, before any threads.
     unsafe { std::env::set_var("REAL_FFMPEG", &ff) };
     let mut pick = |card: &str, format| {
+        cfg.deep = format == Format::Hevc;
         unsafe { std::env::set_var("FAKE_CARD", card) };
         cfg.format = format;
         pick_encoder(&cfg, scratch.to_str().unwrap())
@@ -40,6 +42,8 @@ fn a_card_is_used_only_when_it_passes() {
     assert_eq!(pick("none", Format::H264), Encoder::Processor);
     assert_eq!(pick("colours", Format::H264), Encoder::Processor);
     assert_eq!(pick("good", Format::ProRes), Encoder::Processor, "cards don't make ProRes");
+    assert_eq!(pick("good", Format::Hevc), Encoder::Nvidia);
+    assert_eq!(pick("shallow", Format::Hevc), Encoder::Processor, "10 bits were asked for");
     let asked = Instant::now();
     assert_eq!(pick("stuck", Format::H264), Encoder::Processor);
     assert!(asked.elapsed() < Duration::from_secs(20), "a stuck driver is given up on");

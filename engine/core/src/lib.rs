@@ -14,6 +14,7 @@
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
 pub mod beats;
+pub mod deep;
 pub mod encoders;
 pub mod exact;
 pub mod export;

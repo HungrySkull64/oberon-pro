@@ -1,6 +1,7 @@
 //! Writing the finished video. The app draws each frame and hands it over; this
 //! feeds them to FFmpeg along with the mixed sound and makes the file.
 
+use crate::deep;
 use crate::encoders::Encoder;
 use crate::ffmpeg::{self, Running};
 use crate::player::{AUDIO_CHANNELS, AUDIO_RATE};
@@ -75,6 +76,9 @@ pub struct ExportConfig {
     pub quality: Quality,
     /// What makes the H.264 or HEVC; the other formats don't use it.
     pub encoder: Encoder,
+    /// Pictures come with, and the video keeps, 10 bits a color. ProRes does either way;
+    /// H.264 stays at 8, which plays everywhere.
+    pub deep: bool,
     pub width: u32,
     pub height: u32,
     pub rate: Rate,
@@ -92,7 +96,18 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     add(&["-loglevel", "error", "-y"]);
     if video {
         let (size, rate) = (format!("{}x{}", c.width, c.height), format!("{}/{}", c.rate.num, c.rate.den));
-        add(&["-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", &size, "-framerate", &rate, "-i", "pipe:0"]);
+        add(&[
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            deep::pixel_format(c.deep),
+            "-video_size",
+            &size,
+            "-framerate",
+            &rate,
+            "-i",
+            "pipe:0",
+        ]);
     }
     if let Some(sound) = &c.audio {
         add(&["-f", "f32le", "-ar", &AUDIO_RATE.to_string(), "-ac", &AUDIO_CHANNELS.to_string(), "-i", sound]);
@@ -100,7 +115,7 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     // Picture first: some sites expect it to be the file's first track.
     if video {
         // HD colour (BT.709), and say so in the file, so players show the same colours.
-        let pixels = if c.format == Format::ProRes { "yuv422p10le" } else { c.encoder.pixels() };
+        let pixels = if c.format == Format::ProRes { "yuv422p10le" } else { c.encoder.pixels(c.deep) };
         let colour = format!(
             "scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int,format={pixels},setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"
         );
@@ -113,11 +128,11 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
     let sound_rate = c.quality.pick("160k", "256k", "320k");
     match c.format {
         Format::H264 => {
-            add(&c.encoder.args(c.format, c.quality));
+            add(&c.encoder.args(c.format, c.quality, c.deep));
             add(&["-profile:v", "high", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
         Format::Hevc => {
-            add(&c.encoder.args(c.format, c.quality));
+            add(&c.encoder.args(c.format, c.quality, c.deep));
             // Apple players only open HEVC marked hvc1.
             add(&["-tag:v", "hvc1", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
@@ -162,6 +177,8 @@ pub struct Exporter {
     stdin: Option<ChildStdin>,
     errors: Option<JoinHandle<String>>,
     frame_bytes: usize,
+    /// For deep pictures: the last one, as FFmpeg takes it.
+    deep: Option<Vec<u8>>,
 }
 
 impl Exporter {
@@ -172,6 +189,9 @@ impl Exporter {
         }
         if !cfg.format.has_video() && cfg.audio.is_none() {
             return Err(bad("there is no sound to export"));
+        }
+        if cfg.deep && cfg.format == Format::H264 {
+            return Err(bad("H.264 is made with 8 bits a color"));
         }
         let mut cmd = ffmpeg::command(&cfg.ffmpeg);
         cmd.args(args(cfg)).stdout(Stdio::null()).stderr(Stdio::piped());
@@ -187,16 +207,24 @@ impl Exporter {
             String::from_utf8_lossy(&text).into_owned()
         })?;
         let proc = Stopper(Arc::new(Mutex::new(proc)));
-        Ok(Exporter { proc, stdin, errors: Some(errors), frame_bytes: cfg.width as usize * cfg.height as usize * 4 })
+        let frame_bytes = cfg.width as usize * cfg.height as usize * deep::bytes_per_pixel(cfg.deep);
+        Ok(Exporter { proc, stdin, errors: Some(errors), frame_bytes, deep: cfg.deep.then(Vec::new) })
     }
 
-    /// Adds the next frame, RGBA. Waits while FFmpeg is busy.
+    /// Adds the next frame, RGBA (16-bit floats if deep). Waits while FFmpeg is busy.
     pub fn write(&mut self, frame: &[u8]) -> io::Result<()> {
         if frame.len() != self.frame_bytes {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "frame is the wrong size"));
         }
         let Some(pipe) = self.stdin.as_mut() else {
             return Err(io::Error::other("this export takes no pictures"));
+        };
+        let frame = match &mut self.deep {
+            Some(ready) => {
+                deep::from_window(frame, ready);
+                ready
+            }
+            None => frame,
         };
         if pipe.write_all(frame).is_err() {
             // FFmpeg stopped early (a full disk, say): its own words explain why.
@@ -242,6 +270,7 @@ mod tests {
             format,
             quality: Quality::High,
             encoder: Encoder::Processor,
+            deep: false,
             width: 1080,
             height: 1920,
             rate: Rate { num: 30000, den: 1001 },

@@ -194,7 +194,7 @@ function openSource(m) {
   src.player = makePlayer(m, size, { audio: false });
   if (v) {
     viewerShow('video');
-    src.infoText = `${m.name} · ${v.width}×${v.height} · ${+src.fps.toFixed(3)} fps · ${v.codec}${m.info.audio ? ` · ${m.info.audio.codec} audio` : ''}`;
+    src.infoText = `${m.name} · ${v.width}×${v.height} · ${+src.fps.toFixed(3)} fps · ${v.codec}${isDeep(m) ? ` ${v.depth}-bit` : ''}${m.info.audio ? ` · ${m.info.audio.codec} audio` : ''}`;
     srcSeek(0);
   } else {
     viewerShow('audio-only', 'Audio only');

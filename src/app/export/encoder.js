@@ -31,7 +31,7 @@ async function unlessStopped(work, job, limit = Infinity) {
 // `o`: what wc.createExporter takes.
 async function chooseEncoder(o, wanted, job) {
   if (wanted !== 'card' || cardGaveUp || !EXPORT_FORMATS[o.format].card) return 'processor';
-  const key = [o.format, o.quality, o.width, o.height, o.fpsNum, o.fpsDen].join();
+  const key = [o.format, o.deep, o.quality, o.width, o.height, o.fpsNum, o.fpsDen].join();
   if (!cardTrials.has(key)) {
     job.progress(0, 'Checking your graphics card');
     cardTrials.set(key, await unlessStopped(wc.pickEncoder(o), job));
@@ -58,6 +58,7 @@ function openExporter(o, job) {
     }
   };
   return {
+    deep: o.deep,
     writeCanvas: (canvas) => guard(x.writeCanvas(canvas), card ? CARD_STUCK_MS : Infinity),
     async finish(seconds) {
       await guard(x.finish());

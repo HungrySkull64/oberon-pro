@@ -68,6 +68,8 @@ pub struct JsVideoInfo {
     pub fps_den: i64,
     pub rotation: u32,
     pub full_range: bool,
+    /// Bits a color.
+    pub depth: u32,
 }
 
 #[napi(object)]
@@ -108,6 +110,7 @@ impl Task for ProbeTask {
                 fps_den: v.rate.den,
                 rotation: v.rotation,
                 full_range: v.full_range,
+                depth: v.depth,
             }),
             audio: m.audio.map(|a| JsAudioInfo { codec: a.codec, sample_rate: a.sample_rate, channels: a.channels }),
         })
@@ -126,7 +129,7 @@ pub fn probe(ffmpeg: String, path: String) -> AsyncTask<ProbeTask> {
 pub struct JsFrame {
     pub time: f64,
     pub index: i64,
-    /// RGBA pixels, width * height * 4 bytes.
+    /// RGBA pixels: a byte for each color, or a 16-bit float from a `deep` player.
     pub data: Buffer,
 }
 
@@ -146,6 +149,8 @@ pub struct PlayerOptions {
     pub has_audio: bool,
     pub still: Option<bool>,
     pub fine: Option<bool>,
+    pub deep: Option<bool>,
+    pub full_range: Option<bool>,
 }
 
 pub struct ExactFrameTask {
@@ -193,6 +198,8 @@ impl Player {
             has_audio: o.has_audio,
             still: o.still.unwrap_or(false),
             fine: o.fine.unwrap_or(false),
+            deep: o.deep.unwrap_or(false),
+            full_range: o.full_range.unwrap_or(false),
         };
         Ok(Player { inner: player::Player::new(cfg), exact: Mutex::default() })
     }
@@ -401,6 +408,8 @@ pub struct ExportOptions {
     pub quality: String,
     /// "processor", or the graphics card `pickEncoder` answered.
     pub encoder: Option<String>,
+    /// Frames come as 16-bit floats, and the video keeps 10 bits a color.
+    pub deep: Option<bool>,
     pub width: u32,
     pub height: u32,
     pub fps_num: i64,
@@ -421,6 +430,7 @@ fn export_config(o: ExportOptions) -> Result<ExportConfig> {
             Some(name) => Encoder::parse(name).ok_or_else(|| err("unknown encoder"))?,
             None => Encoder::Processor,
         },
+        deep: o.deep.unwrap_or(false),
         width: o.width,
         height: o.height,
         rate: rate(o.fps_num, o.fps_den)?,
@@ -500,7 +510,7 @@ impl Exporter {
         AsyncTask::new(ExportTask { inner: self.inner.clone(), step })
     }
 
-    /// Adds the next frame: RGBA, width * height * 4 bytes.
+    /// Adds the next frame: RGBA, a byte for each color or a 16-bit float if `deep`.
     #[napi]
     pub fn write(&self, frame: Uint8Array) -> AsyncTask<ExportTask> {
         self.task(ExportStep::Write(frame))

@@ -2,10 +2,11 @@
 //! last keyframe up to it, which for a long gap between keyframes is slow. The
 //! graphics card may be quicker at that or not, so the two are compared once a clip.
 
+use crate::deep;
 use crate::ffmpeg::{self, Running};
 use crate::player::{read_from, scale_filter, Frame, PlayerConfig};
 use std::collections::HashMap;
-use std::io::{self, Read};
+use std::io;
 use std::process::ChildStdout;
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -75,12 +76,11 @@ pub fn exact_frame(cfg: &PlayerConfig, index: i64, stop: &Stop) -> io::Result<Op
 /// Whichever is there first is used, and remembered.
 fn decode(cfg: &PlayerConfig, index: i64, stop: &Stop, way: Way, compare: bool) -> io::Result<Option<Vec<u8>>> {
     let (done, results) = channel();
-    let size = cfg.width as usize * cfg.height as usize * 4;
-    start(stop.start(cfg, index, way)?, size, way, &done);
+    start(cfg, stop.start(cfg, index, way)?, way, &done);
     if compare {
         match results.recv_timeout(HEAD_START) {
             Err(RecvTimeoutError::Timeout) => {
-                start(stop.start(cfg, index, Way::GraphicsCard)?, size, Way::GraphicsCard, &done);
+                start(cfg, stop.start(cfg, index, Way::GraphicsCard)?, Way::GraphicsCard, &done);
             }
             quick => return Ok(quick.ok().map(|(_, data)| data)),
         }
@@ -95,12 +95,12 @@ fn decode(cfg: &PlayerConfig, index: i64, stop: &Stop, way: Way, compare: bool) 
 }
 
 /// Reads the picture on a thread of its own and sends it on if it is whole.
-fn start(out: Option<ChildStdout>, size: usize, way: Way, done: &Sender<(Way, Vec<u8>)>) {
+fn start(cfg: &PlayerConfig, out: Option<ChildStdout>, way: Way, done: &Sender<(Way, Vec<u8>)>) {
     let Some(mut out) = out else { return };
-    let done = done.clone();
+    let (cfg, done) = (cfg.clone(), done.clone());
     thread::spawn(move || {
-        let mut data = vec![0; size];
-        if out.read_exact(&mut data).is_ok() {
+        let mut data = vec![0; cfg.frame_bytes()];
+        if cfg.read_frame(&mut out, &mut data).is_ok() {
             let _ = done.send((way, data));
         }
     });
@@ -119,7 +119,12 @@ fn spawn(cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Running> {
         filter = format!("{steady},{filter}");
     }
     ffmpeg::add_input(&mut cmd, &cfg.path);
-    cmd.args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &filter])
-        .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
+    cmd.args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &filter]).args([
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        deep::pixel_format(cfg.deep),
+        "pipe:1",
+    ]);
     ffmpeg::spawn(cmd)
 }

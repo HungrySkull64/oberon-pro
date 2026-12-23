@@ -159,7 +159,7 @@ function progTick() {
   sizeCanvas(prog.playSize.w, prog.playSize.h);
   for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
-    const picture = layerCanvas(v.key);
+    const picture = layerCanvas(v.key, isDeep(l.clip.m));
     const at = srcTime(l.clip, t);
     if (v.player.drawFrameAt(at, picture)) picture.hasFrame = true;
     if (picture.hasFrame) keepUp(v, at, pace.speed * wayOf(l.clip) * speedNow(l.clip, t));

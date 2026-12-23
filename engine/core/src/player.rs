@@ -7,6 +7,7 @@
 
 mod backwards;
 
+use crate::deep;
 use crate::ffmpeg::{self, Running};
 use crate::time::Rate;
 use std::io::{self, Read};
@@ -26,7 +27,7 @@ const VIDEO_AHEAD_BYTES: usize = 128 << 20;
 const AUDIO_AHEAD: usize = 128;
 const AUDIO_CHUNK: usize = 1024 * AUDIO_CHANNELS;
 
-/// One decoded picture, RGBA, `width * height * 4` bytes.
+/// One decoded picture, RGBA: a byte for each, or a 16-bit float if it is `deep`.
 pub struct Frame {
     /// Time in the clip, in seconds.
     pub time: f64,
@@ -48,6 +49,25 @@ pub struct PlayerConfig {
     pub still: bool,
     /// Scale with more care, for export.
     pub fine: bool,
+    /// Keep more than 8 bits a color (deep.rs).
+    pub deep: bool,
+    /// The file's brightness runs over every value (see `VideoInfo`).
+    pub full_range: bool,
+}
+
+impl PlayerConfig {
+    pub(crate) fn frame_bytes(&self) -> usize {
+        self.width as usize * self.height as usize * deep::bytes_per_pixel(self.deep)
+    }
+
+    /// Reads one whole picture and makes it ready for the window.
+    pub(crate) fn read_frame(&self, from: &mut impl Read, data: &mut [u8]) -> io::Result<()> {
+        from.read_exact(data)?;
+        if self.deep {
+            deep::to_window(data, self.full_range);
+        }
+        Ok(())
+    }
 }
 
 struct VideoStream {
@@ -94,10 +114,6 @@ impl VideoStream {
     }
 }
 
-fn frame_bytes(cfg: &PlayerConfig) -> usize {
-    cfg.width as usize * cfg.height as usize * 4
-}
-
 fn frames_ahead(size: usize) -> usize {
     (VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD)
 }
@@ -126,9 +142,10 @@ pub struct Player {
 pub(crate) fn scale_filter(cfg: &PlayerConfig) -> String {
     let (w, h) = (cfg.width, cfg.height);
     let flags = if cfg.fine { "bicubic+accurate_rnd+full_chroma_int" } else { "bilinear" };
+    let pixels = deep::pixel_format(cfg.deep);
     // Fit inside w x h, keep the shape. The rest is see-through, so a picture
     // on a higher track shows the one below around its edges.
-    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags={flags},format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
+    format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags={flags},format={pixels},pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
 }
 
 /// Frames read before the one wanted, which may start a little earlier than its number says.
@@ -170,7 +187,7 @@ fn video_command(cfg: &PlayerConfig, first: i64, count: Option<i64>, hardware: b
         "-f",
         "rawvideo",
         "-pix_fmt",
-        "rgba",
+        deep::pixel_format(cfg.deep),
         "pipe:1",
     ]);
     cmd
@@ -235,7 +252,7 @@ impl Player {
         let mut running = ffmpeg::spawn(video_command(&self.cfg, first, None, true))?;
         let mut out = running.0.stdout.take().unwrap();
         let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
-        let size = frame_bytes(&self.cfg);
+        let size = self.cfg.frame_bytes();
         let (tx, rx) = sync_channel(frames_ahead(size));
         let (spare, spares) = channel::<Vec<u8>>();
         let (cfg, shared) = (self.cfg.clone(), proc.clone());
@@ -244,7 +261,7 @@ impl Player {
             let mut retried = cfg.still;
             loop {
                 let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
-                if out.read_exact(&mut data).is_err() {
+                if cfg.read_frame(&mut out, &mut data).is_err() {
                     // Some computers offer hardware decoding that then gives no
                     // pictures at all: try once more without it.
                     if index > first || retried {

@@ -17,6 +17,9 @@ const need = () => {
   return engine;
 };
 
+// Pictures with more than 8 bits a color (app/core/helpers.js).
+const DEEP_PIXELS = { pixelFormat: 'rgba-float16' };
+
 // The files of the export under way, from the app process: the only ones the page can
 // have written here.
 let exportFiles = {};
@@ -86,7 +89,7 @@ contextBridge.exposeInMainWorld('wavecut', {
       // false when there is no new one. Much faster than handing big frames to
       // the page.
       drawFrameAt: (t, canvas) => {
-        picture ||= new ImageData(opts.width, opts.height);
+        picture ||= new ImageData(opts.width, opts.height, opts.deep ? DEEP_PIXELS : undefined);
         if (!p.copyFrameAt(t, new Uint8Array(picture.data.buffer))) return false;
         canvas.getContext('2d').putImageData(picture, 0, 0);
         return true;
@@ -124,10 +127,11 @@ contextBridge.exposeInMainWorld('wavecut', {
   createExporter: (opts) => {
     exportFile('part', opts.output);
     const x = new (need().Exporter)({ ...opts, ffmpeg });
+    const pixels = opts.deep ? DEEP_PIXELS : undefined;
     return {
       // Reads the canvas right away; the promise settles once the frame is written.
       writeCanvas: (canvas) => {
-        const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+        const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height, pixels).data;
         return x.write(new Uint8Array(px.buffer));
       },
       finish: () => x.finish(),

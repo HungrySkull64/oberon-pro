@@ -109,6 +109,29 @@ function blockBehind(el, on) {
   for (const x of document.body.children) if (x !== el) x.inert = on;
 }
 
+// Whether media m has more than 8 bits a color, as 10-bit cameras record it.
+const isDeep = (m) => (m.info?.video?.depth || 8) > 8;
+
+// Deep pictures are kept as 16-bit floats from the file through the effects to an export
+// that has room for them. A canvas is either kind from the start; `deep` on it says which.
+const DEEP_PIXELS = { pixelFormat: 'rgba-float16' };
+function context2d(canvas, deep = false, more = {}) {
+  canvas.deep = deep;
+  return canvas.getContext('2d', { ...more, colorType: deep ? 'float16' : 'unorm8' });
+}
+
+const isDeepFrame = ({ data }, { width, height }) => data.byteLength === width * height * 8;
+
+// Puts a decoded frame on a canvas of its size.
+function putPixels(g, frame) {
+  const { width, height } = g.canvas;
+  const { buffer, byteOffset, byteLength } = frame.data;
+  const picture = isDeepFrame(frame, g.canvas)
+    ? new ImageData(new Float16Array(buffer, byteOffset, byteLength / 2), width, height, DEEP_PIXELS)
+    : new ImageData(new Uint8ClampedArray(buffer, byteOffset, byteLength), width, height);
+  g.putImageData(picture, 0, 0);
+}
+
 // A player for one media file at a given preview size (see preload.js).
 function makePlayer(m, size, opts = {}) {
   if (isSequence(m)) return sequencePlayer(m, size, opts);
@@ -124,6 +147,8 @@ function makePlayer(m, size, opts = {}) {
     hasAudio: opts.audio !== false && !!(m.info && m.info.audio),
     still: m.kind === 'image',
     fine: !!opts.fine,
+    deep: isDeep(m),
+    fullRange: !!v?.fullRange,
   });
 }
 

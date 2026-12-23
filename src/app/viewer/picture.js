@@ -15,10 +15,12 @@ function sizeCanvas(w, h) {
 // viewer with its opacity and motion (position, scale, rotation).
 const layerCanvases = new Map();
 
-function layerCanvas(key) {
+// `deep` may be left out for one that is there already.
+function layerCanvas(key, deep) {
   let c = layerCanvases.get(key);
-  if (!c) {
+  if (!c || (deep !== undefined && c.deep !== deep)) {
     c = document.createElement('canvas');
+    context2d(c, deep);
     layerCanvases.set(key, c);
   }
   if (c.width !== canvas.width || c.height !== canvas.height) {
@@ -30,10 +32,10 @@ function layerCanvas(key) {
 }
 
 function putFrame(key, frame) {
-  const c = layerCanvas(key);
-  if (frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
-  const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
-  c.getContext('2d').putImageData(new ImageData(px, c.width, c.height), 0, 0);
+  const deep = isDeepFrame(frame, canvas);
+  const c = layerCanvas(key, deep);
+  if (!deep && frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
+  putPixels(c.getContext('2d'), frame);
   c.hasFrame = true;
   return c;
 }

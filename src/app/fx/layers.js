@@ -35,20 +35,28 @@ function dissolveAlpha(transitions) {
 
 // Empty canvases to work on: `placed` holds a layer on its way through a
 // transition, `pair` clips drawn as one, `stencil` what cuts them, `made` a text or
-// shape and `cut` a picture cut to a shape. Drawing for a file (renderCanvas) has a
-// set of its own in ordinary memory: fetching a picture back from the graphics card
-// for every frame made exports much slower.
-const emptyScratch = (inMemory) => ({ inMemory, placed: null, pair: null, stencil: null, made: null, cut: null });
-const screenScratch = emptyScratch(false);
-const fileScratch = emptyScratch(true);
-let scratch = screenScratch; // the set in use: stackLayers picks it
-function scratchCanvas(name, width, height) {
-  const c = (scratch[name] ||= document.createElement('canvas'));
+// shape and `cut` a picture cut to a shape. There is a set for each kind of canvas
+// drawn on. For a file (renderCanvas) they are in ordinary memory: fetching a picture
+// back from the graphics card for every frame made exports much slower.
+const emptyScratch = (inMemory, deep) => ({
+  ...{ inMemory, deep, placed: null, pair: null, stencil: null, made: null, cut: null },
+});
+const scratchSets = new Map();
+let scratch = emptyScratch(false, false); // the set in use: stackLayers picks it
+function scratchFor(g) {
+  const { willReadFrequently: inMemory, colorType } = g.getContextAttributes();
+  const kind = `${inMemory} ${colorType}`;
+  if (!scratchSets.has(kind)) scratchSets.set(kind, emptyScratch(inMemory, colorType === 'float16'));
+  return scratchSets.get(kind);
+}
+function scratchCanvas(name, width, height, deep = scratch.deep) {
+  if (scratch[name]?.deep !== deep) scratch[name] = document.createElement('canvas');
+  const c = scratch[name];
   if (c.width !== width || c.height !== height) {
     c.width = width;
     c.height = height;
   }
-  const g = c.getContext('2d', { willReadFrequently: scratch.inMemory });
+  const g = context2d(c, deep, { willReadFrequently: scratch.inMemory });
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, width, height);
   return g;
@@ -71,7 +79,7 @@ function drawPlaced(g, picture, at, width, height) {
 // even all over, also where one of them doesn't fill the frame. What text and
 // shapes above cut is drawn by itself first too.
 function stackLayers(layers, g, width, height) {
-  scratch = g.getContextAttributes().willReadFrequently ? fileScratch : screenScratch;
+  scratch = scratchFor(g);
   for (const { layers: together, cutters } of stacksOf(layers)) {
     const { blend } = clipPlacement(together[0].clip, together[0].t);
     if (together.length === 1 && !cutters.length) {
@@ -112,7 +120,11 @@ function madePicture(c, t, width, height, part) {
 // The picture cut to the shape of a 'cutout' effect.
 function cutToShape(picture, p) {
   // Two cuts in a row work on the same canvas.
-  if (picture !== scratch.cut) scratchCanvas('cut', picture.width, picture.height).drawImage(picture, 0, 0);
+  if (picture !== scratch.cut) {
+    // What effects make of it next is as smooth as the picture was.
+    const deep = scratch.deep || !!picture.deep;
+    scratchCanvas('cut', picture.width, picture.height, deep).drawImage(picture, 0, 0);
+  }
   const g = scratch.cut.getContext('2d');
   paintMade(g, 'shape', p, 'stencil', p.keep === 'in' ? 'destination-in' : 'destination-out');
   paintMade(g, 'shape', p, 'line');
@@ -127,7 +139,8 @@ function withEffects(c, t, picture, { plain, ungraded, showPicked } = {}) {
   const time = pictureTime(c, t);
   let steps = [];
   const run = () => {
-    if (steps.length) picture = runFxSteps(picture, steps, picture.width / unitFrame(project).w, time);
+    const px = picture.width / unitFrame(project).w;
+    if (steps.length) picture = runFxSteps(picture, steps, px, time, scratch.deep);
     steps = [];
   };
   for (const e of clipEffects(c, 'video')) {
@@ -156,7 +169,7 @@ function drawLayer(l, g, width, height, blend, part = 'all') {
     drawPlaced(scratchCanvas('placed', width, height), picture, at, width, height);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(
-      runFxSteps(scratch.placed, moves.map(transitionStep), width / unitFrame(project).w, l.t),
+      runFxSteps(scratch.placed, moves.map(transitionStep), width / unitFrame(project).w, l.t, scratch.deep),
       0,
       0,
       width,

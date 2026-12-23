@@ -9,9 +9,14 @@ const GB = 1024 ** 3;
 const MOST_BYTES = 50 * GB; // for all copies together
 const LEAVE_FREE = 10 * GB; // on the disk
 
-// Another name when the original changes, so an old copy is never used for it.
-function copyName(file, { size, mtimeMs }) {
-  return crypto.createHash('sha256').update(`1|${file}|${size}|${mtimeMs}`).digest('hex').slice(0, 24);
+// Another name when the original changes, so an old copy is never used for it. `deep`: the
+// copy keeps 10 bits a color, which the first ones didn't.
+function copyName(file, { size, mtimeMs }, deep = false) {
+  return crypto
+    .createHash('sha256')
+    .update(`${deep ? 2 : 1}|${file}|${size}|${mtimeMs}`)
+    .digest('hex')
+    .slice(0, 24);
 }
 
 // The files that belong to one copy: the finished one, the pictures so far, and

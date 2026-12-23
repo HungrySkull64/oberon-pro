@@ -24,6 +24,8 @@ pub struct VideoInfo {
     pub rotation: u32,
     /// Its brightness runs over every value (0 to 255), as some cameras record it.
     pub full_range: bool,
+    /// Bits a color: 8, or 10 and more from better cameras.
+    pub depth: u32,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -106,7 +108,7 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
                 std::mem::swap(&mut width, &mut height);
             }
             let full_range = line.contains("(pc");
-            video = Some(VideoInfo { codec, width, height, rate, rotation, full_range });
+            video = Some(VideoInfo { codec, width, height, rate, rotation, full_range, depth: depth_of(line) });
         } else if &c[1] == "Audio" && audio.is_none() {
             let sample_rate = re(&HZ, r"([0-9]+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
             let channels =
@@ -118,6 +120,21 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
         return None;
     }
     Some(MediaInfo { duration, video, audio })
+}
+
+/// Bits a color, from the name of a stream's pixels: "yuv420p10le". Only pixels that take
+/// more than a byte have an order of bytes (le, be) in theirs.
+fn depth_of(line: &str) -> u32 {
+    static PIXELS: OnceLock<Regex> = OnceLock::new();
+    let found = re(&PIXELS, r", [a-z][a-z0-9]*?([0-9]+)[lb]e\b").captures(line);
+    // The last digits are the bits of one color, or of all of them together.
+    match found.and_then(|c| c[1].parse::<u32>().ok()).map_or(0, |n| n % 100) {
+        n @ (9 | 10 | 12 | 14 | 16) => n,
+        20 | 30 => 10,
+        36 => 12,
+        32 | 48 | 64 => 16,
+        _ => 8,
+    }
 }
 
 /// FFmpeg prints rates rounded (29.97, 23.98); turn them back into exact fractions.
@@ -159,6 +176,24 @@ At least one output file must be specified";
         assert!(parse(&PHONE.replace("(tv, bt709)", "(pc, bt709)")).unwrap().video.unwrap().full_range);
         let a = info.audio.unwrap();
         assert_eq!((a.sample_rate, a.channels.as_str(), a.codec.as_str()), (44100, "stereo", "aac"));
+    }
+
+    #[test]
+    fn bits_a_color() {
+        for (pixels, bits) in [
+            ("yuv420p", 8),
+            ("yuvj420p", 8),
+            ("rgb565le", 8),
+            ("yuv420p10le", 10),
+            ("p010le", 10),
+            ("yuva444p12le", 12),
+            ("gbrp12le", 12),
+            ("rgb48be", 16),
+            ("rgba64be", 16),
+            ("gbrpf32le", 16),
+        ] {
+            assert_eq!(parse(&PHONE.replace("yuv420p", pixels)).unwrap().video.unwrap().depth, bits, "{pixels}");
+        }
     }
 
     #[test]
