@@ -152,9 +152,10 @@ function isGone() {
   for (const link of Object.values(links)) assert.ok(!exists(link), link);
 }
 
+// Get-Process fails when the app isn't running yet: that is an empty title, not an error.
 const windowTitle = (exe) =>
   powershell(
-    `Get-Process ${inQuotes(NAME)} -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ${inQuotes(exe)} -and $_.MainWindowTitle } | ForEach-Object MainWindowTitle`,
+    `Get-Process ${inQuotes(NAME)} -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ${inQuotes(exe)} -and $_.MainWindowTitle } | ForEach-Object MainWindowTitle; exit 0`,
   );
 
 function stopApp() {

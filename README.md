@@ -10,7 +10,7 @@ A free, fast desktop video editor for Windows, Mac and Linux. Easy to start with
 
 ## Download
 
-Get the newest version from [Releases](https://github.com/HungrySkull64/wavecut-pro/releases/latest). On Windows, run **WaveCut-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **WaveCut Pro.exe**. On Linux and Mac, unzip and open `WaveCut Pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
+Get the newest version from [Releases](https://github.com/HungrySkull64/wavecut-pro/releases/latest). On Windows, run **WaveCut-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **WaveCut Pro.exe**. On a Mac, unzip and open **WaveCut Pro**; on Linux, unzip and open `wavecut-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
 
 It is free for noncommercial use (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
 
