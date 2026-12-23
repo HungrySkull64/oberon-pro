@@ -14,6 +14,8 @@ const dock = load('panels/dock.js', [
   'dockShape',
   'dockRenew',
   'DOCK_WAS',
+  'dockCorner',
+  'dockKeepBorders',
 ]);
 const { DOCK_LAYOUTS, dockPanels, dockFind, dockRemove, dockPlace, dockRestore, dockCheck } = dock;
 
@@ -140,4 +142,47 @@ test('a layout someone arranged by hand is left alone', () => {
 test('no ready-made layout is still in a form listed as old', () => {
   for (const [name, was] of Object.entries(dock.DOCK_WAS))
     assert.ok(!was.includes(dock.dockShape(DOCK_LAYOUTS[name]())), name);
+});
+
+// Where each panel is, as shares of the window: { effects: { x, y, w, h }, ... }
+function places(node, at = { x: 0, y: 0, w: 1, h: 1 }, all = {}) {
+  for (const p of node.tabs || []) all[p] = at;
+  let done = 0;
+  (node.kids || []).forEach((k, i) => {
+    const s = node.sizes[i];
+    if (node.split === 'row') places(k, { ...at, x: at.x + done * at.w, w: at.w * s }, all);
+    else places(k, { ...at, y: at.y + done * at.h, h: at.h * s }, all);
+    done += s;
+  });
+  return all;
+}
+const near = (a, b) => Object.keys(a).every((k) => Math.abs(a[k] - b[k]) < 1e-9);
+
+test('nothing moves on the way into the Color space and back, wherever the borders are', () => {
+  const edit = DOCK_LAYOUTS.Edit();
+  edit.sizes = [0.7, 0.3];
+  edit.kids[0].sizes = [0.25, 0.3, 0.45];
+  const color = dock.dockKeepBorders(DOCK_LAYOUTS.Color(), edit);
+  for (const p of ALL) assert.ok(near(places(color)[p], places(edit)[p]), p);
+  const back = dock.dockKeepBorders(DOCK_LAYOUTS.Edit(), color);
+  for (const p of ALL) assert.ok(near(places(back)[p], places(edit)[p]), p);
+});
+
+test('a border is only kept where the same panels are before it', () => {
+  const mine = dockPlace(DOCK_LAYOUTS.Edit(), 'viewer', 'effects', 'left', 0.8);
+  const color = dock.dockKeepBorders(DOCK_LAYOUTS.Color(), mine);
+  assert.deepStrictEqual(plain(color.kids[0].sizes), plain(DOCK_LAYOUTS.Color().kids[0].sizes));
+  const tall = DOCK_LAYOUTS.Color();
+  assert.strictEqual(dock.dockKeepBorders(tall, DOCK_LAYOUTS.Vertical()), tall);
+  // One more part at the end of a row: it shares what the last one had.
+  const four = dockPlace(DOCK_LAYOUTS.Edit(), 'sound', 'viewer', 'left', 0.5);
+  const edit = DOCK_LAYOUTS.Edit();
+  edit.kids[0].sizes = [0.3, 0.3, 0.4];
+  const [a, b, c, d] = dock.dockKeepBorders(four, edit).kids[0].sizes;
+  assert.ok(near([0.3, 0.3, 0.2, 0.2], [a, b, c, d]));
+});
+
+test('the top left corner is where the way out of a space is', () => {
+  assert.ok(dock.dockCorner(DOCK_LAYOUTS.Color()).tabs.includes('looks'));
+  assert.ok(dock.dockCorner(DOCK_LAYOUTS.Sound()).tabs.includes('effects'));
 });

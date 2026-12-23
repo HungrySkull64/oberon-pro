@@ -63,9 +63,10 @@ function drawGroup(node, el) {
     });
     strip.append(b);
   }
-  placeSpaceDoors(node, strip);
+  strip.append(...waysIn(node));
   const p = PANELS[node.active];
   if (p.extra) strip.append(p.extra);
+  strip.append(...wayOut(node));
   el.append(strip, p.el);
   return el;
 }

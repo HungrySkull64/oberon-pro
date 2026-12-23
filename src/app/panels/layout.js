@@ -45,14 +45,15 @@ function loadLayout() {
 }
 
 // The spaces as they were left (spaces.js), and the layout to go back to from them.
-function readSpaces({ aside, spaces }) {
+function readSpaces({ aside, spaces, version }) {
+  const now = (t, name) => (version === DOCK_VERSION ? t : dockRenew(t, name));
   const back = aside && checkLayout(aside.tree);
   // 0.15.0 kept the Color space there while it was out of sight.
-  if (back && aside.name === 'Color') layout.spaces.Color = back;
-  else if (back) layout.aside = { tree: back, name: String(aside.name || '') };
+  if (back && aside.name === 'Color') layout.spaces.Color = now(back, 'Color');
+  else if (back) layout.aside = { tree: now(back, aside.name), name: String(aside.name || '') };
   for (const [name, t] of Object.entries(spaces || {})) {
     const ok = checkLayout(t);
-    if (ok) layout.spaces[name] = ok;
+    if (ok) layout.spaces[name] = now(ok, name);
   }
 }
 
@@ -71,8 +72,11 @@ function changeLayout(tree, name = layout.name) {
   renderLayout();
 }
 
+const namedLayout = (name) =>
+  layout.saved[name] ? dockCopy(layout.saved[name]) : DOCK_LAYOUTS[name] && DOCK_LAYOUTS[name]();
+
 function useLayout(name) {
-  const t = layout.saved[name] ? dockCopy(layout.saved[name]) : DOCK_LAYOUTS[name] && DOCK_LAYOUTS[name]();
+  const t = namedLayout(name);
   if (t) changeLayout(t, name);
 }
 

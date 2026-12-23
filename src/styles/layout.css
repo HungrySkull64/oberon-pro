@@ -70,6 +70,7 @@
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
+  container: tabs / inline-size;
 }
 .dock-tab {
   flex: none;
@@ -88,6 +89,33 @@
 .dock-tab.active {
   color: var(--text);
   font-weight: 600;
+}
+/* The way out of a space stays in sight at the end of the row, however full that is. */
+.dock-tab.space-back {
+  position: sticky;
+  right: 0;
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  white-space: nowrap;
+}
+.dock-tab.space-back:hover {
+  background: var(--line);
+}
+.space-back-to {
+  white-space: pre;
+}
+@container tabs (max-width: 225px) {
+  .space-back-to {
+    display: none;
+  }
+}
+@container tabs (max-width: 380px) {
+  .bin-tools ~ .space-back .space-back-to {
+    display: none;
+  }
 }
 .dock-tab.moving {
   opacity: 0.4;

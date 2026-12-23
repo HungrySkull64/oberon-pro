@@ -87801,8 +87801,8 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
@@ -89106,8 +89106,8 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
@@ -90333,8 +90333,8 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
@@ -91579,8 +91579,8 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
@@ -92825,8 +92825,8 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
@@ -94071,13 +94071,13 @@
   ],
   "panels": [
    "looks",
-   "viewer",
    "grade",
+   "viewer",
    "scopes",
    "timeline"
   ]
  },
- "go back to editing, where Color is beside Adjust": {
+ "go back to editing from the top left, with every panel still in its place": {
   "clips": [
    {
     "file": "two.mp4",
