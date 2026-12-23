@@ -95,6 +95,7 @@ const effects = [
     'drag a transition onto a clip',
     async ({ page, click }) => {
       await click('.lib-tabs button:has-text("Transitions")');
+      await click('.lib-group-head:has-text("Shapes and wipes")');
       await page.dragAndDrop(effect('Wipe'), clip(0), { targetPosition: { x: 12, y: 20 } });
     },
   ],
@@ -113,16 +114,6 @@ const effects = [
       await click(`${card} .fx-look`);
       assert.ok(await page.locator('.menu >> text=Standard').isVisible());
       await page.keyboard.press('Escape');
-    },
-  ],
-  [
-    'pick a transition from its right-click menu, by group',
-    async ({ page, click }) => {
-      const grip = page.locator('.tl-clip.video .tl-trans-grip').first();
-      await grip.click({ button: 'right' });
-      await click('.menu >> text=Depth');
-      await click('.menu >> text=Cube');
-      assert.match(await page.locator('.fx-title').textContent(), /Cube/);
     },
   ],
   [
@@ -216,6 +207,16 @@ const effects = [
     },
   ],
   ['change how it runs', ({ choose }) => choose('.fx-card.trans .fx-row:has-text("Runs") .fx-choice', 'soft')],
+  [
+    'pick a transition from its right-click menu, by group',
+    async ({ page, click }) => {
+      const grip = page.locator('.tl-clip.video:has-text("one.mp4") .tl-trans.cross.in .tl-trans-grip').last();
+      await grip.click({ button: 'right' });
+      await click('.menu >> text=Depth');
+      await click('.menu >> text=Cube');
+      assert.match(await page.locator('.fx-title').textContent(), /Cube/);
+    },
+  ],
   ['delete only the transition', ({ key }) => key('Delete')],
   [
     'rescue a recording, set up by listening to it',
