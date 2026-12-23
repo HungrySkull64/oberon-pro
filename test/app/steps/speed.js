@@ -77,13 +77,19 @@ module.exports = [
       await page.mouse.down();
       await page.mouse.move(x + 7, y - 13, { steps: 3 });
       await page.mouse.up();
-      await key('ArrowUp');
+      const speedOfLast = async () => +(await page.locator(last).getAttribute('aria-valuenow'));
+      assert.ok((await speedOfLast()) > 1.5, 'the point was dragged up');
+      // Where the mouse is exactly depends on the computer's fonts: what is recorded doesn't.
+      await click('#sp-shapes button:has-text("Slow moment")');
+      await page.locator(last).focus();
+      for (const k of ['ArrowUp', 'ArrowUp', 'ArrowRight']) await key(k);
+      assert.ok((await speedOfLast()) > 1.1);
       await click('#sp-apply');
       const [picture, sound] = await pair(page);
       assert.deepStrictEqual(picture.ramp, sound.ramp, 'its sound goes along');
       const speeds = picture.ramp.map((p) => p.v);
       assert.deepStrictEqual(speeds.slice(0, 3), [1, 0.25, 0.25]);
-      assert.ok(speeds[3] > 1.5, 'the point was dragged up');
+      assert.ok(speeds[3] > 1.1, 'and so does a point moved with the keys');
       assert.ok(picture.len > before.len + 1);
     },
   ],
