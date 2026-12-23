@@ -127124,6 +127124,18 @@
     "disabled": false,
     "use": "audio",
     "link": 20
+   },
+   {
+    "file": "slow.wav",
+    "id": 74,
+    "track": "A5",
+    "start": 100,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
    }
   ],
   "tracks": [
@@ -127229,7 +127241,7 @@
    0.83333
   ],
   "steps": [
-   37,
+   38,
    1
   ],
   "tool": "select",
@@ -127331,10 +127343,10 @@
    "effects",
    "fx",
    "sound",
-   "mixer",
-   "loudness",
    "viewer",
-   "timeline"
+   "media",
+   "timeline",
+   "mixer"
   ]
  },
  "measure the loudness and make it right": {
@@ -128377,6 +128389,18 @@
     "disabled": false,
     "use": "audio",
     "link": 20
+   },
+   {
+    "file": "slow.wav",
+    "id": 74,
+    "track": "A5",
+    "start": 100,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
    }
   ],
   "tracks": [
@@ -128482,7 +128506,7 @@
    0.83333
   ],
   "steps": [
-   37,
+   38,
    1
   ],
   "tool": "select",
@@ -128584,10 +128608,10 @@
    "effects",
    "fx",
    "sound",
-   "mixer",
-   "loudness",
    "viewer",
-   "timeline"
+   "media",
+   "timeline",
+   "loudness"
   ]
  },
  "mend a spot in the pitch view and put it back": {
