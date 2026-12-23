@@ -34,16 +34,20 @@ function startPickTools() {
   dropDrag();
 }
 
+// Only an effect that cuts has something to show before it is followed.
+const canShowCut = () => !!pickedForDef().cuts;
+
 function pickAdvice() {
   const { busy, outlines } = picking;
   if (busy) return busy;
-  if (pickTools.brush) return takesAway() ? 'Paint over what to take away' : 'Paint over what to keep';
+  const { picksWhat = 'to follow' } = pickedForDef();
+  if (pickTools.brush) return takesAway() ? 'Paint over what to take away' : `Paint over what ${picksWhat}`;
   if (takesAway())
     return outlines.length
       ? 'Click a part to take it away · Scroll for a smaller or larger part'
       : 'Nothing is picked yet';
   if (!outlines.length)
-    return 'Click who or what to keep, or drag a box around it · Scroll for a smaller or larger piece';
+    return `Click who or what ${picksWhat}, or drag a box around it · Scroll for a smaller or larger piece`;
   return 'Click to add more · Hold Alt to take parts away';
 }
 
@@ -56,6 +60,7 @@ function showPickTools() {
   showPressed($('su-click'), !pickTools.brush);
   showPressed($('su-brush'), pickTools.brush);
   showPressed($('su-cut'), pickTools.cutOut);
+  $('su-cut').hidden = !canShowCut();
   $('su-radius').hidden = !pickTools.brush;
   $('su-radius').value = Math.log(pickTools.radius / BRUSH.least) / Math.log(BRUSH.most / BRUSH.least);
   $('su-undo').disabled = !before.length || !!busy;

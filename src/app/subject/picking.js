@@ -1,12 +1,14 @@
 'use strict';
-// Picking the subject to isolate, on the picture: what is picked in the frame on screen,
-// and what changes it. pick-mouse.js is the mouse and the keys, pick-tools.js the buttons
-// around the picture, and following.js follows what is picked. The sums are in picks.js.
+// Picking a subject on the picture, for an effect with a `reel` control: what is picked in
+// the frame on screen, and what changes it. pick-mouse.js is the mouse and the keys,
+// pick-tools.js the buttons around the picture, and following.js follows what is picked.
+// The sums are in picks.js.
 
 const picking = {
   on: false,
-  clip: null,
-  effect: null, // its id
+  clip: null, // the one whose picture it is picked on
+  owner: null, // the one with the effect it is for: the same clip, or one that goes along with it
+  effect: null, // the id of that
   range: [0, 1], // the frames the clip shows
   frame: null, // the one on screen
   reel: null, // the outlines so far
@@ -21,12 +23,17 @@ const picking = {
   // Follows the playhead; called whenever that moves or the edit changes.
   show() {
     if (!this.on || this.following) return;
-    const same = tl.clips.includes(this.clip) && effectOf(this.clip, this.effect) && tl.selected.has(this.clip.id);
+    const { owner } = this;
+    const same = tl.clips.includes(this.clip) && tl.clips.includes(owner) && tl.selected.has(owner.id) && pickedFor();
     if (!same || prog.playing || view.mode !== 'timeline' || !isAt(this.clip, tl.playhead)) closePicking();
     else if (frameAtPlayhead() !== this.frame) loadPickFrame();
     else if (pickTools.cutOut) drawPicking(); // its settings may have changed
   },
 };
+
+// The effect a subject is being picked for, and what the catalog says about it.
+const pickedFor = () => effectOf(picking.owner, picking.effect);
+const pickedForDef = () => EFFECT_BY_TYPE.get(pickedFor().type);
 
 const canIsolate = (c) => ['video', 'image'].includes(c.m.kind) && !!c.m.info?.video;
 const frameAtPlayhead = () =>
@@ -45,15 +52,16 @@ function subjectVideo(m) {
   return { file: m.path, rate, still: isStill(m), shape: [width, height] };
 }
 
-// Opens the picture of clip c to pick on, for its effect `id`.
-async function pickSubject(c, id) {
+// Opens the picture of clip c to pick on, for the effect `id` of `owner`. `range`: the
+// frames to follow it through.
+function pickSubject(c, id, { owner = c, reel = effectOf(owner, id).params.reel, range = clipFrames(c) } = {}) {
   if (picking.on) closePicking();
   activeMode().pause();
   setMode('timeline');
-  tl.selected = new Set(withLinked([c]).map((x) => x.id));
+  tl.selected = new Set(withLinked([owner]).map((x) => x.id));
   if (!isAt(c, tl.playhead)) programSeek(c.start);
-  const reel = reelShelf.get(effectOf(c, id).params.reel) || null;
-  Object.assign(picking, { on: true, clip: c, effect: id, reel, range: clipFrames(c), frame: null, before: [] });
+  Object.assign(picking, { on: true, clip: c, owner, effect: id, range, frame: null, before: [] });
+  picking.reel = reelShelf.get(reel) || null;
   Object.assign(picking, { things: [], outlines: [], changed: false, hover: null, following: false });
   pickView.open(c.m);
   $('subject').hidden = false;
@@ -97,9 +105,9 @@ const loadPickFrame = newestWins(async () => {
 });
 
 function drawPicking() {
-  const { clip, effect, outlines, hover } = picking;
+  const { clip, outlines, hover } = picking;
   const time = mediaTime(clip, tl.playhead);
-  const cut = pickTools.cutOut && { effect: effectOf(clip, effect), time };
+  const cut = pickTools.cutOut && { effect: pickedFor(), time };
   pickView.draw(outlineAround(outlines), hover, cut);
   showPickTools();
 }

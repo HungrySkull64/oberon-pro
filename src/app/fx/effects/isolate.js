@@ -129,6 +129,8 @@ const ISOLATE_EFFECT = {
   demo: { reel: 'sample' },
   needsMedia: true,
   setUp: (c, id) => pickSubject(c, id),
+  picksWhat: 'to keep',
+  followedHint: 'Isolated. Put something on the track below it',
   params: [
     { key: 'reel', label: 'Subject', type: 'reel', v: '', keep: true, onFace: true },
     pick('keep', 'Keep', 'in', [
