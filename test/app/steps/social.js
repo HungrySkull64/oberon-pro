@@ -18,12 +18,12 @@ function makeClip(file, size) {
 const ready = (wait) =>
   wait(() => !document.getElementById('so-go').disabled && document.getElementById('so-doing').hidden);
 
-// How much the colors on the preview in the window differ.
-const colorsShown = (page) =>
-  page.evaluate(() => {
+// Until the preview in the window shows a picture of many colors.
+const pictureShown = (wait) =>
+  wait(() => {
     const c = document.getElementById('so-picture');
     const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
-    return new Set(Array.from({ length: 500 }, (_, i) => data[i * 4 * 97])).size;
+    return new Set(Array.from({ length: 500 }, (_, i) => data[i * 4 * 97])).size > 20;
   });
 
 // Which clips lie on the track of this name, and until when.
@@ -53,7 +53,7 @@ module.exports = [
       await ready(wait);
       assert.deepStrictEqual(await namelessControls(page), []);
       assert.strictEqual(await page.locator('.so-clip[aria-pressed=true]').count(), 2);
-      assert.ok((await colorsShown(page)) > 20);
+      await pictureShown(wait);
       await key('Escape');
       assert.ok(await page.locator('#social').isHidden());
     },
