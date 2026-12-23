@@ -37,6 +37,8 @@ const PICTURE_MOVES = {
   curves: { all: ['0 35, 25 40, 75 60, 100 65', '0 0, 25 2, 75 98, 100 100'], blue: ['0 0, 100 100', '0 45, 100 60'] },
   huecurves: { hue: ['70 50, 85 95, 100 50', '70 50, 85 50, 100 50'], sat: ['2 5, 20 5, 50 50, 80 50', '2 50, 50 50'] },
   lut: { amount: [0, 0, 100] },
+  cameralog: { mix: [0, 0], exposure: [0, 0.8] },
+  picked: { turn: TURN },
 
   gradmap: {
     dark: ['#2e0b1e', '#06281f'],

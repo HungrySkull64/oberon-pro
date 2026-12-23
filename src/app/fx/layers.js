@@ -120,9 +120,10 @@ function cutToShape(picture, p) {
 }
 
 // A clip's picture with its effects. They run on the clip's own time, so moving
-// effects carry on across a cut. plain: only cut it to its shapes, as the user turned
-// effects off in the preview.
-function withEffects(c, t, picture, plain) {
+// effects carry on across a cut. What only the preview asks for (picture.js): `plain`,
+// only cut it to its shapes, as the user turned effects off; `ungraded`, leave out its
+// grade; `showPicked`, the id of a Picked Color that shows what it picks.
+function withEffects(c, t, picture, { plain, ungraded, showPicked } = {}) {
   const time = mediaTime(c, t);
   let steps = [];
   const run = () => {
@@ -130,8 +131,9 @@ function withEffects(c, t, picture, plain) {
     steps = [];
   };
   for (const e of clipEffects(c, 'video')) {
+    if (ungraded && isGradeStep(e)) continue;
     const def = EFFECT_BY_TYPE.get(e.type);
-    if (def.passes && (!plain || def.cuts)) steps.push(effectStep(e, time));
+    if (def.passes && (!plain || def.cuts)) steps.push(effectStep(e, time, { uShow: +(showPicked === e.id) }));
     if (!def.cuts || def.passes) continue;
     run();
     picture = cutToShape(picture, paramsAt(e, time));
@@ -146,7 +148,7 @@ function drawLayer(l, g, width, height, blend, part = 'all') {
   const alpha = Math.max(0, Math.min(1, l.alpha * at.opacity));
   if (alpha <= 0) return;
   let picture = isMade(c) ? madePicture(c, l.t, width, height, part) : l.canvas;
-  if (c) picture = withEffects(c, l.t, picture, l.plain);
+  if (c) picture = withEffects(c, l.t, picture, l);
   const moves = (l.transitions || []).filter((tr) => TRANSITION_BY_TYPE.get(tr.type)?.pass);
   g.globalAlpha = alpha;
   g.globalCompositeOperation = blend;

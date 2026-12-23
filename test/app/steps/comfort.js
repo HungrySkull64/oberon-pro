@@ -47,6 +47,14 @@ module.exports = [
       await clickAt('#tl-lanes .tl-clip', undefined);
       await key('Shift+5');
       await check('a clip in Adjust');
+      await key('g');
+      await check('the Color space');
+      await click('#gr-add');
+      await click('.menu-item:has-text("Picked Color")');
+      await check('a step in the Color space');
+      await key('Escape');
+      await key('Control+z');
+      await key('g');
       await click('#layout-btn');
       await check('the Layout menu');
       await key('Escape');

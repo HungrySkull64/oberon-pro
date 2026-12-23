@@ -25,15 +25,25 @@ function colorPlace(r, g, b) {
   return [(b - l) / 1.8556 / 255, (r - l) / 1.5748 / 255];
 }
 
-const COLOR_ZOOM = 1.6; // everyday pictures stay near the middle, so it is drawn larger
+// Everyday pictures stay near the middle, so it is drawn larger; or not, to see the
+// strongest colors, or more, to make a grey truly grey.
+const COLOR_ZOOMS = [1.6, 4, 0.95];
+
+// The six pure colors at three quarters of their strength, as on a test card.
+const COLOR_TARGETS = Object.entries({
+  R: [191, 0, 0],
+  Y: [191, 191, 0],
+  G: [0, 191, 0],
+  C: [0, 191, 191],
+  B: [0, 0, 191],
+  M: [191, 0, 191],
+}).map(([name, rgb]) => ({ name, at: colorPlace(...rgb) }));
 
 // Counts of the picture's colors on a size x size square, `colorPlace` seen from above.
-function colorCounts(px, size) {
+function colorCounts(px, size, zoom = COLOR_ZOOMS[0]) {
   const out = new Uint32Array(size * size);
   for (let i = 0; i < px.length; i += 4) {
-    const [x, y] = colorPlace(px[i], px[i + 1], px[i + 2]).map((v) =>
-      Math.max(-0.499, Math.min(0.499, v * COLOR_ZOOM)),
-    );
+    const [x, y] = colorPlace(px[i], px[i + 1], px[i + 2]).map((v) => Math.max(-0.499, Math.min(0.499, v * zoom)));
     out[Math.floor((0.5 - y) * size) * size + Math.floor((x + 0.5) * size)]++;
   }
   return out;
@@ -66,4 +76,14 @@ function lightVerdict(px) {
   if (brightest < 140) return 'Dark: nothing is bright';
   if (darkest > 70) return 'Washed out: nothing is dark';
   return 'Good: detail from dark to bright';
+}
+
+// The color at a place in the picture, 0..1 each way, in percent and in words.
+function colorWords(px, width, [u, v]) {
+  const height = px.length / 4 / width;
+  const at = (x, n) => Math.max(0, Math.min(n - 1, Math.floor(x * n)));
+  const i = 4 * (at(v, height) * width + at(u, width));
+  const share = (x) => Math.round(x / 2.55);
+  const [r, g, b] = [0, 1, 2].map((ch) => share(px[i + ch]));
+  return `Red ${r} · Green ${g} · Blue ${b} · Light ${share(brightness(px, i))}%`;
 }

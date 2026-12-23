@@ -34,7 +34,7 @@ const spots = {
   outline: make('div', 'fx-spot-area'),
   // The clip, effect and spot being shown, if any.
   now() {
-    const c = adjustedClips().find((x) => trackKind(x.track) === 'video');
+    const c = adjustedClips().find((x) => trackKind(x.track) === 'video') || gradedClip();
     if (!c || view.mode !== 'timeline' || tl.playhead < c.start || tl.playhead >= clipEnd(c)) return null;
     const placed = c.effects.filter((e) => e.on && EFFECT_BY_TYPE.get(e.type) && spotOf(e));
     const e = placed.find((x) => x.id === adjust.focus);
