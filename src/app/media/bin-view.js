@@ -8,6 +8,7 @@ function renderBin() {
   for (const x of bin.picked) if (!binItems().includes(x) && !isFolder(x)) bin.picked.delete(x);
   const scroll = binList.scrollTop;
   binList.replaceChildren(...binRows(binFolders, binItems()).map(drawBinRow));
+  for (const li of binList.children) drawLightProgress(li, li.binThing);
   binList.scrollTop = scroll;
   $('bin').classList.toggle('has-media', binItems().length + binFolders.length > 0);
   showMissing();
@@ -66,6 +67,20 @@ function drawBinRow({ folder, item, depth, count }) {
   sayAs(icon, kindName(x));
   li.append(icon, name, meta);
   return li;
+}
+
+// A line under a video that fills while its lighter copy is being made.
+function drawLightProgress(li, m) {
+  const making = !!m.light && m.light.made !== undefined;
+  li.classList.toggle('lightening', making);
+  if (!making) return;
+  li.style.setProperty('--made', m.light.made);
+  li.title = `Making a lighter copy to edit smoothly: ${Math.round(m.light.made * 100)}%. Exports use the original.`;
+}
+
+function showLightProgress(m) {
+  const li = [...binList.children].find((x) => x.binThing === m);
+  if (li) drawLightProgress(li, m);
 }
 
 const binThingAt = (el) => {

@@ -27,6 +27,15 @@ test('the app and the engine open the same kinds of file', () => {
   assert.strictEqual(FORMATS, engine.mediaFormats());
 });
 
+test('nothing hands FFmpeg a media file without those limits', () => {
+  const main = path.join(__dirname, '..', 'src', 'main');
+  const bare = fs
+    .readdirSync(main, { recursive: true })
+    .filter((f) => f.endsWith('.js') && f !== 'ffmpeg.js')
+    .filter((f) => /'-i', (?!files\.pictures)/.test(fs.readFileSync(path.join(main, f), 'utf8')));
+  assert.deepStrictEqual(bare, [], 'use inputArgs()'); // files.pictures: the app made it itself
+});
+
 test('every kind of file the app takes still opens', { skip: noFfmpeg }, async (t) => {
   const at = folder(t);
   const picture = ['-f', 'lavfi', '-i', 'testsrc=s=128x96:r=25:d=0.2'];
