@@ -93,7 +93,11 @@ function putShot({ media: from, style, shots, talk }, shot, i, tracks) {
   if (change) {
     const before = shots[i - 1].end - shots[i - 1].start;
     picture.tin = Math.min(change.len, 0.6 * Math.min(len, before));
-    Object.assign(picture, { tinKind: change.type, tinPace: 'soft', ...(change.dir && { tinDir: change.dir }) });
+    Object.assign(picture, {
+      ...{ tinKind: change.type, tinPace: 'soft' },
+      ...(change.dir && { tinDir: change.dir }),
+      ...(change.set && { tinSet: { ...change.set } }),
+    });
   }
   tl.clips.push(...both);
 }
@@ -130,7 +134,7 @@ function putLines({ lines, style, shots }) {
   const track = namedTrack('video', 'Words');
   const { w, h } = unitFrame(project);
   const room = { wide: w * WORDS_WIDE, high: h * WORDS_HIGH, most: Math.round(Math.min(w, h) * WORDS_MOST) };
-  const y = Math.round(-h * (h > w ? 0.2 : 0.24));
+  const y = Math.round(-h * (h > w ? 0.25 : 0.27));
   const end = shots[shots.length - 1].end;
   lineTimes(lines.length, shots).forEach(([from, to], i) => {
     const fitted = fittedWords(lines[i], style.words, room);

@@ -68,7 +68,7 @@ function restyleSound(c, item) {
 // Gives the transition picked on the timeline another style.
 function restyleTransitions(holders, item) {
   commit();
-  for (const { clip, side } of holders) if (trackKind(clip.track) === 'video') clip[`${side}Kind`] = item.type;
+  for (const h of holders) if (trackKind(h.clip.track) === 'video') setKind(h, item.type);
   timelineChanged();
   setStatusHint(`Changed to ${fxDef(item).name}`);
 }

@@ -48,7 +48,13 @@ const files = [
     ].map((f) => `effects/${f}`),
     'sound-groups',
     'catalog',
+    ...['parts', 'light', 'originals', 'moves', 'loose', 'wipes', 'patterns', 'depth', 'bend'].map(
+      (f) => `transitions/${f}`,
+    ),
     'transitions',
+    'transition-settings',
+    ...['sound', 'picture', 'layers', 'uncovering', 'transitions'].map((f) => `looks/${f}`),
+    'looks',
     'clip-effects',
     'keys',
   ].map((f) => `fx/${f}.js`),

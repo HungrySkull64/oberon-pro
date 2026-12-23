@@ -33,7 +33,10 @@ function timelineWith(...clips) {
     ...['sourceToTimeline', 'liftExtract', 'rippleTrimToPlayhead', 'addTransitions'],
   ];
   const t = load(
-    ['timeline/tracks.js', 'timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js', 'timeline/commands.js'],
+    [
+      ...['tracks', 'timeline', 'links', 'edits', 'commands'].map((f) => `timeline/${f}.js`),
+      ...['fx/transition-settings.js', 'fx/transition-span.js'],
+    ],
     names,
     window,
   );

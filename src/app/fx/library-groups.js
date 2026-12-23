@@ -2,8 +2,8 @@
 // The groups in the Effects panel: each has a heading that folds it away or opens
 // it, so a long list can be looked over by name.
 
-// Folded groups, by name. The Sound tab starts with only its first one open.
-const foldedGroups = new Set(SOUND_GROUPS.slice(1).map(([group]) => group));
+// Folded groups, by name. The long lists start with only their first ones open.
+const foldedGroups = new Set([...SOUND_GROUPS.slice(1), ...TRANSITION_GROUPS.slice(2)].map(([group]) => group));
 
 function showLibraryTab(id) {
   library.tab = id;
@@ -17,9 +17,10 @@ function libraryGroup(group, items, open) {
   const head = make('button', 'fx-section lib-group-head', group);
   head.append(make('span', 'lib-count', items.length));
   const grid = make('div', 'lib-grid');
-  grid.append(...items.map(tileFor));
   const show = () => {
     const closed = !open && foldedGroups.has(group);
+    // Drawing the tiles takes a moment, so it waits until they are seen.
+    if (!closed && !grid.firstChild) grid.append(...items.map(tileFor));
     box.classList.toggle('closed', closed);
     head.setAttribute('aria-expanded', !closed);
   };

@@ -82,14 +82,19 @@ function drawThumb(cv, item, t) {
   drawEffectThumb(g, item.type, t);
 }
 
-// One scene giving way to the other. A transition that can go in more than one
-// direction shows them in turn.
+// How far along the still picture of a transition is, where halfway shows neither clip.
+const STILL_AT = { black: 0.3, white: 0.3, tint: 0.3, flash: 0.57, filmburn: 0.3, flip: 0.36 };
+
+// One scene giving way to the other. While it moves, each round shows the next of the
+// transition's ready-made settings, and the next direction if it has them.
 function drawTransitionThumb(g, type, t) {
-  const still = /^(black|white)$/.test(type) ? 0.3 : 0.5;
-  const p = t === null ? still : Math.min(1, (t % 1.8) / 1.2);
-  const [dir] = DIRECTIONS[TRANSITION_BY_TYPE.get(type).dirs ? Math.floor((t || 0) / 1.8) % DIRECTIONS.length : 0];
+  const p = t === null ? (STILL_AT[type] ?? 0.5) : Math.min(1, (t % 1.8) / 1.2);
+  const round = Math.floor((t || 0) / 1.8);
+  const looks = looksOf(TRANSITION_LOOK + type).filter((l) => !l.own);
+  const set = looks[round % looks.length].values;
+  const [dir] = DIRECTIONS[TRANSITION_BY_TYPE.get(type).dirs ? round % DIRECTIONS.length : 0];
   const layers = [false, true].map((arriving) => {
-    const transitions = [{ type, dir, p, alone: false, arriving }];
+    const transitions = [{ type, dir, set, p, alone: false, arriving }];
     return { canvas: scenes[+arriving], alpha: dissolveAlpha(transitions), t: 0, transitions };
   });
   stackLayers(layers, g, THUMB.w, THUMB.h);

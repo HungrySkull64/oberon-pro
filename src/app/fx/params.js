@@ -22,6 +22,7 @@ const font = (key, label, v) => ({ key, label, type: 'font', v });
 // Kinds that reach a shader as a number or a color. A curve or a look file reaches it
 // as a table instead (see `table` in catalog.js).
 const isPlainParam = (p) => p.type === 'number' || p.type === 'color' || p.type === 'choice';
+// options: [value, name], or [value, name, group] in a long list.
 const pick = (key, label, v, options) => ({ key, label, type: 'choice', v, options });
 
 // How far along its slider a value sits (0..1; a soft slider's can lie beyond),

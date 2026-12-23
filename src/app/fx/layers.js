@@ -4,7 +4,8 @@
 // preview and the export alike.
 
 // The transitions clip c is inside at time t, for its picture:
-// { type, dir, p (0..1), arriving, alone }. alone: no neighbour, so it fades from or to nothing.
+// { type, dir, set, p (0..1), arriving, alone }. set: its settings (transition-settings.js).
+// alone: no neighbour, so it fades from or to nothing.
 function pictureTransitions(c, t) {
   const out = [];
   const add = (holder, arriving) => {
@@ -13,8 +14,9 @@ function pictureTransitions(c, t) {
     const { from, to } = transitionSpan(holder);
     if (arriving ? t >= to : t <= from) return;
     out.push({
-      type: clip[`${side}Kind`] || 'dissolve',
+      type: kindOf(holder),
       dir: clip[`${side}Dir`] || 'left',
+      set: clip[`${side}Set`],
       p: transitionProgress(holder, t),
       arriving,
       alone: !joinsClips(holder),
@@ -29,7 +31,7 @@ function pictureTransitions(c, t) {
 function dissolveAlpha(transitions) {
   let a = 1;
   for (const tr of transitions)
-    if (tr.type === 'dissolve') a *= Math.max(0, Math.min(1, tr.arriving ? tr.p : 1 - tr.p));
+    if (tr.type === 'dissolve' && !hasShader(tr)) a *= Math.max(0, Math.min(1, tr.arriving ? tr.p : 1 - tr.p));
   return a;
 }
 
@@ -188,7 +190,7 @@ function drawLayer(l, g, width, height, blend, part = 'all') {
   if (alpha <= 0) return;
   let picture = isMade(c) ? madePicture(c, l.t, width, height, part) : l.canvas;
   if (c) picture = withEffects(c, l.t, picture, { ...l, out: { w: width, h: height } });
-  const moves = (l.transitions || []).filter((tr) => TRANSITION_BY_TYPE.get(tr.type)?.pass);
+  const moves = (l.transitions || []).filter(hasShader);
   g.globalAlpha = alpha;
   g.globalCompositeOperation = blend;
   if (moves.length) {

@@ -85,13 +85,30 @@ function getFxGpu() {
   return fxGpu;
 }
 
+// Controls as a shader's variables, and their values (`now` has them by key).
+const controlLines = (params) =>
+  params
+    .filter(isPlainParam)
+    .map((p) => `uniform ${p.type === 'color' ? 'vec3' : 'float'} u_${p.key};\n`)
+    .join('');
+function controlValues(params, now) {
+  const values = {};
+  for (const p of params.filter(isPlainParam)) {
+    const v = now[p.key] ?? p.v;
+    let value = v;
+    if (p.type === 'color') value = hexToRgb(v);
+    if (p.type === 'choice') value = p.options.findIndex((o) => o[0] === v);
+    values[`u_${p.key}`] = value;
+  }
+  return values;
+}
+
 const effectHeads = new Map();
 // The shader opening for an effect type, with one variable per control.
 function effectHead(def) {
   if (!effectHeads.has(def.type)) {
-    const own = def.params.filter((p) => !p.extra && isPlainParam(p));
-    const lines = own.map((p) => `uniform ${p.type === 'color' ? 'vec3' : 'float'} u_${p.key};\n`);
-    effectHeads.set(def.type, GLSL_HEAD + (def.table ? TABLE_HEAD : '') + lines.join(''));
+    const own = controlLines(def.params.filter((p) => !p.extra));
+    effectHeads.set(def.type, GLSL_HEAD + (def.table ? TABLE_HEAD : '') + own);
   }
   return effectHeads.get(def.type);
 }
@@ -100,14 +117,7 @@ function effectHead(def) {
 function effectStep(e, t, more) {
   const def = EFFECT_BY_TYPE.get(e.type);
   const now = paramsAt(e, t);
-  const values = {};
-  for (const p of def.params.filter(isPlainParam)) {
-    const v = now[p.key] ?? p.v;
-    let value = v;
-    if (p.type === 'color') value = hexToRgb(v);
-    if (p.type === 'choice') value = p.options.findIndex((o) => o[0] === v);
-    values[`u_${p.key}`] = value;
-  }
+  const values = controlValues(def.params, now);
   const partial = values.u_mix < 100 || values.u_area > 0;
   const table = def.table && def.table(now, t);
   Object.assign(values, table?.values, def.values?.(now, t), more);
@@ -116,10 +126,12 @@ function effectStep(e, t, more) {
 
 const DIR_VECTORS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 function transitionStep(tr) {
+  const { pass, params } = TRANSITION_BY_TYPE.get(tr.type);
   return {
-    passes: [TRANSITION_BY_TYPE.get(tr.type).pass],
-    head: GLSL_HEAD + TRANSITION_HEAD,
+    passes: [pass],
+    head: GLSL_HEAD + TRANSITION_HEAD + controlLines(params),
     values: {
+      ...controlValues(params, settingsOf({ params }, tr.set)),
       p: Math.max(0, Math.min(1, tr.p)),
       uIn: tr.arriving ? 1 : 0,
       uAlone: tr.alone ? 1 : 0,

@@ -74,7 +74,15 @@ test('every style only uses effects, controls and transitions that exist', () =>
         for (const list of Object.values(e.keys || {}))
           list.forEach((k, i) => assert.ok(!i || k.t > list[i - 1].t, `${name}: ${e.type} keyframes in order`));
       }
-    for (const { type } of style.changes.filter(Boolean)) assert.ok(t.TRANSITION_BY_TYPE.has(type), type);
+    for (const { type, set = {} } of style.changes.filter(Boolean)) {
+      const def = t.TRANSITION_BY_TYPE.get(type);
+      assert.ok(def, type);
+      for (const key of Object.keys(set))
+        assert.ok(
+          def.params.some((p) => p.key === key),
+          `${type} has no ${key}`,
+        );
+    }
     assert.ok(on('Words').length === 2);
   }
 });

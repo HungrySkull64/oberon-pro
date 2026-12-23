@@ -7,11 +7,13 @@
 //   rhythm    the shots in turn, in halves of that: 1 is a quick one, 2 a usual one
 //   grade     effects on every shot: [type, values]
 //   move      how a shot moves (moves.js), and how its words come in: wordsMove
-//   changes   transitions in turn, { type, dir, len }; null is a plain cut
+//   changes   transitions in turn, { type, dir, len, set (settings) }; null is a plain cut
 //   words     the look of the words, as values of a text layer
 //   captions  what is different for captions of what is said
 //   backdrop  a gradient the shots lie on, as values of a shape
 //   bar       colors of the line that fills as the clip plays
+
+const SHAKEN = { type: 'shake', len: 0.4, set: { amount: 60, speed: 200, zoom: 40, split: 80 } }; // like a bass hit
 
 const SOCIAL_STYLES = {
   punch: {
@@ -23,7 +25,7 @@ const SOCIAL_STYLES = {
       ['color', { vibrance: 45, saturation: 8 }],
     ],
     ...{ move: 'punch', wordsMove: 'slam' },
-    changes: [null, null, { type: 'whip', dir: 'left', len: 0.3 }, null, { type: 'zoom', len: 0.35 }],
+    changes: [null, SHAKEN, { type: 'whip', dir: 'left', len: 0.3 }, null, { type: 'zoom', len: 0.35 }],
     words: { font: 'Impact', weight: '400', caps: 'upper', leading: 112, line: 11, say: 'light', sayTone: '#ffe14d' },
     captions: {},
     bar: ['#ffe14d', '#ff9f43'],

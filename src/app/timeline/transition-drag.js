@@ -112,27 +112,44 @@ lanesEl.addEventListener(
     e.stopPropagation();
     pickTransition(at.holder, e.altKey);
     selectionChanged();
-    openMenu(e.clientX, e.clientY, transitionMenu(pickedTransitions()));
+    openMenu(e.clientX, e.clientY, transitionMenu(pickedTransitions(), [e.clientX, e.clientY]));
   },
   true,
 );
 
-function transitionMenu(holders) {
+// The styles of a picture transition are listed by group: each opens in the menu's place.
+function styleGroups(holder, at) {
+  const now = TRANSITION_BY_TYPE.get(kindOf(holder));
+  const put = (type) => () => {
+    commit();
+    setKind(holder, type);
+    timelineChanged();
+  };
+  const open = (group, list) => () =>
+    openMenu(...at, [
+      { heading: group },
+      ...list.map(({ type, name, about }) => ({
+        label: name,
+        title: about,
+        checked: type === now.type,
+        action: put(type),
+      })),
+    ]);
+  return TRANSITION_GROUPS.map(([group, list]) => ({
+    label: `${group} ›`,
+    checked: group === now.group,
+    action: open(group, list),
+  }));
+}
+
+// `at`: where it opens.
+function transitionMenu(holders, at) {
   const change = (set) => () => {
     commit();
     holders.forEach(set);
     timelineChanged();
   };
   const picture = holders.find(({ clip }) => trackKind(clip.track) === 'video');
-  const styles = !picture
-    ? []
-    : TRANSITIONS.map((t) => ({
-        label: t.name,
-        checked: (picture.clip[`${picture.side}Kind`] || 'dissolve') === t.type,
-        action: change((h) => {
-          if (h === picture) h.clip[`${h.side}Kind`] = t.type;
-        }),
-      }));
   const sound = holders.find((h) => trackKind(h.clip.track) === 'audio' && joinsClips(h));
   const soundStyles = !sound
     ? []
@@ -151,7 +168,7 @@ function transitionMenu(holders) {
     }),
   }));
   return [
-    ...(picture ? [{ heading: 'Style' }, ...styles] : []),
+    ...(picture ? [{ heading: 'Style' }, ...styleGroups(picture, at)] : []),
     ...(sound ? [{ heading: 'Sound' }, ...soundStyles] : []),
     { heading: 'Length' },
     ...lengths,
