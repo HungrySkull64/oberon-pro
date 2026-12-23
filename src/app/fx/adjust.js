@@ -205,6 +205,7 @@ function effectHeader(c, e, def, card) {
 // Sets controls of effect `id` to `values` as they are being dragged: everything
 // that shows them follows, but the panel is not built again.
 function changeLive(c, id, values) {
+  if (Object.keys(values).some((key) => isKeyed(effectOf(c, id), key))) comeToClip(c);
   for (const [key, v] of Object.entries(values)) c.effects = withValue(c.effects, id, key, v, adjustTime(c));
   for (const x of adjust.all) x.show();
   showOnPicture();
@@ -224,9 +225,8 @@ function effectControl(c, e, p) {
   row.addEventListener('contextmenu', (ev) => keyMenu(ev, c, e.id, p));
   adjust.all.push(row, key);
   if (!isKeyed(e, p.key)) return [row];
-  const lane = keyLane(c, e.id, p, () => changeLive(c, e.id, {}));
-  adjust.live.push(row, key, lane);
-  return [row, lane];
+  adjust.live.push(row, key);
+  return [row, keyLane(c, e.id, [p])];
 }
 
 // Controls that are folded away until wanted.

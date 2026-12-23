@@ -120,6 +120,40 @@ const effects = [
     },
   ],
   [
+    'move the playhead and keyframes in a lane, and the preview with it',
+    async ({ page, key }) => {
+      const lane = page.locator('.fx-card:has-text("Blur") .fx-lane').first();
+      const picture = () => page.evaluate(() => document.getElementById('canvas').toDataURL());
+      const now = () =>
+        page.evaluate(() => {
+          const [c] = adjustedClips();
+          const e = c.effects.find((x) => x.type === 'blur');
+          const t = adjustTime(c);
+          return { t: tl.playhead, v: valueAt(e, effectParam('blur', 'radius'), t), on: !!keyAt(e, 'radius', t) };
+        });
+      const before = { ...(await now()), picture: await picture() };
+      const { x, y, width, height } = await lane.boundingBox();
+      await page.mouse.move(x + width * 0.5, y + height - 3);
+      await page.mouse.down();
+      await page.mouse.move(x + width * 0.9, y + height - 3, { steps: 4 });
+      const there = await now();
+      assert.ok(there.t > before.t && there.v !== before.v, 'the slider goes with the playhead');
+      await page.waitForFunction((was) => document.getElementById('canvas').toDataURL() !== was, before.picture);
+      await page.mouse.up();
+      const dot = await lane.locator('.fx-dot-key').last().boundingBox();
+      const middle = [dot.x + dot.width / 2, dot.y + dot.height / 2];
+      await page.mouse.move(...middle);
+      await page.mouse.down();
+      assert.ok((await now()).on, 'pressing a keyframe goes to it');
+      await page.mouse.move(middle[0] - width * 0.1, middle[1] + 400, { steps: 4 });
+      const moved = await now();
+      assert.ok(moved.on && moved.v === 0, 'the playhead goes with a dragged keyframe');
+      await page.mouse.up();
+      await key('Control+z');
+      await key('Home');
+    },
+  ],
+  [
     'move an effect on the picture',
     async ({ page, click, key, doubleClick }) => {
       await page.fill('.lib-find', '');
