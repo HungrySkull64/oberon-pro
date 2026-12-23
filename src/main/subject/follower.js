@@ -4,15 +4,22 @@
 //
 // A thing to find is { points: [[x, y, kind]], base }. Kinds: 1 is on it, 0 is not, 2 and 3
 // are a box's corners. `base`: the outline it had before these points, 0 to 15, if any.
+// A click can also have `size` or `within` (pieceOutline in outline.js). `loose`: its base
+// was cut by hand, so what is left at the cut's edge is to be tidied.
 const { between } = require('./between');
 const { SIZE, framesFrom, framesBack, inGroups, readAhead } = require('./frames');
 const { createFinder } = require('./finder');
 const { lightOf } = require('./motion');
 const { toLevels, joined } = require('./outline');
+const { tidy } = require('./tidy');
 
 const STRIDE = 4; // frames from one that is always looked at to the next
 
-const finished = ({ frame, picture, outlines }) => ({ frame, picture, outline: toLevels(joined(outlines)) });
+const finished = ({ frame, picture, outlines }) => ({
+  frame,
+  picture,
+  outline: toLevels(joined(outlines.map((o) => tidy(o)))),
+});
 
 function createFollower(graphs, video) {
   const { look, find, meet, findAgain } = createFinder(graphs);
@@ -31,7 +38,10 @@ function createFollower(graphs, video) {
   async function pick(frame, things) {
     const { features } = await lookAt(frame);
     const found = [];
-    for (const thing of things) found.push(toLevels((await find(features, thing)).outline));
+    for (const thing of things) {
+      const { outline } = await find(features, thing);
+      found.push(toLevels(thing.points.length || thing.loose ? tidy(outline, thing.points) : outline));
+    }
     return found;
   }
 

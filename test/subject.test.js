@@ -10,7 +10,7 @@ const { BALL, makeBallVideo } = require('./ball-video');
 const { alike, fastestRight, openGraphs, threadsFor } = require('../src/main/subject/graphs');
 const { createFollower } = require('../src/main/subject/follower');
 const { newMemory, remember, recall, SLOTS, TOKENS, POINTER } = require('../src/main/subject/memory');
-const { SIDE, toLevels, fromLevels, joined, bestOutline } = require('../src/main/subject/outline');
+const { SIDE, toLevels, fromLevels, joined, bestOutline, pieceOutline } = require('../src/main/subject/outline');
 
 const seen = (frame) => ({ frame, memory: new Float32Array(TOKENS), pointer: new Float32Array(POINTER) });
 
@@ -43,6 +43,19 @@ test('one click means the whole thing, unless that looks doubtful', () => {
   assert.strictEqual(bestOutline(outlines, [0.1, 0.2, 0.9, 0.5], 2).i, 0);
   outlines.fill(0.1, 1.5 * SIDE * SIDE, 2 * SIDE * SIDE); // half of the whole is a guess
   assert.strictEqual(bestOutline(outlines, [0.9, 0.6, 0.9, 0.5], 1).i, 2);
+});
+
+test('a piece of a thing is less than nearly all of it, unless a size is asked for', () => {
+  const cells = SIDE * SIDE;
+  const outlines = new Float32Array(4 * cells).fill(-5);
+  [0, 1000, 950, 300].forEach((n, i) => outlines.fill(5, i * cells, i * cells + n));
+  const good = [0.9, 0.9, 0.9, 0.2];
+  const within = new Uint8Array(cells).fill(15, 0, 1000);
+  assert.strictEqual(pieceOutline(outlines, good, { within }).i, 3);
+  assert.deepStrictEqual(
+    [0, 1, 2].map((size) => pieceOutline(outlines, good, { size }).i),
+    [1, 2, 3],
+  );
 });
 
 test('a wrong answer from a graphics card is noticed', () => {
