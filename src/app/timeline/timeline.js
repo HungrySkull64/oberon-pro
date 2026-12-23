@@ -7,9 +7,11 @@
 const TRACKS = defaultTracks();
 
 const tl = {
-  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link, speed, ramp, back }
+  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link, speed, ramp, back,
+  // followed }
   // (effects: see fx/catalog.js; tin and the like: fx/transition-span.js; use and link: links.js;
-  // speed and back: speed.js; ramp: ramp.js. in and out are seconds of the media, start is seconds of the timeline)
+  // speed and back: speed.js; ramp: ramp.js; followed: subject/stick.js. in and out are seconds
+  // of the media, start is seconds of the timeline)
   clips: [],
   selected: new Set(),
   trans: null, // the transition picked, while no clip is: see fx/transition-span.js

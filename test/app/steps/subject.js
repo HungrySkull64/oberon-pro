@@ -1,5 +1,6 @@
 'use strict';
-// Isolating a subject: picking it on the picture and following it through a short clip.
+// Isolating a subject, sticking to it and blurring it: picking it on the picture and
+// following it through a short clip.
 const assert = require('node:assert');
 const path = require('node:path');
 const { makeBallVideo } = require('../../ball-video');
@@ -34,6 +35,30 @@ const isReady = (label) => {
   return !go.hidden && !go.disabled && go.textContent.startsWith(label);
 };
 const isPressed = (page, id) => page.getAttribute(id, 'aria-pressed').then((v) => v === 'true');
+
+// Picks the ball where it is in the first frame, and follows it.
+async function followBall({ page, key, wait }) {
+  await wait(() => !document.getElementById('subject').hidden);
+  await page.waitForTimeout(500);
+  await clickPicture(page, 0.25, 0.5);
+  await wait(isReady, 'Follow through the clip');
+  await key('Enter');
+  await wait(() => document.getElementById('subject').hidden);
+}
+
+// The middle of the frame around a shape, 0 to 1 across the picture.
+const shapeAt = (page) =>
+  page.evaluate(() => {
+    const [shape, picture] = [document.querySelector('.shape-frame'), document.getElementById('canvas')].map((el) =>
+      el.getBoundingClientRect(),
+    );
+    return (shape.x + shape.width / 2 - picture.x) / picture.width;
+  });
+const moved = (a, b) => Math.abs(a - b) > 0.12 && Math.abs(a - b) < 0.19; // five frames of the ball are 0.156
+
+async function fiveFrames(key, way) {
+  for (let i = 0; i < 5; i++) await key(way);
+}
 
 module.exports = [
   [
@@ -81,7 +106,7 @@ module.exports = [
     async ({ page, key }) => {
       const isBall = ([r, g, b]) => r > 180 && b < 90 && g < 190;
       assert.ok(isBall(await colorAt(page, 0.25, 0.5)), 'at the start');
-      for (let i = 0; i < 5; i++) await key('ArrowRight');
+      await fiveFrames(key, 'ArrowRight');
       assert.ok(isBall(await colorAt(page, 0.44, 0.5)), 'at the end');
       const [r, g, b] = await colorAt(page, 0.17, 0.5);
       assert.ok(r + g + b < 60, `where it was: ${[r, g, b]}`);
@@ -108,6 +133,52 @@ module.exports = [
       assert.ok((await side()) < 60, 'outside the letters');
       await page.evaluate(() => document.activeElement.blur());
       await key('Delete');
+    },
+  ],
+  [
+    'stick a shape to the ball, and it goes along',
+    async (user) => {
+      const { page, click, key } = user;
+      await fiveFrames(key, 'ArrowLeft');
+      await click('#t-shape');
+      await click('.menu >> text=Star');
+      const start = await shapeAt(page);
+      await click('text=Stick to a subject');
+      await followBall(user);
+      assert.deepStrictEqual(await namelessControls(page), []);
+      assert.ok(Math.abs((await shapeAt(page)) - start) < 0.01, 'it stays where it was put');
+      await fiveFrames(key, 'ArrowRight');
+      assert.ok(moved(await shapeAt(page), start));
+    },
+  ],
+  [
+    'let go of the ball, and it stays there',
+    async ({ page, click, key }) => {
+      const there = await shapeAt(page);
+      await click('text=Let go');
+      await fiveFrames(key, 'ArrowLeft');
+      assert.ok(Math.abs((await shapeAt(page)) - there) < 0.01);
+      await key('Control+z');
+      assert.ok(moved(await shapeAt(page), there), 'undone, it goes along again');
+      await key('Delete');
+    },
+  ],
+  [
+    'blur the ball wherever it goes',
+    async (user) => {
+      const { page, click, key, choose } = user;
+      await click('.tl-clip:has-text("ball.mp4")');
+      await click('#t-isolate');
+      await click('.menu >> text=Blur a face or a thing');
+      await followBall(user);
+      await choose('.fx-row:has(.fx-label:text-is("Hide it with")) .fx-choice', 'color');
+      await fiveFrames(key, 'ArrowRight');
+      const sum = async (x) => (await colorAt(page, x, 0.5)).reduce((a, b) => a + b);
+      // On a busy computer the exact frame can take a while.
+      for (let i = 0; i < 10 && (await sum(0.42)) >= 60; i++) await page.waitForTimeout(200);
+      assert.ok((await sum(0.42)) < 60, 'where the ball is now');
+      assert.ok((await sum(0.2)) > 150, 'where it was');
+      await fiveFrames(key, 'ArrowLeft');
     },
   ],
   [

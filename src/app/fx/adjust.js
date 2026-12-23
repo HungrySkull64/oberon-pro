@@ -137,7 +137,13 @@ function effectCard(c, e) {
   return card;
 }
 
-const FACES = { wheels: wheelsFace, curves: curveFace, picked: pickedFace, subject: (...e) => subjectFace(...e) };
+const FACES = {
+  wheels: wheelsFace,
+  curves: curveFace,
+  picked: pickedFace,
+  subject: (...e) => subjectFace(...e),
+  stick: (...e) => stickFace(...e),
+};
 
 // What an effect is set with, in three lists: `looks`, its ready-made settings; `face`,
 // what is drawn for it; and `rows`, its other controls.

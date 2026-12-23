@@ -54,7 +54,12 @@ function clipMenuItems(c, t) {
     ...soundItems(c),
     ...(takesEffects(clipForEffect(c, 'video'), 'video')
       ? [
-          { label: 'Isolate a subject…', disabled: locked || !canIsolate(c), action: isolateSubject },
+          ...(isMade(c)
+            ? [{ label: 'Stick to a subject…', disabled: locked, action: () => stickToSubject(c) }]
+            : [
+                { label: 'Isolate a subject…', disabled: locked || !canIsolate(c), action: isolateSubject },
+                { label: 'Blur a subject…', disabled: locked || !canIsolate(c), action: blurSubject },
+              ]),
           { label: 'Cut to a shape', disabled: locked, action: cutToAShape },
         ]
       : []),

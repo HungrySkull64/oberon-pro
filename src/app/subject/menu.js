@@ -1,9 +1,10 @@
 'use strict';
-// The Isolate button above the timeline: what of a clip to keep. A person or a thing is
+// The Isolate button above the timeline: what of a clip to keep, or to hide. A person or a thing is
 // picked on the picture (picking.js), a shape is an effect that cuts the clip to it, and
 // text is a layer over the clip that shows it only inside the letters.
 
 const isolateSubject = () => addFx({ kind: 'video', type: 'isolate' });
+const blurSubject = () => addFx({ kind: 'video', type: 'cover' });
 
 // The picture an item of the menu works on: the selected clip's, or the one at the playhead.
 const clipToIsolate = (item) => clipsForFx(item).map((c) => fxTarget(c, item))[0];
@@ -46,6 +47,12 @@ function openIsolateMenu() {
       action: isolateSubject,
     },
     { label: 'What is inside text', title: 'The clip shows only inside the letters', action: isolateInText },
+    { heading: 'Hide' },
+    {
+      label: 'Blur a face or a thing…',
+      title: 'Click it on the picture, and it stays blurred wherever it goes',
+      action: blurSubject,
+    },
     { heading: 'What is inside a shape' },
     ...SHAPE_KINDS.map(([shape, label]) => ({ label, action: () => isolateInShape(shape) })),
   ]);
