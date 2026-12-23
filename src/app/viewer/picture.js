@@ -77,14 +77,17 @@ function composite(layers, out = VIEWER_OUT) {
     g.fillStyle = '#000';
     g.fillRect(0, 0, width, height);
   }
-  if (out === VIEWER_OUT) pictureCount++;
-  const plain = !!out.preview && !quality.effects;
+  const inViewer = out === VIEWER_OUT;
+  if (inViewer) pictureCount++;
+  const view = { plain: !!out.preview && !quality.effects, showPicked: inViewer ? pickedShown() : null };
+  const ready = layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame));
   stackLayers(
-    layers.filter((l) => isMade(l.clip) || (l.canvas && l.canvas.hasFrame)).map((l) => ({ ...l, plain })),
+    ready.map((l) => ({ ...l, ...view, clip: inViewer ? tryOn.on(l.clip) : l.clip })),
     g,
     width,
     height,
   );
+  if (inViewer) compare.draw(ready);
 }
 
 // The Source viewer's single picture.

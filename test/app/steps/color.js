@@ -90,4 +90,66 @@ module.exports = [
       assert.strictEqual(await page.locator('#scope-views canvas').count(), 2);
     },
   ],
+  [
+    'go into the Color space and add steps',
+    async ({ page, key, click }) => {
+      await key('Home');
+      await page.evaluate(() => {
+        const { tl } = window.__wavecut;
+        // Where the clip with the wheels is.
+        const c = tl.clips.find((x) => x.effects.some((e) => e.type === 'wheels'));
+        tl.playhead = c.start;
+      });
+      await key('g');
+      await click('#gr-add');
+      await click('.menu-item:has-text("Picked Color")');
+      assert.ok(await page.locator('.sampler').isVisible());
+      await key('Escape');
+      assert.ok(!(await page.locator('.sampler').isVisible()));
+      await click('.gr-step:has-text("Look File") .gr-dot');
+      await click('.gr-step:has-text("Picked Color")', { button: 'right' });
+      await page.fill('.menu-input', 'Her jacket');
+      await page.press('.menu-input', 'Enter');
+      assert.ok(await page.locator('.gr-step.chosen:has-text("Her jacket")').isVisible());
+    },
+  ],
+  [
+    'compare it with the picture before grading',
+    async ({ page, key }) => {
+      await key('b');
+      assert.ok(await page.locator('.compare-line').isVisible());
+      await key('b');
+      assert.ok(!(await page.locator('.compare-line').isVisible()));
+    },
+  ],
+  [
+    'keep the grade, and use a ready-made look instead',
+    async ({ page, click }) => {
+      await click('#gr-menu');
+      await page.fill('.menu-input', 'My grade');
+      await page.press('.menu-input', 'Enter');
+      assert.ok(await page.locator('.look-group:has-text("Yours") .look-use:has-text("My grade")').isVisible());
+      await click('.look-use:has-text("Soft film")');
+    },
+  ],
+  [
+    'use it on the next clip too',
+    async ({ click }) => {
+      await click('#gr-menu');
+      await click('.menu-item:has-text("The next clip")');
+    },
+  ],
+  [
+    'save the grade as a look file',
+    async ({ answer, dir, click, wait }) => {
+      const file = path.join(dir, 'Soft.cube');
+      await answer({ save: file });
+      await click('#gr-menu');
+      await click('.menu-item:has-text("33 steps")');
+      await wait(() => document.getElementById('hint').textContent === 'Saved Soft.cube');
+      const rows = fs.readFileSync(file, 'utf8').trim().split('\n');
+      assert.strictEqual(rows.length, 4 + 33 ** 3);
+    },
+  ],
+  ['go back to editing', async ({ key }) => key('g')],
 ];

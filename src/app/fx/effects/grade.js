@@ -105,12 +105,7 @@ const GRADE_EFFECTS = [
     table: ringTable,
     passes: [
       {
-        body: `float hueOf(vec3 c) {
-      float hi = max(max(c.r, c.g), c.b), w = max(saturationOf(c), 1e-4);
-      float h = hi == c.r ? (c.g - c.b) / w : hi == c.g ? 2.0 + (c.b - c.r) / w : 4.0 + (c.r - c.g) / w;
-      return fract(h / 6.0 + 1.0);
-    }
-    void main() {
+        body: `void main() {
       vec4 s = texture(T, uv);
       vec3 c = un(s);
       float sure = smoothstep(0.02, 0.14, saturationOf(c)); // greys have no color to go by

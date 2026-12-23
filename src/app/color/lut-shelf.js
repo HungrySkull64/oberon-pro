@@ -47,6 +47,7 @@ askLutDb('readonly', (store) => store.getAll())
   .then((all) => {
     for (const lut of all.filter(isLut)) shelveLut(lut);
     lookChanged();
+    renderLooks();
   })
   .catch(() => {}); // nothing kept, or not allowed to: start with none
 
@@ -57,12 +58,13 @@ const offeredLuts = (now) =>
     .sort((a, b) => a.name.localeCompare(b.name));
 
 // Asks for .cube files, or null if none was picked. Gives the first look.
-function pickLutFiles() {
+// `folder`: all of a folder's instead, each remembering the folder it was in.
+function pickLutFiles(folder) {
   return new Promise((done) => {
     const input = make('input');
     input.type = 'file';
-    input.accept = '.cube';
-    input.multiple = true;
+    if (folder) input.webkitdirectory = true;
+    else Object.assign(input, { accept: '.cube', multiple: true });
     input.addEventListener('cancel', () => done(null));
     input.addEventListener('change', async () => done(await shelveFiles([...input.files])));
     input.click();
@@ -71,9 +73,13 @@ function pickLutFiles() {
 
 async function shelveFiles(files) {
   let first = null;
-  for (const file of files) {
+  const looks = files.filter((f) => /\.cube$/i.test(f.name));
+  if (!looks.length) setStatusHint('There are no .cube files there');
+  for (const file of looks) {
     try {
+      const folder = file.webkitRelativePath.split('/').at(-2);
       const lut = readCube(await file.text(), file.name.replace(/\.cube$/i, ''));
+      if (folder) lut.folder = folder;
       shelveLut(lut, true);
       first ||= lut;
     } catch (e) {
@@ -92,7 +98,9 @@ function lutControl(p, get, edit) {
   };
   const open = async () => {
     const lut = await pickLutFiles();
-    if (lut) put(lut.id);
+    if (!lut) return;
+    put(lut.id);
+    renderLooks();
   };
   b.addEventListener('click', () => {
     const now = get();
@@ -120,4 +128,5 @@ function lutControl(p, get, edit) {
 function forgetAndClear(id, put) {
   put('');
   forgetLut(id);
+  renderLooks();
 }

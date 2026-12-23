@@ -95,6 +95,8 @@ const KEYMAP = [
   ['\\', 'Zoom to whole sequence', 'View', () => zoomFit()],
   ['S', 'Snapping on / off', 'View', () => toggleSnap()],
   ['Shift+S', 'Hear the sound while dragging the playhead, on / off', 'View', () => toggleScrubSound()],
+  ['G', 'Color space, and back', 'View', () => toggleColorSpace()],
+  ['B', 'Compare with the picture before grading', 'View', () => compare.toggle()],
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
   ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
   ['Shift+6', 'Sound panel, on the selected clip', 'View', () => openSoundPanel(selectedClips()[0])],
@@ -114,6 +116,7 @@ const KEYMAP = [
     null,
     () => {
       if (!$('sheet').hidden) toggleSheet();
+      else if (sampler.now) sampler.close();
       else if (view.mode === 'source') setMode('timeline');
       else {
         tl.selected.clear();
