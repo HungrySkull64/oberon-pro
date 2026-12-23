@@ -126738,35 +126738,11 @@
     "solo": false,
     "lock": false,
     "hide": false,
-    "level": -6,
-    "effects": [
-     {
-      "id": 371,
-      "type": "equalizer",
-      "on": true,
-      "params": {
-       "g1": 0,
-       "f1": 90,
-       "w1": 50,
-       "g2": 0,
-       "f2": 280,
-       "w2": 50,
-       "g3": 0,
-       "f3": 1000,
-       "w3": 50,
-       "g4": 0,
-       "f4": 3500,
-       "w4": 50,
-       "g5": 0,
-       "f5": 9000,
-       "w5": 50
-      }
-     }
-    ]
+    "level": -6
    }
   ],
   "selected": [],
-  "playhead": 0.20833,
+  "playhead": 0,
   "markers": [
    0.45833
   ],
@@ -126775,15 +126751,15 @@
    0.83333
   ],
   "steps": [
-   38,
-   0
+   37,
+   1
   ],
   "tool": "select",
   "snap": true,
   "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:05",
+  "time": "00:00:00:00",
   "hint": "Equalizer added to everything on A5",
   "bin": [
    [
@@ -128015,35 +127991,11 @@
     "solo": false,
     "lock": false,
     "hide": false,
-    "level": -6,
-    "effects": [
-     {
-      "id": 371,
-      "type": "equalizer",
-      "on": true,
-      "params": {
-       "g1": 0,
-       "f1": 90,
-       "w1": 50,
-       "g2": 0,
-       "f2": 280,
-       "w2": 50,
-       "g3": 0,
-       "f3": 1000,
-       "w3": 50,
-       "g4": 0,
-       "f4": 3500,
-       "w4": 50,
-       "g5": 0,
-       "f5": 9000,
-       "w5": 50
-      }
-     }
-    ]
+    "level": -6
    }
   ],
   "selected": [],
-  "playhead": 0.20833,
+  "playhead": 0,
   "markers": [
    0.45833
   ],
@@ -128052,15 +128004,15 @@
    0.83333
   ],
   "steps": [
-   39,
-   0
+   37,
+   1
   ],
   "tool": "select",
   "snap": true,
   "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:05",
+  "time": "00:00:00:00",
   "hint": "The whole mix is now at -14.0 LUFS",
   "bin": [
    [
@@ -129305,7 +129257,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,
@@ -130556,7 +130508,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,
@@ -131807,7 +131759,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,
