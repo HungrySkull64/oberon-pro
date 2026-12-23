@@ -126738,30 +126738,7 @@
     "solo": false,
     "lock": false,
     "hide": false,
-    "level": -6,
-    "effects": [
-     {
-      "type": "equalizer",
-      "on": true,
-      "params": {
-       "g1": 0,
-       "f1": 90,
-       "w1": 50,
-       "g2": 0,
-       "f2": 280,
-       "w2": 50,
-       "g3": 0,
-       "f3": 1000,
-       "w3": 50,
-       "g4": 0,
-       "f4": 3500,
-       "w4": 50,
-       "g5": 0,
-       "f5": 9000,
-       "w5": 50
-      }
-     }
-    ]
+    "level": -6
    }
   ],
   "selected": [],
@@ -126774,8 +126751,8 @@
    0.83333
   ],
   "steps": [
-   38,
-   0
+   37,
+   1
   ],
   "tool": "select",
   "snap": true,
@@ -128014,30 +127991,7 @@
     "solo": false,
     "lock": false,
     "hide": false,
-    "level": -6,
-    "effects": [
-     {
-      "type": "equalizer",
-      "on": true,
-      "params": {
-       "g1": 0,
-       "f1": 90,
-       "w1": 50,
-       "g2": 0,
-       "f2": 280,
-       "w2": 50,
-       "g3": 0,
-       "f3": 1000,
-       "w3": 50,
-       "g4": 0,
-       "f4": 3500,
-       "w4": 50,
-       "g5": 0,
-       "f5": 9000,
-       "w5": 50
-      }
-     }
-    ]
+    "level": -6
    }
   ],
   "selected": [],
@@ -128050,8 +128004,8 @@
    0.83333
   ],
   "steps": [
-   39,
-   0
+   37,
+   1
   ],
   "tool": "select",
   "snap": true,
@@ -129303,7 +129257,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,
@@ -130554,7 +130508,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,
@@ -131805,7 +131759,7 @@
   ],
   "steps": [
    35,
-   7
+   5
   ],
   "tool": "select",
   "snap": true,

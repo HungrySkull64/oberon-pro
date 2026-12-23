@@ -48,11 +48,14 @@ module.exports = [
         strip('mix'),
       );
       await key('Space');
+      // Back to where nothing hangs on how long it played, or on how many effects there were.
+      await key('Home');
+      await key('Control+z');
     },
   ],
   [
     'measure the loudness and make it right',
-    async ({ page, click, wait }) => {
+    async ({ page, key, click, wait }) => {
       await click('#ld-measure');
       await wait(() => !loudnessPanel.job && loudnessPanel.current());
       const steps = await undoSteps(page);
@@ -63,6 +66,7 @@ module.exports = [
       assert.ok(now.peak <= -0.9, `peaks at ${now.peak}`);
       assert.ok(Math.abs(now.whole + 14) < 1.5, `loudness ${now.whole}`);
       assert.ok(await page.evaluate(() => project.volume !== 0 || project.effects.length > 0));
+      await key('Control+z');
     },
   ],
   [
