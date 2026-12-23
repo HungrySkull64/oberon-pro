@@ -46,7 +46,7 @@ function renderSpeed() {
   $('sp-slider').value = speedAlong(speed);
   $('sp-number').value = speed;
   $('sp-length').textContent = `${clockText(clipLen(c), 1)} becomes ${clockText(lengthAt(c, speed), 1)}`;
-  for (const b of $('sp-presets').children) b.classList.toggle('on', +b.dataset.speed === speed);
+  for (const b of $('sp-presets').children) showPressed(b, +b.dataset.speed === speed);
 }
 
 for (const speed of SPEED_PRESETS) {

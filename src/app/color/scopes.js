@@ -117,7 +117,7 @@ function drawScopes() {
 function buildScopes() {
   $('scope-tabs').replaceChildren(
     ...Object.entries(SCOPES).map(([id, [name, about]]) => {
-      const b = make('button', `tool toggle${scopes.on.includes(id) ? ' on' : ''}`, name);
+      const b = showPressed(make('button', 'tool toggle', name), scopes.on.includes(id));
       b.title = `${about}. Click to show or hide it`;
       b.addEventListener('click', () => toggleScope(id));
       return b;

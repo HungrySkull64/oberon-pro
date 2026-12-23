@@ -45,6 +45,7 @@ const tiles = new Map(); // kind/type -> tile, kept so thumbnails are drawn once
 const TILE_FRAME = 1000 / 40; // ms between pictures: enough to look smooth
 let moving = null;
 function playTile(el, cv, item) {
+  if (calmMotion()) return;
   const mine = (moving = {});
   const t0 = performance.now();
   let last = -Infinity;
@@ -119,6 +120,7 @@ function buildLibrary() {
   const box = $('fx-library');
   const find = make('input', 'lib-find');
   find.placeholder = 'Find an effect';
+  sayAs(find, 'Find an effect');
   find.addEventListener('input', () => {
     library.find = find.value;
     renderLibraryItems();
@@ -133,7 +135,7 @@ function buildLibrary() {
   });
   const tabs = make('div', 'lib-tabs');
   for (const [id, name] of LIBRARY_TABS) {
-    const b = make('button', `tool${library.tab === id ? ' on' : ''}`, name);
+    const b = showPressed(make('button', 'tool', name), library.tab === id);
     b.dataset.tab = id;
     b.addEventListener('click', () => showLibraryTab(id));
     tabs.append(b);

@@ -142,7 +142,7 @@ function refreshRoomButtons() {
     : c && !c.m.beat && !c.m.missing && !isSequence(c.m)
       ? 'Finding tempo…'
       : 'No beat';
-  $('snd-loop').classList.toggle('on', room.loop);
+  showPressed($('snd-loop'), room.loop);
   const part = roomPart();
   $('snd-times').textContent = part
     ? `${clockText(part.a, 2)} to ${clockText(part.b, 2)} · ${(part.b - part.a).toFixed(2)} s`

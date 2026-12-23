@@ -14,6 +14,19 @@ const make = (tag, cls, text) => {
   return el;
 };
 
+// What a screen reader calls an element that shows only a sign, or no words at all.
+const sayAs = (el, name) => {
+  if (el.getAttribute('aria-label') !== name) el.setAttribute('aria-label', name);
+  return el;
+};
+
+// Shows an on/off button as on or off, to the eye and to a screen reader.
+const showPressed = (el, on) => {
+  el.classList.toggle('on', !!on);
+  el.setAttribute('aria-pressed', !!on);
+  return el;
+};
+
 // Fills a drop-down list: options is { value: name } or { value: { label } }.
 function fillSelect(id, options, value) {
   $(id).replaceChildren(...Object.entries(options).map(([v, o]) => new Option(o.label || o, v)));
