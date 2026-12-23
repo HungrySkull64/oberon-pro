@@ -1,5 +1,5 @@
 'use strict';
-// What was chosen in the Social clip window, and the sequence that follows from it: the
+// What was chosen in the New social media clip window, and the sequence that follows from it: the
 // clips and the song are looked at and listened to first (glimpses.js, sound/tempo.js,
 // touchup/listen.js).
 

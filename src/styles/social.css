@@ -1,6 +1,9 @@
-/* The Social clip window (app/social/). The frame around it is the Export window's. */
+/* The New social media clip window (app/social/). The frame around it is the Export window's. */
 .so-card {
   width: 860px;
+}
+.so-about {
+  margin: -8px 0 14px;
 }
 .so-cols {
   display: flex;

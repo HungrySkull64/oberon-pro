@@ -63,13 +63,15 @@ module.exports = [
     async (user) => {
       const { page, click, choose, key, wait, answer } = user;
       const before = await page.evaluate(() => window.__wavecut.stage.now.name);
-      await key('Shift+c');
+      await click('#bin-sequence-more');
+      assert.deepStrictEqual(await namelessControls(page), []);
+      await click('.menu-item:has-text("New social media clip")');
       await choose('#so-shape', '4:5');
       await page.fill('#so-words', 'Look at this\nAnd this');
       await click('[data-style=clean]');
       await ready(wait);
       await click('#so-go');
-      await wait(() => window.__wavecut.stage.now.name === 'Social clip');
+      await wait(() => window.__wavecut.stage.now.name === 'Social media clip');
       const shots = await onTrack(page, 'Clips');
       const words = await onTrack(page, 'Words');
       assert.ok(shots.clips >= 2 && shots.end > 4 && shots.end <= 6.1, JSON.stringify(shots));
@@ -78,9 +80,9 @@ module.exports = [
       await click(`.seq-tab:has-text("${before}") .seq-name`);
       await wait((n) => window.__wavecut.stage.now.name === n, before);
       await answer({ button: 0 });
-      await click(row('Social clip'), { button: 'right' });
+      await click(row('Social media clip'), { button: 'right' });
       await click('.menu-item:has-text("Delete")');
-      await wait(() => window.__wavecut.sequences.every((s) => s.name !== 'Social clip'));
+      await wait(() => window.__wavecut.sequences.every((s) => s.name !== 'Social media clip'));
       for (const name of Object.keys(CLIPS)) {
         await click(row(name));
         await key('Delete');

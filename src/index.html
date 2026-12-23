@@ -53,7 +53,6 @@
         <option value="21:9">21:9 Cinema</option>
         <option value="custom" hidden>Custom size</option>
       </select>
-      <button id="social-btn" class="btn" title="Turn your clips into a short video for TikTok, Reels or Shorts: pick a style and a song, and it is cut for you (Shift+C)">✦ Social clip</button>
       <button id="reframe-btn" class="btn" title="Make a vertical or square version of this edit that keeps your subject in the picture (Shift+V)">Reframe</button>
       <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
@@ -67,7 +66,7 @@
     <section class="panel bin" id="bin">
       <div class="bin-tools" id="bin-tools">
         <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
-        <button class="tool" id="bin-sequence" aria-label="New sequence" title="New sequence: another timeline in this project (Ctrl+N)">+ Sequence</button>
+        <button class="tool" id="bin-sequence" aria-label="New sequence" title="New sequence: another timeline in this project (Ctrl+N)">+ Sequence</button><button class="tool bin-more" id="bin-sequence-more" aria-label="Kinds of sequence" aria-haspopup="menu" title="Other kinds of sequence">▾</button>
         <button class="tool" id="bin-new" aria-label="New folder" title="New folder">+ Folder</button>
       </div>
       <button class="bin-missing" id="bin-missing" title="These files were moved, renamed or deleted. Show where one is now." hidden></button>
@@ -428,7 +427,8 @@
 
   <div class="export" id="social" role="dialog" aria-modal="true" aria-labelledby="so-title" hidden>
     <div class="ex-card so-card">
-      <h3 id="so-title">Social clip</h3>
+      <h3 id="so-title">New social media clip</h3>
+      <p class="ex-note so-about">A rough cut to start from. It opens as a sequence of its own, where you do the real edit.</p>
       <div class="so-cols">
         <div class="so-stage" id="so-stage">
           <canvas id="so-picture" role="img" aria-label="How the clip will look"></canvas>
@@ -447,7 +447,7 @@
         </div>
       </div>
       <p class="ex-note" role="status"><span id="so-doing"></span> <span id="so-note"></span></p>
-      <div class="ex-actions"><button class="btn" id="so-cancel">Cancel</button><button class="btn primary" id="so-go">Make it</button></div>
+      <div class="ex-actions"><button class="btn" id="so-cancel">Cancel</button><button class="btn primary" id="so-go">Make sequence</button></div>
     </div>
   </div>
 

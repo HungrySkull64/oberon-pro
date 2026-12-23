@@ -1,5 +1,5 @@
 'use strict';
-// The Social clip window: pick clips, a style, a few words and a song, see it move, and
+// The New social media clip window: pick clips, a style, a few words and a song, see it move, and
 // put it on the timeline as a sequence of its own. What it makes is worked out in
 // choices.js and lay-out.js.
 
@@ -153,19 +153,17 @@ const drawSocialCards = newestWins(async () => {
 
 function makeSocial() {
   const { made } = social;
-  const empty = sequences.length === 1 && !tl.clips.length && !tl.undo.length ? stage.now : null;
   closeSocial();
   const { settings, tracks, work: edit } = made.sequence;
-  const s = addSequence(freeSequenceName('Social clip'), { settings, tracks, work: edit });
+  const s = addSequence(freeSequenceName('Social media clip'), { settings, tracks, work: edit });
   showSequence(s);
-  if (empty) deleteSequence(empty);
   revealPanel('viewer');
   // Several shots share an effect (sharedReframes).
   const followed = new Map(tl.clips.map((c) => [findEffect(c, 'reframe')?.id, c]));
   for (const [id, c] of followed) if (id) watchClip(c, id);
   zoomFit();
   programSeek(0);
-  setStatusHint(`${s.name} is ready. Press Space to watch it. Everything in it can be changed`);
+  setStatusHint(`${s.name} is a rough cut to start from. Everything in it can be changed`);
 }
 
 // ---------- Adding files ----------
@@ -196,9 +194,11 @@ async function pickSocialSong(value) {
 
 // ---------- Controls ----------
 
+const SOCIAL_ABOUT = 'A sequence with a rough cut of your clips, to start your edit from';
+
 const socialItems = (things) =>
   things.some((m) => !isFolder(m) && canBeSocial(m))
-    ? [{ label: 'Make a social clip…', keys: 'Shift+C', action: () => openSocial(things) }]
+    ? [{ label: 'New social media clip…', keys: 'Shift+C', action: () => openSocial(things) }]
     : [];
 
 for (const way of Object.keys(SOCIAL_WAYS)) {
@@ -222,7 +222,6 @@ $('so-song').addEventListener('change', (e) => pickSocialSong(e.target.value));
 $('so-play').addEventListener('click', toggleSocialShow);
 $('so-cancel').addEventListener('click', closeSocial);
 $('so-go').addEventListener('click', makeSocial);
-$('social-btn').addEventListener('click', () => openSocial());
 
 window.addEventListener(
   'keydown',

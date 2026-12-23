@@ -21,7 +21,7 @@ const BAR_HIGH = 14; // px
 // An empty sequence for one. Its tracks come as they are needed.
 function emptySocialClip(shape) {
   const settings = { ...readSettings({ ...shapeSize(shape, 1080), rate: '30/1' }), unknownEffects: [] };
-  return makeSequence(0, 'Social clip', { settings, tracks: [] });
+  return makeSequence(0, 'Social media clip', { settings, tracks: [] });
 }
 
 // The next free track of a kind, with a name: its id.

@@ -63,10 +63,19 @@ function removeFromBin(things) {
 
 $('bin-new').addEventListener('click', () => newBinFolder());
 $('bin-sequence').addEventListener('click', () => newSequence(importFolder()));
+$('bin-sequence-more').addEventListener('click', () => {
+  const r = $('bin-sequence').getBoundingClientRect();
+  openMenu(r.left, r.bottom + 2, newSequenceItems(importFolder()));
+});
 $('bin-sort').addEventListener('click', () => {
   binSortByKind(binFolders, media);
   renderBin();
 });
+
+const newSequenceItems = (folder = null) => [
+  { label: 'New sequence', keys: 'Ctrl+N', action: () => newSequence(folder) },
+  { label: 'New social media clip…', keys: 'Shift+C', title: SOCIAL_ABOUT, action: () => openSocial() },
+];
 
 // Only for a single clip.
 const oneClipItems = (m) => [
@@ -88,7 +97,7 @@ const sequenceItems = (s) => [
 function binMenuItems(x, things) {
   if (!things.length)
     return [
-      { label: 'New sequence', keys: 'Ctrl+N', action: () => newSequence() },
+      ...newSequenceItems(),
       { label: 'New folder', action: () => newBinFolder([], null) },
       { label: 'Import…', action: importMedia },
     ];
