@@ -27,9 +27,7 @@ const pickView = {
   async load(frame) {
     const f = await this.player.exactFrame(frame);
     if (!f) return false;
-    const { width, height } = this.picture;
-    const pixels = new Uint8ClampedArray(f.data.buffer, f.data.byteOffset, f.data.byteLength);
-    this.picture.getContext('2d').putImageData(new ImageData(pixels, width, height), 0, 0);
+    putPixels(this.picture.getContext('2d'), f);
     return true;
   },
 

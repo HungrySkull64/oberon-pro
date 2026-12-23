@@ -39,7 +39,8 @@ async function renderToFile(o, from, to, job) {
   }
   const options = {
     output: o.part,
-    format: o.format,
+    format: f.codec || o.format,
+    deep: !!f.deep,
     quality: o.quality,
     width: o.size.w,
     height: o.size.h,

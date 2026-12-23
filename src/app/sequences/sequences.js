@@ -131,9 +131,10 @@ function measureSequences() {
     done.add(s);
     placedIn(s).forEach(measure);
     inSequence(s, () => {
+      const depth = Math.max(8, ...tl.clips.map((c) => c.m?.info?.video?.depth || 8)); // its best clip's
       s.info = {
         duration: tlDuration(),
-        video: { width: project.w, height: project.h, ...rateParts(project.rate), codec: 'sequence' },
+        video: { width: project.w, height: project.h, ...rateParts(project.rate), codec: 'sequence', depth },
         audio: { codec: 'sequence', sampleRate: AUDIO_RATE, channels: 'stereo' },
       };
       s.peaks = stagePeaks();

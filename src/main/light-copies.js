@@ -29,7 +29,7 @@ async function copyOf(file, video, progress) {
   await before?.catch(() => {}); // it still tidies up
   const folder = copiesFolder();
   fs.mkdirSync(folder, { recursive: true });
-  const name = copyName(file, fs.statSync(file));
+  const name = copyName(file, fs.statSync(file), video.deep);
   const files = copyFiles(folder, name);
   inUse.add(name);
   if (fs.existsSync(files.done)) {

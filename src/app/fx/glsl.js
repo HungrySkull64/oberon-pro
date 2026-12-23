@@ -75,6 +75,13 @@ const blurPass = (R, dir) => ({
 });
 const blurBoth = (R) => [blurPass(R, 'vec2(1, 0)'), blurPass(R, 'vec2(0, 1)')];
 
+// A pass that ends on a canvas which would keep colors below 0 and above 1 (gpu.js).
+const keptInRange = (body) => `
+#define main drawn
+${body}
+#undef main
+void main() { drawn(); o = clamp(o, 0.0, 1.0); }`;
+
 // Runs after an effect that is softened or kept to an area: mixes what the effect
 // made (T) with the picture it was given (O). Its values are AREA_PARAMS.
 const AREA_PASS = {

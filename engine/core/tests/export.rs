@@ -39,6 +39,7 @@ fn every_format_reads_back() {
             format,
             quality: Quality::Best,
             encoder: Encoder::Processor,
+            deep: false,
             width: W,
             height: H,
             rate: Rate { num: 30, den: 1 },
@@ -70,6 +71,8 @@ fn every_format_reads_back() {
             has_audio: false,
             still: false,
             fine: true,
+            deep: false,
+            full_range: false,
         };
         let px = exact_frame(&cfg, 20, &Stop::default()).unwrap().unwrap().data[(90 * 320 + 160) * 4..][..3].to_vec();
         for (got, want) in px.iter().zip([200u8, 80, 20]) {
@@ -84,6 +87,7 @@ fn every_format_reads_back() {
         format: Format::H264,
         quality: Quality::High,
         encoder: Encoder::Processor,
+        deep: false,
         width: W,
         height: H,
         rate: Rate { num: 30, den: 1 },

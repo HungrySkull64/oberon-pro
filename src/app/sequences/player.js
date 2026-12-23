@@ -4,7 +4,7 @@
 // playhead and the export need to know nothing about it. Its picture is drawn here
 // by the code that draws the edit; its sound is in sound.js.
 function sequencePlayer(m, size, opts) {
-  const picture = opts.video === false ? null : sequencePicture(m, size, !!opts.fine);
+  const picture = opts.video === false ? null : sequencePicture(m, size, !!opts.fine, isDeep(m) || !!opts.deep);
   const sound = opts.audio === false ? null : sequenceSound(m);
   return {
     start(t, back) {
@@ -31,13 +31,13 @@ function frameWithin(m, size) {
   return { w: evenSize(width * k), h: evenSize(height * k) };
 }
 
-const plainCanvas = ({ w, h }) => {
+const plainCanvas = ({ w, h }, deep) => {
   const canvas = sized(w, h);
-  return { canvas, ctx: canvas.getContext('2d') };
+  return { canvas, ctx: context2d(canvas, deep) };
 };
 
 // `fine`: for a file, so kept in ordinary memory like the export's own canvases.
-const sequenceCanvas = (size, fine) => (fine ? renderCanvas(size.w, size.h) : plainCanvas(size));
+const sequenceCanvas = (size, fine, deep) => (fine ? renderCanvas(size.w, size.h, deep) : plainCanvas(size, deep));
 
 // Draws layers of sequence m (with their pictures) onto `out`, see-through where
 // there is nothing. Call it inside inSequence.
@@ -56,7 +56,7 @@ function placeSequence(g, { canvas }) {
 async function exactSequence(m, t, size) {
   const layers = inSequence(m, () => layersAt(t));
   const pictures = await Promise.all(inSequence(m, () => layers.map((l) => exactPicture(l.clip, t, size))));
-  const out = plainCanvas(size);
+  const out = plainCanvas(size, isDeep(m));
   const canvases = pictures.map((p) => p && frameCanvas(p, size));
   inSequence(m, () =>
     drawSequence(
@@ -67,20 +67,19 @@ async function exactSequence(m, t, size) {
   return out;
 }
 
-function frameCanvas({ data }, size) {
-  const { canvas, ctx } = plainCanvas(size);
-  const px = new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength);
-  ctx.putImageData(new ImageData(px, size.w, size.h), 0, 0);
+function frameCanvas(frame, size) {
+  const { canvas, ctx } = plainCanvas(size, isDeepFrame(frame, { width: size.w, height: size.h }));
+  putPixels(ctx, frame);
   canvas.hasFrame = true;
   return canvas;
 }
 
 // The clips of sequence m being decoded.
-function openParts(m, size, fine) {
+function openParts(m, size, fine, deep) {
   const open = new Map(); // clip id -> see openPart
   let back = false; // the sequence plays backwards
   const of = (c, t) => {
-    if (!open.has(c.id)) open.set(c.id, openPart(c, t, size, { fine, back }));
+    if (!open.has(c.id)) open.set(c.id, openPart(c, t, size, { fine, back, deep }));
     return open.get(c.id);
   };
   return {
@@ -113,10 +112,11 @@ function openParts(m, size, fine) {
   };
 }
 
-function sequencePicture(m, size, fine) {
+// `deep`: drawn with more than 8 bits a color.
+function sequencePicture(m, size, fine, deep) {
   const own = frameWithin(m, size);
-  const out = sequenceCanvas(own, fine);
-  const parts = openParts(m, own, fine);
+  const out = sequenceCanvas(own, fine, deep);
+  const parts = openParts(m, own, fine, deep);
   let first = 0; // where it was started
   let shown = null; // the time of the picture on `out`
 
@@ -154,19 +154,19 @@ function sequencePicture(m, size, fine) {
     async exact(index) {
       const { fpsNum, fpsDen } = m.info.video;
       const picture = await exactSequence(m, (index * fpsDen) / fpsNum, own);
-      const whole = plainCanvas(size);
+      const whole = plainCanvas(size, deep);
       placeSequence(whole.ctx, picture);
-      return { index, data: whole.ctx.getImageData(0, 0, size.w, size.h).data };
+      return { index, data: whole.ctx.getImageData(0, 0, size.w, size.h, deep ? DEEP_PIXELS : undefined).data };
     },
   };
 }
 
 // The pictures of one clip in the sequence, from time t on, or from there `back`.
-function openPart(c, t, size, { fine, back }) {
+function openPart(c, t, size, { fine, back, deep }) {
   const v = c.m.info.video;
   const dim = fine && v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
-  const player = makePlayer(c.m, dim, { audio: false, fine });
-  const { canvas } = sequenceCanvas(dim, fine);
+  const player = makePlayer(c.m, dim, { audio: false, fine, deep });
+  const { canvas } = sequenceCanvas(dim, fine, isDeep(c.m) || (deep && isSequence(c.m)));
   const fail = () => {
     // The preview does without; a finished video must not.
     if (fine) throw new Error(`Could not read a picture from ${c.m.name}`);

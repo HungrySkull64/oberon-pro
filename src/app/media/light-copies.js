@@ -29,7 +29,8 @@ async function makeLightCopy(m) {
   renderBin();
   try {
     const { width, height, fpsNum, fpsDen } = m.info.video;
-    const file = await wc.lightCopy.make(path, { width, height, fpsNum, fpsDen, duration: m.info.duration });
+    const video = { width, height, fpsNum, fpsDen, duration: m.info.duration, deep: isDeep(m) };
+    const file = await wc.lightCopy.make(path, video);
     if (m.path !== path) return; // it was pointed to another file meanwhile
     m.light = file && lightCopies.on ? { file } : null;
     if (m.light) lightCopyReady(m);

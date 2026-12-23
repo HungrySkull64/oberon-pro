@@ -1,22 +1,23 @@
 'use strict';
 // The export's pictures: every frame drawn at full size and handed to the engine.
-function renderCanvas(w, h) {
+function renderCanvas(w, h, deep = false) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   // Kept in ordinary memory: every pixel is read back for the file anyway.
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = context2d(canvas, deep, { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
   return { canvas, ctx };
 }
 
-// One clip's pictures at export size, starting from timeline time t.
-function openClipPicture(c, t, size) {
+// One clip's pictures at export size, starting from timeline time t. `deep`: the file
+// has room for more than 8 bits a color, which a sequence is then drawn with too.
+function openClipPicture(c, t, size, deep = false) {
   const v = c.m.info.video;
   const dim = v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
-  const player = makePlayer(c.m, dim, { audio: false, fine: true });
+  const player = makePlayer(c.m, dim, { audio: false, fine: true, deep });
   if (c.m.kind !== 'image') player.start(srcTime(c, Math.max(t, visibleFrom(c))) + 1e-6, c.back);
-  return { c, player, ...renderCanvas(dim.w, dim.h) };
+  return { c, player, ...renderCanvas(dim.w, dim.h, isDeep(c.m) || (deep && isSequence(c.m))) };
 }
 
 // Brings a clip's canvas to the picture that belongs at time t.
@@ -24,8 +25,7 @@ async function clipPictureAt(p, t, job) {
   if (p.c.m.kind === 'image') {
     const f = !p.canvas.hasFrame && (await p.player.exactFrame(0));
     if (f) {
-      const px = new Uint8ClampedArray(f.data.buffer, f.data.byteOffset, f.data.byteLength);
-      p.ctx.putImageData(new ImageData(px, p.canvas.width, p.canvas.height), 0, 0);
+      putPixels(p.ctx, f);
       p.canvas.hasFrame = true;
     }
   } else {
@@ -38,10 +38,10 @@ async function clipPictureAt(p, t, job) {
 }
 
 async function renderPicture(exporter, from, frames, rate, size, job) {
-  const out = renderCanvas(size.w, size.h);
+  const out = renderCanvas(size.w, size.h, exporter.deep);
   const open = new Map();
   const get = (c, t) => {
-    if (!open.has(c.id)) open.set(c.id, openClipPicture(c, t, size));
+    if (!open.has(c.id)) open.set(c.id, openClipPicture(c, t, size, exporter.deep));
     return open.get(c.id);
   };
   let writing = Promise.resolve();

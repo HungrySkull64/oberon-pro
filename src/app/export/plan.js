@@ -2,10 +2,15 @@
 // Export's choices and sums, with nothing about the window in them, so they can
 // be tested on their own (test/export.test.js).
 
+// `deep`: keeps 10 bits a color. `codec`: the engine's name for it, where that is another.
 const EXPORT_FORMATS = {
   h264: { label: 'MP4 · H.264 (plays everywhere)', ext: 'mp4', video: true, quality: true, card: true },
   hevc: { label: 'MP4 · HEVC (smaller file, slower)', ext: 'mp4', video: true, quality: true, card: true },
-  prores: { label: 'MOV · ProRes (for more editing, huge)', ext: 'mov', video: true },
+  hevc10: {
+    ...{ label: 'MP4 · HEVC 10-bit (smoothest colors, newer devices)', ext: 'mp4', video: true, quality: true },
+    ...{ card: true, codec: 'hevc', deep: true },
+  },
+  prores: { label: 'MOV · ProRes 10-bit (for more editing, huge)', ext: 'mov', video: true, deep: true },
   mp3: { label: 'MP3 (sound only)', ext: 'mp3', quality: true },
   wav: { label: 'WAV (sound only, uncompressed)', ext: 'wav' },
 };

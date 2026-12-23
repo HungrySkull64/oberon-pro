@@ -2,9 +2,9 @@
 //! stretches, the last one first, and each is handed over the other way round. The
 //! stretch before it starts decoding meanwhile, so that there is no wait in between.
 
-use super::{frame_bytes, frames_ahead, restart, video_command, Frame, PlayerConfig, SharedProcess, VideoStream};
+use super::{frames_ahead, restart, video_command, Frame, PlayerConfig, SharedProcess, VideoStream};
 use crate::ffmpeg;
-use std::io::{self, Read};
+use std::io;
 use std::process::{ChildStdout, Command};
 use std::sync::mpsc::{channel, sync_channel, Receiver};
 use std::sync::{Arc, Mutex};
@@ -37,7 +37,7 @@ impl Stretch {
 
 /// Decodes from frame `first` back to the clip's start.
 pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
-    let size = frame_bytes(cfg);
+    let size = cfg.frame_bytes();
     let most = (STRETCH_BYTES / size).clamp(STRETCH_LEAST, STRETCH) as i64;
     let newest = Stretch { from: (first + 1 - most.min(STRETCH_FIRST)).max(0), to: first + 1 };
     let mut running = ffmpeg::spawn(newest.command(cfg, true))?;
@@ -97,7 +97,7 @@ impl Reader {
         let mut pictures = Vec::new();
         for _ in stretch.from..stretch.to {
             let mut data = self.spares.try_recv().unwrap_or_else(|_| vec![0u8; self.size]);
-            if out.read_exact(&mut data).is_err() {
+            if self.cfg.read_frame(&mut out, &mut data).is_err() {
                 break;
             }
             pictures.push(data);

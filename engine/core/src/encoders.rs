@@ -42,8 +42,10 @@ impl Encoder {
     }
 
     /// The pixel layout it takes.
-    pub fn pixels(self) -> &'static str {
+    pub fn pixels(self, deep: bool) -> &'static str {
         match self {
+            Encoder::Processor if deep => "yuv420p10le",
+            _ if deep => "p010le",
             Encoder::Processor | Encoder::Nvidia => "yuv420p",
             Encoder::Intel | Encoder::Amd | Encoder::Apple => "nv12",
         }
@@ -51,7 +53,18 @@ impl Encoder {
 
     /// FFmpeg's settings for it. Each aims at an even quality rather than a size, at
     /// about the same look; the cards need somewhat bigger files for it.
-    pub fn args(self, format: Format, quality: Quality) -> Vec<&'static str> {
+    pub fn args(self, format: Format, quality: Quality, deep: bool) -> Vec<&'static str> {
+        let mut args = self.quality_args(format, quality);
+        if deep {
+            args.extend(["-profile:v", "main10"]);
+        }
+        if deep && self == Encoder::Amd {
+            args.extend(["-bitdepth", "10"]);
+        }
+        args
+    }
+
+    fn quality_args(self, format: Format, quality: Quality) -> Vec<&'static str> {
         let hevc = format == Format::Hevc;
         match self {
             Encoder::Processor if hevc => {

@@ -15,10 +15,12 @@ function sizeCanvas(w, h) {
 // viewer with its opacity and motion (position, scale, rotation).
 const layerCanvases = new Map();
 
-function layerCanvas(key, { w, h } = { w: canvas.width, h: canvas.height }) {
+// `deep` may be left out for one that is there already. `size`: { w, h }, if it isn't the viewer's.
+function layerCanvas(key, deep, { w, h } = { w: canvas.width, h: canvas.height }) {
   let c = layerCanvases.get(key);
-  if (!c) {
+  if (!c || (deep !== undefined && c.deep !== deep)) {
     c = document.createElement('canvas');
+    context2d(c, deep);
     layerCanvases.set(key, c);
   }
   if (c.width !== w || c.height !== h) {
@@ -29,19 +31,19 @@ function layerCanvas(key, { w, h } = { w: canvas.width, h: canvas.height }) {
   return c;
 }
 
-// `size`: the frame's, { w, h }, if it isn't the viewer's.
-function putFrame(key, frame, size) {
-  const c = layerCanvas(key, size);
-  if (frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
-  const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
-  c.getContext('2d').putImageData(new ImageData(px, c.width, c.height), 0, 0);
+// `size`: the frame's, if it isn't the viewer's.
+function putFrame(key, frame, size = { w: canvas.width, h: canvas.height }) {
+  const deep = isDeepFrame(frame, { width: size.w, height: size.h });
+  const c = layerCanvas(key, deep, size);
+  if (!deep && frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
+  putPixels(c.getContext('2d'), frame);
   c.hasFrame = true;
   return c;
 }
 
 // Like putFrame, for a picture of any size: fitted and centered, as the engine does.
 function putPicture(key, picture, size) {
-  const c = layerCanvas(key, size);
+  const c = layerCanvas(key, undefined, size);
   drawFitted(c.getContext('2d'), picture);
   c.hasFrame = true;
   return c;

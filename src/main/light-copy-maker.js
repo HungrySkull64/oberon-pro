@@ -28,14 +28,17 @@ function piecesOf({ fpsNum, fpsDen, duration }) {
 // Frame n of the copy is the frame the engine's player shows as number n
 // (engine/core/src/player.rs): the same start, rate and way to fill gaps.
 function pieceArgs(file, video, n, out, hardware) {
-  const { fpsNum, fpsDen, width, height } = video;
+  const { fpsNum, fpsDen, width, height, deep } = video;
   const { frames } = piecesOf(video);
   const from = readFrom(n * frames, [fpsNum, fpsDen]);
   return [
     ...['-hide_banner', '-loglevel', 'error', '-nostdin', '-y'],
     ...(hardware ? ['-hwaccel', 'auto'] : []),
     ...['-ss', from.time, ...inputArgs(file), '-map', '0:v:0', '-an', '-sn'],
-    ...['-vf', `${from.filter},scale=${copySize(width, height).join(':')}:flags=bilinear,format=yuv420p`],
+    ...[
+      '-vf',
+      `${from.filter},scale=${copySize(width, height).join(':')}:flags=bilinear,format=yuv420p${deep ? '10le' : ''}`,
+    ],
     ...['-fps_mode', 'passthrough', '-frames:v', String(frames)],
     ...['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'fastdecode', '-crf', '23', '-g', '15', '-bf', '0'],
     ...['-f', 'h264', out],

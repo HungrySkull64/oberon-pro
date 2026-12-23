@@ -28,8 +28,7 @@ async function clipFrame() {
   const f = await makePlayer(m, size, { audio: false, fine: true }).exactFrame(Math.floor(time * fps + 1e-6));
   if (!f) throw new Error(`no picture there in ${m.name}`);
   const out = renderCanvas(size.w, size.h);
-  const px = new Uint8ClampedArray(f.data.buffer, f.data.byteOffset, f.data.byteLength);
-  out.ctx.putImageData(new ImageData(px, size.w, size.h), 0, 0);
+  putPixels(out.ctx, f);
   return out.canvas;
 }
 

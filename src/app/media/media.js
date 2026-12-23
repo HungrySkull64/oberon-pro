@@ -105,7 +105,7 @@ function makeThumb(m) {
       const c = make('canvas');
       c.width = size.w;
       c.height = size.h;
-      c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.data), size.w, size.h), 0, 0);
+      putPixels(c.getContext('2d'), f);
       m.thumb = c;
       renderBin();
     })

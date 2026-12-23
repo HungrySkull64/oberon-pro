@@ -3,10 +3,12 @@
 //! out wrong. So it makes a very short video with the export's own settings,
 //! which is then read back and compared.
 
+use crate::deep;
 use crate::encoders::Encoder;
 use crate::exact::{exact_frame, Stop};
 use crate::export::{ExportConfig, Exporter, Format};
 use crate::player::PlayerConfig;
+use crate::probe::probe;
 use std::io;
 use std::sync::mpsc::channel;
 use std::thread;
@@ -41,11 +43,12 @@ fn try_encoder(cfg: &ExportConfig) -> io::Result<bool> {
     let stopper = e.stopper();
     let (done, finished) = channel();
     let half = cfg.width as usize / 2;
-    let (width, height) = (cfg.width as usize, cfg.height as usize);
+    let (width, height, deep) = (cfg.width as usize, cfg.height as usize, cfg.deep);
     thread::Builder::new().name("wavecut-trial".into()).spawn(move || {
         let mut make = || {
             for n in 0..FRAMES {
-                let [left, right] = colours(n);
+                let pixel = |c: [u8; 4]| if deep { deep::window_pixel(c).to_vec() } else { c.to_vec() };
+                let [left, right] = colours(n).map(pixel);
                 let row = [left.repeat(half), right.repeat(width - half)].concat();
                 e.write(&row.repeat(height))?;
             }
@@ -63,7 +66,7 @@ fn try_encoder(cfg: &ExportConfig) -> io::Result<bool> {
     reads_back(cfg)
 }
 
-/// Whether the trial's frames are all there, in order and in the right colours.
+/// Whether the trial's frames are all there, in order, in the right colours and as deep as asked.
 fn reads_back(cfg: &ExportConfig) -> io::Result<bool> {
     let file = PlayerConfig {
         ffmpeg: cfg.ffmpeg.clone(),
@@ -75,7 +78,12 @@ fn reads_back(cfg: &ExportConfig) -> io::Result<bool> {
         has_audio: false,
         still: false,
         fine: false,
+        deep: false,
+        full_range: false,
     };
+    if cfg.deep && !probe(&cfg.ffmpeg, &cfg.output).is_ok_and(|m| m.video.is_some_and(|v| v.depth > 8)) {
+        return Ok(false);
+    }
     let (width, height) = (cfg.width as usize, cfg.height as usize);
     for n in [0, FRAMES - 1] {
         let Some(f) = exact_frame(&file, n as i64, &Stop::default())? else { return Ok(false) };

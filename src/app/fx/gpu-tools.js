@@ -97,6 +97,20 @@ function targetStore(gl, deep) {
   return store;
 }
 
+// Makes everything the size of a picture, and the canvas drawn on deep (16-bit float) or
+// not, as asked. `deep` on the canvas says what it is.
+const surfaceSizer =
+  (gl, targets, canBeDeep) =>
+  ({ width, height }, wantsDeep) => {
+    const surface = gl.canvas;
+    const deep = canBeDeep && !!wantsDeep;
+    const resized = targets.resize(width, height);
+    if (resized) Object.assign(surface, { width, height });
+    if (deep !== !!surface.deep || (resized && deep))
+      gl.drawingBufferStorage(deep ? gl.RGBA16F : gl.RGBA8, width, height);
+    surface.deep = deep;
+  };
+
 const TABLE_UNIT = 3; // after the pictures T, O and S
 const TABLES_KEPT = 12;
 

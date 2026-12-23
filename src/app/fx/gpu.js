@@ -1,7 +1,8 @@
 'use strict';
 // Runs shaders on the graphics card. A picture goes in as a canvas, through
 // any number of passes, and comes out on one shared canvas that must be drawn
-// somewhere before the next call.
+// somewhere before the next call. The passes work with 16-bit floats, and so do the
+// canvases before and after for deep pictures (core/helpers.js).
 
 const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -21,11 +22,13 @@ function createFxGpu() {
   const program = shaderStore(gl);
   const targets = targetStore(gl, deep);
   const useTable = tableStore(gl);
+  const sizeSurface = surfaceSizer(gl, targets, !!deep);
 
   // Draws one pass into `to`, or onto the surface if there is none. The shader sees
   // the picture so far (T), the one before this effect (O) and the saved one (S).
   function drawPass(step, pass, pics, to, about) {
-    const prog = program((pass === AREA_PASS ? GLSL_HEAD : step.head) + pass.body);
+    const body = to || !surface.deep ? pass.body : keptInRange(pass.body);
+    const prog = program((pass === AREA_PASS ? GLSL_HEAD : step.head) + body);
     gl.useProgram(prog.p);
     bindTexture(gl, prog, 1, 'O', pics.before.tex, false);
     bindTexture(gl, prog, 2, 'S', (pics.saved || pics.before).tex, false);
@@ -37,14 +40,11 @@ function createFxGpu() {
   }
 
   function load(source) {
-    if (targets.resize(source.width, source.height)) {
-      surface.width = source.width;
-      surface.height = source.height;
-    }
     gl.viewport(0, 0, source.width, source.height);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, targets.input.tex);
     if (source.numbers) loadNumbers(gl, source);
+    else if (source.deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, source);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
     for (const x of targets.all) x.used = false;
     return targets.input;
@@ -52,9 +52,11 @@ function createFxGpu() {
 
   // steps: [{ passes, head, values, table }]. px: picture pixels per project pixel.
   // `source` can also be { width, height, numbers }, four of 0 to 1 for each pixel, for
-  // more exact colors than a picture holds. Then numbers come back too.
-  function run(source, steps, px, time) {
+  // more exact colors than a picture holds. Then numbers come back too. `toDeep`: a deep
+  // picture comes out, for a file with room for it; the screen has no use for one.
+  function run(source, steps, px, time, toDeep = false) {
     const about = { uRes: [source.width, source.height], uPx: px, uTime: time };
+    sizeSurface(source, toDeep);
     let now = load(source);
     steps.forEach((step, si) => {
       const before = now;
@@ -129,11 +131,11 @@ function transitionStep(tr) {
 // Puts a picture through shader steps. If the graphics card can't, the picture
 // comes back unchanged and the status bar says so.
 let fxFailed = false;
-function runFxSteps(source, steps, px, time) {
+function runFxSteps(source, steps, px, time, toDeep) {
   if (!steps.length) return source;
   try {
     const gpu = getFxGpu();
-    if (gpu) return gpu.run(source, steps, px, time);
+    if (gpu) return gpu.run(source, steps, px, time, toDeep);
     if (!fxFailed) setStatus('Effects need a graphics card with WebGL 2');
   } catch (e) {
     if (!fxFailed) setStatus(`An effect could not be drawn: ${e.message}`);
