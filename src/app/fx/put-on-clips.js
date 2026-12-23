@@ -100,7 +100,8 @@ function putOnClips(clips, item, end) {
     lookChanged();
     for (const c of ok) if (fxDef(item).tune) tuneEffect(c, c.effects.at(-1).id);
   }
-  revealPanel('fx');
+  if (!gradeShowing() || fxDef(item).group !== 'Color') revealPanel('fx');
+  else gradePanel.step = adjust.focus;
   const count = countClips(ok);
   setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : clipName(ok[0])}`);
   if (item.kind === 'transition') return;

@@ -18,7 +18,7 @@
 //   delay    for sound: how many samples late it comes out, if it has to hear ahead
 //   tune     for sound: control values for a clip, from what checkSound() heard in it
 //            (sound effects get their group and order from sound-groups.js)
-//   face     what its main controls are drawn as: 'wheels' or 'curves' (see color/), or 'subject';
+//   face     what its main controls are drawn as: 'wheels', 'curves' or 'picked' (see color/), or 'subject';
 //            controls marked onFace have no row of their own
 //   table    for shaders: a table made from its values and the media time, read with
 //            tableAt() (glsl.js)
@@ -74,6 +74,7 @@ const EFFECTS = [
   ...BACKDROP_EFFECTS,
   ...COLOR_EFFECTS,
   ...GRADE_EFFECTS,
+  ...SECONDARY_EFFECTS,
   ...GRADIENT_EFFECTS,
   ...BLUR_EFFECTS,
   ...DISTORT_EFFECTS,

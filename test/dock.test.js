@@ -24,8 +24,8 @@ const sizesOk = (n) =>
     n.sizes.length === n.kids.length &&
     n.kids.every(sizesOk));
 
-// Sound and Scopes only show in their own layouts to begin with; they can be opened in any.
-const EXTRA = { Sound: ['sound'], Color: ['scopes'] };
+// Sound, Color, Looks and Scopes only show in their own layouts to begin with; they can be opened in any.
+const EXTRA = { Sound: ['sound'], Color: ['grade', 'looks', 'scopes'] };
 const panelsOf = (name) => [...ALL, ...(EXTRA[name] || [])].sort();
 
 test('every built-in layout holds each of its panels once', () => {

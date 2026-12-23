@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="styles/effect-handles.css">
   <link rel="stylesheet" href="styles/keyframes.css">
   <link rel="stylesheet" href="styles/color.css">
+  <link rel="stylesheet" href="styles/color-space.css">
   <link rel="stylesheet" href="styles/transitions.css">
   <link rel="stylesheet" href="styles/shapes.css">
   <link rel="stylesheet" href="styles/project.css">
@@ -50,6 +51,7 @@
         <option value="custom" hidden>Custom size</option>
       </select>
       <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
+      <button id="color-btn" class="btn" title="The Color space: everything for grading, and back again (G)">Color</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
       <button id="import" class="btn">Import</button>
       <button id="do-export" class="btn primary" title="Export the finished video (Ctrl+M)">Export</button>
@@ -145,6 +147,27 @@
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
       </div>
+    </section>
+
+    <section class="panel" id="looks">
+      <div class="looks-head">
+        <input class="lib-find" id="looks-find" placeholder="Find a look" aria-label="Find a look">
+        <button class="tool" id="looks-add" title="Add looks from other software: .cube files, also called LUTs">Add…</button>
+      </div>
+      <div class="looks-list" id="looks-list"></div>
+    </section>
+
+    <section class="panel" id="grade">
+      <div class="gr-bar">
+        <span class="gr-clip" id="gr-clip"></span>
+        <div class="gr-steps" id="gr-steps" role="list" aria-label="Steps of this grade, in order"></div>
+        <button class="tool" id="gr-add" aria-label="Add a step" title="Add a step to this grade">+ Step</button>
+        <span class="spacer"></span>
+        <button class="tool toggle" id="gr-compare" title="See the picture before and after grading, side by side (B)">Compare</button>
+        <button class="tool toggle" id="gr-hold" title="Hold this picture, to compare other shots with it">Hold</button>
+        <button class="tool" id="gr-menu" aria-label="Grade menu" title="Keep this grade, use it on other clips, or save it as a look file">Grade ▾</button>
+      </div>
+      <div class="gr-body" id="gr-body"></div>
     </section>
 
     <section class="panel" id="scopes">
@@ -385,6 +408,8 @@
   <script src="app/fx/params.js"></script>
   <script src="app/color/curve.js"></script>
   <script src="app/color/lut.js"></script>
+  <script src="app/color/camera-log.js"></script>
+  <script src="app/color/picked.js"></script>
   <script src="app/fx/glsl.js"></script>
   <script src="app/subject/reel.js"></script>
   <script src="app/subject/reel-shelf.js"></script>
@@ -402,6 +427,7 @@
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
   <script src="app/fx/effects/grade.js"></script>
+  <script src="app/fx/effects/secondary.js"></script>
   <script src="app/fx/effects/gradient.js"></script>
   <script src="app/fx/effects/blur.js"></script>
   <script src="app/fx/effects/distort.js"></script>
@@ -423,6 +449,9 @@
   <script src="app/fx/transitions.js"></script>
   <script src="app/fx/clip-effects.js"></script>
   <script src="app/fx/keys.js"></script>
+  <script src="app/color/grade.js"></script>
+  <script src="app/color/look-list.js"></script>
+  <script src="app/color/cube-file.js"></script>
   <script src="app/fx/looks/sound.js"></script>
   <script src="app/fx/looks/picture.js"></script>
   <script src="app/fx/looks/layers.js"></script>
@@ -501,6 +530,9 @@
   <script src="app/fx/spots.js"></script>
   <script src="app/color/lut-shelf.js"></script>
   <script src="app/color/wheels.js"></script>
+  <script src="app/color/compare.js"></script>
+  <script src="app/color/sampler.js"></script>
+  <script src="app/color/picked-face.js"></script>
   <script src="app/color/curve-editor.js"></script>
   <script src="app/shapes/controls.js"></script>
   <script src="app/shapes/box.js"></script>
@@ -515,6 +547,12 @@
   <script src="app/viewer/full-screen.js"></script>
   <script src="app/fx/thumbs.js"></script>
   <script src="app/color/scope-sums.js"></script>
+  <script src="app/color/step-view.js"></script>
+  <script src="app/color/panel.js"></script>
+  <script src="app/color/looks-panel.js"></script>
+  <script src="app/color/bake.js"></script>
+  <script src="app/color/grade-menu.js"></script>
+  <script src="app/color/space.js"></script>
   <script src="app/color/scopes.js"></script>
   <script src="app/color/match-sums.js"></script>
   <script src="app/color/match.js"></script>

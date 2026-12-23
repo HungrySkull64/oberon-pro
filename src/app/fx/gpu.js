@@ -44,12 +44,15 @@ function createFxGpu() {
     gl.viewport(0, 0, source.width, source.height);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, targets.input.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    if (source.numbers) loadNumbers(gl, source);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
     for (const x of targets.all) x.used = false;
     return targets.input;
   }
 
   // steps: [{ passes, head, values, table }]. px: picture pixels per project pixel.
+  // `source` can also be { width, height, numbers }, four of 0 to 1 for each pixel, for
+  // more exact colors than a picture holds. Then numbers come back too.
   function run(source, steps, px, time) {
     const about = { uRes: [source.width, source.height], uPx: px, uTime: time };
     let now = load(source);
@@ -57,7 +60,7 @@ function createFxGpu() {
       const before = now;
       let saved = null;
       step.passes.forEach((pass, pi) => {
-        const last = si === steps.length - 1 && pi === step.passes.length - 1;
+        const last = !source.numbers && si === steps.length - 1 && pi === step.passes.length - 1;
         const to = last ? null : targets.target(source.width, source.height);
         drawPass(step, pass, { now, before, saved }, to, about);
         if (now !== before && now !== saved) now.used = false;
@@ -67,7 +70,7 @@ function createFxGpu() {
       // The next step only needs what this one ended with.
       for (const x of targets.all) x.used = x === now;
     });
-    return surface;
+    return source.numbers ? readNumbers(gl, source) : surface;
   }
 
   return { run, lost: () => gl.isContextLost() };
@@ -91,8 +94,8 @@ function effectHead(def) {
   return effectHeads.get(def.type);
 }
 
-// The shader steps for effect e as it is at media time t.
-function effectStep(e, t) {
+// The shader steps for effect e as it is at media time t. `more`: values besides its controls.
+function effectStep(e, t, more) {
   const def = EFFECT_BY_TYPE.get(e.type);
   const now = paramsAt(e, t);
   const values = {};
@@ -105,7 +108,7 @@ function effectStep(e, t) {
   }
   const partial = values.u_mix < 100 || values.u_area > 0;
   const table = def.table && def.table(now, t);
-  Object.assign(values, table?.values);
+  Object.assign(values, table?.values, more);
   return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table };
 }
 
