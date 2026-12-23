@@ -7,7 +7,7 @@ const foldedGroups = new Set(SOUND_GROUPS.slice(1).map(([group]) => group));
 
 function showLibraryTab(id) {
   library.tab = id;
-  for (const b of $('fx-library').querySelectorAll('.lib-tabs button')) b.classList.toggle('on', b.dataset.tab === id);
+  for (const b of $('fx-library').querySelectorAll('.lib-tabs button')) showPressed(b, b.dataset.tab === id);
   renderLibraryItems();
 }
 
@@ -18,7 +18,11 @@ function libraryGroup(group, items, open) {
   head.append(make('span', 'lib-count', items.length));
   const grid = make('div', 'lib-grid');
   grid.append(...items.map(tileFor));
-  const show = () => box.classList.toggle('closed', !open && foldedGroups.has(group));
+  const show = () => {
+    const closed = !open && foldedGroups.has(group);
+    box.classList.toggle('closed', closed);
+    head.setAttribute('aria-expanded', !closed);
+  };
   head.addEventListener('click', () => {
     if (!foldedGroups.delete(group)) foldedGroups.add(group);
     show();

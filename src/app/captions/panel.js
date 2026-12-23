@@ -35,6 +35,7 @@ function captionRow(id) {
   box.spellcheck = false;
   const remove = make('button', 'fx-icon', '✕');
   remove.title = 'Delete this caption';
+  sayAs(remove, 'Delete this caption');
   row.append(time, box, remove);
   time.addEventListener('click', () => pickCaption(id));
   box.addEventListener('focus', () => pickCaption(id));
@@ -46,6 +47,8 @@ function captionRow(id) {
   typeInCaption(box, id);
   row.show = (c) => {
     time.textContent = clockText(c.start);
+    sayAs(time, `Go to ${time.textContent}`);
+    sayAs(box, `Caption at ${time.textContent}`);
     if (document.activeElement !== box) box.value = captionText(c);
     box.disabled = remove.disabled = !unlocked(c);
   };

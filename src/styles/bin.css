@@ -2,7 +2,7 @@
 .bin-tools {
   display: flex;
   flex: 1;
-  justify-content: flex-end;
+  justify-content: safe flex-end;
   white-space: nowrap;
 }
 .bin-tools .tool {
@@ -104,4 +104,13 @@
   outline: 2px dashed var(--accent);
   outline-offset: -4px;
   background: rgba(139, 124, 255, 0.08);
+}
+/* In a narrow panel, or with big text, the buttons scroll sideways. */
+.dock-tabs .bin-tools {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dock-tabs .bin-tools > * {
+  flex: none;
 }

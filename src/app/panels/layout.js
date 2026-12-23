@@ -13,6 +13,8 @@ const PANELS = {
   captions: { title: 'Captions', el: $('captions') },
 };
 
+for (const { el, title } of Object.values(PANELS)) sayAs(el, title);
+
 const FIXED_PANELS = Object.keys(PANELS).filter((p) => PANELS[p].fixed);
 const LAYOUT_KEY = 'wavecut.layout';
 

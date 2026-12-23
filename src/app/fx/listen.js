@@ -8,6 +8,8 @@ const listening = { button: null, sources: [], timer: 0 };
 function listenButton(item) {
   const b = make('button', 'lib-listen', '▶');
   b.title = 'Hear it on the selected clip';
+  sayAs(b, `Hear ${item.name}`);
+  showPressed(b, false);
   b.addEventListener('click', () => {
     b.blur(); // give the keyboard back to the shortcuts
     const again = listening.button === b;
@@ -23,7 +25,7 @@ function stopListening() {
   stopSources(listening.sources);
   if (listening.button) {
     listening.button.textContent = '▶';
-    listening.button.classList.remove('on');
+    showPressed(listening.button, false);
   }
   listening.button = null;
 }
@@ -32,7 +34,7 @@ async function listenTo(item, b) {
   activeMode().pause();
   listening.button = b;
   b.textContent = '■';
-  b.classList.add('on');
+  showPressed(b, true);
   await audioOut();
   const c = clipToHear();
   const from = c ? Math.max(c.start, Math.min(tl.playhead, clipEnd(c) - 1)) : 0;

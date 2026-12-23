@@ -24,6 +24,7 @@ const viewZoom = {
     showOnPicture();
     guides.show();
     $('v-zoom').textContent = this.z === 1 ? 'Fit' : `${Math.round(this.z * 100)}%`;
+    sayAs($('v-zoom'), `Picture zoom: ${$('v-zoom').textContent}`);
   },
   // Zoom by factor k, keeping the point under (cx, cy) still.
   by(k, cx, cy) {

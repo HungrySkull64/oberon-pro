@@ -31,13 +31,15 @@ function toggleKey(c, id, p) {
 
 // `toggle`: what a click does, if it isn't this control alone.
 function keyButton(c, id, p, toggle = () => toggleKey(c, id, p)) {
-  const b = make('button', 'fx-key');
+  const b = sayAs(make('button', 'fx-key'), `Keyframe for ${p.label}`);
   b.title = 'Keyframe: click to set or remove one at the playhead · right-click for more';
   b.addEventListener('click', toggle);
   b.show = () => {
     const e = effectOf(c, id);
     b.classList.toggle('keyed', isKeyed(e, p.key));
-    b.classList.toggle('here', !!keyAt(e, p.key, adjustTime(c)));
+    const here = !!keyAt(e, p.key, adjustTime(c));
+    b.classList.toggle('here', here);
+    b.setAttribute('aria-pressed', here);
   };
   b.show();
   return b;

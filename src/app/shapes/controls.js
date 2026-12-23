@@ -3,7 +3,7 @@
 // How a control works: fx/controls.js.
 
 function wordsControl(p, get, edit) {
-  const box = make('textarea', 'fx-words');
+  const box = sayAs(make('textarea', 'fx-words'), p.label);
   box.rows = 2;
   box.spellcheck = false;
   box.addEventListener('input', () => edit.change(box.value));
@@ -46,7 +46,7 @@ async function readFonts() {
 }
 
 function fontControl(p, get, edit) {
-  const list = make('select', 'fx-choice');
+  const list = sayAs(make('select', 'fx-choice'), p.label);
   const fill = () => {
     const now = get();
     const names = fontNames.includes(now) ? fontNames : [now, ...fontNames];

@@ -20,12 +20,12 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/main.js`, `src/main/` | The app process: window, dialogs, project files, saving exports, finding the engine and FFmpeg |
 | `src/preload.js` | The only bridge between the window and the engine |
 | `src/index.html`, `src/styles/` | The window's page, and one stylesheet per area |
-| `src/app/core/` | Helpers (`helpers.js` has `make()` for page elements), the sound output, pop-up menus and the keys of open drop-down lists, used everywhere |
+| `src/app/core/` | Helpers (`helpers.js` has `make()` for page elements), the sound output, pop-up menus and the keys of open drop-down lists, used everywhere. `comfort.js` keeps the text size and whether animations are calm, `comfort-window.js` is the Accessibility window |
 | `src/app/panels/` | The movable panels: `dock.js` the layout as data, `layout-view.js` drawing it, `tab-drag.js` moving them |
 | `src/app/viewer/` | The viewer: transport buttons, pictures on canvases, zoom, playing a source clip |
 | `src/app/timeline/` | The edit: `timeline.js` the data and undo, `edits.js` the basic edits, `commands.js` what keys and buttons do, then drawing, snapping, tools, dragging and dropping |
 | `src/worklets/` | Code that runs beside the window, on the sound card's time: the microphone |
-| `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which. `scrub-sound.js` plays the sound during a drag. `pace.js` is how fast it plays, for the edit and for a source clip, and `rewind.js` plays backwards by moving the playhead as a drag would |
+| `src/app/playback/` | Playing the edit: which clips show when, sound, playing, and the still frame while paused. `strips.js` keeps small pictures ready so the viewer follows a dragged playhead, `strip-plan.js` says which. `sound.js` mixes a clip's sound, `sound-queue.js` puts it on the speakers and makes it again when a setting changes, going back with the marks of `recall.js`. `scrub-sound.js` plays the sound during a drag. `pace.js` is how fast it plays, for the edit and for a source clip, and `rewind.js` plays backwards by moving the playhead as a drag would |
 | `src/app/sequences/` | Several edits in one project. `sequences.js` holds them and says which is on stage: only that one is in `tl`, `TRACKS` and `project`, and `inSequence` puts another there for a moment. One placed in another is a clip like any other: `player.js` and `sound.js` play it the way the engine plays a file, `strips.js` follows a dragged playhead through it. `commands.js` is what can be done with them, `tabs.js` the tabs |
 | `src/app/fx/` | Effects and transitions. `effects/` has every effect: its controls with its shader or sound code. `looks/` has their ready-made settings. `catalog.js` lists them, `sound-groups.js` sorts the sound ones, `spectrum*.js` and `mend.js` repair recordings, `keys.js` works out keyframes, `transition-span.js` where transitions lie and which is picked, `gpu.js` draws, `put-on-clips.js` adds them to clips, and `adjust.js` and `library.js` are the two panels |
 | `src/app/color/` | Grading: `curve.js` is curves as data, `lut.js` reads look files and `lut-shelf.js` keeps them, `wheels.js` and `curve-editor.js` are drawn in the Adjust panel, `scopes.js` is the Scopes panel with its sums in `scope-sums.js`, and `match.js` balances a clip or matches it to another (`match-sums.js`). The effects themselves are in `fx/effects/grade.js` |
@@ -46,6 +46,12 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `scripts/` | Building, packaging and checking |
 
 The window's scripts are classic scripts sharing one scope, loaded in the order `index.html` lists them. A new file must be added there. `npm run check` finds one that is missing, a name used before it is loaded, and a name used twice.
+
+## Usable by everyone
+
+- Every control has a name in words for screen readers. One that shows only a sign (▶, ✕) or no words gets it with `sayAs()`, or `aria-label` in `index.html`; a `title` alone is only a hint. On/off buttons use `showPressed()`. The walkthrough fails on a control without a name.
+- Movement the person didn't ask for, like a picture that moves under the mouse, first checks `calmMotion()`. CSS animations are calmed by `styles/comfort.css`.
+- The text size setting enlarges the whole window, so a panel must still work in two thirds of its room: let rows wrap or scroll.
 
 ## Project files
 
