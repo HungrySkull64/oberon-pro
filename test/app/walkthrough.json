@@ -126741,7 +126741,7 @@
     "level": -6,
     "effects": [
      {
-      "id": 344,
+      "id": 371,
       "type": "equalizer",
       "on": true,
       "params": {
@@ -126766,7 +126766,7 @@
    }
   ],
   "selected": [],
-  "playhead": 0.25,
+  "playhead": 0.20833,
   "markers": [
    0.45833
   ],
@@ -126783,7 +126783,7 @@
   "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:06",
+  "time": "00:00:00:05",
   "hint": "Equalizer added to everything on A5",
   "bin": [
    [
@@ -128018,7 +128018,7 @@
     "level": -6,
     "effects": [
      {
-      "id": 344,
+      "id": 371,
       "type": "equalizer",
       "on": true,
       "params": {
@@ -128043,7 +128043,7 @@
    }
   ],
   "selected": [],
-  "playhead": 0.25,
+  "playhead": 0.20833,
   "markers": [
    0.45833
   ],
@@ -128060,7 +128060,7 @@
   "zoom": 11.60494,
   "viewer": "timeline",
   "shape": "custom",
-  "time": "00:00:00:06",
+  "time": "00:00:00:05",
   "hint": "The whole mix is now at -14.0 LUFS",
   "bin": [
    [
