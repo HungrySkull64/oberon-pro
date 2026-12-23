@@ -6,6 +6,7 @@ let roomDrag = null; // { fixed: the end that stays, x: where it began, moved }
 const ROOM_GRAB = 6; // px from an edge that takes hold of it
 
 const roomMouseX = (e) => e.clientX - roomEl.getBoundingClientRect().left;
+const roomMouseY = (e) => e.clientY - roomEl.getBoundingClientRect().top;
 
 // Pulls a time onto a beat, a clip's edge or the playhead if one is close.
 function snapInRoom(t) {
@@ -49,7 +50,7 @@ roomEl.addEventListener('pointerdown', (e) => {
   const edge = partEdgeAt(x);
   if (edge) roomDrag = { fixed: edge === 'a' ? part.b : part.a, x, moved: true };
   else if (e.shiftKey && part) roomDrag = { fixed: roomT(x) < (part.a + part.b) / 2 ? part.b : part.a, x, moved: true };
-  else roomDrag = { fixed: snapInRoom(roomT(x)), x, moved: false };
+  else roomDrag = { fixed: room.pitches ? roomT(x) : snapInRoom(roomT(x)), x, y: roomMouseY(e), moved: false };
 });
 
 roomEl.addEventListener('pointermove', (e) => {
@@ -64,8 +65,10 @@ roomEl.addEventListener('pointermove', (e) => {
   }
   if (!roomDrag.moved && Math.abs(x - roomDrag.x) < 3) return;
   roomDrag.moved = true;
-  const t = snapInRoom(roomT(Math.max(0, Math.min(roomEl.clientWidth, x))));
-  setRoomPart(Math.min(t, roomDrag.fixed), Math.max(t, roomDrag.fixed));
+  const to = roomT(within(x, [0, roomEl.clientWidth]));
+  const t = room.pitches ? to : snapInRoom(to);
+  const band = roomDrag.y === undefined ? bandOf(roomPart()) : draggedBand(roomDrag.y, roomMouseY(e));
+  setRoomPart(Math.min(t, roomDrag.fixed), Math.max(t, roomDrag.fixed), band);
 });
 
 function endRoomDrag(e) {
@@ -73,7 +76,9 @@ function endRoomDrag(e) {
   roomDrag = null;
   if (!d || d.head || d.moved) return;
   // A click: lets go of the part, picks the clip there and brings the playhead.
-  setRoomPart(0, 0);
+  const spot = d.y === undefined ? null : spotAt(d.x, d.y);
+  if (spot) setRoomPart(spot.a, spot.b, bandOf(spot));
+  else setRoomPart(0, 0);
   pickRoomClip(roomT(d.x));
   seekInRoom(d.x);
 }
@@ -160,8 +165,8 @@ gainEl.addEventListener('pointercancel', endGainDrag);
 // While the waveform has the keyboard, these work on it instead of the timeline.
 const ROOM_KEYS = {
   Space: () => playRoom(),
-  Delete: () => runRoomAction('cut'),
-  Backspace: () => runRoomAction('cut'),
+  Delete: () => runRoomAction(bandOf(room.part) ? 'spot-out' : 'cut'),
+  Backspace: () => runRoomAction(bandOf(room.part) ? 'spot-out' : 'cut'),
   Escape: () => setRoomPart(0, 0),
   '=': () => zoomRoom(1.5),
   '-': () => zoomRoom(1 / 1.5),

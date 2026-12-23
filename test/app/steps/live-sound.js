@@ -1,14 +1,12 @@
 'use strict';
-/* global prog, soundSettings, trackHeard, clipEnd, selectionChanged, programSeek */
+/* global prog, trackHeard, clipEnd, selectionChanged, programSeek */
 // Changing the sound while it plays: it is made again at once, and playing goes on.
 const assert = require('node:assert');
 
-// Waits until the sound queued for the clip was made with the settings it has now.
-const caughtUp = (wait, id) =>
-  wait((n) => {
-    const a = prog.audio.get(n);
-    return prog.playing && a && a.queued.length && soundSettings(a.clip).every((x, i) => x === a.settings[i]);
-  }, id);
+// Waits until the sound that is queued was made with the settings of now.
+const caughtUp = (wait, before) =>
+  wait((n) => prog.playing && prog.sound?.changed > n && prog.sound.queued.length > 0, before);
+const lastChange = (page) => page.evaluate(() => prog.sound?.changed ?? -Infinity);
 
 module.exports = [
   [
@@ -20,7 +18,7 @@ module.exports = [
       const undone = await page.evaluate(() => window.__wavecut.tl.undo.length);
       const onHead = (label) => `.tl-head[data-head="${heard.id}"] .tl-switch:text-is("${label}")`;
       if (heard.lock) await click(onHead('L'));
-      const id = await page.evaluate((track) => {
+      await page.evaluate((track) => {
         const { tl, media, addClip } = window.__wavecut;
         const c = addClip(
           media.find((m) => m.name === 'slow.wav'),
@@ -30,18 +28,20 @@ module.exports = [
         tl.selected = new Set([c.id]);
         selectionChanged();
         programSeek(c.start);
-        return c.id;
       }, heard.id);
       await key('Space');
-      await caughtUp(wait, id);
+      await wait(() => prog.playing && prog.sound.queued.length > 0);
+      let before = await lastChange(page);
       await click('.lib-tabs button:has-text("Sound")');
       await page.locator('.lib-tile', { hasText: 'Volume' }).first().dblclick();
-      await caughtUp(wait, id);
+      await caughtUp(wait, before);
+      before = await lastChange(page);
       await click(onHead('M'));
-      await caughtUp(wait, id);
-      assert.strictEqual(await page.evaluate((n) => prog.audio.get(n).settings[0], id), false, 'it is silent');
+      await caughtUp(wait, before);
+      assert.strictEqual(await page.evaluate((id) => trackHeard(id), heard.id), false, 'it is silent');
+      before = await lastChange(page);
       await click(onHead('M'));
-      await caughtUp(wait, id);
+      await caughtUp(wait, before);
       await key('Space');
       while ((await page.evaluate(() => window.__wavecut.tl.undo.length)) > undone) await key('Control+z');
       await key('Home');

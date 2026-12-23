@@ -63,15 +63,19 @@ function drawRoom(clips) {
     const [x0, x1] = [roomX(visibleFrom(c)), roomX(visibleTo(c))];
     if (x1 < 0 || x0 > w) continue;
     const parts = bentParts(c);
-    drawBeats(g, c, parts, h);
+    if (room.pitches) drawPitches(g, c, parts, h);
+    else drawBeats(g, c, parts, h);
     drawBlends(g, c, parts, h);
-    drawRoomWave(g, c, parts, h);
-    drawVolumeLine(g, c, h);
+    if (!room.pitches) {
+      drawRoomWave(g, c, parts, h);
+      drawVolumeLine(g, c, h);
+    }
     g.fillStyle = ROOM_COLORS.edge;
     g.fillRect(Math.round(roomX(c.start)), ROOM_RULER, 1, h);
     g.fillRect(Math.round(roomX(clipEnd(c))), ROOM_RULER, 1, h);
     drawClipName(g, c, h);
   }
+  if (room.pitches) drawPitchMarks(g, w, h);
 }
 
 function drawClipName(g, c, h) {
@@ -200,7 +204,11 @@ function placeRoomPart() {
   el.hidden = x1 < 0 || x0 > roomEl.clientWidth;
   el.style.left = `${x0}px`;
   el.style.width = `${Math.max(1, x1 - x0)}px`;
-  $('snd-gain').hidden = !!roomSource();
+  const boxed = part.low !== undefined;
+  el.classList.toggle('boxed', boxed);
+  el.style.top = boxed ? `${pitchY(part.high, roomEl.clientHeight)}px` : '';
+  el.style.height = boxed ? `${pitchY(part.low, roomEl.clientHeight) - pitchY(part.high, roomEl.clientHeight)}px` : '';
+  $('snd-gain').hidden = !!roomSource() || room.pitches;
 }
 
 function placeRoomHead() {

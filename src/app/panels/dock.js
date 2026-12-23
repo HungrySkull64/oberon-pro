@@ -74,14 +74,9 @@ const DOCK_LAYOUTS = {
   Sound: () =>
     dockSplit(
       'col',
-      [0.64, 0.36],
-      dockSplit(
-        'row',
-        [0.18, 0.22, 0.6],
-        dockGroup('effects', 'media'),
-        dockSplit('col', [0.36, 0.64], dockGroup('viewer'), dockGroup('fx')),
-        dockGroup('sound'),
-      ),
+      [0.39, 0.39, 0.22],
+      dockSplit('row', [0.17, 0.2, 0.63], dockGroup('effects', 'media'), dockGroup('fx'), dockGroup('sound')),
+      dockSplit('row', [0.52, 0.24, 0.24], dockGroup('mixer'), dockGroup('loudness'), dockGroup('viewer')),
       dockGroup('timeline'),
     ),
 };
@@ -95,7 +90,7 @@ const LAYOUT_ABOUT = {
   Effects: 'Effects and their settings at full height, side by side',
   Color: 'A space of its own for grading: looks, steps, wheels and scopes. G goes in and out',
   Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
-  Sound: 'A big waveform, for music, voices and mixing songs together',
+  Sound: 'A space of its own for sound: a big waveform, a mixer and loudness. D goes in and out',
 };
 
 const dockCopy = (node) => JSON.parse(JSON.stringify(node));
@@ -183,6 +178,8 @@ function dockRestore(tree, panel) {
   if (dockFind(tree, panel)) return tree;
   // The waveform wants width: a tab beside the preview.
   if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
+  // A strip of the mixer is as tall as the timeline's row.
+  if (panel === 'mixer' && dockFind(tree, 'timeline')) return dockPlace(tree, panel, 'timeline', 'right', 0.38);
   // The scopes are read while looking at the picture.
   if (panel === 'scopes' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'bottom', 0.36);
   // The wheels want width, and room to see the picture.
@@ -224,13 +221,16 @@ function dockCheck(node, known, required) {
 // ---------- When a layout that comes with the app changes ----------
 
 // Raise this when panels move in DOCK_LAYOUTS, and add how they were to DOCK_WAS.
-const DOCK_VERSION = 3;
+const DOCK_VERSION = 4;
 const DOCK_WAS = {
   Edit: ['col(row(effects|viewer|fx)|row(media|timeline))'],
   Cutting: ['col(row(media|viewer|fx+effects)|timeline)'],
   Effects: ['row(effects+media|col(viewer|timeline)|fx)'],
   Color: ['col(row(effects+media|fx|col(viewer|scopes))|timeline)'],
-  Sound: ['col(row(effects+media|sound|col(viewer|fx))|timeline)'],
+  Sound: [
+    'col(row(effects+media|sound|col(viewer|fx))|timeline)',
+    'col(row(effects+media|col(viewer|fx)|sound)|timeline)',
+  ],
 };
 
 // Which panel is where, leaving sizes out.

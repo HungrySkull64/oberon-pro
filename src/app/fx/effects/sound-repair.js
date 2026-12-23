@@ -151,6 +151,27 @@ const SOUND_REPAIR_EFFECTS = [
       for (let i = 0; i < frames * 2; i++) s[i] *= g;
     },
   },
+
+  {
+    type: 'spots',
+    kind: 'audio',
+    name: 'Spot Repair',
+    about: 'Takes out single noises, a cough, a phone or a squeak, that you mark in the Sound panel by time and pitch',
+    words: 'spectral pitch cough phone ring beep squeak chair remove heal',
+    demo: { spots: [[0.17, 0.33, 300, 20000, 60]] },
+    delay: SPECTRUM,
+    single: true,
+    face: 'spots',
+    params: [
+      { key: 'spots', label: 'Spots', type: 'list', v: [], keep: true, onFace: true },
+      num('strength', 'Strength', 100, [0, 100], '%'),
+      hearParam('Only what is taken out'),
+    ],
+    run(s, frames, p, st, t, placeAt) {
+      const { spots, strength } = p;
+      repairSpots(st, s, frames, { spots, strength: strength / 100, flip: p.hear === 'taken' }, placeAt);
+    },
+  },
 ];
 
 // How many dB of noise to take out, by how far the voice stands above it: a lot for a

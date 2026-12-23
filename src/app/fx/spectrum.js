@@ -83,8 +83,8 @@ const newSpectrumRun = () => ({
   fresh: 0,
 });
 
-// Runs sound through changing gains: setGains(power, gain) is called for every
-// piece and says how much of each pitch stays.
+// Runs sound through changing gains: setGains(power, gain, i) is called for every
+// piece, once sample frame i of s has completed it, and says how much of each pitch stays.
 function spectrumRun(st, s, frames, setGains) {
   const x = (st.spectrum ||= newSpectrumRun());
   for (let i = 0; i < frames; i++) {
@@ -97,12 +97,12 @@ function spectrumRun(st, s, frames, setGains) {
     x.at = (at + 1) % SPECTRUM;
     if (++x.fresh === SPECTRUM_HOP) {
       x.fresh = 0;
-      spectrumPiece(x, setGains);
+      spectrumPiece(x, setGains, i);
     }
   }
 }
 
-function spectrumPiece(x, setGains) {
+function spectrumPiece(x, setGains, i) {
   const { re, im, power, gain } = x;
   for (let j = 0; j < SPECTRUM; j++) {
     const from = (x.at + j) % SPECTRUM;
@@ -111,7 +111,7 @@ function spectrumPiece(x, setGains) {
   }
   fourier(re, im, 1);
   spectrumPowers(re, im, power);
-  setGains(power, gain);
+  setGains(power, gain, i);
   for (let k = 0; k < SPECTRUM; k++) {
     const g = gain[k <= HALF ? k : SPECTRUM - k];
     re[k] *= g;

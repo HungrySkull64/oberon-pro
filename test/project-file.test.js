@@ -6,76 +6,11 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { load, plain } = require('./window-script');
+const { plain } = require('./window-script');
 const disk = require('../src/main/project-files');
+const { w, known, sample, packProject, unpackProject } = require('./project-sample');
 
-const w = load(
-  [
-    'timeline/tracks.js',
-    'timeline/timeline.js',
-    'timeline/speed.js',
-    'color/curve.js',
-    'color/lut.js',
-    'export/plan.js',
-    'project/settings.js',
-    'sequences/sequences.js',
-    'shapes/made.js',
-    'subject/reel.js',
-    'project/project-file.js',
-  ],
-  ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade', 'makeSequence'],
-  { project: {} },
-);
-const { projectWork, PROJECT_FORMAT, MADE_MEDIA, isMade, makeSequence } = w;
-
-// Most tests are about a project with one sequence, so its parts are laid out flat.
-function packProject({ project: settings, tl, tracks, ...rest }) {
-  const s = makeSequence(1, 'Sequence 1', { settings, tracks });
-  Object.assign(s.work, tl);
-  return w.packProject({ sequences: [s], now: s, ...rest });
-}
-function unpackProject(data, known) {
-  const { sequences, ...rest } = w.unpackProject(data, known);
-  const [{ settings, tracks, work }] = sequences;
-  return { ...rest, settings, tracks, ...work };
-}
-const known = {
-  effect: (t) => ['blur', 'text'].includes(t),
-  layer: (t) => t === 'text',
-  transition: (t) => t === 'wipe',
-};
-
-function sample() {
-  const m = {
-    path: '/films/a.mp4',
-    name: 'a.mp4',
-    kind: 'video',
-    folder: 2,
-    info: { duration: 9 },
-    peaks: [1],
-    thumb: {},
-  };
-  const effects = [
-    { id: 4, type: 'blur', on: true, params: { size: 3 }, keys: { size: [{ t: 1, v: 2, ease: 'in' }] } },
-  ];
-  const clip = { id: 7, m, track: 'V1', start: 1, in: 2, out: 5, effects, tin: 0.5, tout: 0, tinKind: 'wipe', link: 3 };
-  const tl = { clips: [clip], markers: [1.5], markIn: 1, markOut: null, playhead: 2, zoom: 80 };
-  const folders = [
-    { id: 1, name: 'Trip', parent: null, open: true },
-    { id: 2, name: 'Day 1', parent: 1, open: false },
-  ];
-  const tracks = [
-    { id: 'V1', kind: 'video', h: 70, mute: true },
-    { id: 'A1', kind: 'audio' },
-  ];
-  return {
-    project: { preset: '9:16', w: 1080, h: 1920, rate: '30/1', fps: 30, volume: -3, mono: true, soundRate: 44100 },
-    tl,
-    media: [m],
-    folders,
-    tracks,
-  };
-}
+const { projectWork, PROJECT_FORMAT, MADE_MEDIA, isMade } = w;
 const packed = () => plain(packProject(sample()));
 
 test('everything in an edit comes back', () => {
@@ -278,52 +213,4 @@ test('projects saved before the name became one word still open', () => {
   const data = packed();
   data.app = 'Wave Cut Pro';
   assert.doesNotThrow(() => unpackProject(data, known));
-});
-
-// ---------- Several sequences ----------
-
-function twoSequences() {
-  const s = sample();
-  const more = { settings: s.project, tracks: s.tracks };
-  const inner = makeSequence(4, 'Intro', { ...more, folder: 2 });
-  const outer = makeSequence(9, 'Film', { ...more, open: false });
-  Object.assign(inner.work, s.tl);
-  const placed = { ...s.tl.clips[0], m: inner, effects: [] };
-  Object.assign(outer.work, s.tl, { clips: [placed], markers: [], playhead: 7 });
-  return { sequences: [inner, outer], now: outer, media: s.media, folders: s.folders };
-}
-
-test('several sequences come back, one placed in the other', () => {
-  const data = plain(w.packProject(twoSequences()));
-  assert.deepStrictEqual([data.format, data.media.length, data.now], [4, 1, 9]);
-  const p = w.unpackProject(data, known);
-  const [inner, outer] = p.sequences;
-  assert.strictEqual(p.now, outer);
-  assert.strictEqual(outer.work.clips[0].m, inner, 'the clip shows the very sequence');
-  assert.strictEqual(inner.work.clips[0].m, p.media[0]);
-  assert.deepStrictEqual([inner.name, inner.folder, inner.open], ['Intro', 2, true]);
-  assert.deepStrictEqual([outer.name, outer.folder, outer.open], ['Film', null, false]);
-  assert.deepStrictEqual([outer.work.playhead, plain(inner.work.markers), p.lost], [7, [1.5], 0]);
-  assert.deepStrictEqual(plain(w.packProject({ ...p, now: p.now })), data);
-});
-
-test('which tab is open is not work, but a name is', () => {
-  const s = twoSequences();
-  const saved = projectWork(w.packProject(s));
-  s.now = s.sequences[0];
-  s.sequences[1].open = true;
-  assert.strictEqual(projectWork(w.packProject(s)), saved);
-  s.sequences[1].name = 'Trailer';
-  assert.notStrictEqual(projectWork(w.packProject(s)), saved);
-});
-
-test('sequences that hold each other, or one that is gone, do not stop a project opening', () => {
-  const data = plain(w.packProject(twoSequences()));
-  data.sequences[0].clips.push({ ...data.sequences[1].clips[0], id: 50, sequence: 9 });
-  data.sequences[1].clips.push({ ...data.sequences[1].clips[0], id: 51, sequence: 77 });
-  const p = w.unpackProject(data, known);
-  const [inner, outer] = p.sequences;
-  assert.strictEqual(inner.work.clips.length, 1, 'the one that closed the circle went');
-  assert.strictEqual(outer.work.clips.length, 1);
-  assert.strictEqual(p.lost, 1);
 });

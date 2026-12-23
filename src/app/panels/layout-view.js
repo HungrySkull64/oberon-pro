@@ -24,7 +24,7 @@ function renderLayout() {
   // Everything stays in the page, parked out of sight, so other scripts can
   // still find elements of panels that aren't showing.
   for (const p of Object.values(PANELS)) $('parked').append(p.el, ...(p.extra ? [p.extra] : []));
-  $('parked').append(colorDoor);
+  $('parked').append(...spaceDoors());
   dockEl.replaceChildren(drawNode(shown));
   for (const [e, x, y] of scrolled)
     if (dockEl.contains(e)) {
@@ -47,17 +47,6 @@ function drawNode(node) {
   return el;
 }
 
-// The way into the Color space, like a tab beside Adjust, and from the Color panel's tab
-// the way back out (color/space.js).
-const colorDoor = $('color-btn');
-function placeColorDoor(node, strip) {
-  const inside = layout.name === 'Color';
-  if (!node.tabs.includes(inside ? 'grade' : 'fx')) return;
-  colorDoor.textContent = inside ? '‹ Back to editing' : 'Color';
-  colorDoor.title = inside ? 'Leave the Color space (G)' : 'The Color space: everything for grading (G)';
-  strip.append(colorDoor);
-}
-
 function drawGroup(node, el) {
   el.className = 'dock-group';
   el.dataset.panel = node.active;
@@ -74,7 +63,7 @@ function drawGroup(node, el) {
     });
     strip.append(b);
   }
-  placeColorDoor(node, strip);
+  placeSpaceDoors(node, strip);
   const p = PANELS[node.active];
   if (p.extra) strip.append(p.extra);
   el.append(strip, p.el);

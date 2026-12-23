@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="styles/reframe.css">
   <link rel="stylesheet" href="styles/captions.css">
   <link rel="stylesheet" href="styles/meter.css">
+  <link rel="stylesheet" href="styles/mixer.css">
 </head>
 <body>
   <header class="topbar">
@@ -182,6 +183,7 @@
       <div class="snd-bar">
         <button class="btn" id="snd-play" aria-label="Play" title="Play this part, or from the playhead (Space)">▶ Play</button>
         <button class="tool toggle" id="snd-loop" title="Play the picked part over and over">Loop</button>
+        <button class="tool toggle" id="snd-pitches" title="Show the pitches in the sound, low to high, to find single noises and repair them">Pitches</button>
         <span class="sep"></span>
         <span class="snd-acts" id="snd-acts"></span>
         <span class="spacer"></span>
@@ -201,6 +203,22 @@
         <button class="tool" id="snd-zoom-fit" aria-label="Fit the sound" title="Fit to the picked part, or to everything (\)">Fit</button>
         <button class="tool" id="snd-zoom-in" aria-label="Zoom the sound in" title="Zoom in (=), or Ctrl+scroll">+</button>
       </div>
+    </section>
+
+    <section class="panel" id="mixer">
+      <div class="mx-strips" id="mixer-strips"></div>
+      <div id="mixer-mix"></div>
+    </section>
+
+    <section class="panel" id="loudness">
+      <div class="ld-bar">
+        <select id="ld-goal" aria-label="Where it is for" title="How loud it should be depends on where people will hear it"></select>
+        <button class="btn" id="ld-measure" title="Listens to the whole edit from start to end, much faster than playing it">Measure</button>
+        <button class="btn" id="ld-fix" title="Turns the whole mix up or down until it is right, and keeps its peaks from crackling" disabled>Make it right</button>
+      </div>
+      <div class="ld-says" id="ld-says" role="status"></div>
+      <div class="ld-numbers" id="ld-numbers"></div>
+      <canvas id="ld-graph" role="img" aria-label="Loudness over the whole edit" title="Loudness from start to end. Click to go there"></canvas>
     </section>
 
   <section class="timeline" id="timeline">
@@ -250,7 +268,7 @@
   </main>
 
   <!-- Panels that are hidden or behind another tab wait here. -->
-  <div id="parked" hidden><button id="color-btn" class="dock-tab">Color</button></div>
+  <div id="parked" hidden><button id="color-btn" class="dock-tab">Color</button><button id="sound-btn" class="dock-tab">Sound</button></div>
 
   <footer class="status"><span id="engine" role="status">Engine: loading…</span><span id="hint" role="status">Press ? to see every shortcut</span></footer>
 
@@ -412,6 +430,7 @@
   <script src="app/project/settings.js"></script>
   <script src="app/panels/dock.js"></script>
   <script src="app/panels/layout.js"></script>
+  <script src="app/panels/spaces.js"></script>
   <script src="app/panels/layout-view.js"></script>
   <script src="app/panels/tab-drag.js"></script>
   <script src="app/fx/params.js"></script>
@@ -428,6 +447,7 @@
   <script src="app/fx/sound-parts.js"></script>
   <script src="app/fx/spectrum.js"></script>
   <script src="app/fx/spectrum-clean.js"></script>
+  <script src="app/fx/sound-spots.js"></script>
   <script src="app/fx/mend.js"></script>
   <script src="app/fx/sound-check.js"></script>
   <script src="app/fx/effects/frame.js"></script>
@@ -525,6 +545,13 @@
   <script src="app/playback/heard-sound.js"></script>
   <script src="app/playback/recall.js"></script>
   <script src="app/playback/sound.js"></script>
+  <script src="app/mixer/strips.js"></script>
+  <script src="app/mixer/kept-sound.js"></script>
+  <script src="app/mixer/voices.js"></script>
+  <script src="app/mixer/duck.js"></script>
+  <script src="app/mixer/loudness.js"></script>
+  <script src="app/mixer/strip-levels.js"></script>
+  <script src="app/mixer/desk.js"></script>
   <script src="app/playback/sound-queue.js"></script>
   <script src="app/playback/program.js"></script>
   <script src="app/playback/still.js"></script>
@@ -562,6 +589,7 @@
   <script src="app/subject/following.js"></script>
   <script src="app/subject/stick-face.js"></script>
   <script src="app/subject/pick-tools.js"></script>
+  <script src="app/mixer/strip-pick.js"></script>
   <script src="app/fx/adjust.js"></script>
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>
@@ -597,12 +625,16 @@
   <script src="app/sound/tempo.js"></script>
   <script src="app/sound/blend.js"></script>
   <script src="app/sound/room.js"></script>
+  <script src="app/sound/pitch-tiles.js"></script>
+  <script src="app/sound/pitch-view.js"></script>
   <script src="app/sound/room-draw.js"></script>
   <script src="app/sound/room-mouse.js"></script>
   <script src="app/sound/actions.js"></script>
   <script src="app/sound/room-loop.js"></script>
   <script src="app/sound/levels.js"></script>
   <script src="app/sound/meter.js"></script>
+  <script src="app/mixer/strip-view.js"></script>
+  <script src="app/mixer/panel.js"></script>
   <script src="app/sound/voice.js"></script>
   <script src="app/sound/mic.js"></script>
   <script src="app/sound/voice-bar.js"></script>
@@ -620,6 +652,9 @@
   <script src="app/export/render.js"></script>
   <script src="app/export/encoder.js"></script>
   <script src="app/export/render-sound.js"></script>
+  <script src="app/mixer/measure.js"></script>
+  <script src="app/mixer/loudness-panel.js"></script>
+  <script src="app/sound/space.js"></script>
   <script src="app/export/render-picture.js"></script>
   <script src="app/viewer/grab-frame.js"></script>
   <script src="app/viewer/preview-menu.js"></script>

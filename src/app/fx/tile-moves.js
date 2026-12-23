@@ -101,6 +101,7 @@ const SOUND_MOVES = {
   dry: { amount: [0, 0, 60] },
   hum: { depth: [0, 0] },
   clicks: { amount: [0, 0] },
+  spots: { strength: [0, 100, 100] },
   unclip: { top: [0, 0] },
   gate: { threshold: [-80, -80] },
   deess: { amount: [0, 0, 60] },

@@ -23,6 +23,8 @@ window.addEventListener('resize', () => {
   renderRoom();
   looksPanel.due();
   showColorSpace();
+  renderMixer();
+  loudnessPanel.draw();
   renderCaptions();
 });
 new ResizeObserver(showOnPicture).observe($('frame'));

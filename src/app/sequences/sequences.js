@@ -18,7 +18,7 @@ function makeSequence(id, name, more = {}) {
     open: true, // has a tab above the timeline
     info: null, // set by measureSequences
     peaks: null,
-    settings: { ...project },
+    settings: { ...project, effects: [], unknownEffects: [] },
     tracks: defaultTracks(),
     work: emptyWork(),
     ...more,
@@ -151,11 +151,12 @@ function rateParts(rate) {
 function stagePeaks() {
   const out = new Float32Array(Math.ceil(tlDuration() * WAVE_PER_SECOND));
   for (const c of tl.clips.filter((x) => x.m.peaks && hasSound(x))) {
+    const gain = Math.max(...stripGains(trackById(c.track)));
     const end = Math.min(out.length, Math.ceil(clipEnd(c) * WAVE_PER_SECOND));
     for (let i = Math.floor(c.start * WAVE_PER_SECOND); i < end; i++) {
       const t = Math.max(c.in, Math.min(c.out, mediaTime(c, i / WAVE_PER_SECOND)));
       const loud = c.m.peaks[Math.floor(t * WAVE_PER_SECOND)] || 0;
-      out[i] = Math.max(out[i], loud * clipGain(c, t));
+      out[i] = Math.max(out[i], loud * clipGain(c, t) * gain);
     }
   }
   return out;

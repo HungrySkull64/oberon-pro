@@ -49,6 +49,8 @@ const project = {
   fps: 30,
   volume: 0, // of the whole edit, in decibels
   mono: false,
+  effects: [], // on the whole mix (mixer/strips.js), and those only a newer app knows
+  unknownEffects: [],
   soundRate: 48000, // of exported files; the app itself always mixes at AUDIO_RATE
 };
 
