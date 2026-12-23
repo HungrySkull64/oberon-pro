@@ -82,3 +82,18 @@ function plainStrip(t) {
 // Does the mixer change anything? An older app would leave that out.
 const usesMixer = (tracks, settings) =>
   !!settings.effects?.length || tracks.some((t) => t.effects?.length || t.level || t.pan || t.duck);
+
+// ---------- Faders ----------
+
+const FADER_CURVE = 1.6; // more of its way for the levels used most
+
+// How far up a fader or its meter a level is (0..1), and the level at a place on it.
+const faderPlace = (db) => {
+  const [least, most] = STRIP_LEVELS;
+  return 1 - Math.pow(within((most - db) / (most - least), [0, 1]), 1 / FADER_CURVE);
+};
+const faderLevel = (place) => {
+  const [least, most] = STRIP_LEVELS;
+  return most - (most - least) * Math.pow(1 - within(place, [0, 1]), FADER_CURVE);
+};
+const levelText = (db) => (db <= STRIP_LEVELS[0] ? 'Off' : `${db > 0 ? '+' : ''}${db.toFixed(1)}`);

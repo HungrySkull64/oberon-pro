@@ -2,8 +2,42 @@
 // The Sound panel's buttons and right-click menu. Each edit is one undo step; the
 // edits themselves are in part-edits.js.
 //   part     needs a part picked out
+//   view     shown in this view only: 'wave' or 'pitches' (pitch-view.js)
 //   source   shown for media open from the bin (the others are for the timeline)
 const ROOM_ACTIONS = [
+  {
+    id: 'spot-mend',
+    label: 'Mend',
+    title: 'Blend what is in this box into the sound just above and below it: for a whistle, a beep or a ring',
+    view: 'pitches',
+    part: true,
+    run: (part) => repairRoomSpot(part, () => null),
+  },
+  {
+    id: 'spot-less',
+    label: 'Quieter',
+    title: 'Turn what is in this box down by 6 dB. Again for more',
+    view: 'pitches',
+    part: true,
+    run: (part) => repairRoomSpot(part, (less) => (less || 0) + 6),
+  },
+  {
+    id: 'spot-out',
+    label: 'Take out',
+    title: 'Silence what is in this box, and leave every other pitch alone (Delete)',
+    view: 'pitches',
+    part: true,
+    run: (part) => repairRoomSpot(part, () => 80),
+  },
+  {
+    id: 'spot-back',
+    label: 'Put back',
+    title: 'Undo the repairs in this box',
+    view: 'pitches',
+    part: true,
+    ready: () => spotsInPart().length > 0,
+    run: (part) => putBackSpots(part),
+  },
   {
     id: 'cut',
     label: 'Cut out',
@@ -33,18 +67,21 @@ const ROOM_ACTIONS = [
   },
   {
     id: 'fade-in',
+    view: 'wave',
     label: 'Fade in',
     title: 'Fade in over this part, or over the first second of the clip',
     run: (part, c) => fadeRoom(c, 'in'),
   },
   {
     id: 'fade-out',
+    view: 'wave',
     label: 'Fade out',
     title: 'Fade out over this part, or over the last second of the clip',
     run: (part, c) => fadeRoom(c, 'out'),
   },
   {
     id: 'full',
+    view: 'wave',
     label: 'Full volume',
     title: 'As loud as it goes without distorting, for this part or the whole clip',
     run: ({ a, b }) => {
@@ -56,6 +93,7 @@ const ROOM_ACTIONS = [
   },
   {
     id: 'pauses',
+    view: 'wave',
     label: 'Remove pauses',
     title: 'Take out the quiet gaps in this part or clip, and close them up',
     run: ({ a, b }) => {
@@ -66,6 +104,7 @@ const ROOM_ACTIONS = [
   },
   {
     id: 'blend',
+    view: 'wave',
     label: 'Blend into next',
     title: 'Mix this song into the one after it, with their beats in step',
     ready: (c) => !!nextOnTrack(c),
@@ -93,9 +132,13 @@ function fadeRoom(c, way) {
   fadePart(room.track, a, b, way);
 }
 
+// Does this action belong to what the panel shows?
+const fitsRoom = (action) =>
+  !!action.source === !!roomSource() && (!action.view || (action.view === 'pitches') === room.pitches);
+
 function canRunRoomAction(action) {
   const c = roomClip();
-  if (!c || !!action.source !== !!roomSource()) return false;
+  if (!c || !fitsRoom(action)) return false;
   if (action.source) return true;
   return (!action.part || !!room.part) && !trackLocked(room.track) && (!action.ready || action.ready(c));
 }
@@ -128,10 +171,9 @@ for (const action of ROOM_ACTIONS) {
 }
 
 function refreshRoomButtons() {
-  const source = !!roomSource();
   for (const action of ROOM_ACTIONS) {
     const b = $(`snd-${action.id}`);
-    b.hidden = !!action.source !== source;
+    b.hidden = !fitsRoom(action);
     b.disabled = !canRunRoomAction(action);
   }
   const c = roomClip();
@@ -143,18 +185,22 @@ function refreshRoomButtons() {
       ? 'Finding tempo…'
       : 'No beat';
   showPressed($('snd-loop'), room.loop);
+  showPressed($('snd-pitches'), room.pitches);
   const part = roomPart();
+  const band = bandOf(part);
   $('snd-times').textContent = part
-    ? `${clockText(part.a, 2)} to ${clockText(part.b, 2)} · ${(part.b - part.a).toFixed(2)} s`
-    : 'Drag across the sound to pick a part';
+    ? `${clockText(part.a, 2)} to ${clockText(part.b, 2)} · ${(part.b - part.a).toFixed(2)} s${band ? ` · ${bandText(band)}` : ''}`
+    : room.pitches
+      ? 'Drag a box around a noise to repair it'
+      : 'Drag across the sound to pick a part';
 }
 
 function roomMenu(x, y) {
-  const items = ROOM_ACTIONS.filter((a) => !!a.source === !!roomSource()).map((a) => ({
+  const items = ROOM_ACTIONS.filter(fitsRoom).map((a) => ({
     label: a.label,
     title: a.title,
     disabled: !canRunRoomAction(a),
-    keys: a.id === 'cut' ? 'Delete' : undefined,
+    keys: a.id === (bandOf(room.part) ? 'spot-out' : 'cut') ? 'Delete' : undefined,
     action: () => runRoomAction(a.id),
   }));
   openMenu(x, y, [
@@ -177,6 +223,7 @@ roomButton('snd-loop', () => {
   room.loop = !room.loop;
   refreshRoomButtons();
 });
+roomButton('snd-pitches', () => showPitches(!room.pitches));
 roomButton('snd-zoom-out', () => zoomRoom(1 / 1.5));
 roomButton('snd-zoom-fit', () => fitRoom());
 roomButton('snd-zoom-in', () => zoomRoom(1.5));

@@ -6,6 +6,8 @@ const PANELS = {
   viewer: { title: 'Preview', el: $('viewer'), extra: $('viewer-tabs'), fixed: true },
   timeline: { title: 'Timeline', el: $('timeline'), extra: $('tl-bar'), fixed: true },
   sound: { title: 'Sound', el: $('sound') },
+  mixer: { title: 'Mixer', el: $('mixer') },
+  loudness: { title: 'Loudness', el: $('loudness') },
   media: { title: 'Media', el: $('bin'), extra: $('bin-tools') },
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },
@@ -21,8 +23,8 @@ const FIXED_PANELS = Object.keys(PANELS).filter((p) => PANELS[p].fixed);
 const LAYOUT_KEY = 'wavecut.layout';
 
 const checkLayout = (t) => dockCheck(t, Object.keys(PANELS), FIXED_PANELS);
-// `aside`: { tree, name } to go back to from the Color space (color/space.js), or into it.
-const layout = { tree: DOCK_LAYOUTS.Edit(), name: 'Edit', saved: {}, full: null, aside: null };
+// `aside`: { tree, name } to go back to from a space, and `spaces`: how each was left (spaces.js).
+const layout = { tree: DOCK_LAYOUTS.Edit(), name: 'Edit', saved: {}, full: null, aside: null, spaces: {} };
 
 function loadLayout() {
   try {
@@ -36,16 +38,27 @@ function loadLayout() {
       layout.name = String(s.name || '');
       layout.tree = s.version === DOCK_VERSION ? tree : dockRenew(tree, layout.name);
     }
-    const aside = s.aside && checkLayout(s.aside.tree);
-    if (aside) layout.aside = { tree: aside, name: String(s.aside.name || '') };
+    readSpaces(s);
   } catch {
     /* nothing saved yet, or unreadable: start with Edit */
   }
 }
 
+// The spaces as they were left (spaces.js), and the layout to go back to from them.
+function readSpaces({ aside, spaces }) {
+  const back = aside && checkLayout(aside.tree);
+  // 0.15.0 kept the Color space there while it was out of sight.
+  if (back && aside.name === 'Color') layout.spaces.Color = back;
+  else if (back) layout.aside = { tree: back, name: String(aside.name || '') };
+  for (const [name, t] of Object.entries(spaces || {})) {
+    const ok = checkLayout(t);
+    if (ok) layout.spaces[name] = ok;
+  }
+}
+
 function saveLayout() {
-  const { tree, name, saved, aside } = layout;
-  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ version: DOCK_VERSION, tree, name, saved, aside }));
+  const { tree, name, saved, aside, spaces } = layout;
+  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ version: DOCK_VERSION, tree, name, saved, aside, spaces }));
 }
 
 // ---------- Changing the layout ----------

@@ -22,7 +22,10 @@ window.addEventListener('resize', () => {
   renderRuler();
   renderRoom();
   looksPanel.due();
+  showSpaces();
   showColorSpace();
+  renderMixer();
+  loudnessPanel.draw();
   renderCaptions();
 });
 new ResizeObserver(showOnPicture).observe($('frame'));

@@ -104,19 +104,20 @@ const soundDelay = (effects) => effects.reduce((sum, e) => sum + (EFFECT_BY_TYPE
 
 // Runs a clip's sound effects, in order, over one block. `t` is where the block
 // starts in the clip's media, so rolling effects carry on across a cut. The sound
-// comes out soundDelay(effects) late; playback/heard-sound.js makes up for it.
-function applySoundEffects(effects, s, frames, t, state) {
+// comes out soundDelay(effects) late; playback/heard-sound.js makes up for it. `pace` is how
+// fast the media goes by, for effects at a certain place in it.
+function applySoundEffects(effects, s, frames, t, state, pace = 1) {
   const mems = (state.effects ||= new Map());
   for (const e of effects) {
     if (!mems.has(e.id)) mems.set(e.id, {});
     const def = EFFECT_BY_TYPE.get(e.type);
-    if (!e.keys) def.run(s, frames, e.params, mems.get(e.id), t);
+    if (!e.keys) def.run(s, frames, e.params, mems.get(e.id), t, pace);
     else {
       // Keyframed: worked out again every few samples, too often to hear steps.
       for (let i = 0; i < frames; i += KEYED_BLOCK) {
         const n = Math.min(KEYED_BLOCK, frames - i);
         const at = t + i / FX_RATE;
-        def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, at), mems.get(e.id), at);
+        def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, at), mems.get(e.id), at, pace);
       }
     }
     t -= (def.delay || 0) / FX_RATE; // the next one gets sound from earlier

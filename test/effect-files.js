@@ -13,6 +13,7 @@ const files = [
     'sound-parts',
     'spectrum',
     'spectrum-clean',
+    'sound-spots',
     'mend',
     'sound-check',
     ...[

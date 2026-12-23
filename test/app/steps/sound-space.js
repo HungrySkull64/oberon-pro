@@ -1,0 +1,102 @@
+'use strict';
+/* global prog, project, loudnessPanel, pitchTiles, roomEl, pitchY, trackById, layout, mixerTracks, clipEnd, selectionChanged, spotsOf */
+// The Sound space: the mixer, loudness, and repairing a noise in the pitch view.
+const assert = require('node:assert');
+const { namelessControls } = require('./names');
+
+const undoSteps = (page) => page.evaluate(() => window.__wavecut.tl.undo.length);
+const strip = (id) => `.mx-strip[data-id="${id}"]`;
+
+// Drags a box in the pitch view: seconds from..to, and low..high Hz.
+async function dragBox(page, box) {
+  const [x0, y0, x1, y1] = await page.evaluate(([from, to, low, high]) => {
+    const r = roomEl.getBoundingClientRect();
+    const { roomX } = window.__wavecut;
+    const y = (hz) => r.top + pitchY(hz, roomEl.clientHeight);
+    return [r.left + roomX(from), y(high), r.left + roomX(to), y(low)];
+  }, box);
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2);
+  await page.mouse.move(x1, y1);
+  await page.mouse.up();
+}
+
+let before = null; // the undo steps, and the layout, to go back to
+let track = null;
+
+module.exports = [
+  [
+    'go into the Sound space and mix a track',
+    async ({ page, key, click, wait }) => {
+      before = { undo: await undoSteps(page), layout: await page.evaluate(() => layout.name) };
+      await key('d');
+      assert.strictEqual(await page.getAttribute('#sound-btn', 'aria-pressed'), 'true');
+      assert.deepStrictEqual(await namelessControls(page), []);
+      track = await page.evaluate(() => mixerTracks().find((t) => !t.lock && !t.mute).id);
+      const fader = page.locator(`${strip(track)} .mx-fader`);
+      await fader.press('PageDown');
+      await fader.press('PageDown');
+      assert.strictEqual(await page.evaluate((id) => trackById(id).level, track), -6);
+      assert.strictEqual(await page.evaluate(() => document.activeElement.className), 'mx-fader');
+      await click(`${strip(track)} .mx-add`);
+      await click('.menu-item:has-text("Equalizer")');
+      assert.ok(await page.locator('#fx-body .fx-card:has-text("Equalizer")').isVisible());
+      await key('Space');
+      await wait(
+        (id) => prog.playing && parseFloat(document.querySelector(`${id} .mx-peak`).textContent) < 0,
+        strip('mix'),
+      );
+      await key('Space');
+    },
+  ],
+  [
+    'measure the loudness and make it right',
+    async ({ page, click, wait }) => {
+      await click('#ld-measure');
+      await wait(() => !loudnessPanel.job && loudnessPanel.current());
+      const steps = await undoSteps(page);
+      await click('#ld-fix');
+      await wait(() => !loudnessPanel.job);
+      assert.strictEqual(await undoSteps(page), steps + 1);
+      const now = await page.evaluate(() => loudnessPanel.current());
+      assert.ok(now.peak <= -0.9, `peaks at ${now.peak}`);
+      assert.ok(Math.abs(now.whole + 14) < 1.5, `loudness ${now.whole}`);
+      assert.ok(await page.evaluate(() => project.volume !== 0 || project.effects.length > 0));
+    },
+  ],
+  [
+    'mend a spot in the pitch view and put it back',
+    async ({ page, click, wait, key }) => {
+      const id = await page.evaluate((on) => {
+        const { tl, media, addClip } = window.__wavecut;
+        const end = tl.clips.reduce((n, x) => Math.max(n, clipEnd(x)), 0);
+        const c = addClip(
+          media.find((m) => m.name === 'slow.wav'),
+          on,
+          end,
+        );
+        tl.selected = new Set([c.id]);
+        selectionChanged();
+        window.__wavecut.openSoundPanel(c);
+        return c.id;
+      }, track);
+      const spots = () => page.evaluate((n) => spotsOf(window.__wavecut.tl.clips.find((c) => c.id === n).effects), id);
+      const start = await page.evaluate((n) => window.__wavecut.tl.clips.find((c) => c.id === n).start, id);
+      await click('#snd-pitches');
+      await wait(() => !pitchTiles.busy && pitchTiles.made.size > 0);
+      await dragBox(page, [start + 1, start + 2, 400, 3000]);
+      await click('#snd-spot-mend');
+      const [[from, to, low, high, less]] = await spots();
+      assert.ok(Math.abs(from - 1) < 0.1 && Math.abs(to - 2) < 0.1 && less === null);
+      assert.ok(low > 300 && low < 500 && high > 2500 && high < 3500);
+      await click('#snd-spot-back');
+      assert.deepStrictEqual(await spots(), []);
+      await click('#snd-pitches');
+      await key('d');
+      assert.strictEqual(await page.evaluate(() => layout.name), before.layout);
+      while ((await undoSteps(page)) > before.undo) await key('Control+z');
+      await key('Home');
+    },
+  ],
+];

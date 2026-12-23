@@ -41,7 +41,7 @@ const adjust = {
 function renderEffects() {
   adjust.live = [{ show: showOnPicture }];
   adjust.all = [];
-  adjust.clips = [...adjustedClips(), gradedClip()].filter(Boolean);
+  adjust.clips = [...adjusting(), gradedClip()].filter(Boolean);
   adjust.shown = effectIds();
   renderAdjust();
   renderGrade();
@@ -58,7 +58,7 @@ function renderAdjust() {
     showOnPicture();
     return;
   }
-  const clips = adjustedClips();
+  const clips = adjusting();
   if (!clips.length) {
     const many = tl.selected.size > 1;
     box.append(
@@ -82,8 +82,8 @@ function renderAdjust() {
 
 // The clip's name, with its speed beside it.
 function clipTitle(c) {
-  const title = make('div', 'fx-title', clipName(c));
-  if (isStill(c.m)) return title;
+  const title = make('div', 'fx-title', c.strip ? `${stripName(c.strip)} · all of it` : clipName(c));
+  if (c.strip || isStill(c.m)) return title;
   const b = make('button', 'tool speed-button', `Speed ${speedText(speedOf(c))}`);
   b.title = 'Play it faster or slower (Ctrl+R)';
   b.addEventListener('click', openSpeed);
@@ -93,9 +93,9 @@ function clipTitle(c) {
 
 // One clip's effects and transitions. In a linked pair each half has its own heading.
 function clipCards(c, inPair) {
-  const half = trackKind(c.track) === 'video' ? 'Picture' : 'Sound';
+  const half = inPair && trackKind(c.track) === 'video' ? 'Picture' : 'Sound';
   const cards = c.effects.map((e) => effectCard(c, e));
-  const trans = transitionCards(c);
+  const trans = c.strip ? [] : transitionCards(c);
   if (inPair && cards.length) cards.unshift(make('div', 'fx-section', half));
   if (trans.length) cards.push(make('div', 'fx-section', inPair ? `${half} transitions` : 'Transitions'), ...trans);
   return cards;
@@ -122,6 +122,7 @@ function effectCard(c, e) {
   const card = make('div', `fx-card ${def.kind}${e.on ? '' : ' off'}`);
   const head = effectHeader(c, e, def, card);
   if (def.kind !== 'layer') dragToReorder(card, head, c, e);
+  card.dataset.effect = e.id;
   card.classList.toggle('closed', adjust.closed.has(e.id));
   card.append(head);
   card.addEventListener(
@@ -137,14 +138,20 @@ function effectCard(c, e) {
   return card;
 }
 
-const FACES = { wheels: wheelsFace, curves: curveFace, picked: pickedFace, subject: (...e) => subjectFace(...e) };
+const FACES = {
+  wheels: wheelsFace,
+  curves: curveFace,
+  picked: pickedFace,
+  spots: (...e) => spotsFace(...e),
+  subject: (...e) => subjectFace(...e),
+};
 
 // What an effect is set with, in three lists: `looks`, its ready-made settings; `face`,
 // what is drawn for it; and `rows`, its other controls.
 function effectParts(c, e, def) {
   const looks = [];
   if (looksOf(e.type).length > 1 || def.params.length > 1) looks.push(lookRow(c, e));
-  if (def.tune) looks.push(tuneButton(c, e));
+  if (def.tune && !c.strip) looks.push(tuneButton(c, e));
   const face = def.filters ? [soundGraph(c, e, def)] : [];
   if (def.face) face.push(...FACES[def.face](c, e, def));
   const shown = def.params.filter((p) => !p.onFace && (!p.shown || p.shown(e.params)));
@@ -177,7 +184,7 @@ function effectHeader(c, e, def, card) {
     );
   const onOff = iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot');
   const reset = iconButton('↺', 'Back to its starting values', () => {
-    const start = def.params.filter((p) => p.type === 'words').map((p) => [p.key, e.params[p.key]]);
+    const start = def.params.filter((p) => ['words', 'list'].includes(p.type)).map((p) => [p.key, e.params[p.key]]);
     swap((x) => ({
       ...makeEffect(e.type, Object.fromEntries(start)),
       id: x.id,

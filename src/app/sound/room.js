@@ -7,10 +7,11 @@
 
 const room = {
   track: null, // the audio track shown
-  part: null, // { a, b } picked out, in timeline seconds
+  part: null, // { a, b } picked out, in timeline seconds; in the pitch view maybe { low, high } in Hz too
   from: 0, // seconds at the left edge
   zoom: 50, // pixels per second
   loop: false,
+  pitches: false, // show pitches in place of the wave (pitch-view.js)
   playing: null, // the part being played: { a, b, started }
   shown: '', // what the view was last fitted to
 };
@@ -53,8 +54,8 @@ function roomPart() {
   return { a: m.markIn ?? 0, b: m.markOut ?? mediaLength(m) };
 }
 
-function setRoomPart(a, b) {
-  const part = b - a > 0.001 ? { a: Math.max(0, a), b } : null;
+function setRoomPart(a, b, band) {
+  const part = b - a > 0.001 ? { a: Math.max(0, a), b, ...band } : null;
   const m = roomSource();
   if (m) {
     m.markIn = part && part.a;

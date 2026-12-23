@@ -42,7 +42,9 @@ function soundThrough(player, effects, timeAt) {
         const frames = s.length / 2;
         const now = effects();
         followDelay(soundDelay(now));
-        applySoundEffects(now, s, frames, timeAt(taken), state);
+        const t = timeAt(taken);
+        const pace = ((timeAt(taken + frames) - t) * AUDIO_RATE) / frames;
+        applySoundEffects(now, s, frames, t, state, pace);
         taken += frames;
         if (skip < 0) s = afterSilence(s, -skip);
         else if (skip > 0) s = s.subarray(2 * Math.min(skip, frames));

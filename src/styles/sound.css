@@ -57,6 +57,12 @@
   pointer-events: none;
 }
 
+.snd-part.boxed {
+  bottom: auto;
+  border: 1px solid var(--text);
+  background: rgba(139, 124, 255, 0.18);
+}
+
 .snd-gain {
   position: absolute;
   top: 8px;
@@ -134,4 +140,20 @@
 .snd-empty[hidden],
 .snd-bar .btn[hidden] {
   display: none;
+}
+
+/* Spot Repair, in Adjust */
+.fx-spots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 2px 0 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.fx-spots .btn {
+  padding: 3px 10px;
+  font-size: 12px;
 }

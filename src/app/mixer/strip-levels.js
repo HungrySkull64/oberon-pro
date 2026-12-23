@@ -5,15 +5,28 @@
 const LEVEL_STEP = 480; // sample frames (10 ms) that share one number
 const LEVEL_KEPT = 2048; // numbers kept for each side: 20 seconds
 
+// Notes the edit as it is now. What it gives says whether it still is, by the last undo
+// step; every sequence has a list of its own.
+function sameEdit() {
+  const { undo } = tl;
+  const last = undo.at(-1);
+  return () => tl.undo === undo && undo.at(-1) === last;
+}
+
 const stripMeters = {
   peaks: new Map(), // strip id -> left and right by turns, going round
   powers: [], // of the whole mix, for its loudness: one for each LOUD_STEP of the edit
   ears: newLoudness(),
   next: null, // the time that the piece heard next should start at
 
+  edit: null, // which edit `powers` were heard of
+
+  // Playing starts. What was heard of the edit before still counts if it is the same.
   begin() {
     this.peaks.clear();
     this.next = null;
+    if (!this.edit || !this.edit()) this.powers = [];
+    this.edit = sameEdit();
   },
 
   // Called by the desk with each piece `s` that strip `id` gives, for timeline time t.

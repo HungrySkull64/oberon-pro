@@ -45,10 +45,10 @@ lanesEl.addEventListener('drop', (e) => {
   else putOnClips(clips, draggedFx, end);
 });
 $('fx-body').addEventListener('dragover', (e) => {
-  if (draggedFx && (adjustedClips().length || pickedTransitions().length)) e.preventDefault();
+  if (draggedFx && (adjusting().length || pickedTransitions().length)) e.preventDefault();
 });
 $('fx-body').addEventListener('drop', (e) => {
-  if (!draggedFx || !(adjustedClips().length || pickedTransitions().length)) return;
+  if (!draggedFx || !(adjusting().length || pickedTransitions().length)) return;
   e.preventDefault();
-  addFx(draggedFx, adjustedClips());
+  addFx(draggedFx, pickedStrip() ? undefined : adjustedClips());
 });
