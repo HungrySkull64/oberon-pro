@@ -7,18 +7,22 @@
 !macroend
 
 ; A running app can't be replaced. It is never closed from here, because there may
-; be unsaved work in it: the person closes it and presses Retry. One that is just
-; closing gets a few seconds before anything is asked.
+; be unsaved work in it: the person closes it and presses Retry. Windows itself
+; can hold on to an app for some seconds after it closed (likely a virus scan), so
+; asking waits 3 seconds, and giving up without a wizard, with nobody to ask, 30.
 !macro waitForAppToClose FOLDER
   !define LABEL "app_${__COUNTER__}"
-  StrCpy $1 0
+  StrCpy $1 10 ; how often to look again
+  ${If} ${Silent}
+    StrCpy $1 100
+  ${EndIf}
   ${LABEL}_look:
   ${If} ${FileExists} "${FOLDER}\${EXE}"
     ClearErrors
     FileOpen $0 "${FOLDER}\${EXE}" a
     ${If} ${Errors}
-      ${If} $1 < 10
-        IntOp $1 $1 + 1
+      ${If} $1 > 0
+        IntOp $1 $1 - 1
         Sleep 300
         Goto ${LABEL}_look
       ${EndIf}
