@@ -12,7 +12,7 @@ const SOUND_RESCUE_EFFECTS = [
     name: 'Rescue Recording',
     about: 'Fixes a bad recording all at once: noise, wind, echo, hum, and a clear, even voice',
     words: 'enhance outdoor outside clean noise bad fix improve podcast lecture repair',
-    demo: { noise: 30, level: -10 },
+    demo: { noise: 45, level: -14 },
     delay: SPECTRUM + LIMITER_DELAY,
     single: true,
     params: [

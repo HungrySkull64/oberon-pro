@@ -8,6 +8,7 @@ const listening = { button: null, sources: [], timer: 0 };
 function listenButton(item) {
   const b = make('button', 'lib-listen', '▶');
   b.title = 'Hear it on the selected clip';
+  b.setAttribute('aria-label', `Hear ${item.name} on the selected clip`);
   b.addEventListener('click', () => {
     b.blur(); // give the keyboard back to the shortcuts
     const again = listening.button === b;

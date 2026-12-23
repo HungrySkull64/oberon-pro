@@ -1,5 +1,6 @@
 'use strict';
-// The small pictures in the Effects panel: each effect at work on a sample scene.
+// The small pictures in the Effects panel: each effect at work on a sample scene. While
+// the mouse is over one it moves, to show what the effect is for (tile-moves.js).
 
 const THUMB = { w: 192, h: 108 };
 
@@ -58,7 +59,8 @@ function sampleScene(night) {
 }
 let scenes = null;
 
-// Draws an item's thumbnail; `t` moves it along (seconds since the mouse came over).
+// Draws an item's thumbnail; `t` moves it along (seconds since the mouse came over),
+// null is the still one.
 function drawThumb(cv, item, t) {
   scenes ||= [sampleScene(false), sampleScene(true)];
   const g = cv.getContext('2d');
@@ -66,7 +68,7 @@ function drawThumb(cv, item, t) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, w, h);
   if (item.kind === 'audio') {
-    drawSoundThumb(g, item);
+    drawSoundThumb(g, item.type, t);
     return;
   }
   if (item.sound) {
@@ -74,94 +76,29 @@ function drawThumb(cv, item, t) {
     return;
   }
   if (item.kind === 'transition') {
-    const p = t === null ? (/^(black|white)$/.test(item.type) ? 0.3 : 0.5) : Math.min(1, (t % 1.8) / 1.2);
-    const tr = { type: item.type, dir: 'left', p, alone: false };
-    stackLayers(
-      [false, true].map((arriving) => {
-        const transitions = [{ ...tr, arriving }];
-        return { canvas: scenes[+arriving], alpha: dissolveAlpha(transitions), t: 0, transitions };
-      }),
-      g,
-      w,
-      h,
-    );
+    drawTransitionThumb(g, item.type, t);
     return;
   }
-  const def = EFFECT_BY_TYPE.get(item.type);
+  drawEffectThumb(g, item.type, t);
+}
+
+// One scene giving way to the other. A transition that can go in more than one
+// direction shows them in turn.
+function drawTransitionThumb(g, type, t) {
+  const still = /^(black|white)$/.test(type) ? 0.3 : 0.5;
+  const p = t === null ? still : Math.min(1, (t % 1.8) / 1.2);
+  const [dir] = DIRECTIONS[TRANSITION_BY_TYPE.get(type).dirs ? Math.floor((t || 0) / 1.8) % DIRECTIONS.length : 0];
+  const layers = [false, true].map((arriving) => {
+    const transitions = [{ type, dir, p, alone: false, arriving }];
+    return { canvas: scenes[+arriving], alpha: dissolveAlpha(transitions), t: 0, transitions };
+  });
+  stackLayers(layers, g, THUMB.w, THUMB.h);
+}
+
+function drawEffectThumb(g, type, t) {
+  const def = EFFECT_BY_TYPE.get(type);
   if (def.group === 'Frame') g.drawImage(scenes[1], 0, 0);
   const under = def.demoOn ? [makeEffect(...def.demoOn)] : [];
-  const clip = { start: 0, in: 0, effects: [...under, makeEffect(item.type, def.demo)] };
-  stackLayers([{ canvas: scenes[0], alpha: 1, clip, t: 1.3 + (t || 0) }], g, w, h);
-}
-
-// Two waveforms, one giving way to the other as the mix does it. `t` runs a
-// line along them.
-function drawBlendThumb(g, type, t) {
-  const { w, h } = THUMB;
-  g.fillStyle = '#13131d';
-  g.fillRect(0, 0, w, h);
-  const levels = MIX_LEVELS[SOUND_TRANSITION_BY_TYPE.get(type).mix] || MIX_LEVELS[type === 'smart' ? 'bass' : 'smooth'];
-  const echo = type === 'echo';
-  for (let x = 0; x < w; x += 4) {
-    const p = between(x / w, 0.15, 0.85);
-    const beat = 1 - ((x % 24) / 24) * 0.7;
-    const hit = Math.floor(x / 24) - 4;
-    const first = echo ? (hit < 0 ? 1 : Math.pow(0.6, hit + 1)) : levels.leaving(p);
-    const second = echo ? +(hit >= 0) : levels.arriving(p);
-    const wild = type === 'dissolve' ? 0.6 + 0.4 * Math.sin(x * 1.7) : beat;
-    g.fillStyle = '#8b7cff';
-    g.fillRect(x, h * 0.48 - first * wild * h * 0.36, 2.5, Math.max(1, first * wild * h * 0.36));
-    g.fillStyle = '#3ee6c8';
-    g.fillRect(x, h * 0.52, 2.5, Math.max(1, second * wild * h * 0.36));
-  }
-  if (type === 'smart') {
-    g.fillStyle = '#e8e8f2';
-    g.font = '22px sans-serif';
-    g.fillText('✦', w - 28, 26);
-  }
-  if (t === null) return;
-  g.fillStyle = '#e8e8f2';
-  g.fillRect(((t % 1.8) / 1.8) * w, 0, 1.5, h);
-}
-
-// A few drum-like hits, 0.6 seconds long.
-function sampleHits() {
-  const frames = 28800;
-  const s = new Float32Array(frames * 2);
-  for (const [at, loud, hz] of [
-    [0, 0.75, 90],
-    [0.2, 0.35, 700],
-    [0.32, 0.6, 180],
-  ]) {
-    for (let i = Math.floor(at * FX_RATE); i < frames; i++) {
-      const x = i / FX_RATE - at;
-      const v = loud * Math.exp(-x * 16) * Math.sin(2 * Math.PI * hz * x);
-      s[2 * i] += v;
-      s[2 * i + 1] += v;
-    }
-  }
-  return { s, frames };
-}
-
-// Sound effects show what they do to those hits.
-function drawSoundThumb(g, item) {
-  const { w, h } = THUMB;
-  const { s: hits, frames } = sampleHits();
-  const def = EFFECT_BY_TYPE.get(item.type);
-  const s = withSoundEffects([makeEffect(item.type, def.demo)], hits, 0);
-  g.fillStyle = '#13131d';
-  g.fillRect(0, 0, w, h);
-  g.fillStyle = '#3ee6c8';
-  const per = Math.floor(frames / (w / 4));
-  for (let x = 0; x < w / 4; x++) {
-    let l = 0;
-    let r = 0;
-    for (let i = x * per; i < (x + 1) * per; i++) {
-      l = Math.max(l, Math.abs(s[2 * i]));
-      r = Math.max(r, Math.abs(s[2 * i + 1]));
-    }
-    const up = Math.max(1, Math.min(1, l) * h * 0.46);
-    const down = Math.max(1, Math.min(1, r) * h * 0.46);
-    g.fillRect(x * 4, h / 2 - up, 2.5, up + down);
-  }
+  const clip = { start: 0, in: 0, effects: [...under, makeEffect(type, tileValues(type, t))] };
+  stackLayers([{ canvas: scenes[0], alpha: 1, clip, t: 1.3 + (t || 0) }], g, THUMB.w, THUMB.h);
 }
