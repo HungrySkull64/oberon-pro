@@ -4,7 +4,7 @@
 // the app process. Only what is listed here is reachable from the page.
 const fs = require('fs');
 const zlib = require('zlib');
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
@@ -28,6 +28,8 @@ const exportFile = (kind, file) => {
 contextBridge.exposeInMainWorld('wavecut', {
   // The app's version (package.json), shown in the title and status bar.
   appVersion: require('../package.json').version,
+  // Everything in the window, `times` as big as normal.
+  setTextSize: (times) => webFrame.setZoomFactor(times),
   engineInfo: () => (engine ? { ...engine.engineInfo(), ffmpeg } : { error: String(loadError && loadError.message) }),
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
@@ -176,6 +178,8 @@ contextBridge.exposeInMainWorld('wavecut', {
   savePicture: (png, name) => ipcRenderer.invoke('picture:save', png, name),
   // Gives the saved file's name, or null.
   saveCaptions: (text, name) => ipcRenderer.invoke('captions:save', text, name),
+  // The same, for a grade as a .cube file.
+  saveLook: (text, name) => ipcRenderer.invoke('look:save', text, name),
   copyPicture: (png) => ipcRenderer.invoke('picture:copy', png),
   pickMedia: () => ipcRenderer.invoke('media:pick'),
   // What's in a dropped folder, or null if it's a file.

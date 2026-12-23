@@ -59,14 +59,9 @@ const DOCK_LAYOUTS = {
   Color: () =>
     dockSplit(
       'col',
-      [0.74, 0.26],
-      dockSplit(
-        'row',
-        [0.17, 0.24, 0.59],
-        dockGroup('effects', 'media'),
-        dockGroup('fx'),
-        dockSplit('col', [0.64, 0.36], dockGroup('viewer'), dockGroup('scopes')),
-      ),
+      [0.47, 0.34, 0.19],
+      dockSplit('row', [0.24, 0.76], dockGroup('looks', 'effects', 'media'), dockGroup('viewer')),
+      dockSplit('row', [0.66, 0.34], dockGroup('grade', 'fx'), dockGroup('scopes')),
       dockGroup('timeline'),
     ),
   Gather: () =>
@@ -98,7 +93,7 @@ const LAYOUT_ABOUT = {
   Simple: 'A big preview, with the other panels tucked together',
   Cutting: 'A tall timeline, for many tracks and fine cuts',
   Effects: 'Effects and their settings at full height, side by side',
-  Color: 'Color settings and scopes around the preview',
+  Color: 'A space of its own for grading: looks, steps, wheels and scopes. G goes in and out',
   Gather: 'Lots of room for Media, for sorting and marking clips before you edit',
   Sound: 'A big waveform, for music, voices and mixing songs together',
 };
@@ -190,6 +185,8 @@ function dockRestore(tree, panel) {
   if (panel === 'sound' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'center');
   // The scopes are read while looking at the picture.
   if (panel === 'scopes' && dockFind(tree, 'viewer')) return dockPlace(tree, panel, 'viewer', 'bottom', 0.36);
+  // The wheels want width, and room to see the picture.
+  if (panel === 'grade' && dockFind(tree, 'timeline')) return dockPlace(tree, panel, 'timeline', 'top', 0.55);
   // Beside Effects, so a caption's style in Adjust stays in sight.
   const usual = panel === 'captions' ? ['effects', 'media', 'fx'] : ['media', 'effects', 'fx'];
   const near = usual.find((p) => p !== panel && dockFind(tree, p));
@@ -227,11 +224,12 @@ function dockCheck(node, known, required) {
 // ---------- When a layout that comes with the app changes ----------
 
 // Raise this when panels move in DOCK_LAYOUTS, and add how they were to DOCK_WAS.
-const DOCK_VERSION = 2;
+const DOCK_VERSION = 3;
 const DOCK_WAS = {
   Edit: ['col(row(effects|viewer|fx)|row(media|timeline))'],
   Cutting: ['col(row(media|viewer|fx+effects)|timeline)'],
   Effects: ['row(effects+media|col(viewer|timeline)|fx)'],
+  Color: ['col(row(effects+media|fx|col(viewer|scopes))|timeline)'],
   Sound: ['col(row(effects+media|sound|col(viewer|fx))|timeline)'],
 };
 

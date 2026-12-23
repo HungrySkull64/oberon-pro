@@ -1,0 +1,388 @@
+/* The Color space: the Color panel with its steps, the Looks panel, and what is laid
+   over the picture to compare it or to point at a color. */
+
+#color-btn.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(139, 124, 255, 0.2);
+}
+
+.gr-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+}
+.gr-clip {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 12px;
+}
+.gr-clip:not(:empty) {
+  margin-right: 6px;
+}
+/* The buttons that aren't steps stay together at the right. */
+.gr-bar .spacer {
+  flex: 1;
+}
+.gr-steps {
+  display: contents;
+}
+
+.gr-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 170px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.gr-step:hover {
+  border-color: var(--dim);
+}
+.gr-step.chosen {
+  border-color: var(--accent);
+  background: rgba(139, 124, 255, 0.16);
+}
+.gr-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.gr-dot::before {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.gr-step.off .gr-dot::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--dim);
+}
+.gr-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 9px 3px 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+.gr-step.off .gr-name {
+  color: var(--dim);
+}
+.gr-step.drop-before::after,
+.gr-step.drop-after::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 2px;
+  background: var(--accent-2);
+}
+.gr-step.drop-after::after {
+  left: auto;
+  right: -4px;
+}
+
+/* The chosen step: what is drawn for it on the left, its rows on the right. */
+.gr-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 10px 10px;
+  container: grade / size;
+}
+.gr-view.fx-card {
+  display: flex;
+  gap: 18px;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.gr-face {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden auto;
+}
+.gr-controls {
+  flex: 0 0 280px;
+  min-height: 0;
+  overflow: hidden auto;
+  container-type: inline-size;
+}
+.gr-view.plain .gr-controls {
+  flex: 0 1 620px;
+}
+.gr-view .wh-face {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+/* As big as fits with the name above a wheel and its slider below it. */
+.gr-view .wh-wheel {
+  max-width: clamp(96px, 100cqh - 66px, 230px);
+}
+.gr-view .cv-face {
+  max-width: 660px;
+}
+.gr-view[data-type='curves'] .cv-face {
+  max-width: 460px;
+}
+.gr-view .cv-box {
+  aspect-ratio: auto;
+  height: clamp(120px, 100cqh - 52px, 320px);
+  max-height: none;
+}
+@container grade (max-width: 640px) {
+  .gr-view.fx-card {
+    flex-direction: column;
+    height: auto;
+  }
+  .gr-face,
+  .gr-controls,
+  .gr-view.plain .gr-controls {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+.gr-first {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  color: var(--dim);
+  text-align: center;
+}
+.gr-first div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.gr-first .btn {
+  color: var(--text);
+}
+
+/* Picked Color */
+.pk-face {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 6px 18px;
+  margin-bottom: 6px;
+}
+.gr-view .pk-face {
+  grid-template-columns: minmax(200px, 1fr) minmax(120px, 230px);
+}
+.fx-card.closed .pk-face {
+  display: none;
+}
+.fx-card.off .pk-face {
+  opacity: 0.45;
+}
+.wh-match .fx-tune.on {
+  background: rgba(139, 124, 255, 0.24);
+  border-color: var(--accent);
+}
+.pk-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  margin-top: 9px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.pk-bar {
+  position: relative;
+  height: 26px;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.pk-bar canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+/* What is not picked lies in the dark around the window. */
+.pk-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: solid var(--text);
+  border-width: 0 3px;
+}
+.pk-bar i:not([hidden]) {
+  box-shadow:
+    inset 0 2px var(--text),
+    inset 0 -2px var(--text);
+}
+
+/* Over the picture */
+.compare,
+.sampler {
+  position: absolute;
+  z-index: 3;
+}
+.compare {
+  pointer-events: none;
+}
+.frame .compare canvas {
+  display: block;
+}
+.compare-line {
+  position: absolute;
+  z-index: 4;
+  width: 17px;
+  margin-left: -8px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.compare-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 8px;
+  background: var(--text);
+  box-shadow: 0 0 3px #000;
+}
+.compare-line::after {
+  content: attr(data-left) '  |  ' attr(data-right);
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(11, 11, 18, 0.8);
+  font-size: 11px;
+  white-space: pre;
+}
+.sampler {
+  z-index: 5;
+  cursor: crosshair;
+  touch-action: none;
+}
+.sampler i {
+  position: absolute;
+  border: 1px solid #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+.compare[hidden],
+.compare-line[hidden],
+.sampler[hidden] {
+  display: none;
+}
+
+/* The Looks panel */
+.looks-head {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 8px 10px;
+}
+.looks-head .lib-find {
+  flex: 1;
+  min-width: 0;
+}
+.looks-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 10px 12px;
+}
+.look-group summary {
+  display: flex;
+  padding: 5px 0;
+  color: var(--dim);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.look-group summary::before {
+  content: '▸';
+  width: 14px;
+}
+.look-group[open] summary::before {
+  content: '▾';
+}
+.look-group summary:hover {
+  color: var(--text);
+}
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.look-tile {
+  position: relative;
+}
+.look-use {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+.look-use canvas {
+  display: block;
+  width: 100%;
+  margin-bottom: 3px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.look-use span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.look-use:hover {
+  color: var(--text);
+}
+.look-use:hover canvas {
+  border-color: var(--accent);
+}
+.look-star {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(11, 11, 18, 0.65);
+  opacity: 0;
+  cursor: pointer;
+}
+.look-star.on {
+  color: var(--accent-2);
+}
+.look-star.on,
+.look-star:focus-visible,
+.look-tile:hover .look-star {
+  opacity: 1;
+}

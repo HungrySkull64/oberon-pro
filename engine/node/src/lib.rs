@@ -67,6 +67,7 @@ pub struct JsVideoInfo {
     pub fps_num: i64,
     pub fps_den: i64,
     pub rotation: u32,
+    pub full_range: bool,
 }
 
 #[napi(object)]
@@ -106,6 +107,7 @@ impl Task for ProbeTask {
                 fps_num: v.rate.num,
                 fps_den: v.rate.den,
                 rotation: v.rotation,
+                full_range: v.full_range,
             }),
             audio: m.audio.map(|a| JsAudioInfo { codec: a.codec, sample_rate: a.sample_rate, channels: a.channels }),
         })

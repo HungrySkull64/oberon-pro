@@ -47,8 +47,8 @@ function renderSettings() {
   fillSelect('ps-sound-rate', SOUND_RATES, s.soundRate);
   for (const [i, b] of [...$('ps-presets').children].entries()) {
     const { set } = PROJECT_PRESETS[i];
-    b.classList.toggle(
-      'on',
+    showPressed(
+      b,
       Object.keys(set).every((k) => set[k] === s[k]),
     );
   }

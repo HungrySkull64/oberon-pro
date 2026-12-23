@@ -32,7 +32,8 @@ function wheelsFace(c, e, def) {
   const face = make('div', 'wh-face');
   for (const [k, name] of WHEELS) {
     const params = ['X', 'Y', 'L'].map((end) => effectParam(def.type, k + end));
-    const one = make('div', 'wh-one');
+    const one = sayAs(make('div', 'wh-one'), name);
+    one.setAttribute('role', 'group');
     one.append(wheelHead(c, e.id, name, params), wheel(c, e.id, k, name));
     one.append(...effectControl(c, e, params[2]));
     face.append(one);
@@ -44,6 +45,7 @@ function wheelsFace(c, e, def) {
 function wheelHead(c, id, name, params) {
   const head = make('div', 'wh-head');
   const key = keyButton(c, id, params[0], () => toggleKeys(c, id, params.slice(0, 2)));
+  sayAs(key, `Keyframe for the tint of ${name}`);
   key.title = 'Keyframe this tint: click to set or remove one at the playhead';
   adjust.all.push(key);
   adjust.live.push(key);
@@ -52,6 +54,7 @@ function wheelHead(c, id, name, params) {
     changeLive(c, id, Object.fromEntries(params.map((p) => [p.key, p.v])));
     lookChanged();
   });
+  sayAs(reset, `Reset ${name}`);
   head.append(key, make('span', '', name), reset);
   return head;
 }

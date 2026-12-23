@@ -20,6 +20,7 @@ function loadWork(data) {
     c.effects = c.effects.map((e) => ({ ...e, id: nextEffectId++ }));
   for (const s of p.sequences) s.tracks = wholeTracks(s.tracks);
   for (const lut of p.luts) shelveLut(lut);
+  renderLooks();
   clearReels();
   for (const reel of p.reels) shelveReel(reel);
   activeMode().pause();

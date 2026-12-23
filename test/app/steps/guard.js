@@ -44,6 +44,9 @@ module.exports = [
         assert.strictEqual(online, false);
         await page.waitForTimeout(300);
         assert.match(page.url(), /index\.html$/);
+        // The spelling check would fetch its dictionaries.
+        const spelling = await app.evaluate(({ session }) => session.defaultSession.isSpellCheckerEnabled());
+        assert.strictEqual(spelling, false);
         assert.strictEqual(server.visits, 0);
       } finally {
         server.close();

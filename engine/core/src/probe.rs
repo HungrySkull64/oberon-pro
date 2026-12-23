@@ -22,6 +22,8 @@ pub struct VideoInfo {
     pub rate: Rate,
     /// Clockwise rotation FFmpeg applies when decoding: 0, 90, 180 or 270.
     pub rotation: u32,
+    /// Its brightness runs over every value (0 to 255), as some cameras record it.
+    pub full_range: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -103,7 +105,8 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             if rotation == 90 || rotation == 270 {
                 std::mem::swap(&mut width, &mut height);
             }
-            video = Some(VideoInfo { codec, width, height, rate, rotation });
+            let full_range = line.contains("(pc");
+            video = Some(VideoInfo { codec, width, height, rate, rotation, full_range });
         } else if &c[1] == "Audio" && audio.is_none() {
             let sample_rate = re(&HZ, r"([0-9]+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
             let channels =
@@ -152,6 +155,8 @@ At least one output file must be specified";
         assert_eq!((v.width, v.height, v.rotation), (1080, 1920, 90));
         assert_eq!(v.rate, Rate { num: 30000, den: 1001 });
         assert_eq!(v.codec, "hevc");
+        assert!(!v.full_range);
+        assert!(parse(&PHONE.replace("(tv, bt709)", "(pc, bt709)")).unwrap().video.unwrap().full_range);
         let a = info.audio.unwrap();
         assert_eq!((a.sample_rate, a.channels.as_str(), a.codec.as_str()), (44100, "stereo", "aac"));
     }

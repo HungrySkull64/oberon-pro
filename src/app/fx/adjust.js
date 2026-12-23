@@ -23,6 +23,8 @@ function showOnPicture() {
   spots.show();
   shapeFrame.show();
   picking.show();
+  sampler.show();
+  compare.place();
 }
 
 const adjust = {
@@ -30,15 +32,26 @@ const adjust = {
   areaOpen: new Set(), // folded parts that are open: effect id and name
   live: [], // things in the panel that follow the playhead; each has show()
   all: [], // everything in the panel that shows a value
+  clips: [], // the clips whose effects are in the panels, and
+  shown: '', // the ids of those effects
   focus: null, // id of the effect last touched, whose spot shows on the picture
 };
 
+// Both panels that show a clip's effects: this one and Color (color/panel.js).
 function renderEffects() {
+  adjust.live = [{ show: showOnPicture }];
+  adjust.all = [];
+  adjust.clips = [...adjustedClips(), gradedClip()].filter(Boolean);
+  adjust.shown = effectIds();
+  renderAdjust();
+  renderGrade();
+}
+const effectIds = () => adjust.clips.flatMap((c) => c.effects.map((e) => e.id)).join();
+
+function renderAdjust() {
   const box = $('fx-body');
   const top = box.scrollTop;
   box.replaceChildren();
-  adjust.live = [{ show: showOnPicture }];
-  adjust.all = [];
   const picked = pickedTransitions();
   if (picked.length) {
     box.append(...transitionPanel(picked));
@@ -90,13 +103,15 @@ function clipCards(c, inPair) {
 
 // Called whenever the playhead moves: keyframed controls show their value there.
 function refreshAdjust() {
+  // Effects were added or taken away, and the controls are about to be built again.
+  if (effectIds() !== adjust.shown) return;
   for (const x of adjust.live) x.show();
 }
 
 // ---------- One effect ----------
 
 const iconButton = (text, title, action, cls = '') => {
-  const b = make('button', `fx-icon ${cls}`, text);
+  const b = sayAs(make('button', `fx-icon ${cls}`, text), title);
   b.title = title;
   b.addEventListener('click', action);
   return b;
@@ -117,35 +132,43 @@ function effectCard(c, e) {
     },
     true,
   );
-  if (looksOf(e.type).length > 1 || def.params.length > 1) card.append(lookRow(c, e));
-  if (def.tune) card.append(tuneButton(c, e));
-  if (def.filters) card.append(soundGraph(c, e, def));
-  if (def.face) card.append(...{ wheels: wheelsFace, curves: curveFace, subject: subjectFace }[def.face](c, e, def));
-  const shown = def.params.filter((p) => !p.onFace && (!p.shown || p.shown(e.params)));
-  for (const p of shown.filter((x) => !x.extra && !x.fold)) card.append(...effectControl(c, e, p));
-  const folds = new Set(shown.flatMap((x) => x.fold || []));
-  for (const name of folds)
-    card.append(
-      foldedPart(
-        c,
-        e,
-        name,
-        shown.filter((x) => x.fold === name),
-      ),
-    );
-  const extra = shown.filter((x) => x.extra);
-  if (extra.length) card.append(foldedPart(c, e, 'Blend & area', extra));
+  const { looks, face, rows } = effectParts(c, e, def);
+  card.append(...looks, ...face, ...rows);
   return card;
+}
+
+const FACES = { wheels: wheelsFace, curves: curveFace, picked: pickedFace, subject: (...e) => subjectFace(...e) };
+
+// What an effect is set with, in three lists: `looks`, its ready-made settings; `face`,
+// what is drawn for it; and `rows`, its other controls.
+function effectParts(c, e, def) {
+  const looks = [];
+  if (looksOf(e.type).length > 1 || def.params.length > 1) looks.push(lookRow(c, e));
+  if (def.tune) looks.push(tuneButton(c, e));
+  const face = def.filters ? [soundGraph(c, e, def)] : [];
+  if (def.face) face.push(...FACES[def.face](c, e, def));
+  const shown = def.params.filter((p) => !p.onFace && (!p.shown || p.shown(e.params)));
+  const rows = shown.filter((x) => !x.extra && !x.fold).flatMap((p) => effectControl(c, e, p));
+  for (const name of new Set(shown.flatMap((x) => x.fold || []))) {
+    const folded = shown.filter((x) => x.fold === name);
+    rows.push(foldedPart(c, e, name, folded));
+  }
+  const extra = shown.filter((x) => x.extra);
+  if (extra.length) rows.push(foldedPart(c, e, 'Blend & area', extra));
+  return { looks, face, rows };
 }
 
 function effectHeader(c, e, def, card) {
   const head = make('div', 'fx-head');
-  const name = make('span', 'fx-name', def.name);
+  const name = make('span', 'fx-name', isGradeStep(e) ? stepName(e) : def.name);
   const own = def.kind === 'layer'; // what the clip is: always on, and always first
   name.title = `${def.about}\nClick to fold${own ? '' : ' · drag to change the order'}`;
+  name.setAttribute('role', 'button');
+  name.setAttribute('aria-expanded', !adjust.closed.has(e.id));
   name.addEventListener('click', () => {
     if (!adjust.closed.delete(e.id)) adjust.closed.add(e.id);
     card.classList.toggle('closed', adjust.closed.has(e.id));
+    name.setAttribute('aria-expanded', !adjust.closed.has(e.id));
   });
   const swap = (change) =>
     changeEffects(
@@ -155,9 +178,17 @@ function effectHeader(c, e, def, card) {
   const onOff = iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot');
   const reset = iconButton('↺', 'Back to its starting values', () => {
     const start = def.params.filter((p) => p.type === 'words').map((p) => [p.key, e.params[p.key]]);
-    swap((x) => ({ ...makeEffect(e.type, Object.fromEntries(start)), id: x.id, on: x.on }));
+    swap((x) => ({
+      ...makeEffect(e.type, Object.fromEntries(start)),
+      id: x.id,
+      on: x.on,
+      ...(x.title && { title: x.title }),
+    }));
   });
   const remove = iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id)));
+  sayAs(onOff, `${onOff.title} ${def.name}`);
+  sayAs(reset, `Reset ${def.name}`);
+  sayAs(remove, `Remove ${def.name}`);
   head.append(...(own ? [name, reset] : [onOff, name, reset, remove]));
   return head;
 }
@@ -195,8 +226,10 @@ function foldedPart(c, e, name, params) {
   const used = params.some((p) => isKeyed(e, p.key) || (p.extra && (e.params[p.key] ?? p.v) !== p.v));
   const part = make('div', `fx-area${used || adjust.areaOpen.has(id) ? ' open' : ''}`);
   const title = make('button', 'fx-area-title', name);
+  title.setAttribute('aria-expanded', part.classList.contains('open'));
   title.addEventListener('click', () => {
     const open = part.classList.toggle('open');
+    title.setAttribute('aria-expanded', open);
     if (open) adjust.areaOpen.add(id);
     else adjust.areaOpen.delete(id);
   });
@@ -242,5 +275,6 @@ function dragToReorder(card, head, c, e) {
 
 // Clicking a clip on the timeline brings its effects up.
 lanesEl.addEventListener('pointerdown', (e) => {
-  if (tl.tool === 'select' && e.target.closest('.tl-clip') && !e.shiftKey && !e.ctrlKey) revealPanel('fx');
+  const alone = tl.tool === 'select' && e.target.closest('.tl-clip') && !e.shiftKey && !e.ctrlKey;
+  if (alone && !gradeShowing()) revealPanel('fx');
 });

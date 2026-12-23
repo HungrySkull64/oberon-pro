@@ -40,6 +40,11 @@ vec3 spun(vec3 c, float deg) { // turns a color's hue around the grey axis
   return c * cos(a) + cross(g, c) * sin(a) + g * dot(g, c) * (1.0 - cos(a));
 }
 float saturationOf(vec3 c) { return max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b); }
+float hueOf(vec3 c) { // 0..1 around the colors, from red
+  float hi = max(max(c.r, c.g), c.b), w = max(saturationOf(c), 1e-4);
+  float h = hi == c.r ? (c.g - c.b) / w : hi == c.g ? 2.0 + (c.b - c.r) / w : 4.0 + (c.r - c.g) / w;
+  return fract(h / 6.0 + 1.0);
+}
 vec3 tintOf(vec3 c) { return c / max(c.r + c.g + c.b, 1e-3); } // the color without its brightness
 vec2 chroma(vec3 c) { return vec2(dot(c, vec3(-0.169, -0.331, 0.5)), dot(c, vec3(0.5, -0.419, -0.081))); }
 vec3 screened(vec3 a, vec3 b) { return 1.0 - (1.0 - a) * (1.0 - b); }
