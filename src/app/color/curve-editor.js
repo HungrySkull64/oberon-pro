@@ -11,11 +11,7 @@ function curveFace(c, e, def) {
   const face = make('div', 'cv-face');
   face.append(curveHead(c, e, p, all), curveBox(c, e.id, p));
   if (p.about) face.append(make('div', 'cv-about', p.about));
-  if (isKeyed(e, p.key)) {
-    const lane = keyLane(c, e.id, p, () => changeLive(c, e.id, {}));
-    adjust.live.push(lane);
-    face.append(lane);
-  }
+  if (isKeyed(e, p.key)) face.append(keyLane(c, e.id, [p]));
   return [face];
 }
 

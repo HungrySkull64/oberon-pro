@@ -35,6 +35,7 @@ function wheelsFace(c, e, def) {
     const one = sayAs(make('div', 'wh-one'), name);
     one.setAttribute('role', 'group');
     one.append(wheelHead(c, e.id, name, params), wheel(c, e.id, k, name));
+    if (isKeyed(e, params[0].key)) one.append(keyLane(c, e.id, params.slice(0, 2)));
     one.append(...effectControl(c, e, params[2]));
     face.append(one);
   }
@@ -44,7 +45,7 @@ function wheelsFace(c, e, def) {
 // The wheel's name, a diamond that keyframes its dot, and a way back to the middle.
 function wheelHead(c, id, name, params) {
   const head = make('div', 'wh-head');
-  const key = keyButton(c, id, params[0], () => toggleKeys(c, id, params.slice(0, 2)));
+  const key = keyButton(c, id, params[0], params.slice(0, 2));
   sayAs(key, `Keyframe for the tint of ${name}`);
   key.title = 'Keyframe this tint: click to set or remove one at the playhead';
   adjust.all.push(key);
@@ -57,20 +58,6 @@ function wheelHead(c, id, name, params) {
   sayAs(reset, `Reset ${name}`);
   head.append(key, make('span', '', name), reset);
   return head;
-}
-
-// Sets a keyframe at the playhead on all of these controls, or removes it from all.
-function toggleKeys(c, id, params) {
-  const e = effectOf(c, id);
-  const t = adjustTime(c);
-  const here = !!keyAt(e, params[0].key, t);
-  const effects = params.reduce((list, p) => {
-    const v = valueAt(e, p, t);
-    if (!here) return withKey(list, id, p.key, t, v);
-    const left = keysOf(e, p.key).filter((k) => Math.abs(k.t - t) >= KEY_NEAR);
-    return withKeys(list, id, p.key, left, v);
-  }, c.effects);
-  changeEffects(c, effects);
 }
 
 function wheel(c, id, k, name) {
