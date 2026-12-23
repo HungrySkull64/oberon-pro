@@ -135,6 +135,18 @@ function tableStore(gl) {
   };
 }
 
+// For colors more exact than a picture holds: numbers put in the texture in use, and read
+// back from the one drawn last.
+function loadNumbers(gl, { width, height, numbers }) {
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.FLOAT, numbers);
+}
+function readNumbers(gl, { width, height }) {
+  const out = new Float32Array(width * height * 4);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.FLOAT, out);
+  if (gl.getError()) throw new Error('this graphics card can only draw pictures');
+  return out;
+}
+
 function bindTexture(gl, prog, unit, name, tex, mip) {
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, tex);

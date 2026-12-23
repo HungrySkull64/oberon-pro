@@ -9,6 +9,8 @@ const PANELS = {
   media: { title: 'Media', el: $('bin'), extra: $('bin-tools') },
   effects: { title: 'Effects', el: $('effects') },
   fx: { title: 'Adjust', el: $('adjust') },
+  grade: { title: 'Color', el: $('grade') },
+  looks: { title: 'Looks', el: $('looks') },
   scopes: { title: 'Scopes', el: $('scopes') },
   captions: { title: 'Captions', el: $('captions') },
 };
@@ -19,7 +21,8 @@ const FIXED_PANELS = Object.keys(PANELS).filter((p) => PANELS[p].fixed);
 const LAYOUT_KEY = 'wavecut.layout';
 
 const checkLayout = (t) => dockCheck(t, Object.keys(PANELS), FIXED_PANELS);
-const layout = { tree: DOCK_LAYOUTS.Edit(), name: 'Edit', saved: {}, full: null };
+// `aside`: { tree, name } to go back to from the Color space (color/space.js), or into it.
+const layout = { tree: DOCK_LAYOUTS.Edit(), name: 'Edit', saved: {}, full: null, aside: null };
 
 function loadLayout() {
   try {
@@ -33,14 +36,16 @@ function loadLayout() {
       layout.name = String(s.name || '');
       layout.tree = s.version === DOCK_VERSION ? tree : dockRenew(tree, layout.name);
     }
+    const aside = s.aside && checkLayout(s.aside.tree);
+    if (aside) layout.aside = { tree: aside, name: String(s.aside.name || '') };
   } catch {
     /* nothing saved yet, or unreadable: start with Edit */
   }
 }
 
 function saveLayout() {
-  const { tree, name, saved } = layout;
-  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ version: DOCK_VERSION, tree, name, saved }));
+  const { tree, name, saved, aside } = layout;
+  localStorage.setItem(LAYOUT_KEY, JSON.stringify({ version: DOCK_VERSION, tree, name, saved, aside }));
 }
 
 // ---------- Changing the layout ----------

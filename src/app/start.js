@@ -21,11 +21,14 @@ window.addEventListener('resize', () => {
   viewZoom.apply();
   renderRuler();
   renderRoom();
+  looksPanel.due();
+  showColorSpace();
   renderCaptions();
 });
 new ResizeObserver(showOnPicture).observe($('frame'));
 
 buildSheet();
+buildLooks();
 measureSequences();
 renderSequences();
 renderTimeline();

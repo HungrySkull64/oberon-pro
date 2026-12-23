@@ -93,7 +93,7 @@ const SOUND_REPAIR_EFFECTS = [
     name: 'Hum Remover',
     about: 'Takes out the electric hum of cables, lights and chargers',
     words: 'buzz mains ground loop electric 50 60 hz',
-    demo: { depth: 40, width: 40 },
+    demo: { depth: 60 },
     params: [
       num('base', 'Hum at', 60, [40, 400], 'Hz', { step: 0.1, log: false, soft: true, floor: 20 }),
       num('depth', 'Take out', 30, [0, 60], 'dB', { step: 0.5 }),
@@ -132,6 +132,7 @@ const SOUND_REPAIR_EFFECTS = [
     about: 'Rebuilds peaks that were recorded too loud and cut off',
     words: 'clipping declip crackle too loud overload distorted',
     delay: MEND_DELAY,
+    demo: { top: -9.2, level: 0 },
     params: [
       num('top', 'Cut off at', -0.5, [-24, 0], 'dB', { step: 0.1 }),
       num('level', 'Volume after', -4, [-18, 0], 'dB', { step: 0.5 }),
