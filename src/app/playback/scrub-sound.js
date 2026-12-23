@@ -175,7 +175,7 @@ function toggleScrubSound() {
   setStatusHint(scrubSound.on ? 'You hear the sound while dragging the playhead' : 'Dragging the playhead is silent');
 }
 
-const showScrubSound = () => $('t-scrub-sound').classList.toggle('on', scrubSound.on);
+const showScrubSound = () => showPressed($('t-scrub-sound'), scrubSound.on);
 
 $('t-scrub-sound').addEventListener('click', toggleScrubSound);
 showScrubSound();

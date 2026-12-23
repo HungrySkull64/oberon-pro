@@ -54,6 +54,8 @@ function listFound({ m, range }, cuts, changed) {
     label.append(box, make('time', '', clockText(c.from - range[0], 1)), text);
     const play = make('button', 'tool', '▶');
     play.title = 'Hear this part as it is now';
+    sayAs(play, `Hear ${text.textContent}`);
+    showPressed(play, false);
     play.addEventListener('click', () => hearCut(m, c, play));
     row.append(label, play);
     return row;
@@ -68,7 +70,7 @@ const cutHeard = { button: null, sources: [], timer: 0 };
 function stopCut() {
   clearTimeout(cutHeard.timer);
   stopSources(cutHeard.sources);
-  if (cutHeard.button) cutHeard.button.textContent = '▶';
+  if (cutHeard.button) showPressed(cutHeard.button, false).textContent = '▶';
   cutHeard.button = null;
 }
 
@@ -77,7 +79,7 @@ async function hearCut(m, c, button) {
   stopCut();
   if (again) return;
   cutHeard.button = button;
-  button.textContent = '■';
+  showPressed(button, true).textContent = '■';
   await audioOut();
   const from = Math.max(0, c.from - LISTEN_AROUND);
   const len = Math.min(mediaLength(m), c.to + LISTEN_AROUND) - from;

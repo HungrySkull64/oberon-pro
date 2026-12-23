@@ -111,7 +111,7 @@ function refreshAdjust() {
 // ---------- One effect ----------
 
 const iconButton = (text, title, action, cls = '') => {
-  const b = make('button', `fx-icon ${cls}`, text);
+  const b = sayAs(make('button', `fx-icon ${cls}`, text), title);
   b.title = title;
   b.addEventListener('click', action);
   return b;
@@ -163,9 +163,12 @@ function effectHeader(c, e, def, card) {
   const name = make('span', 'fx-name', isGradeStep(e) ? stepName(e) : def.name);
   const own = def.kind === 'layer'; // what the clip is: always on, and always first
   name.title = `${def.about}\nClick to fold${own ? '' : ' · drag to change the order'}`;
+  name.setAttribute('role', 'button');
+  name.setAttribute('aria-expanded', !adjust.closed.has(e.id));
   name.addEventListener('click', () => {
     if (!adjust.closed.delete(e.id)) adjust.closed.add(e.id);
     card.classList.toggle('closed', adjust.closed.has(e.id));
+    name.setAttribute('aria-expanded', !adjust.closed.has(e.id));
   });
   const swap = (change) =>
     changeEffects(
@@ -183,6 +186,9 @@ function effectHeader(c, e, def, card) {
     }));
   });
   const remove = iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id)));
+  sayAs(onOff, `${onOff.title} ${def.name}`);
+  sayAs(reset, `Reset ${def.name}`);
+  sayAs(remove, `Remove ${def.name}`);
   head.append(...(own ? [name, reset] : [onOff, name, reset, remove]));
   return head;
 }
@@ -220,8 +226,10 @@ function foldedPart(c, e, name, params) {
   const used = params.some((p) => isKeyed(e, p.key) || (p.extra && (e.params[p.key] ?? p.v) !== p.v));
   const part = make('div', `fx-area${used || adjust.areaOpen.has(id) ? ' open' : ''}`);
   const title = make('button', 'fx-area-title', name);
+  title.setAttribute('aria-expanded', part.classList.contains('open'));
   title.addEventListener('click', () => {
     const open = part.classList.toggle('open');
+    title.setAttribute('aria-expanded', open);
     if (open) adjust.areaOpen.add(id);
     else adjust.areaOpen.delete(id);
   });

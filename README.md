@@ -63,6 +63,7 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
 15. To isolate a person or a thing without a green screen, right-click the clip and choose **Isolate a subject**. Point at the picture to see what a click would pick, and click it. Click more to add them, Alt+click to take something away, or drag a box around it. **Follow through the clip** then finds it in every frame, both ways from there. Put anything on the track below to have it behind them. If it goes wrong somewhere, go to where it starts to and press **Correct it** in Adjust: the correction carries on from there. In Adjust you can also soften the edge, grow or shrink it, or keep everything but the subject.
 16. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
 17. Press `?` in the app for the full list of shortcuts.
+18. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
 
 ## Arrange the window
 

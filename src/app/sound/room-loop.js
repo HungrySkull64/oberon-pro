@@ -12,6 +12,7 @@ function roomLoop() {
   if (now !== roomSeen) {
     roomSeen = now;
     $('snd-play').textContent = mode.playing() ? '■ Stop' : '▶ Play';
+    sayAs($('snd-play'), mode.playing() ? 'Stop' : 'Play');
     renderRoom();
   }
   if (mode.playing()) followRoomHead(mode.time());

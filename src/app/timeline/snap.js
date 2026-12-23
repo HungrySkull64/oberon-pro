@@ -52,5 +52,5 @@ function showSnap(t) {
 
 function toggleSnap() {
   tl.snap = !tl.snap;
-  $('t-snap').classList.toggle('on', tl.snap);
+  showPressed($('t-snap'), tl.snap);
 }

@@ -55,8 +55,9 @@ function makeHead(t) {
   name.addEventListener('dblclick', () => renameTrack(t, name));
   const switches = make('span', 'tl-switches');
   for (const [field, label, title] of TRACK_SWITCHES[t.kind]) {
-    const b = make('button', `tl-switch${t[field] ? ' on' : ''}`, label);
+    const b = showPressed(make('button', 'tl-switch', label), t[field]);
     b.title = title;
+    sayAs(b, `${field[0].toUpperCase()}${field.slice(1)} ${trackLabel(t)}`);
     b.addEventListener('click', () => changeTrack(() => (t[field] = !t[field])));
     switches.append(b);
   }
@@ -75,6 +76,7 @@ function renameTrack(t, nameEl) {
   const input = make('input', 'tl-head-input');
   input.value = t.name;
   input.placeholder = t.id;
+  sayAs(input, `Name of ${t.id}`);
   input.maxLength = 24;
   nameEl.replaceWith(input);
   input.focus();
