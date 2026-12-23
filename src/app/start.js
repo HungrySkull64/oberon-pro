@@ -20,6 +20,7 @@ setInterval(() => {
 window.addEventListener('resize', () => {
   viewZoom.apply();
   renderRuler();
+  pinRuler(); // moving a panel resets its scrolling, and doesn't always tell
   renderRoom();
   looksPanel.due();
   showColorSpace();

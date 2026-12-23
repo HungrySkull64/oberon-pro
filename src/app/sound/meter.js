@@ -1,7 +1,6 @@
 'use strict';
-// The loudness meters: the tall one beside the timeline, always in view, and the
-// small one in the Sound panel. Both show what goes to the speakers, left and
-// right. What they show is worked out in levels.js.
+// The loudness meter beside the timeline, always in view. It shows what goes to the
+// speakers, left and right. What it shows is worked out in levels.js.
 const meter = { sides: null, levels: [newLevel(), newLevel()], word: newWord(), last: 0, shown: '' };
 
 const METER_ABOUT = {
@@ -65,7 +64,6 @@ function showMeters() {
     const tall = $('meter-bars').children[ch];
     tall.style.setProperty('--bar', bar);
     tall.style.setProperty('--line-at', line);
-    $('snd-meter').children[ch].firstElementChild.style.width = bar;
   });
   $('meter').dataset.word = word.word;
   $('meter').title = METER_ABOUT[word.word];

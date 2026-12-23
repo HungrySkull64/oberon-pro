@@ -185,8 +185,8 @@
         <button class="tool toggle" id="snd-loop" title="Play the picked part over and over">Loop</button>
         <button class="tool toggle" id="snd-pitches" title="Show the pitches in the sound, low to high, to find single noises and repair them">Pitches</button>
         <span class="sep"></span>
-        <span class="snd-acts" id="snd-acts"></span>
-        <span class="spacer"></span>
+        <div class="snd-acts" id="snd-acts"></div>
+        <button class="tool" id="snd-more" aria-label="More for this sound" title="Everything you can do with this sound, as with a right-click">⋯</button>
         <button class="tool" id="snd-tempo" title="The song's tempo: click to correct it">No beat</button>
       </div>
       <div class="snd-view" id="snd-view" tabindex="0">
@@ -198,7 +198,6 @@
       <div class="snd-foot">
         <span id="snd-times"></span>
         <span class="spacer"></span>
-        <div class="snd-meter" id="snd-meter" title="How loud it is, left and right"><div><i></i></div><div><i></i></div></div>
         <button class="tool" id="snd-zoom-out" aria-label="Zoom the sound out" title="Zoom out (-)">−</button>
         <button class="tool" id="snd-zoom-fit" aria-label="Fit the sound" title="Fit to the picked part, or to everything (\)">Fit</button>
         <button class="tool" id="snd-zoom-in" aria-label="Zoom the sound in" title="Zoom in (=), or Ctrl+scroll">+</button>
@@ -214,7 +213,7 @@
       <div class="ld-bar">
         <select id="ld-goal" aria-label="Where it is for" title="How loud it should be depends on where people will hear it"></select>
         <button class="btn" id="ld-measure" title="Listens to the whole edit from start to end, much faster than playing it">Measure</button>
-        <button class="btn" id="ld-fix" title="Turns the whole mix up or down until it is right, and keeps its peaks from crackling" disabled>Make it right</button>
+        <button class="btn" id="ld-fix" title="Turns the whole mix up or down until it is right, and keeps its peaks from crackling" hidden>Make it right</button>
       </div>
       <div class="ld-says" id="ld-says" role="status"></div>
       <div class="ld-numbers" id="ld-numbers"></div>

@@ -12,7 +12,7 @@
 }
 .mx-strips {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto; /* the whole mix stands right beside the last track */
   min-width: 0;
   overflow: auto hidden;
 }
@@ -26,12 +26,18 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 5px;
-  width: 124px;
+  gap: 6px;
+  width: 112px;
   height: 100%;
   min-height: 0;
   padding: 6px 8px 8px;
-  border-right: 1px solid var(--line);
+}
+.mx-empty {
+  align-self: center;
+  max-width: 190px;
+  padding: 16px;
+  color: var(--dim);
+  text-align: center;
 }
 .mx-strip.picked {
   background: rgba(139, 124, 255, 0.1);
@@ -104,7 +110,7 @@
 .mx-add {
   width: 100%;
   padding: 2px 0;
-  border: 1px dashed var(--line);
+  border: 0;
   border-radius: 4px;
   background: none;
   color: var(--dim);
@@ -112,14 +118,19 @@
   cursor: pointer;
 }
 .mx-add:hover {
-  border-color: var(--dim);
+  background: var(--panel-2);
   color: var(--text);
 }
 
 /* Left and right: one narrow slider with its value on it, filled from the middle. */
 .mx-side {
   flex: none;
-  min-height: 24px;
+  min-height: 16px;
+}
+.fx-row.mx-side,
+.mx-side .fx-slider,
+.mx-side .fx-slider::-webkit-slider-thumb {
+  height: 16px;
 }
 .fx-row.mx-side {
   grid-template-columns: 0 0 0 minmax(0, 1fr);
@@ -275,6 +286,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* Out of the way until it is wanted or used. */
+.mx-strip:not(:hover, :focus-within, .picked) .mx-duck:not(.on) {
+  opacity: 0;
+}
 .mx-duck:hover {
   color: var(--text);
 }
@@ -335,6 +350,12 @@
 }
 .ld-unit {
   font-size: 10px;
+}
+/* Until something is known there is only the goal and the way to measure. */
+#loudness:not(.known) .ld-numbers,
+#loudness:not(.known) #ld-graph,
+.ld-bar .btn[hidden] {
+  display: none;
 }
 #ld-graph {
   flex: 1 1 50px;

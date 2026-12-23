@@ -98,6 +98,7 @@ test('the Sound panel opens as a tab beside the preview', () => {
 test('the mixer opens beside the timeline', () => {
   const t = dockRestore(DOCK_LAYOUTS.Edit(), 'mixer');
   assert.ok(dock.dockShape(t).includes('timeline|mixer'), dock.dockShape(t));
+  assert.deepStrictEqual(plain(dockFind(dockRestore(t, 'loudness'), 'loudness').tabs), ['mixer', 'loudness']);
 });
 
 // The Edit layout as it was in 0.7.0, with a border dragged.
@@ -113,6 +114,14 @@ const oldEdit = (viewer = group('viewer')) => ({
 
 test('Adjust is right beside Effects', () => {
   assert.ok(dock.dockShape(DOCK_LAYOUTS.Edit()).includes('effects|fx|viewer'));
+});
+
+test('in the Sound space, what Edit has too stays where it is', () => {
+  const [edit, sound] = ['Edit', 'Sound'].map((name) => DOCK_LAYOUTS[name]());
+  assert.deepStrictEqual(plain(sound.sizes), plain(edit.sizes));
+  const starts = (row, n) => plain([row.sizes.slice(0, n), row.kids.slice(0, n)]);
+  assert.deepStrictEqual(starts(sound.kids[0], 2), starts(edit.kids[0], 2));
+  assert.deepStrictEqual(starts(sound.kids[1], 1), starts(edit.kids[1], 1));
 });
 
 test('someone still on an old ready-made layout gets its new form', () => {

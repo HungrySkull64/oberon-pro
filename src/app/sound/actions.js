@@ -160,7 +160,7 @@ function runRoomAction(id) {
 // ---------- The buttons ----------
 
 for (const action of ROOM_ACTIONS) {
-  const b = make('button', 'btn snd-act', action.label);
+  const b = make('button', `btn snd-act${action.part ? ' for-part' : ''}`, action.label);
   b.id = `snd-${action.id}`;
   b.title = action.title;
   b.addEventListener('click', () => {
@@ -173,17 +173,12 @@ for (const action of ROOM_ACTIONS) {
 function refreshRoomButtons() {
   for (const action of ROOM_ACTIONS) {
     const b = $(`snd-${action.id}`);
-    b.hidden = !fitsRoom(action);
-    b.disabled = !canRunRoomAction(action);
+    b.hidden = !canRunRoomAction(action);
   }
   const c = roomClip();
   const beat = c && steadyBeat(c.m);
-  $('snd-tempo').disabled = !c || isSequence(c.m);
-  $('snd-tempo').textContent = beat
-    ? tempoText(heardBpm(c))
-    : c && !c.m.beat && !c.m.missing && !isSequence(c.m)
-      ? 'Finding tempo…'
-      : 'No beat';
+  $('snd-tempo').hidden = !beat;
+  if (beat) $('snd-tempo').textContent = tempoText(heardBpm(c));
   showPressed($('snd-loop'), room.loop);
   showPressed($('snd-pitches'), room.pitches);
   const part = roomPart();
@@ -208,6 +203,7 @@ function roomMenu(x, y) {
     { line: true },
     ...items,
     { line: true },
+    { label: 'Tempo…', disabled: isSequence(roomClip().m), action: () => openTempo(x, y) },
     { label: 'Zoom to fit', keys: '\\', action: () => fitRoom() },
     { label: 'Show everything', action: () => fitRoom(true) },
   ]);
@@ -228,10 +224,16 @@ roomButton('snd-zoom-out', () => zoomRoom(1 / 1.5));
 roomButton('snd-zoom-fit', () => fitRoom());
 roomButton('snd-zoom-in', () => zoomRoom(1.5));
 
-$('snd-tempo').addEventListener('click', () => {
+function openTempo(x, y) {
   const c = roomClip();
-  if (!c) return;
   const t = activeMode().time();
+  tempoMenu(c.m, isAt(c, t) ? soundTime(c, t) : null, x, y);
+}
+$('snd-more').addEventListener('click', () => {
+  const r = $('snd-more').getBoundingClientRect();
+  if (roomClips().length) roomMenu(r.left, r.bottom + 4);
+});
+$('snd-tempo').addEventListener('click', () => {
   const r = $('snd-tempo').getBoundingClientRect();
-  tempoMenu(c.m, isAt(c, t) ? soundTime(c, t) : null, r.left, r.bottom + 4);
+  openTempo(r.left, r.bottom + 4);
 });

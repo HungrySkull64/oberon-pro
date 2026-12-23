@@ -49,9 +49,10 @@ const soundingTracks = () => {
   const used = new Set(tl.clips.filter(canSound).map((c) => c.track));
   return TRACKS.filter((t) => used.has(t.id));
 };
+// Those with a strip in the mixer: an empty one only if it was set up already.
 const mixerTracks = () => {
   const sounding = new Set(soundingTracks());
-  return TRACKS.filter((t) => t.kind === 'audio' || sounding.has(t));
+  return TRACKS.filter((t) => sounding.has(t) || (t.kind === 'audio' && !plainStrip(t)));
 };
 
 // A strip in the shape of a clip as long as the edit, so the Adjust panel and keyframes

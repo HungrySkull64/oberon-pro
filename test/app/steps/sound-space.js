@@ -56,6 +56,10 @@ module.exports = [
   [
     'measure the loudness and make it right',
     async ({ page, key, click, wait }) => {
+      await click('.dock-tab:has-text("Loudness")');
+      assert.ok(
+        !(await page.locator('#ld-numbers').isVisible()) || (await page.locator('#ld-whole').textContent()) !== '–',
+      );
       await click('#ld-measure');
       await wait(() => !loudnessPanel.job && loudnessPanel.current());
       const steps = await undoSteps(page);
@@ -87,6 +91,7 @@ module.exports = [
       }, track);
       const spots = () => page.evaluate((n) => spotsOf(window.__wavecut.tl.clips.find((c) => c.id === n).effects), id);
       const start = await page.evaluate((n) => window.__wavecut.tl.clips.find((c) => c.id === n).start, id);
+      assert.ok(!(await page.locator('#snd-cut').isVisible()), 'nothing is picked, so nothing to cut out');
       await click('#snd-pitches');
       await wait(() => !pitchTiles.busy && pitchTiles.made.size > 0);
       await dragBox(page, [start + 1, start + 2, 400, 3000]);

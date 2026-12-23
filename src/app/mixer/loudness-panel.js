@@ -29,25 +29,28 @@ const loudnessPanel = {
     return { ...heard, now: i >= 0 ? lufs(recentPower(powers, i, SHORT_STEPS)) : -Infinity };
   },
 
+  says(m, goal) {
+    if (this.job) return `${this.job.doing} ${Math.round(this.job.done * 100)}%`;
+    return m ? loudnessAdvice(m, goal) : `Aim for ${goal.lufs} LUFS. Measure to see how loud the whole edit is`;
+  },
+
   draw() {
     if (!$('loudness').offsetParent) return;
     const now = this.numbers();
     const heard = this.current() || stripMeters.powers.length;
+    const known = !!heard && now.whole > -Infinity;
+    $('loudness').classList.toggle('known', known);
     for (const [key] of LOUD_NUMBERS) {
       const v = now[key];
-      $(`ld-${key}`).textContent = Number.isFinite(v) && v > -90 && heard ? v.toFixed(1) : '–';
+      $(`ld-${key}`).textContent = Number.isFinite(v) && v > -90 && known ? v.toFixed(1) : '–';
     }
     const goal = LOUD_GOALS[this.goal];
     const m = this.current();
     const busy = !!this.job;
-    $('ld-says').textContent = busy
-      ? `${this.job.doing} ${Math.round(this.job.done * 100)}%`
-      : m
-        ? loudnessAdvice(m, goal)
-        : `Aim for ${goal.lufs} LUFS. Measure to see how loud the whole edit is`;
+    $('ld-says').textContent = this.says(m, goal);
     $('ld-measure').textContent = busy ? 'Stop' : 'Measure';
     $('ld-measure').disabled = !tl.clips.length;
-    $('ld-fix').disabled = busy || !m || m.whole === -Infinity || isRight(goal, m, LOUD_NEAR / 2);
+    $('ld-fix').hidden = busy || !m || m.whole === -Infinity || isRight(goal, m, LOUD_NEAR / 2);
     drawLoudness(m?.powers || stripMeters.powers, goal);
   },
 
@@ -132,7 +135,8 @@ $('ld-numbers').append(
     box.title = about;
     const value = make('b', '', '–');
     value.id = `ld-${key}`;
-    box.append(make('span', '', name), value, make('span', 'ld-unit', unit));
+    box.append(make('span', '', name), value);
+    sayAs(box, `${name}, in ${unit}`);
     return box;
   }),
 );

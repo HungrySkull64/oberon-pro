@@ -109,7 +109,7 @@ function panControl(id) {
   row.show = () => {
     show();
     const v = Math.round(trackById(id).pan || 0);
-    field.value = v ? `${v < 0 ? 'L' : 'R'} ${Math.abs(v)}` : 'Middle';
+    field.value = v ? `${v < 0 ? 'L' : 'R'} ${Math.abs(v)}` : '';
     row.classList.toggle('left', v < 0); // the number stays clear of the knob
   };
   for (const ev of ['input', 'blur', 'pointermove']) row.addEventListener(ev, () => row.show(), true);
@@ -157,7 +157,7 @@ function faderParts(id) {
     edit.finish();
   });
   for (const el of [fader, text]) el.addEventListener(el === text ? 'click' : 'dblclick', reset);
-  const peak = make('button', 'mx-peak', '–');
+  const peak = make('button', 'mx-peak');
   peak.title = 'The highest peak so far, in dB. Above 0 it crackles. Click to start over';
   sayAs(peak, `Highest peak of ${stripName(id)}: start over`);
   peak.addEventListener('click', forgetPeaks);
@@ -171,7 +171,7 @@ function faderParts(id) {
 function levelScale() {
   const scale = make('div', 'mx-scale');
   scale.setAttribute('aria-hidden', true);
-  for (const db of [12, 6, 0, -6, -12, -24, -40]) {
+  for (const db of [12, 0, -12, -24, -40]) {
     const mark = make('span', db ? '' : 'zero', String(Math.abs(db)));
     mark.style.bottom = `${100 * faderPlace(db)}%`;
     scale.append(mark);

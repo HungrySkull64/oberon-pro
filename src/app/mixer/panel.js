@@ -14,6 +14,7 @@ function renderMixer() {
   $('mixer').style.setProperty('--rows', Math.min(3, longest));
   mixerEl.replaceChildren(...mixerTracks().map((t) => stripView(t.id)));
   $('mixer-mix').replaceChildren(stripView(MIX));
+  if (!mixerEl.firstChild) mixerEl.append(make('div', 'mx-empty', 'Every track with sound gets a strip here'));
   mixerEl.scrollLeft = scrolled;
   if (held) $('mixer').querySelector(`[data-part="${held}"]`)?.focus();
   mixerMeters.shown.clear();
@@ -59,7 +60,7 @@ function moveStripMeter(strip, t, seconds) {
   shown.set(id, now);
   [...strip.querySelectorAll('.mx-meter i')].forEach((bar, ch) => bar.style.setProperty('--bar', `${marks[ch]}%`));
   const peak = strip.querySelector('.mx-peak');
-  peak.textContent = top <= METER_FLOOR ? '–' : top.toFixed(1);
+  peak.textContent = top <= METER_FLOOR ? '' : top.toFixed(1);
   peak.classList.toggle('over', top > TOO_LOUD);
 }
 
