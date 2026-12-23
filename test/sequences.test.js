@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
+const { mixerFiles } = require('./mixer-files');
 
 const RATE = 48000;
 const nothing = () => {};
@@ -13,8 +14,7 @@ function setUp(slow = () => false) {
     project: { w: 1920, h: 1080, rate: '30/1', fps: 30, volume: 0, mono: false },
     STILL_SECONDS: 5,
     AUDIO_RATE: RATE,
-    WAVE_PER_SECOND: 100,
-    PREROLL: 0.6,
+    ...{ WAVE_PER_SECOND: 100, PREROLL: 0.6, preroll: () => 0.6 },
     EFFECT_BY_TYPE: new Map(),
     ...{ renderTimeline: nothing, renderEffects: nothing, programEdited: nothing, useSettings: nothing },
     setStatusHint: nothing,
@@ -24,7 +24,8 @@ function setUp(slow = () => false) {
     mediaFps: () => 30,
     blendsOf: () => [],
     soundStart: (c, t) => Math.max(t, c.start),
-    openHeardSound(c, from) {
+    soundThrough: (player) => player,
+    mixedSound(c, from) {
       if (c.m.kind === 'sequence') return Object.assign(w.sequenceSound(c.m), {});
       let left = Math.round((c.m.info.duration - w.mediaTime(c, from)) * RATE);
       return {
@@ -36,11 +37,10 @@ function setUp(slow = () => false) {
         },
         ended: () => left <= 0,
         stop: nothing,
+        mark: () => nothing,
       };
     },
   };
-  // Sound is mixed at its own loudness here: how is tested elsewhere.
-  window.mixClipSound = nothing;
   const w = load(
     [
       'timeline/tracks.js',
@@ -51,6 +51,7 @@ function setUp(slow = () => false) {
       'timeline/edits.js',
       'fx/transition-span.js',
       'playback/clips.js',
+      ...mixerFiles,
       'sequences/sound.js',
     ],
     [

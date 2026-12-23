@@ -96,7 +96,9 @@ function sequenceFromSelection() {
   }
   commit(before);
   const s = addSequence(nextSequenceName(), {
-    tracks: TRACKS.map((t) => ({ ...t, lock: false })),
+    settings: { ...project, volume: 0, mono: false, effects: [] },
+    // The track it is placed on goes on doing to it what it did to the clips.
+    tracks: TRACKS.map((t) => ({ ...(t.id === (places.audio || places.video) ? plainStrip(t) : t), lock: false })),
     work: { ...emptyWork(), clips: movedInto(picked, from, leading), nextId: tl.nextId, nextLink: tl.nextLink },
   });
   measureSequences();

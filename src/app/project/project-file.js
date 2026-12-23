@@ -15,8 +15,10 @@
 // 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
 // 3: has clips at another speed, which older apps would play at the usual one.
 // 4: has more than one sequence, which older apps would not find.
-const PROJECT_FORMAT = 4;
+// 5: uses the mixer (mixer/strips.js), which older apps would play without.
+const PROJECT_FORMAT = 5;
 function formatFor(sequences) {
+  if (sequences.some((s) => usesMixer(s.tracks, s.settings))) return 5;
   if (sequences.length > 1) return 4;
   const [{ work }] = sequences;
   if (work.clips.some((c) => c.speed)) return 3;
@@ -40,11 +42,17 @@ const lutsUsed = (effects) =>
 // The outlines (subject/reel.js) that these effects use.
 const reelsUsed = (effects) => effects.filter((e) => e.type === 'isolate' && e.params.reel).map((e) => e.params.reel);
 
+// A track or the whole mix, with the effects on its strip.
+const packStrip = ({ unknownEffects = [], ...strip }) => ({
+  ...strip,
+  ...(isList(strip.effects) && { effects: [...strip.effects, ...unknownEffects] }),
+});
+
 // One sequence. `items`: the project's media.
 const packSequence = ({ name, settings, tracks, work }, items) => ({
   name,
-  shape: { ...settings },
-  tracks: tracks.map((t) => ({ ...t })),
+  shape: packStrip(settings),
+  tracks: tracks.map(packStrip),
   clips: work.clips.map(({ m, unknownEffects = [], ...c }) => ({
     ...c,
     media: m === MADE_MEDIA || isSequence(m) ? null : items.indexOf(m),
@@ -153,8 +161,8 @@ function readSequences(parts, folders) {
 }
 
 function readWork(s, part, places, known) {
-  s.settings = readSettings(part.shape);
-  s.tracks = readTracks(thingsIn(part.tracks));
+  s.settings = { ...readSettings(part.shape), ...readEffects(part.shape?.effects, known) };
+  s.tracks = readTracks(thingsIn(part.tracks)).map((t) => readStrip(t, known));
   if (!s.tracks.length) throw new Error('This project is damaged: it has no tracks.');
   const ids = new Set();
   const clips = thingsIn(part.clips)
@@ -235,6 +243,16 @@ function readTracks(list) {
   );
 }
 
+// What a track's strip holds (mixer/strips.js); what makes no sense is left out.
+function readStrip(track, known) {
+  const { level, pan, duck, effects, ...t } = track;
+  if (effects) Object.assign(t, readEffects(effects, known));
+  if (isNumber(level)) t.level = within(level, STRIP_LEVELS);
+  if (isNumber(pan)) t.pan = within(pan, [-100, 100]);
+  if (isThing(duck) && typeof duck.under === 'string' && isNumber(duck.by) && duck.back > 0) t.duck = duck;
+  return t;
+}
+
 // When a caption's words were said (shapes/word-times.js).
 function readCaption(caption) {
   const said = isList(caption.said) ? caption.said : [];
@@ -255,19 +273,26 @@ function mediaOfClip(place, sequence, { media, sequences }) {
   return m?.info ? m : null;
 }
 
+// Effects from a newer app are set aside, and written back when saving.
+function readEffects(list, known) {
+  const effects = (isList(list) ? list : []).filter((e) => isThing(e) && isThing(e.params));
+  return {
+    effects: effects.filter((e) => known.effect(e.type)),
+    unknownEffects: effects.filter((e) => !known.effect(e.type)),
+  };
+}
+
 function readClip({ media: place, sequence, ...c }, places, tracks, known) {
   const m = mediaOfClip(place, sequence, places);
   if (!m || !tracks.some((t) => t.id === c.track)) return null;
   if (![c.id, c.start, c.in, c.out].every(isNumber) || c.out <= c.in) return null;
-  const effects = (isList(c.effects) ? c.effects : []).filter((e) => isThing(e) && isThing(e.params));
-  if (isMade({ m }) && !effects.some((e) => known.layer(e.type))) return null;
-  // Effects from a newer app are set aside, and written back when saving.
-  const unknownEffects = effects.filter((e) => !known.effect(e.type));
+  const { effects, unknownEffects } = readEffects(c.effects, known);
+  if (isMade({ m }) && ![...effects, ...unknownEffects].some((e) => known.layer(e.type))) return null;
   const clip = {
     ...c,
     m,
     start: Math.max(0, c.start),
-    effects: effects.filter((e) => known.effect(e.type)),
+    effects,
     tin: numberOr(c.tin, 0),
     tout: numberOr(c.tout, 0),
     ...(unknownEffects.length && { unknownEffects }),

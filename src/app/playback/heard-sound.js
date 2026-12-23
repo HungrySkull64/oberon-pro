@@ -1,17 +1,25 @@
 'use strict';
-// A clip's sound with its effects on, in step with the timeline. Some effects need
-// to hear a little ahead (`delay`, in samples), so this reads that much further on
-// and leaves out the empty start; at the end it plays out what they still hold.
+// Sound with effects on, in step with the timeline. Some effects need to hear a
+// little ahead (`delay`, in samples), so this reads that much further on and leaves
+// out the empty start; at the end it plays out what they still hold.
 
-// Reads clip c from timeline time `from`, as the engine's players do: readAudio,
-// ended, stop and mark (recall.js).
-function openHeardSound(c, from) {
-  const player = openSound(c, from);
+// Reads clip c with its effects from timeline time `from`, as the engine's players do:
+// readAudio, ended, stop and mark (recall.js).
+const openHeardSound = (c, from) =>
+  soundThrough(
+    openSound(c, from),
+    () => clipEffects(c, 'audio'),
+    (n) => soundTime(c, from + n / AUDIO_RATE),
+  );
+
+// Reads `player` through the effects that effects() lists. timeAt(n): the time that their
+// keyframes go by at sample frame n.
+function soundThrough(player, effects, timeAt) {
   let state = {}; // what the effects remember
-  let taken = 0; // sample frames read from the clip
+  let taken = 0; // sample frames read
   let delay = 0; // of the effects, last time
   let skip = 0; // frames still to leave out
-  let rest = null; // frames still to come once the clip's sound is over
+  let rest = null; // frames still to come once the player's sound is over
 
   // Turning an effect on or off while it plays moves the sound by its delay.
   const followDelay = (now) => {
@@ -32,9 +40,9 @@ function openHeardSound(c, from) {
         let s = next(most);
         if (!s.length) return s;
         const frames = s.length / 2;
-        const effects = clipEffects(c, 'audio');
-        followDelay(soundDelay(effects));
-        applySoundEffects(effects, s, frames, soundTime(c, from + taken / AUDIO_RATE), state);
+        const now = effects();
+        followDelay(soundDelay(now));
+        applySoundEffects(now, s, frames, timeAt(taken), state);
         taken += frames;
         if (skip < 0) s = afterSilence(s, -skip);
         else if (skip > 0) s = s.subarray(2 * Math.min(skip, frames));

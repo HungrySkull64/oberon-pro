@@ -16,8 +16,8 @@ const KNOWN_PARTS = {
 function loadWork(data) {
   const p = unpackProject(data, KNOWN_PARTS);
   // New ids, so they can't clash with effects made later.
-  for (const c of p.sequences.flatMap((s) => s.work.clips))
-    c.effects = c.effects.map((e) => ({ ...e, id: nextEffectId++ }));
+  const withEffects = p.sequences.flatMap((s) => [...s.work.clips, ...s.tracks, s.settings]);
+  for (const x of withEffects) if (x.effects) x.effects = x.effects.map((e) => ({ ...e, id: nextEffectId++ }));
   for (const s of p.sequences) s.tracks = wholeTracks(s.tracks);
   for (const lut of p.luts) shelveLut(lut);
   renderLooks();

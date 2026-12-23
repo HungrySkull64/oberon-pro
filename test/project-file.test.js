@@ -18,6 +18,7 @@ const w = load(
     'color/lut.js',
     'export/plan.js',
     'project/settings.js',
+    'mixer/strips.js',
     'sequences/sequences.js',
     'shapes/made.js',
     'subject/reel.js',
@@ -69,7 +70,10 @@ function sample() {
     { id: 'A1', kind: 'audio' },
   ];
   return {
-    project: { preset: '9:16', w: 1080, h: 1920, rate: '30/1', fps: 30, volume: -3, mono: true, soundRate: 44100 },
+    project: {
+      ...{ preset: '9:16', w: 1080, h: 1920, rate: '30/1', fps: 30, volume: -3, mono: true, soundRate: 44100 },
+      ...{ effects: [], unknownEffects: [] }, // on the whole mix (project-mixer.test.js)
+    },
     tl,
     media: [m],
     folders,

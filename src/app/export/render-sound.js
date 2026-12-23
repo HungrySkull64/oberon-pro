@@ -1,77 +1,40 @@
 'use strict';
-// The export's sound: every clip mixed, in order, to a temporary file.
+// The export's sound: the whole mix (mixer/desk.js), in order, to a temporary file.
 const RENDER_SOUND_CHUNK = AUDIO_RATE / 2; // sample frames mixed at a time
 
-// One clip's sound, read in order from timeline sample `at`.
-function openClipSound(c, from) {
-  const start = soundStart(c, from);
-  const player = openHeardSound(c, start);
-  return {
-    c,
-    player,
-    at: Math.round((start - from) * AUDIO_RATE),
-    end: Math.round((visibleTo(c) - from) * AUDIO_RATE),
-    left: null,
-    state: {},
+// Reads `frames` of the edit's sound from timeline time `from`, waiting for every file,
+// and hands it to `use` piece by piece.
+async function readMix(from, frames, job, use) {
+  const edit = mixedEdit(from);
+  const file = {
+    get name() {
+      return edit.waitingFor?.name || 'A file';
+    },
   };
-}
-
-// Adds the clip's sound to `mix`, which starts at timeline sample `base`.
-async function addClipSound(s, mix, base, from, job) {
-  const until = Math.min(s.end, base + mix.length / 2);
-  while (s.at < until) {
-    if (!s.left) {
-      let got = null;
-      await waitFor(
-        () => {
-          got = s.player.readAudio(AUDIO_RATE / 2);
-          return got.length || s.player.ended();
-        },
-        s.c.m,
-        job,
-      );
-      if (!got.length) {
-        s.at = s.end;
-        return;
-      } // the file's sound ends before the clip does
-      s.left = got;
-    }
-    const frames = Math.min(s.left.length / 2, until - s.at);
-    const part = s.left.subarray(0, frames * 2);
-    mixClipSound(s.c, part, frames, from + s.at / AUDIO_RATE, s.state);
-    const off = (s.at - base) * 2;
-    for (let i = 0; i < part.length; i++) mix[off + i] += part[i];
-    s.left = s.left.length > part.length ? s.left.subarray(part.length) : null;
-    s.at += frames;
-  }
-}
-
-async function renderSound(clips, from, samples, file, job) {
-  const out = wc.createSoundFile(file);
-  const open = new Map();
+  let done = 0;
+  let pieces = 0;
   try {
-    for (let base = 0; base < samples; base += RENDER_SOUND_CHUNK) {
-      const mix = new Float32Array(Math.min(RENDER_SOUND_CHUNK, samples - base) * 2);
-      const a = from + base / AUDIO_RATE;
-      const b = a + mix.length / 2 / AUDIO_RATE;
-      for (const c of clips) {
-        if (visibleFrom(c) >= b || visibleTo(c) <= a) continue;
-        if (!open.has(c.id)) open.set(c.id, openClipSound(c, from));
-        await addClipSound(open.get(c.id), mix, base, from, job);
-      }
-      for (const [id, s] of open)
-        if (s.at >= s.end) {
-          s.player.stop();
-          open.delete(id);
-        }
-      for (let i = 0; i < mix.length; i++) mix[i] = Math.max(-1, Math.min(1, mix[i]));
-      out.write(mix);
-      job.progress(base / samples, 'Mixing sound');
-      if (base % (RENDER_SOUND_CHUNK * 8) === 0) await pause(0); // let the window breathe
+    while (done < frames) {
+      let s = null;
+      const read = () => (s = edit.readAudio(2 * Math.min(RENDER_SOUND_CHUNK, frames - done))).length > 0;
+      if (!read()) await waitFor(read, file, job);
+      s = s.subarray(0, 2 * (frames - done));
+      use(s);
+      done += s.length / 2;
+      job.progress(done / frames, 'Mixing sound');
+      if (++pieces % 8 === 0) await pause(0); // let the window breathe
       if (job.stopped) throw new ExportStopped();
     }
   } finally {
-    for (const s of open.values()) s.player.stop();
+    edit.stop();
+  }
+}
+
+async function renderSound(from, samples, file, job) {
+  const out = wc.createSoundFile(file);
+  try {
+    await readMix(from, samples, job, (s) => out.write(s.map((x) => Math.max(-1, Math.min(1, x)))));
+  } finally {
     out.close();
   }
 }
