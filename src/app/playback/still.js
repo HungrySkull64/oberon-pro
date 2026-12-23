@@ -19,7 +19,7 @@ const settleTime = (gap) =>
 
 const stillKey = (m, size) => `${pictureFile(m)}|${size.w}x${size.h}`;
 
-async function exactPicture(c, t, size = prog.size) {
+async function exactPicture(c, t, size = clipSize(c)) {
   if (isMade(c)) return null; // composite() draws it
   const key = stillKey(c.m, size);
   if (stillImages.has(key)) return stillImages.get(key);
@@ -61,7 +61,8 @@ const showProgramStrips = newestWins(async () => {
   composite(
     layers.map((l, i) => {
       const [key, picture] = [`strip${i}`, pictures[i]];
-      return { ...l, canvas: picture && (picture.data ? putFrame(key, picture) : putPicture(key, picture)) };
+      const put = picture?.data ? putFrame : putPicture;
+      return { ...l, canvas: picture && put(key, picture, clipSize(l.clip)) };
     }),
   );
 });
@@ -84,8 +85,9 @@ const showProgramFrames = newestWins(async () => {
   const t = tl.playhead;
   const { now } = stage;
   const layers = layersAt(t);
-  exactProg.busy = { t, media: layers.map((l) => l.clip.m) };
-  const frames = await Promise.all(layers.map((l) => exactPicture(l.clip, t)));
+  exactProg.busy = { t, clips: layers.map((l) => l.clip) };
+  const sizes = layers.map((l) => clipSize(l.clip));
+  const frames = await Promise.all(layers.map((l, i) => exactPicture(l.clip, t, sizes[i])));
   const { dropped } = exactProg.busy;
   exactProg.busy = null;
   if (dropped) return;
@@ -94,7 +96,7 @@ const showProgramFrames = newestWins(async () => {
   const late = wanted !== exactProg.wanted;
   if (late && (t === tl.playhead || stripsCover(layersAt(tl.playhead), tl.playhead))) return;
   sizeCanvas(prog.size.w, prog.size.h);
-  const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i]) : null }));
+  const shown = layers.map((l, i) => ({ ...l, canvas: frames[i] ? putFrame(`still${i}`, frames[i], sizes[i]) : null }));
   exactProg.shown = { t, canvases: new Map(shown.map((l) => [l.clip.id, l.canvas])) };
   composite(shown);
 });
@@ -105,8 +107,8 @@ function dropOldFrames() {
   const { busy } = exactProg;
   if (!busy || busy.t === tl.playhead || !stripsCover(layersAt(tl.playhead), tl.playhead)) return;
   busy.dropped = true;
-  for (const m of busy.media) {
-    if (m.kind === 'video' && !isSequence(m)) stillPlayers.get(stillKey(m, prog.size))?.dropExactFrame();
+  for (const c of busy.clips) {
+    if (c.m.kind === 'video' && !isSequence(c.m)) stillPlayers.get(stillKey(c.m, clipSize(c)))?.dropExactFrame();
   }
 }
 

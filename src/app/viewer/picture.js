@@ -15,22 +15,23 @@ function sizeCanvas(w, h) {
 // viewer with its opacity and motion (position, scale, rotation).
 const layerCanvases = new Map();
 
-function layerCanvas(key) {
+function layerCanvas(key, { w, h } = { w: canvas.width, h: canvas.height }) {
   let c = layerCanvases.get(key);
   if (!c) {
     c = document.createElement('canvas');
     layerCanvases.set(key, c);
   }
-  if (c.width !== canvas.width || c.height !== canvas.height) {
-    c.width = canvas.width;
-    c.height = canvas.height;
+  if (c.width !== w || c.height !== h) {
+    c.width = w;
+    c.height = h;
     c.hasFrame = false;
   }
   return c;
 }
 
-function putFrame(key, frame) {
-  const c = layerCanvas(key);
+// `size`: the frame's, { w, h }, if it isn't the viewer's.
+function putFrame(key, frame, size) {
+  const c = layerCanvas(key, size);
   if (frame.data.byteLength !== c.width * c.height * 4) return c; // from before a size change
   const px = new Uint8ClampedArray(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
   c.getContext('2d').putImageData(new ImageData(px, c.width, c.height), 0, 0);
@@ -39,8 +40,8 @@ function putFrame(key, frame) {
 }
 
 // Like putFrame, for a picture of any size: fitted and centered, as the engine does.
-function putPicture(key, picture) {
-  const c = layerCanvas(key);
+function putPicture(key, picture, size) {
+  const c = layerCanvas(key, size);
   drawFitted(c.getContext('2d'), picture);
   c.hasFrame = true;
   return c;

@@ -8,7 +8,7 @@ const prog = {
   starting: false, // play was pressed, and the first pictures and sound are on their way
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
-  video: new Map(), // clip id -> { player, clip, key }
+  video: new Map(), // clip id -> { player, clip, size, key }
   audio: new Map(), // clip id -> { player, clip, next, head, ... }  (sound-queue.js; next = timeline time of the next sample, head = a piece read early)
   sources: [],
   gain: null,
@@ -34,14 +34,25 @@ function progClock() {
   return prog.origin + Math.max(0, heardTime() - prog.clockStart) * pace.speed;
 }
 
+// The size of clip c's own picture, paused or playing. Enlarging goes in steps, so that
+// dragging a size doesn't ask for a new decoder every time.
+function clipSize(c, playing) {
+  const size = playing ? prog.playSize : prog.size;
+  const v = !isMade(c) && c.m.info?.video;
+  if (!v) return size;
+  const zoom = Math.ceil(clipZoom(c) * 2) / 2;
+  return previewLayerSize(size, { w: v.width, h: v.height }, zoom, LAYER_MOST[playing ? 'playing' : 'still']);
+}
+
 // ---------- Players ----------
 
 function startVideo(c, t) {
   let v = prog.video.get(c.id);
   if (v) return v;
-  const player = makePlayer(c.m, prog.playSize, { audio: false });
+  const size = clipSize(c, true);
+  const player = makePlayer(c.m, size, { audio: false });
   player.start(srcTime(c, Math.max(t, visibleFrom(c))), c.back);
-  v = { player, clip: c, key: `clip${c.id}` };
+  v = { player, clip: c, size, key: `clip${c.id}` };
   forgetLayer(v.key);
   prog.video.set(c.id, v);
   return v;
@@ -65,7 +76,7 @@ function drawLayers(layers) {
   composite(
     layers.map((l) => {
       const v = prog.video.get(l.clip.id);
-      return { ...l, canvas: v && layerCanvas(v.key) };
+      return { ...l, canvas: v && layerCanvas(v.key, v.size) };
     }),
   );
 }
@@ -159,7 +170,7 @@ function progTick() {
   sizeCanvas(prog.playSize.w, prog.playSize.h);
   for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
-    const picture = layerCanvas(v.key);
+    const picture = layerCanvas(v.key, v.size);
     const at = srcTime(l.clip, t);
     if (v.player.drawFrameAt(at, picture)) picture.hasFrame = true;
     if (picture.hasFrame) keepUp(v, at, pace.speed * wayOf(l.clip) * speedNow(l.clip, t));

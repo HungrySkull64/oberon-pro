@@ -29,6 +29,16 @@ const quality = {
   },
 };
 
+// The size for one clip's picture in a preview of size `out`: larger when the clip is
+// enlarged `zoom` times, so that it stays sharp, but at most `most` pixels.
+const LAYER_MOST = { still: 4e6, playing: 1920 * 1080 };
+function previewLayerSize(out, media, zoom, most) {
+  const fit = Math.min(out.w / media.w, out.h / media.h);
+  const k = Math.max(1, Math.min(zoom, 1 / fit, Math.sqrt(most / (out.w * out.h))));
+  const even = (n) => Math.max(2, Math.round((n * k) / 2) * 2);
+  return { w: even(out.w), h: even(out.h) };
+}
+
 // The size to decode a w x h picture at: fits the level's 16:9 box, never enlarged.
 function previewSize(w, h, level) {
   const s = Math.min((level * 16) / 9 / w, level / h, 1);
