@@ -78,6 +78,9 @@ function putTransitions(clips, style, end) {
   timelineChanged();
 }
 
+// The effect of this type that was put on clip c last, which has the highest id.
+const addedLast = (c, type) => c.effects.filter((e) => e.type === type).sort((a, b) => b.id - a.id)[0];
+
 // end: which end of the clip a transition goes on ('tin' or 'tout'); both if not given.
 function putOnClips(clips, item, end) {
   const targets = [...new Set(clips.map((c) => fxTarget(c, item)))];
@@ -105,7 +108,7 @@ function putOnClips(clips, item, end) {
   const count = countClips(ok);
   setStatusHint(`${name} added to ${count > 1 ? `${count} clips` : clipName(ok[0])}`);
   if (item.kind === 'transition') return;
-  if (fxDef(item).setUp) fxDef(item).setUp(ok[0], findEffect(ok[0], item.type).id);
+  if (fxDef(item).setUp) fxDef(item).setUp(ok[0], addedLast(ok[0], item.type).id);
   const cards = $('fx-body').querySelectorAll(`.fx-card.${item.kind}`);
   cards[cards.length - 1]?.scrollIntoView({ block: 'nearest' });
 }

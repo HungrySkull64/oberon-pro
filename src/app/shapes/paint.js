@@ -117,15 +117,18 @@ function paintText(g, p, part) {
 }
 
 // Draws a text or shape (`type`, with the values `p`) on a picture. `how` is the
-// canvas's way of mixing it in.
-function paintMade(g, type, p, part, how = 'source-over') {
+// canvas's way of mixing it in, and `carry` where it goes along with a subject
+// (subject/stick.js).
+function paintMade(g, type, p, part, how = 'source-over', carry = NOT_CARRIED) {
   const { width, height } = g.canvas;
   const k = width / unitFrame(project).w;
   g.save();
   g.globalCompositeOperation = how;
-  if (p.soft > 0) g.filter = `blur(${(p.soft * k) / 2}px)`;
+  if (p.soft > 0) g.filter = `blur(${(p.soft * carry.scale * k) / 2}px)`;
   g.translate(width / 2, height / 2);
   g.scale(k, k);
+  g.translate(carry.x, carry.y);
+  g.scale(carry.scale, carry.scale);
   g.translate(p.x, p.y);
   g.rotate((p.turn * Math.PI) / 180);
   g.lineJoin = 'round';

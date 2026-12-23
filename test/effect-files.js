@@ -20,6 +20,7 @@ const files = [
       'shape',
       'text',
       'isolate',
+      'cover',
       'backdrop',
       'color',
       'grade',

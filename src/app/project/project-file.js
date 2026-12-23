@@ -250,6 +250,7 @@ function readExtras(clip) {
   if (!isRamp(clip.ramp)) delete clip.ramp;
   if (clip.back !== true) delete clip.back;
   if (clip.caption) clip.caption = readCaption(clip.caption);
+  if (!isList(clip.followed)) delete clip.followed; // see subject/stick.js
 }
 
 // What a clip shows. A sequence's length isn't known until all of them are read.

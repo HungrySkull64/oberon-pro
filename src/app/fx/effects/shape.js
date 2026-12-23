@@ -73,14 +73,30 @@ const OUTLINE_PARAMS = [
 // What stays as it is when another look is put on.
 const kept = (params) => params.map((p) => ({ ...p, keep: true }));
 
+// Going along with a subject in the video below (subject/stick.js), for text and shapes.
+const STICK_PARAMS = [
+  { key: 'reel', label: 'Subject', type: 'reel', v: '' },
+  { key: 'stuckAt', label: 'Where it was', type: 'place', v: null },
+  pick('grows', 'Grow with it', 'same', [
+    ['same', 'No'],
+    ['along', 'Yes, as it gets closer'],
+  ]),
+  num('steady', 'Steady', 15, [0, 100], '%'),
+].map((p) => ({ ...p, keep: true, onFace: true }));
+
 const SHAPE_LAYER = {
   type: 'shape',
   kind: 'layer',
   name: 'Shape',
   about: 'A shape of its own, or one that clips the video below it',
   frame: { x: 'x', y: 'y', w: 'w', h: 'h', turn: 'turn' },
+  face: 'stick',
+  picksWhat: 'it should stick to',
+  followed: (c, id, reel, on) => stickOn(c, id, reel, on, tl.playhead),
+  followedHint: 'It moves along now. Drag it on the picture to place it',
   params: [
     ...kept([pick('use', 'Use it to', 'show', LAYER_USES), ...shapeOutline(480, 480)]),
+    ...STICK_PARAMS,
     ...PAINT_PARAMS,
     ...OUTLINE_PARAMS,
   ],
