@@ -50,8 +50,8 @@ const { packager } = require('@electron/packager');
       path.join(root, 'models', 'subject'),
       path.join(root, 'engine', 'wavecut_engine.node'),
     ],
-    appCopyright: 'Copyright (c) 2026 HungrySkull Media',
-    win32metadata: { CompanyName: 'HungrySkull Media', ProductName: 'WaveCut Pro', FileDescription: 'WaveCut Pro' },
+    appCopyright: 'Copyright (c) 2026 HungrySkullMedia',
+    win32metadata: { CompanyName: 'HungrySkullMedia', ProductName: 'WaveCut Pro', FileDescription: 'WaveCut Pro' },
     appBundleId: 'io.github.blurp64.wavecut',
   });
   // On a Mac the app is a bundle; license files sit beside it.

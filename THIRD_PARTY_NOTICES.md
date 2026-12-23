@@ -1,6 +1,6 @@
 # Third-party notices
 
-WaveCut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
+WaveCut Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
 
 | Component | Used for | License |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ WaveCut Pro is Copyright (c) 2026 HungrySkull Media and is licensed under the Po
 | [Parakeet TDT-CTC 110M](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA NeMo and Suno.ai | The speech model Touch up uses to find slips. It is included in the app (`resources/speech/`) and runs only on the user's computer. Converted to ONNX and made smaller (int8) by the sherpa-onnx project | CC BY 4.0 |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`sherpa-onnx-node`) | Running the speech model | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Running the subject model (`onnxruntime-node`), and used by sherpa-onnx, included with each | MIT |
-| [EdgeTAM](https://github.com/facebookresearch/EdgeTAM) by Meta | The model Isolate uses to find a subject and follow it. It is included in the app (`resources/subject/`) and runs only on the user's computer. Changed by HungrySkull Media: converted to ONNX in half precision, as four graphs of fixed size (`scripts/subject-model/convert.py`) | Apache-2.0 |
+| [EdgeTAM](https://github.com/facebookresearch/EdgeTAM) by Meta | The model Isolate uses to find a subject and follow it. It is included in the app (`resources/subject/`) and runs only on the user's computer. Changed by HungrySkullMedia: converted to ONNX in half precision, as four graphs of fixed size (`scripts/subject-model/convert.py`) | Apache-2.0 |
 | [DirectML](https://github.com/microsoft/DirectML) (Windows only, comes with ONNX Runtime) | Running the subject model on the graphics card | Microsoft Software License Terms |
 | [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) (Windows only, comes with ONNX Runtime) | The same | University of Illinois/NCSA |
 
