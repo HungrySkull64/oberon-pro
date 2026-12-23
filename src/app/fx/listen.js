@@ -62,7 +62,8 @@ async function readClipSound(c, t, seconds) {
   const want = Math.floor(Math.min(seconds, clipEnd(c) - t) * AUDIO_RATE) * 2;
   const s = new Float32Array(want);
   const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
-  player.start(mediaTime(c, t));
+  // Of one that plays backwards, that stretch forwards: it is only to judge the sound by.
+  player.start(c.back ? Math.max(c.in, mediaTime(c, t) - seconds) : mediaTime(c, t));
   let got = 0;
   const t0 = performance.now();
   while (got < want && performance.now() - t0 < 5000) {

@@ -76,8 +76,11 @@ function newEffect(type, c, t) {
   const e = makeEffect(type);
   const { added } = EFFECT_BY_TYPE.get(type);
   if (!added) return e;
-  const from = t >= c.start && t < clipEnd(c) ? mediaTime(c, t) : c.in;
-  const keys = (list) => list.map(([after, v]) => ({ t: from + after, v, ease: 'linear' }));
+  const from = t >= c.start && t < clipEnd(c) ? mediaTime(c, t) : firstOf(c);
+  const keys = (list) => {
+    const moves = list.map(([after, v]) => ({ t: from + wayOf(c) * after, v, ease: 'linear' }));
+    return c.back ? moves.reverse() : moves;
+  };
   return { ...e, keys: Object.fromEntries(Object.entries(added).map(([key, list]) => [key, keys(list)])) };
 }
 

@@ -3,9 +3,9 @@
 // transitions, and which pictures are layered at a given time. The preview and
 // the export both follow this. No page elements here.
 
-// Where in its media a clip is at timeline time t (held at the media's ends).
+// Where in its media a clip's picture is at timeline time t (held at the media's ends).
 function srcTime(c, t) {
-  const s = mediaTime(c, t);
+  const s = pictureTime(c, t);
   // A sequence that has become shorter since shows nothing past its end.
   const len = isSequence(c.m) && c.out > mediaLength(c.m) + 1e-6 ? Infinity : mediaLength(c.m);
   return Math.max(0, Math.min(s, Number.isFinite(len) ? len - 0.5 / mediaFps(c.m) : s));
@@ -55,13 +55,17 @@ const CUT_SOFTNESS = 0.003; // seconds
 function softCut(c, t) {
   const [sinceStart, untilEnd] = [t - c.start, clipEnd(c) - t];
   if (sinceStart >= CUT_SOFTNESS && untilEnd >= CUT_SOFTNESS) return 1;
-  const carriesOn = (a, b) => a && b && a.m === b.m && Math.abs(a.out - b.in) < 1e-4 && speedOf(a) === speedOf(b);
+  const carriesOn = (a, b) => {
+    if (!a || !b || a.m !== b.m || !a.back !== !b.back || Math.abs(lastOf(a) - firstOf(b)) > 1e-4) return false;
+    return Math.abs(speedNow(a, b.start) - speedNow(b, b.start)) < 1e-6;
+  };
+  const mediaEnds = (s) => s <= 0 || s >= mediaLength(c.m) - 1e-6;
   if (sinceStart < CUT_SOFTNESS) {
-    if (c.tin > 0 || c.in <= 0 || carriesOn(prevAdjacent(c), c)) return 1;
+    if (c.tin > 0 || mediaEnds(firstOf(c)) || carriesOn(prevAdjacent(c), c)) return 1;
     return Math.max(0, sinceStart / CUT_SOFTNESS);
   }
   const next = nextAdjacent(c);
-  if ((next ? next.tin : c.tout) > 0 || c.out >= mediaLength(c.m) - 1e-6 || carriesOn(c, next)) return 1;
+  if ((next ? next.tin : c.tout) > 0 || mediaEnds(lastOf(c)) || carriesOn(c, next)) return 1;
   return Math.max(0, untilEnd / CUT_SOFTNESS);
 }
 

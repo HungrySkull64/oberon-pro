@@ -50,7 +50,7 @@ const STILL = { x: 0, y: 0, scale: 100, rotation: 0 };
 function clipPlacement(c, t) {
   const at = (type) => {
     const e = c && findEffect(c, type);
-    return e && paramsAt(e, mediaTime(c, t));
+    return e && paramsAt(e, pictureTime(c, t));
   };
   const opacity = at('opacity');
   const blend = at('blend');

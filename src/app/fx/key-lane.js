@@ -18,7 +18,7 @@ function keyLane(c, id, p, onLive) {
   curve.append(line);
   const head = make('div', 'fx-lane-head');
   const place = {
-    x: (t) => ((t - c.in) / (c.out - c.in)) * 100,
+    x: (t) => alongClip(c, t) * 100,
     y: (v, keys) => {
       if (p.type !== 'number') return 50;
       const [lo, hi] = laneRange(p, keys);
@@ -45,7 +45,7 @@ function keyLane(c, id, p, onLive) {
     if (p.type === 'number') line.setAttribute('points', curvePoints(c, e, p, place, keys));
   };
   lane.show = () => {
-    const x = place.x(mediaTime(c, tl.playhead));
+    const x = place.x(pictureTime(c, tl.playhead));
     head.hidden = x < 0 || x > 100;
     head.style.left = `${x}%`;
   };
@@ -74,7 +74,7 @@ function curvePoints(c, e, p, place, keys) {
 function laneTime(c, lane, clientX) {
   const r = lane.getBoundingClientRect();
   const along = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * clipLen(c);
-  return Math.min(c.out - frameDur(), mediaTime(c, snapFrame(c.start + along)));
+  return Math.max(c.in, Math.min(c.out - frameDur(), pictureTime(c, snapFrame(c.start + along))));
 }
 
 function keyDot(c, id, p, i, lane, onLive) {
@@ -108,7 +108,7 @@ function keyDot(c, id, p, i, lane, onLive) {
     const { moved, keys } = from;
     from = null;
     if (moved) lookChanged();
-    else programSeek(timeOfMedia(c, keys[i].t));
+    else programSeek(timeOfPicture(c, keys[i].t));
   };
   dot.addEventListener('pointerup', drop);
   dot.addEventListener('pointercancel', drop);
@@ -124,7 +124,7 @@ function draggedKey(c, p, i, from, lane, ev) {
   const sideways = Math.abs(dx) >= Math.abs(dy);
   const next = { ...k };
   if (Math.abs(dx) >= 3 && !(ev.shiftKey && !sideways)) {
-    const start = r.left + ((k.t - c.in) / (c.out - c.in)) * r.width;
+    const start = r.left + alongClip(c, k.t) * r.width;
     const lo = i ? from.keys[i - 1].t + frameDur() : -Infinity;
     const hi = i < from.keys.length - 1 ? from.keys[i + 1].t - frameDur() : Infinity;
     next.t = Math.max(lo, Math.min(hi, laneTime(c, lane, start + dx)));

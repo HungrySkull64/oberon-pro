@@ -7,7 +7,7 @@ const { load } = require('./window-script');
 
 const RATE = 48000;
 const files = [
-  ...['tracks', 'timeline', 'links', 'speed', 'edits'].map((f) => `timeline/${f}.js`),
+  ...['tracks', 'timeline', 'links', 'ramp', 'speed', 'edits'].map((f) => `timeline/${f}.js`),
   ...['clip-effects', 'transition-span'].map((f) => `fx/${f}.js`),
   ...['song-shape', 'blend-math', 'mixes', 'stretch'].map((f) => `sound/${f}.js`),
   'playback/clips.js',
@@ -41,13 +41,13 @@ test('twice as fast is half as long, with the same start and end', () => {
   const t = page();
   const c = clip(1, 'V1', 2, 4, 10);
   t.tl.clips = [c];
-  t.changeSpeed([c], 2);
+  t.changeSpeed([c], { speed: 2 });
   assert.deepStrictEqual([c.speed, c.in, c.out], [2, 4, 10]);
   near(t.clipEnd(c), 5);
   near(t.mediaTime(c, 3), 6);
   near(t.timeOfMedia(c, 6), 3);
   near(t.srcTime(c, 4), 8);
-  t.changeSpeed([c], 1);
+  t.changeSpeed([c], { speed: 1 });
   assert.ok(!('speed' in c));
   near(t.clipEnd(c), 8);
 });
@@ -57,7 +57,7 @@ test('a clip never runs past its media, and lasts whole frames', () => {
   for (const speed of [0.1, 0.37, 0.8, 1.7, 3.3, 10]) {
     const c = clip(1, 'V1', 0, 1.3, 20);
     t.tl.clips = [c];
-    t.changeSpeed([c], speed);
+    t.changeSpeed([c], { speed });
     assert.ok(c.out <= 20 + 1e-9, `${speed}: ends at ${c.out}`);
     near(t.clipLen(c) * 30, Math.round(t.clipLen(c) * 30));
   }
@@ -71,9 +71,9 @@ test('picture and sound change together, and what follows moves along', () => {
   ];
   const music = clip(9, 'A2', 0, 0, 12);
   t.tl.clips = [...pair(1, 1, 0), ...pair(3, 2, 4), ...pair(5, 3, 10), music];
-  t.changeSpeed([t.tl.clips[0]], 0.5);
+  t.changeSpeed([t.tl.clips[0]], { speed: 0.5 });
   assert.deepStrictEqual([...t.tl.clips.map((c) => c.start)], [0, 0, 8, 8, 14, 14, 0]);
-  t.changeSpeed([t.tl.clips[2]], 4);
+  t.changeSpeed([t.tl.clips[2]], { speed: 4 });
   assert.deepStrictEqual([...t.tl.clips.map((c) => c.start)], [0, 0, 8, 8, 11, 11, 0]);
   assert.ok(!music.speed, 'what is on other tracks stays');
 });
@@ -84,7 +84,7 @@ test('nothing is covered when a linked half has no room to move back', () => {
   const other = clip(2, 'A1', 0, 0, 3.5);
   const [picture, sound] = [clip(3, 'V1', 4, 0, 2, { link: 1 }), clip(4, 'A1', 4, 0, 2, { link: 1 })];
   t.tl.clips = [c, other, picture, sound];
-  t.changeSpeed([c], 2);
+  t.changeSpeed([c], { speed: 2 });
   assert.deepStrictEqual([picture.start, sound.start], [3.5, 3.5]);
 });
 

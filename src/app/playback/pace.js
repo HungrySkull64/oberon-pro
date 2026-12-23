@@ -33,14 +33,15 @@ const RESTART = 0.3; // seconds that starting again takes, about
 
 // Big videos can be too much to decode this fast. Then the picture skips ahead, or it
 // would trail further and further. v: { player, behind }, playing media time t, of
-// which `rate` seconds go by in one.
+// which `rate` seconds go by in one (below 0: backwards).
 function keepUp(v, t, rate, now = performance.now()) {
-  if (pace.speed === 1 || v.player.frameReady(t)) {
+  const easy = rate > 0 && rate <= 1;
+  if (easy || v.player.frameReady(t)) {
     v.behind = null;
     return;
   }
   v.behind ??= now;
   if (now - v.behind < BEHIND_MOST) return;
   v.behind = null;
-  v.player.start(t + RESTART * rate);
+  v.player.start(Math.max(0, t + RESTART * rate), rate < 0);
 }

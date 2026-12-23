@@ -124,7 +124,7 @@ function cutToShape(picture, p) {
 // only cut it to its shapes, as the user turned effects off; `ungraded`, leave out its
 // grade; `showPicked`, the id of a Picked Color that shows what it picks.
 function withEffects(c, t, picture, { plain, ungraded, showPicked } = {}) {
-  const time = mediaTime(c, t);
+  const time = pictureTime(c, t);
   let steps = [];
   const run = () => {
     if (steps.length) picture = runFxSteps(picture, steps, picture.width / unitFrame(project).w, time);

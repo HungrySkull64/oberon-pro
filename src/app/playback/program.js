@@ -40,7 +40,7 @@ function startVideo(c, t) {
   let v = prog.video.get(c.id);
   if (v) return v;
   const player = makePlayer(c.m, prog.playSize, { audio: false });
-  player.start(srcTime(c, Math.max(t, visibleFrom(c))));
+  player.start(srcTime(c, Math.max(t, visibleFrom(c))), c.back);
   v = { player, clip: c, key: `clip${c.id}` };
   forgetLayer(v.key);
   prog.video.set(c.id, v);
@@ -162,7 +162,7 @@ function progTick() {
     const picture = layerCanvas(v.key);
     const at = srcTime(l.clip, t);
     if (v.player.drawFrameAt(at, picture)) picture.hasFrame = true;
-    if (picture.hasFrame) keepUp(v, at, pace.speed * speedOf(l.clip));
+    if (picture.hasFrame) keepUp(v, at, pace.speed * wayOf(l.clip) * speedNow(l.clip, t));
   }
   drawLayers(layers);
   for (const l of fromFiles(layersAt(t + preroll()))) startVideo(l.clip, t + preroll());

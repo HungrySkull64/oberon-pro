@@ -103,23 +103,26 @@ function stepLine(d) {
 const soundDelay = (effects) => effects.reduce((sum, e) => sum + (EFFECT_BY_TYPE.get(e.type).delay || 0), 0);
 
 // Runs a clip's sound effects, in order, over one block. `t` is where the block
-// starts in the clip's media, so rolling effects carry on across a cut. The sound
-// comes out soundDelay(effects) late; playback/heard-sound.js makes up for it.
-function applySoundEffects(effects, s, frames, t, state) {
+// starts in the clip's media, so rolling effects carry on across a cut. `keyTime` says
+// where in the media it is so many seconds on, for keyframes, if the clip doesn't play
+// at its usual speed. The sound comes out soundDelay(effects) late; playback/heard-sound.js
+// makes up for it.
+function applySoundEffects(effects, s, frames, t, state, keyTime = (seconds) => t + seconds) {
+  let late = 0;
   const mems = (state.effects ||= new Map());
   for (const e of effects) {
     if (!mems.has(e.id)) mems.set(e.id, {});
     const def = EFFECT_BY_TYPE.get(e.type);
-    if (!e.keys) def.run(s, frames, e.params, mems.get(e.id), t);
+    if (!e.keys) def.run(s, frames, e.params, mems.get(e.id), t - late);
     else {
       // Keyframed: worked out again every few samples, too often to hear steps.
       for (let i = 0; i < frames; i += KEYED_BLOCK) {
         const n = Math.min(KEYED_BLOCK, frames - i);
-        const at = t + i / FX_RATE;
-        def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, at), mems.get(e.id), at);
+        const into = i / FX_RATE - late;
+        def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, keyTime(into)), mems.get(e.id), t + into);
       }
     }
-    t -= (def.delay || 0) / FX_RATE; // the next one gets sound from earlier
+    late += (def.delay || 0) / FX_RATE; // the next one gets sound from earlier
   }
 }
 
