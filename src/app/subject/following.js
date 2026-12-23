@@ -1,6 +1,6 @@
 'use strict';
-// Following what is picked (picking.js) through the clip, the bar under the picture that
-// starts it, and the Isolate effect's part of the Adjust panel.
+// Following what is picked (picking.js) through the clip, and the Isolate effect's part of
+// the Adjust panel.
 
 const BATCH = REEL_PART; // outlines put in the reel at once
 
@@ -60,6 +60,7 @@ async function followSubject() {
   const { reel, ways } = plannedFollowing();
   if (!reel) return;
   Object.assign(picking, { reel, following: true, hover: null, stopping: false });
+  showBrush(null);
   const all = framesToFollow(ways);
   const started = performance.now();
   let done = 0;
@@ -89,55 +90,30 @@ function finishFollowing() {
   );
 }
 
-function startOver() {
-  Object.assign(picking, { reel: null, things: [], outlines: [], before: [], changed: false, hover: null });
-  drawPicking();
-}
-
-// ---------- The bar ----------
-
-function showFollowing(share, seconds = 0) {
-  showPickBar();
-  const left = timeLeft(seconds, share); // plan.js
-  $('su-fill').style.width = `${share * 100}%`;
-  $('su-says').textContent = `Following… ${Math.floor(share * 100)}%${left && ` · ${left}`}`;
-}
-
-function pickAdvice() {
-  if (picking.busy) return picking.busy;
-  if (!picking.outlines.length) return 'Click who or what to keep, or drag a box around it';
-  return 'Click to add more · Alt+click to take away';
-}
-
-function showPickBar() {
-  const { following, outlines, reel, changed, range } = picking;
-  $('su-progress').hidden = $('su-stop').hidden = !following;
-  $('su-again').hidden = following || !outlines.length;
-  $('su-cancel').hidden = $('su-go').hidden = following;
-  if (following) return;
-  $('su-says').textContent = pickAdvice();
-  const rest = !changed && reel && waysToGoOn(reel, range).length;
-  const still = range[1] - range[0] === 1;
-  $('su-go').textContent = rest ? 'Follow the rest' : still || (reel && !changed) ? 'Done' : 'Follow through the clip';
-  $('su-go').disabled = !!picking.busy || !outlines.length;
-}
-
-$('su-go').addEventListener('click', () => {
-  if (picking.changed || waysToGoOn(picking.reel, picking.range).length) followSubject();
-  else closePicking();
-});
-$('su-stop').addEventListener('click', () => {
+function stopFollowing() {
   picking.stopping = true;
   wc.subject.stop();
-});
-$('su-cancel').addEventListener('click', closePicking);
-$('su-again').addEventListener('click', startOver);
+}
+
+// Is there anything to follow, or is it done?
+const toFollow = () =>
+  picking.changed ? 'all' : picking.reel && waysToGoOn(picking.reel, picking.range).length ? 'rest' : null;
+
+function followOrFinish() {
+  if (picking.following || picking.busy || !picking.outlines.length) return;
+  if (toFollow()) followSubject();
+  else closePicking();
+}
 
 // ---------- In the Adjust panel ----------
 
 function subjectFace(c, e) {
   const reel = reelShelf.get(e.params.reel);
   const row = make('div', 'su-face');
+  if (picking.on && picking.effect === e.id) {
+    row.append(make('span', 'su-note', 'Pick it on the picture. These settings show with Show cut out.'));
+    return [row];
+  }
   const button = make('button', reel ? 'btn' : 'btn primary', reel ? 'Correct it…' : 'Pick the subject…');
   button.title = reel
     ? 'Go to where it goes wrong first: a correction carries on from there'

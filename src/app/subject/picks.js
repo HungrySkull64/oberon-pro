@@ -16,7 +16,13 @@ const levelAt = (outline, [x, y]) => {
 };
 const isInside = (outline, place) => levelAt(outline, place) > EDGE_LEVEL;
 
-const thingAt = ([x, y]) => ({ points: [[x, y, POINT.on]] });
+// `size`: 0 for the largest thing there to 2 for the smallest, or undefined for the likeliest.
+const thingAt = ([x, y], size) => ({ points: [[x, y, POINT.on]], ...(size !== undefined && { size }) });
+// What a click takes out of an outline: a piece of it, unless a size was asked for.
+const pieceAt = (place, size, within) => (size === undefined ? { ...thingAt(place), within } : thingAt(place, size));
+
+// The size after the mouse wheel was turned: `by` 1 for smaller, -1 for larger.
+const turnedSize = (size, by) => Math.max(0, Math.min(2, (size ?? 0) + by));
 
 // The thing in a box dragged from one corner to the other.
 function thingInBox([x0, y0], [x1, y1]) {
@@ -30,12 +36,6 @@ function thingInBox([x0, y0], [x1, y1]) {
   };
 }
 
-// The things after asking for a place not to be in them. `outlines` has the outline of each.
-const withoutPlace = (things, outlines, place) =>
-  things.map((thing, i) =>
-    isInside(outlines[i], place) ? { ...thing, points: [...thing.points, [...place, POINT.off]] } : thing,
-  );
-
 // What is left of an outline without another, or null if that is next to nothing.
 const LEFT_LEAST = 0.1; // of what it was
 function outlineWithout(outline, gone) {
@@ -44,12 +44,59 @@ function outlineWithout(outline, gone) {
   return size(left) > size(outline) * LEFT_LEAST ? left : null;
 }
 
+// Takes `gone` out of all that is picked. What it touches goes on as its outline alone, and
+// is `loose` until its new edge has been tidied.
+function withoutPiece({ things, outlines }, gone) {
+  const touched = (o) => o.some((level, i) => level > EDGE_LEVEL && gone[i] > EDGE_LEVEL);
+  const left = outlines.map((o) => (touched(o) ? outlineWithout(o, gone) : o));
+  const kept = things.map((thing, i) => (left[i] === outlines[i] ? thing : { points: [], base: left[i], loose: true }));
+  return { things: kept.filter((_, i) => left[i]), outlines: left.filter(Boolean) };
+}
+
+// Adds a painted outline to the thing it covers most of, or as a thing by itself.
+function withPainted({ things, outlines }, painted) {
+  const shared = outlines.map((o) => o.reduce((n, v, i) => n + (v > EDGE_LEVEL && painted[i] > EDGE_LEVEL), 0));
+  const most = Math.max(0, ...shared);
+  const at = most ? shared.indexOf(most) : things.length;
+  const base = most ? outlineAround([outlines[at], painted]) : painted;
+  const put = (list, v) => [...list.slice(0, at), v, ...list.slice(at + 1)];
+  return { things: put(things, { points: [], base }), outlines: put(outlines, base) };
+}
+
 // One outline around all of them, or null for none.
 function outlineAround(outlines) {
   if (!outlines.length) return null;
   const all = Uint8Array.from(outlines[0]);
   for (const o of outlines.slice(1)) for (let i = 0; i < all.length; i++) if (o[i] > all[i]) all[i] = o[i];
   return all;
+}
+
+// The box around what is inside, [left, top, right, bottom] from 0 to 1, or null.
+function boundsOf(outline) {
+  const side = Math.sqrt(outline.length);
+  let [left, top, right, bottom] = [side, side, 0, 0];
+  outline.forEach((level, i) => {
+    if (level <= EDGE_LEVEL) return;
+    const [x, y] = [i % side, Math.floor(i / side)];
+    [left, top] = [Math.min(left, x), Math.min(top, y)];
+    [right, bottom] = [Math.max(right, x + 1), Math.max(bottom, y + 1)];
+  });
+  return right ? [left, top, right, bottom].map((v) => v / side) : null;
+}
+
+// Paints a stroke from place a to b on an outline, which it changes. `radius` is a share of
+// the picture's width, and `shape` is the picture's width over its height.
+function paintStroke(outline, a, b, radius, shape) {
+  const side = Math.sqrt(outline.length);
+  const [ax, ay, bx, by] = [a[0], a[1] / shape, b[0], b[1] / shape];
+  const long = (bx - ax) ** 2 + (by - ay) ** 2;
+  for (let i = 0; i < outline.length; i++) {
+    const [x, y] = [((i % side) + 0.5) / side, (Math.floor(i / side) + 0.5) / side / shape];
+    const along = long ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)) : 0;
+    const away = Math.hypot(x - ax - along * (bx - ax), y - ay - along * (by - ay));
+    const level = Math.max(0, Math.min(15, Math.round(EDGE_LEVEL + (radius - away) * side * 4)));
+    if (level > outline[i]) outline[i] = level;
+  }
 }
 
 // The frames of its video that a clip shows from media time `from` to `to`: [first, end).

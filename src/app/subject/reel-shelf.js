@@ -42,17 +42,19 @@ const SAMPLE_OUTLINE = {
       return sail || (x > 0.23 && x < 0.42 && y >= 0.7 && y < 0.765) ? 255 : 0;
     }),
 };
+// `id` names it: the same outline always has the same one.
+const tableOf = (id, outline, [width, height]) => ({
+  id,
+  size: [OUTLINE_SIDE, OUTLINE_SIDE, 1],
+  bytes: true,
+  data: () => outline.map((v) => v * 17),
+  values: { uShape: width / height },
+});
 function outlineTable(id, t) {
   if (id === 'sample') return SAMPLE_OUTLINE;
   const reel = reelShelf.get(id);
   const frame = reel && reelFrame(reel, t);
   const outline = reel && reelPart(reel, reelPartOf(frame)).get(frame);
   if (!outline) return { ...NO_OUTLINE, values: { uShape: 0 } };
-  return {
-    id: `${id} ${frame}`,
-    size: [OUTLINE_SIDE, OUTLINE_SIDE, 1],
-    bytes: true,
-    data: () => outline.map((v) => v * 17),
-    values: { uShape: reel.shape[0] / reel.shape[1] },
-  };
+  return tableOf(`${id} ${frame}`, outline, reel.shape);
 }
