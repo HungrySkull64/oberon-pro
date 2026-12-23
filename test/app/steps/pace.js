@@ -24,12 +24,12 @@ module.exports = [
     'play faster with the button, and at normal speed after a stop',
     async ({ page, key, click, wait }) => {
       await key('Home');
-      for (const speed of ['1.5×', '2×', '2.5×', '3×', '3×']) {
+      for (const speed of ['1.5×', '2×', '2.5×', '3×', '4×', '5×', '5×']) {
         await click('#fast');
         assert.deepStrictEqual(await buttons(page), ['◀◀', speed]);
       }
-      await wait(() => prog.playing && prog.sources.length);
-      near(await measured(page), 3);
+      await wait(() => prog.playing && activeMode().time() > 0); // the clock runs once sound is heard
+      near(await measured(page), 5);
       await key('Space');
       assert.deepStrictEqual(await buttons(page), ['◀◀', '▶▶']);
       await key('Space');

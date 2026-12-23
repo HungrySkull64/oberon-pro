@@ -16,7 +16,12 @@ const KEYMAP = [
   ['H', 'Fit the picture in the viewer', 'Tools', () => viewZoom.fit()],
 
   ['Space', 'Play / stop', 'Playback', () => activeMode().toggle()],
-  ['L', 'Play; press again for 1.5×, 2×, 2.5× and 3×', 'Playback', () => (kHeld ? activeMode().step(1) : pressPlay(1))],
+  [
+    'L',
+    'Play; press again for 1.5×, 2× and so on up to 5×',
+    'Playback',
+    () => (kHeld ? activeMode().step(1) : pressPlay(1)),
+  ],
   ['K', 'Stop (hold K and tap J or L to step)', 'Playback', () => activeMode().pause()],
   ['J', 'Play backwards; press again to go faster', 'Playback', () => (kHeld ? activeMode().step(-1) : pressPlay(-1))],
   ['←', 'Back one frame', 'Playback', () => activeMode().step(-1)],

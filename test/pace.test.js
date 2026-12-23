@@ -18,11 +18,11 @@ const presses = (next, way, count) => {
   return speeds;
 };
 
-test('the keys start at normal speed, the buttons at 1.5×, and both stay at 3×', () => {
-  assert.deepStrictEqual(presses(nextSpeed, 1, 6), [1, 1.5, 2, 2.5, 3, 3]);
-  assert.deepStrictEqual(presses(nextSpeed, -1, 6), [-1, -1.5, -2, -2.5, -3, -3]);
-  assert.deepStrictEqual(presses(nextFast, 1, 5), [1.5, 2, 2.5, 3, 3]);
-  assert.deepStrictEqual(presses(nextFast, -1, 5), [-1.5, -2, -2.5, -3, -3]);
+test('the keys start at normal speed, the buttons at 1.5×, and both stay at 5×', () => {
+  assert.deepStrictEqual(presses(nextSpeed, 1, 8), [1, 1.5, 2, 2.5, 3, 4, 5, 5]);
+  assert.deepStrictEqual(presses(nextSpeed, -1, 8), [-1, -1.5, -2, -2.5, -3, -4, -5, -5]);
+  assert.deepStrictEqual(presses(nextFast, 1, 7), [1.5, 2, 2.5, 3, 4, 5, 5]);
+  assert.deepStrictEqual(presses(nextFast, -1, 7), [-1.5, -2, -2.5, -3, -4, -5, -5]);
 });
 
 test('turning round starts over', () => {
@@ -46,7 +46,7 @@ function tone(hz) {
 }
 
 test('fast sound is shorter and keeps its pitch', () => {
-  for (const speed of [1.5, 2, 2.5, 3]) {
+  for (const speed of [1.5, 2, 2.5, 3, 4, 5]) {
     setPace(speed);
     const player = atPace(tone(220));
     const left = [];
