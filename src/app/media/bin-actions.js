@@ -103,6 +103,7 @@ function binMenuItems(x, things) {
   if (one && isSequence(x)) return sequenceItems(x);
   return [
     { label: 'New folder with selection', action: () => newBinFolder(things, null) },
+    ...socialItems(things),
     ...(one ? oneClipItems(x) : []),
     ...(x.missing ? [{ label: 'Find file…', action: () => findMissing(x) }] : []),
     remove,

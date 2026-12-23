@@ -73,9 +73,10 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
     - If it follows the wrong thing somewhere, stop there, click the clip and press **Follow something else…** in Adjust. Click the right one, and that shot follows it.
     - **Closer** zooms in, **Steady camera** says how much the camera stays put, and **Move across** and **Move down** place it by hand.
     - For one clip only, choose **Fill the frame and follow its subject** in the same menu. It is also an effect.
-18. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
-19. Press `?` in the app for the full list of shortcuts.
-20. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
+18. To make a short clip for social media, press **✦ Social clip** at the top (or Shift+C). Pick a few clips, a style, some words and a song. It finds the best moments, cuts them to the beat, and shows you the result as you choose. **Someone talking** keeps what is said instead, without the pauses, with captions. **Make it** puts everything on a timeline of its own, where you can change all of it.
+19. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
+20. Press `?` in the app for the full list of shortcuts.
+21. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
 
 ## Arrange the window
 

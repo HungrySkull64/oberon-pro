@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="styles/subject.css">
   <link rel="stylesheet" href="styles/reframe.css">
   <link rel="stylesheet" href="styles/captions.css">
+  <link rel="stylesheet" href="styles/social.css">
   <link rel="stylesheet" href="styles/meter.css">
   <link rel="stylesheet" href="styles/mixer.css">
 </head>
@@ -52,6 +53,7 @@
         <option value="21:9">21:9 Cinema</option>
         <option value="custom" hidden>Custom size</option>
       </select>
+      <button id="social-btn" class="btn" title="Turn your clips into a short video for TikTok, Reels or Shorts: pick a style and a song, and it is cut for you (Shift+C)">✦ Social clip</button>
       <button id="reframe-btn" class="btn" title="Make a vertical or square version of this edit that keeps your subject in the picture (Shift+V)">Reframe</button>
       <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
@@ -420,6 +422,31 @@
     </div>
   </div>
 
+  <div class="export" id="social" role="dialog" aria-modal="true" aria-labelledby="so-title" hidden>
+    <div class="ex-card so-card">
+      <h3 id="so-title">Social clip</h3>
+      <div class="so-cols">
+        <div class="so-stage" id="so-stage">
+          <canvas id="so-picture" role="img" aria-label="How the clip will look"></canvas>
+          <div class="so-empty" id="so-empty"></div>
+          <button class="so-play" id="so-play"></button>
+        </div>
+        <div class="so-choices">
+          <div class="ps-group" id="so-clips-name">Clips, in this order</div>
+          <div class="so-clips" id="so-clips" role="group" aria-labelledby="so-clips-name"></div>
+          <div class="ps-group" id="so-styles-name">Style</div>
+          <div class="so-styles" id="so-styles" role="group" aria-labelledby="so-styles-name"></div>
+          <div class="so-ways" role="group" aria-label="What it shows"><button class="ex-chip" id="so-moments">Best moments</button><button class="ex-chip" id="so-talk">Someone talking</button></div>
+          <label class="so-row"><span>Words</span><textarea id="so-words" rows="3" maxlength="400" spellcheck="false" placeholder="Wait for it…&#10;Every line comes up in turn"></textarea></label>
+          <label class="so-row"><span>Music</span><select id="so-song"></select></label>
+          <div class="so-pair"><label class="so-row"><span>Length</span><select id="so-length"></select></label><label class="so-row"><span>Shape</span><select id="so-shape"></select></label></div>
+        </div>
+      </div>
+      <p class="ex-note" role="status"><span id="so-doing"></span> <span id="so-note"></span></p>
+      <div class="ex-actions"><button class="btn" id="so-cancel">Cancel</button><button class="btn primary" id="so-go">Make it</button></div>
+    </div>
+  </div>
+
   <script src="app/core/helpers.js"></script>
   <script src="app/core/comfort.js"></script>
   <script src="app/core/dropdown.js"></script>
@@ -672,6 +699,15 @@
   <script src="app/captions/srt.js"></script>
   <script src="app/captions/make.js"></script>
   <script src="app/captions/panel.js"></script>
+  <script src="app/social/styles.js"></script>
+  <script src="app/social/moves.js"></script>
+  <script src="app/social/moments.js"></script>
+  <script src="app/social/cut.js"></script>
+  <script src="app/social/lay-out.js"></script>
+  <script src="app/social/glimpses.js"></script>
+  <script src="app/social/preview.js"></script>
+  <script src="app/social/choices.js"></script>
+  <script src="app/social/window.js"></script>
   <script src="app/project/shape.js"></script>
   <script src="app/project/project-file.js"></script>
   <script src="app/project/load.js"></script>
