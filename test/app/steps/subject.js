@@ -90,22 +90,22 @@ module.exports = [
   [
     'keep what is inside a shape, then inside text',
     async ({ page, click, key }) => {
-      const corner = async () => (await colorAt(page, 0.05, 0.1)).reduce((a, b) => a + b);
+      const side = async () => (await colorAt(page, 0.03, 0.5)).reduce((a, b) => a + b);
       await click('.tl-clip:has-text("ball.mp4")');
       await key('Control+z'); // the subject
-      assert.ok((await corner()) > 60, 'all of the picture shows');
+      assert.ok((await side()) > 60, 'all of the picture shows');
       for (const shape of ['Circle', 'Heart']) {
         await click('#t-isolate');
         await click(`.menu >> text=${shape}`);
       }
       assert.strictEqual(await page.locator('.fx-card:has-text("Cut to a shape")').count(), 1);
-      assert.ok((await corner()) < 60, 'outside the heart');
+      assert.ok((await side()) < 60, 'outside the heart');
       await key('Control+z');
       await key('Control+z');
       await click('#t-isolate');
       await click('.menu >> text=What is inside text');
       await page.keyboard.type('HI');
-      assert.ok((await corner()) < 60, 'outside the letters');
+      assert.ok((await side()) < 60, 'outside the letters');
       await page.evaluate(() => document.activeElement.blur());
       await key('Delete');
     },
