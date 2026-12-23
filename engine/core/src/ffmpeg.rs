@@ -49,6 +49,20 @@ fn quiet(cmd: &mut Command) {
     cmd.stdin(Stdio::null());
 }
 
+/// The kinds of file FFmpeg may open, by its own names. A file's name says little about
+/// what is in it: one called `clip.mp4` can be a playlist that names other files or
+/// web addresses. Only files that hold their own picture and sound are on this list.
+pub const FORMATS: &str = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,asf,flv,live_flv,kux,mpeg,mpegts,mpegvideo,\
+m4v,h264,hevc,vc1,av1,obu,ivf,dv,mxf,gxf,nut,rm,wtv,mjpeg,mp3,wav,w64,aiff,flac,ogg,aac,loas,ac3,eac3,dts,dtshd,\
+truehd,mlp,caf,amr,au,ape,wv,tta,tak,mpc,mpc8,xwma,dsf,image2,png_pipe,apng,jpeg_pipe,jpeg_mpf,jpegls_pipe,j2k_pipe,\
+jpegxl_pipe,jpegxl_anim,gif,gif_pipe,webp_pipe,webp_anim,bmp_pipe,tiff_pipe,qoi_pipe,psd_pipe,ico,iamf";
+
+/// Adds a media file as the input: nothing but that file on this computer is read,
+/// whatever it says inside. Options for reading it go before this.
+pub fn add_input(cmd: &mut Command, path: &str) {
+    cmd.args(["-protocol_whitelist", "file", "-format_whitelist", FORMATS, "-i", path]);
+}
+
 /// Seconds as FFmpeg reads them, precise to the microsecond.
 pub fn seconds_arg(t: f64) -> String {
     format!("{:.6}", t.max(0.0))

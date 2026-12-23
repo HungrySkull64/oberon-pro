@@ -8,13 +8,21 @@ const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
-const { kindOf } = require('./main/media');
+const { kindOf } = require('./main/media-kinds');
 const { openVoiceFile } = require('./main/voice-file');
 
 const ffmpeg = ffmpegPath();
 const need = () => {
   if (!engine) throw new Error(`Engine not loaded: run "npm run engine" (${loadError && loadError.message})`);
   return engine;
+};
+
+// The files of the export under way, from the app process: the only ones the page can
+// have written here.
+let exportFiles = {};
+const exportFile = (kind, file) => {
+  if (!file || file !== exportFiles[kind]) throw new Error('This file is not part of an export');
+  return file;
 };
 
 contextBridge.exposeInMainWorld('wavecut', {
@@ -30,9 +38,16 @@ contextBridge.exposeInMainWorld('wavecut', {
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),
   onWordsProgress: (fn) => ipcRenderer.on('words:progress', (e, seconds) => fn(seconds)),
-  // Bytes as short text for a project file, and back.
+  // Bytes as short text for a project file, and back. A small text can stand for a huge
+  // number of bytes, so a project's own can't be trusted: over `most`, or damaged, gives none.
   squeeze: (bytes) => zlib.deflateSync(bytes).toString('base64'),
-  unsqueeze: (text) => new Uint8Array(zlib.inflateSync(Buffer.from(text, 'base64'))),
+  unsqueeze: (text, most) => {
+    try {
+      return new Uint8Array(zlib.inflateSync(Buffer.from(text, 'base64'), { maxOutputLength: most }));
+    } catch {
+      return new Uint8Array(0);
+    }
+  },
   // Finding a subject in a video and following it, on this computer (main/subject/).
   subject: {
     open: (video) => ipcRenderer.invoke('subject:open', video),
@@ -41,6 +56,14 @@ contextBridge.exposeInMainWorld('wavecut', {
     onFollowed: (fn) => ipcRenderer.on('subject:followed', (e, news) => fn(news)),
     stop: () => ipcRenderer.send('subject:stop'),
     close: () => ipcRenderer.send('subject:close'),
+  },
+  // Lighter copies of heavy videos (src/main/light-copies.js).
+  lightCopy: {
+    make: (file, video) => ipcRenderer.invoke('light-copy:make', file, video),
+    stop: () => ipcRenderer.send('light-copy:stop'),
+    onProgress: (fn) => ipcRenderer.on('light-copy:progress', (e, file, made) => fn(file, made)),
+    bytes: () => ipcRenderer.invoke('light-copy:bytes'),
+    delete: () => ipcRenderer.invoke('light-copy:delete'),
   },
   // JPEGs of a clip, for scrubbing: a stretch of it, or single ones from all over.
   strip: (opts, first, count) => need().strip({ ...opts, ffmpeg }, first, count),
@@ -80,7 +103,7 @@ contextBridge.exposeInMainWorld('wavecut', {
   },
   // Export: the mixed sound goes to a temporary file, the pictures to the engine.
   createSoundFile: (file) => {
-    const fd = fs.openSync(file, 'w');
+    const fd = fs.openSync(exportFile('sound', file), 'w');
     return {
       write: (s) => {
         fs.writeFileSync(fd, new Uint8Array(s.buffer, s.byteOffset, s.byteLength));
@@ -96,8 +119,9 @@ contextBridge.exposeInMainWorld('wavecut', {
     return { path: file, write: (s) => out.write(s), close: () => out.close(), discard: () => out.discard() };
   },
   // The graphics card that can make this export, or "processor".
-  pickEncoder: (opts, scratch) => need().pickEncoder({ ...opts, ffmpeg }, scratch),
+  pickEncoder: (opts) => need().pickEncoder({ ...opts, ffmpeg }, `${exportFile('sound', exportFiles.sound)}.mp4`),
   createExporter: (opts) => {
+    exportFile('part', opts.output);
     const x = new (need().Exporter)({ ...opts, ffmpeg });
     return {
       // Reads the canvas right away; the promise settles once the frame is written.
@@ -111,7 +135,10 @@ contextBridge.exposeInMainWorld('wavecut', {
   },
   exportPlace: (wanted) => ipcRenderer.invoke('export:place', wanted),
   askExportFolder: (current) => ipcRenderer.invoke('export:ask-folder', current),
-  beginExport: (wanted, sources) => ipcRenderer.invoke('export:begin', wanted, sources),
+  beginExport: async (wanted, sources) => {
+    exportFiles = await ipcRenderer.invoke('export:begin', wanted, sources);
+    return exportFiles;
+  },
   endExport: (ok) => ipcRenderer.invoke('export:end', ok),
   exportProgress: (p) => ipcRenderer.send('export:progress', p),
   onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),

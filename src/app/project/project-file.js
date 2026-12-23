@@ -191,13 +191,23 @@ function readFolders(list) {
   return folders;
 }
 
+// Is this what the engine says about a file? Sizes and rates are divided by.
+function isInfo(info) {
+  if (!isThing(info)) return false;
+  const { duration = null, video, audio } = info;
+  const above0 = (n) => isNumber(n) && n > 0;
+  if (video && ![video.width, video.height, video.fpsNum, video.fpsDen].every(above0)) return false;
+  if (audio && !isThing(audio)) return false;
+  return duration === null || (isNumber(duration) && duration >= 0);
+}
+
 function readMediaItem(m, folders) {
   if (!isThing(m) || typeof m.path !== 'string' || !['video', 'audio', 'image'].includes(m.kind)) return null;
   return {
     path: m.path,
     name: String(m.name || m.path.split(/[\\/]/).pop()),
     kind: m.kind,
-    info: isThing(m.info) ? m.info : null,
+    info: isInfo(m.info) ? m.info : null,
     error: null,
     missing: !!m.missing,
     folder: folders.some((f) => f.id === m.folder) ? m.folder : null,

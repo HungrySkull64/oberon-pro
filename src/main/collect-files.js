@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
 const { Transform } = require('stream');
+const { kindOf } = require('./media-kinds');
 const { PROJECT_EXT, writeProject } = require('./project-files');
 
 const MEDIA_FOLDER = 'Media';
@@ -30,7 +31,8 @@ const sizeOf = (file) => {
 };
 
 // What there is to copy: { files: [{ from, name, bytes }], bytes, missing: [names] }.
-// A file that is in Media twice is copied once.
+// A file that is in Media twice is copied once. Only media is ever copied: a project from
+// someone else could name a private file, to be sent back to them with the copy.
 function planCollect(media) {
   const taken = new Set();
   const plan = { files: [], bytes: 0, missing: [] };
@@ -38,7 +40,7 @@ function planCollect(media) {
   for (const { path: from } of media) {
     if (seen.has(from)) continue;
     seen.add(from);
-    const bytes = path.isAbsolute(from) ? sizeOf(from) : null;
+    const bytes = path.isAbsolute(from) && kindOf(from) ? sizeOf(from) : null;
     if (bytes === null) plan.missing.push(path.basename(from));
     else {
       plan.files.push({ from, name: unusedName(taken, path.basename(from)), bytes });

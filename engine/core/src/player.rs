@@ -124,7 +124,8 @@ fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
         }
         cmd.args(["-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first))]);
     }
-    cmd.arg("-i").arg(&cfg.path).args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(cfg)]).args([
+    ffmpeg::add_input(&mut cmd, &cfg.path);
+    cmd.args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(cfg)]).args([
         "-r",
         &format!("{}/{}", rate.num, rate.den),
         "-f",
@@ -216,19 +217,9 @@ impl Player {
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
         let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
-        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time), "-i"]).arg(&self.cfg.path).args([
-            "-map",
-            "0:a:0",
-            "-vn",
-            "-sn",
-            "-ac",
-            "2",
-            "-ar",
-            &AUDIO_RATE.to_string(),
-            "-f",
-            "f32le",
-            "pipe:1",
-        ]);
+        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time)]);
+        ffmpeg::add_input(&mut cmd, &self.cfg.path);
+        cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "2", "-ar", &AUDIO_RATE.to_string(), "-f", "f32le", "pipe:1"]);
         let mut proc = ffmpeg::spawn(cmd)?;
         let mut out = proc.0.stdout.take().unwrap();
         let (tx, rx) = sync_channel(AUDIO_AHEAD);

@@ -115,9 +115,8 @@ fn spawn(cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Running> {
     if !cfg.still {
         cmd.args(["-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(index))]);
     }
-    cmd.arg("-i")
-        .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg)])
+    ffmpeg::add_input(&mut cmd, &cfg.path);
+    cmd.args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg)])
         .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
     ffmpeg::spawn(cmd)
 }

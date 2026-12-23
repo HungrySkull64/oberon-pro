@@ -48,7 +48,7 @@ async function renderToFile(o, from, to, job) {
     audio: clips.length ? o.sound : undefined,
     audioRate: project.soundRate,
   };
-  const encoder = await chooseEncoder(options, o.encoder, `${o.sound}.mp4`, job);
+  const encoder = await chooseEncoder(options, o.encoder, job);
   if (f.card) job.encoder = encoder;
   try {
     await renderVideo({ ...options, encoder }, from, frames, o, job, share);

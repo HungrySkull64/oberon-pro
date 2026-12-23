@@ -5,8 +5,9 @@
 const { app, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
-const { MEDIA_EXT } = require('./media');
+const { MEDIA_EXT } = require('./media-kinds');
 const { stopCollecting } = require('./collect');
+const { computersIn } = require('./network-places');
 const files = require('./project-files');
 
 const RECENT_MAX = 8;
@@ -16,17 +17,19 @@ const FILTERS = [{ name: 'WaveCut Pro project', extensions: [files.PROJECT_EXT] 
 const inAppData = (name) => path.join(app.getPath('userData'), name);
 const recentFile = () => inAppData('recent-projects.json');
 const backupFile = () => inAppData('unsaved-work.json');
+const computersFile = () => inAppData('known-computers.json');
 
 // ---------- Recent projects ----------
 
-function recentPaths() {
+function readList(file) {
   try {
-    const list = JSON.parse(fs.readFileSync(recentFile(), 'utf8'));
-    return Array.isArray(list) ? list.filter((f) => typeof f === 'string') : [];
+    const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
   } catch {
     return []; // none yet
   }
 }
+const recentPaths = () => readList(recentFile());
 
 function addRecent(file) {
   const list = [file, ...recentPaths().filter((f) => f !== file)].slice(0, RECENT_MAX);
@@ -125,6 +128,54 @@ async function findMedia(win, name, others) {
   return file ? { file, nearby: files.namesIn(path.dirname(file), others) } : null;
 }
 
+// ---------- Reading and writing ----------
+
+// The projects the window may write to: those the user opened or picked a place for.
+const mine = new Set();
+
+// Before anything looks for files on another computer (network-places.js says why),
+// asks whether the user knows it. A yes is remembered.
+async function mayConnect(win, name, computers) {
+  const known = readList(computersFile());
+  const news = computers.filter((c) => !known.includes(c));
+  if (!news.length) return true;
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'warning',
+    buttons: ['Connect and open', 'Cancel'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+    message: `"${name}" uses files on another computer: ${news.join(', ')}`,
+    detail: 'Opening it connects to that computer and signs you in there. Only go on if you know it.',
+  });
+  if (response !== 0) return false;
+  files.writeSafely(computersFile(), JSON.stringify([...known, ...news]));
+  return true;
+}
+
+// Gives { name, data }, or null if the user would rather not.
+async function readProject(win, file) {
+  const name = files.projectName(file);
+  const data = files.parseProject(file);
+  if (!(await mayConnect(win, name, computersIn(data, file)))) return null;
+  addRecent(file);
+  mine.add(file);
+  return { name, data: files.locateMedia(data, path.dirname(file)) };
+}
+
+function writeProject(file, data) {
+  if (!mine.has(file)) throw new Error('Pick where to save this project first.');
+  files.writeProject(file, data);
+  addRecent(file);
+  return { name: files.projectName(file) };
+}
+
+async function pickSave(win, was, name) {
+  const file = await askSave(win, was, name);
+  if (file) mine.add(file);
+  return file;
+}
+
 // ---------- The safety copy ----------
 
 function keepBackup(copy) {
@@ -149,7 +200,10 @@ async function recover(win) {
     message: `WaveCut Pro closed before "${copy.name}" was saved.`,
     detail: 'Bring your work back?',
   });
-  if (response === 0) return { ...copy, data: files.locateMedia(copy.data, copy.file && path.dirname(copy.file)) };
+  if (response === 0) {
+    if (copy.file) mine.add(copy.file);
+    return { ...copy, data: files.locateMedia(copy.data, copy.file && path.dirname(copy.file)) };
+  }
   keepBackup(null);
   return null;
 }
@@ -174,32 +228,31 @@ function guardUnsaved(win) {
 
 function registerProject(ipcMain, getWin) {
   ipcMain.handle('project:ask-open', () => askOpen(getWin()));
-  ipcMain.handle('project:ask-save', (e, file, name) => askSave(getWin(), file, name));
+  ipcMain.handle('project:ask-save', (e, file, name) => pickSave(getWin(), file, name));
   ipcMain.handle('project:ask-unsaved', (e, name) => askUnsaved(getWin(), name));
   ipcMain.handle('project:ask-delete', (e, name) => askDelete(getWin(), name));
   ipcMain.handle('project:find-media', (e, name, others) => findMedia(getWin(), name, others));
   ipcMain.handle('project:problem', (e, message, detail) =>
     dialog.showMessageBox(getWin(), { type: 'error', message, detail }),
   );
-  ipcMain.handle('project:read', (e, file) => {
-    const data = files.readProject(file);
-    addRecent(file);
-    return { name: files.projectName(file), data };
-  });
-  ipcMain.handle('project:write', (e, file, data) => {
-    files.writeProject(file, data);
-    addRecent(file);
-    return { name: files.projectName(file) };
-  });
+  ipcMain.handle('project:read', (e, file) => readProject(getWin(), file));
+  ipcMain.handle('project:write', (e, file, data) => writeProject(file, data));
   ipcMain.handle('project:recent', recentProjects);
   ipcMain.handle('project:backup', (e, copy) => keepBackup(copy));
   ipcMain.handle('project:recover', () => recover(getWin()));
-  ipcMain.handle('project:start-file', () => files.projectIn(process.argv, process.cwd()));
+  ipcMain.handle('project:start-file', () => startFile);
   ipcMain.on('project:heard', () => clearTimeout(waiting));
   ipcMain.on('project:leave', async () => {
     await stopCollecting();
     getWin()?.destroy();
   });
+}
+
+// The project the app was started with, if any. Before the app leaves the folder it was
+// started in, as the path may be seen from there.
+let startFile = null;
+function noteStartFile() {
+  startFile = files.projectIn(process.argv, process.cwd());
 }
 
 // The app was started again with a project while already running.
@@ -208,4 +261,4 @@ function openFromOutside(win, argv, cwd) {
   if (win && file) win.webContents.send('project:open', file);
 }
 
-module.exports = { registerProject, guardUnsaved, openFromOutside };
+module.exports = { registerProject, guardUnsaved, noteStartFile, openFromOutside };

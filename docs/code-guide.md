@@ -17,7 +17,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 
 | Folder | What's in it |
 | --- | --- |
-| `src/main.js`, `src/main/` | The app process: window, dialogs, project files, saving exports, finding the engine and FFmpeg |
+| `src/main.js`, `src/main/` | The app process: window, dialogs, project files, saving exports, finding the engine and FFmpeg, and `guard.js`, what the window may never do |
 | `src/preload.js` | The only bridge between the window and the engine |
 | `src/index.html`, `src/styles/` | The window's page, and one stylesheet per area |
 | `src/app/core/` | Helpers (`helpers.js` has `make()` for page elements), the sound output, pop-up menus and the keys of open drop-down lists, used everywhere. `comfort.js` keeps the text size and whether animations are calm, `comfort-window.js` is the Accessibility window |
@@ -34,7 +34,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/app/touchup/` | Touch up: `slips.js` finds slips in the words, `plan.js` works out every cut, `apply.js` puts it on the timeline, the rest is its window. The words come from `src/main/words-process.js`, which runs the speech model |
 | `src/app/captions/` | Captions, which are text clips that know when each word was said. `group.js` divides the words into captions, `captions.js` corrects, divides, joins and styles them, `make.js` puts them on the timeline and `panel.js` is their panel. `shapes/word-times.js` says which word is being said |
 | `src/app/subject/` | Isolating a subject: `picks.js` works out what clicks mean and which frames to follow, `picking.js` is the mouse and `pick-view.js` the picture it works on, `following.js` follows it through the clip. `reel.js` packs the outlines it finds and `reel-shelf.js` keeps them for the effect (`fx/effects/isolate.js`). They come from `src/main/subject/`, which runs the subject model in a process of its own, on every fourth frame and wherever the frames between those change too much to work out (`between.js`) |
-| `src/app/media/` | The media bin |
+| `src/app/media/` | The media bin. `light-copies.js` has lighter copies of heavy videos made (by `src/main/light-copy-maker.js`), which the preview reads instead: `pictureFile()` says which file to use, and exports always get the original |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
@@ -65,6 +65,18 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 - Text and shapes have no media: their `media` is `null`. Only a project that has some is saved as format 2, so older apps can still open the others.
 - Raise `PROJECT_FORMAT` only when an older app would misread the file.
 
+## Files from other people
+
+Videos and projects can come from anyone, so nothing in them is trusted:
+
+- Give FFmpeg a media file only through `ffmpeg::add_input` (engine) or `inputArgs` (`src/main/ffmpeg.js`). They stop a file from making it open other files or web addresses. A new kind of file goes on both lists.
+- Check what comes out of a project where it is read (`project-file.js`): numbers are numbers, sizes are above zero. Unpack with a limit.
+- Never look for a file a project names before `network-places.js` has had its say.
+- Put text on the page with `textContent` or `make()`, never as HTML.
+- The window can't leave its page or go online (`src/main/guard.js`), and the preload only writes to files the user picked. Keep it that way when adding to the preload.
+- Start other programs by their full path.
+- `npm run check:parts` looks for known problems in the parts the app is built on. CI runs it with every build, and a problem in something that ships stops the build. The cure is nearly always a newer version.
+
 ## Checking that everything still works
 
 | Command | What it does |
@@ -73,6 +85,7 @@ People keep their `.wavecut` files for years, so what is in them must keep its m
 | `npm run lint` | Mistakes, and files or functions that got too big |
 | `npm run lint:engine` | The same for the engine (Rust) |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
+| `npm run check:parts` | Known security problems in what the app is built on (needs the internet) |
 | `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work |
 
 If you changed behaviour on purpose, record again with `npm run test:app -- --update` and check that the difference in `test/app/walkthrough.json` is only what you meant. Add a step to `test/app/steps/` for each new feature.

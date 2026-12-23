@@ -96,10 +96,9 @@ fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64, then: &str) {
         "scale={longest}:{longest}:force_original_aspect_ratio=decrease:flags=bilinear,format=rgb24,\
          scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p{then}"
     );
-    cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(first))])
-        .arg("-i")
-        .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]);
+    cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(first))]);
+    ffmpeg::add_input(cmd, &cfg.path);
+    cmd.args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]);
 }
 
 fn read_jpegs(mut cmd: Command) -> io::Result<Vec<Vec<u8>>> {

@@ -2,6 +2,7 @@
 // WaveCut Pro: the app process. It starts the app and connects the window's
 // requests to the modules in src/main/:
 //   window.js   the editor window
+//   guard.js    what that window may never do
 //   media.js    the Import dialog
 //   project.js  project files: dialogs, recent ones, unsaved work
 //   collect.js  copying a project with its media into one folder
@@ -11,6 +12,7 @@
 //   voice.js    recording a voice
 //   words.js    speech recognition, for Touch up
 //   subject.js  finding and following a subject, for Isolate
+//   light-copies.js  lighter copies of heavy videos, for the preview
 //   driftwave.js  playing clips in the Driftwave player, and asking what it plays
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
@@ -35,8 +37,9 @@ const { registerPicture } = require('./main/picture');
 const { registerVoice } = require('./main/voice');
 const { registerWords } = require('./main/words');
 const { registerSubject } = require('./main/subject');
+const { registerLightCopies } = require('./main/light-copies');
 const { registerDriftwave } = require('./main/driftwave');
-const { registerProject, openFromOutside } = require('./main/project');
+const { registerProject, noteStartFile, openFromOutside } = require('./main/project');
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
@@ -48,6 +51,7 @@ registerProject(ipcMain, getWin);
 registerVoice(ipcMain);
 registerWords(ipcMain);
 registerSubject(ipcMain);
+registerLightCopies(ipcMain);
 registerDriftwave(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {
@@ -57,6 +61,10 @@ if (!app.requestSingleInstanceLock()) {
     focusWindow();
     openFromOutside(getWin(), argv, cwd);
   });
+  // Double-clicking a project starts the app in that project's folder, where Windows
+  // would also look for programs and libraries: note the project, then leave.
+  noteStartFile();
+  process.chdir(path.dirname(process.execPath));
   registerFileType(ipcMain, app);
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());

@@ -30,6 +30,7 @@ function hands({ app, page, dir, files }) {
   const button = (selector) => page.locator(selector).first();
   return {
     page,
+    app,
     dir,
     files,
     placeOn: (place) => placeOn(page, ...place),

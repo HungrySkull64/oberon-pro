@@ -5,16 +5,28 @@ on:
     branches: [main]
   pull_request:
 
+# Only the jobs that put builds on the release may change anything on GitHub.
 permissions:
-  contents: write
+  contents: read
 
+# The actions below are named by commit, so nobody can swap what runs here.
 jobs:
+  # Known security problems in the parts the app is built on.
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm run check:parts
+
   # Windows on its own, so its zip can go out without waiting for the others
   # (GitHub's Mac machines are sometimes slow to free up).
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/build
         with:
           artifact: WaveCut-Pro-win-x64
@@ -33,7 +45,7 @@ jobs:
             folder: WaveCut Pro-darwin-arm64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/build
         with:
           artifact: ${{ matrix.artifact }}
@@ -44,16 +56,16 @@ jobs:
   walkthrough:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
       # A fixed version, so a new Rust can't fail the lint out of the blue.
-      - uses: dtolnay/rust-toolchain@1.97.0
+      - uses: dtolnay/rust-toolchain@807c3e19403fc1e274490ad35856ac39b69c19a1 # 1.97.0
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: engine
       - run: npm ci
@@ -74,20 +86,22 @@ jobs:
 
   # Puts the newest builds on one draft release, "Latest build". A draft is
   # visible only to the repo's owner; Lux decides what gets published.
-  # Goes out as soon as the Windows build and the walkthrough pass, with
+  # Goes out as soon as the Windows build, the walkthrough and the parts check pass, with
   # whatever other builds are done by then; latest-build-rest adds the others.
   latest-build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-windows, walkthrough]
+    needs: [build-windows, walkthrough, parts]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: zips
           merge-multiple: true
       - name: Need the Windows build
         run: ls zips/WaveCut-Pro-*-win-x64.zip
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: package.json
           sparse-checkout-cone-mode: false
@@ -115,8 +129,10 @@ jobs:
     if: always() && needs.latest-build.result == 'success'
     needs: [latest-build, build]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: zips
           merge-multiple: true
