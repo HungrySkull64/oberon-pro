@@ -110,7 +110,7 @@ function addTransitions(kinds) {
   if (!ends.length) return;
   commit();
   for (const { clip, side } of ends) {
-    if (!(clip[side] > 0)) clip[`${side}Kind`] = 'dissolve';
+    if (!(clip[side] > 0)) setTransition(clip, side, 'dissolve');
     clip[side] = DEFAULT_TRANSITION;
   }
   timelineChanged();

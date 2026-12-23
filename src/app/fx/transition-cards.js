@@ -55,14 +55,39 @@ function transitionCard(holders, title) {
   return card;
 }
 
+// The style, its ready-made settings, and its own controls.
 function pictureControls(holder) {
-  const { clip, side } = holder;
-  const styles = TRANSITIONS.map((t) => [t.type, t.name]);
-  const rows = [transitionRow([holder], 'Kind', (key) => pick(key, 'Style', 'dissolve', styles))];
-  if (TRANSITION_BY_TYPE.get(clip[`${side}Kind`] || 'dissolve').dirs)
-    rows.push(transitionRow([holder], 'Dir', (key) => pick(key, 'Moves', 'left', DIRECTIONS)));
+  const def = TRANSITION_BY_TYPE.get(kindOf(holder));
+  const styles = TRANSITIONS.map((t) => [t.type, t.name, t.group]);
+  const rows = [
+    clipControl(pick(`${holder.side}Kind`, 'Style', 'dissolve', styles), {
+      get: () => kindOf(holder),
+      set: (type) => setKind(holder, type),
+    }),
+  ];
+  const now = asEffect(holder);
+  rows.push(
+    lookPicker(now, (look) => {
+      commit();
+      holder.clip[`${holder.side}Set`] = withLook(now, look).params;
+      timelineChanged();
+    }),
+  );
+  if (def.dirs) rows.push(transitionRow([holder], 'Dir', (key) => pick(key, 'Moves', 'left', DIRECTIONS)));
+  const shown = def.params.filter((p) => !p.shown || p.shown(now.params));
+  rows.push(...shown.filter((p) => !p.fold).map((p) => settingRow(holder, p)));
+  for (const name of new Set(shown.flatMap((p) => p.fold || []))) {
+    const folded = shown.filter((p) => p.fold === name).map((p) => settingRow(holder, p));
+    rows.push(foldBox(`transition ${def.type} ${name}`, name, false, folded));
+  }
   return rows;
 }
+
+const settingRow = (holder, p) =>
+  clipControl(p, {
+    get: () => settingOf(p, holder.clip[`${holder.side}Set`]),
+    set: (v) => changeSetting(holder, p.key, v),
+  });
 
 // How one sound turns into the next: a crossfade, or one of the blends for songs.
 function soundStyleRow({ clip }) {
@@ -78,13 +103,20 @@ function soundStyleRow({ clip }) {
 function transitionRow(holders, name, control) {
   const [{ clip, side }] = holders;
   const p = control(`${side}${name}`);
-  return controlRow(p, {
+  return clipControl(p, {
     get: () => clip[p.key] ?? p.v,
     set: (v) => {
       for (const h of holders) h.clip[`${h.side}${name}`] = v;
-      renderClips();
-      redrawProgram();
     },
-    done: timelineChanged,
   });
+}
+
+// A control whose changes show on the timeline and in the preview at once.
+function clipControl(p, { get, set }) {
+  const show = (v) => {
+    set(v);
+    renderClips();
+    redrawProgram();
+  };
+  return controlRow(p, { get, set: show, done: timelineChanged });
 }

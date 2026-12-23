@@ -146,7 +146,7 @@ function sequenceClips(s, { video, audio }, from, leading) {
   const clips = video && audio ? linkedPair(base, audio) : [{ ...base, use: video ? 'video' : 'audio' }];
   for (const c of clips) {
     const first = leading.find((x) => x.track === c.track);
-    for (const key of ['tin', 'tinKind', 'tinDir', 'tinPace', 'tinAt'])
+    for (const key of ['tin', 'tinKind', 'tinDir', 'tinSet', 'tinPace', 'tinAt'])
       if (first?.[key] !== undefined) c[key] = first[key];
   }
   return clips;

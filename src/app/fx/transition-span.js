@@ -5,6 +5,7 @@
 // A transition is kept on a clip: `tin` and `tout` are its length in seconds at
 // the clip's start and end. Next to each, with the same first letters:
 //   tinKind   its style              tinDir   which way it moves
+//   tinSet    its style's settings   (transition-settings.js)
 //   tinPace   how evenly it runs     tinAt    % of it that comes before the cut
 // It is named by its holder: { clip, side: 'tin' or 'tout' }.
 
@@ -55,8 +56,11 @@ function transitionProgress(holder, t) {
 // Puts a transition on one end of a clip, or gives the one there another style.
 function setTransition(c, end, type) {
   const { clip, side } = transitionHolder(c, end);
-  if (!(clip[side] > 0)) clip[side] = DEFAULT_TRANSITION;
-  clip[`${side}Kind`] = type;
+  if (!(clip[side] > 0)) {
+    clip[side] = DEFAULT_TRANSITION;
+    delete clip[`${side}Set`]; // left from one that was removed
+  }
+  setKind({ clip, side }, type);
 }
 
 // Drags one edge ('from' or 'to') to time t. Between two clips the other edge
@@ -122,7 +126,7 @@ function removeTransitions(holders) {
 // What to call it: sound has its own (sound/sound-transitions.js).
 function transitionName(holder) {
   const { clip, side } = holder;
-  const kind = clip[`${side}Kind`] || 'dissolve';
+  const kind = kindOf(holder);
   const plainFade = trackKind(clip.track) === 'audio' || (kind === 'dissolve' && !joinsClips(holder));
   if (!plainFade) return TRANSITION_BY_TYPE.get(kind).name;
   if (joinsClips(holder)) return SOUND_TRANSITION_BY_TYPE.get(soundStyleOf(clip)).name;

@@ -88,6 +88,16 @@ option::checkmark {
   font-size: 12px;
 }
 
+optgroup {
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+optgroup option {
+  font-size: 13px;
+}
+
 option:hover {
   background: rgba(139, 124, 255, 0.22);
 }

@@ -27,9 +27,15 @@ const ownLooks = {
   },
 };
 
+// Transitions have theirs under 'transition/…' (transition-settings.js).
+const readyLooks = (type) =>
+  type.startsWith(TRANSITION_LOOK)
+    ? TRANSITION_LOOKS[type.slice(TRANSITION_LOOK.length)]
+    : SOUND_LOOKS[type] || PICTURE_LOOKS[type] || LAYER_LOOKS[type];
+
 // Every look of an effect, as [{ name, values, own }]: the standard one first.
 function looksOf(type) {
-  const ready = SOUND_LOOKS[type] || PICTURE_LOOKS[type] || LAYER_LOOKS[type] || {};
+  const ready = readyLooks(type) || {};
   const mine = ownLooks.read()[type] || {};
   const list = (looks, own) => Object.entries(looks).map(([name, values]) => ({ name, values, own }));
   return [{ name: PLAIN_LOOK, values: {}, own: false }, ...list(ready, false), ...list(mine, true)];
@@ -37,7 +43,7 @@ function looksOf(type) {
 
 // The controls a look is about: never what a layer says or where it is, and blend
 // and area only in looks people saved.
-const lookParams = (type, look) => EFFECT_BY_TYPE.get(type).params.filter((p) => !p.keep && (look.own || !p.extra));
+const lookParams = (type, look) => lookedUp(type).params.filter((p) => !p.keep && (look.own || !p.extra));
 
 // What to save as a look of an effect: its settings, but not what is about this clip.
 const lookValues = (e) =>

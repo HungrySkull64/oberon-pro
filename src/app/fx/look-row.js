@@ -2,15 +2,20 @@
 // The row at the top of an effect that picks one of its looks: step through them
 // with the arrows, or open the list, which can also save the present settings.
 
+// The row for effect e of clip c.
 function lookRow(c, e) {
-  const row = make('div', 'fx-looks');
-  const now = currentLook(e);
-  const put = (look) => {
+  return lookPicker(e, (look) => {
     changeEffects(
       c,
       c.effects.map((x) => (x.id === e.id ? withLook(x, look) : x)),
     );
-  };
+  });
+}
+
+// put(look) puts one on.
+function lookPicker(e, put) {
+  const row = make('div', 'fx-looks');
+  const now = currentLook(e);
   const name = make('button', 'fx-look', now ? now.name : 'Your settings');
   sayAs(name, `Look: ${name.textContent}`);
   name.title = 'Ready-made settings, and ones you saved';
@@ -39,7 +44,7 @@ function lookMenu(e, now, put) {
   const save = (name) => {
     ownLooks.put(e.type, name, lookValues(e));
     renderEffects();
-    setStatusHint(`Saved "${name}". You'll find it on every ${EFFECT_BY_TYPE.get(e.type).name}, in any project`);
+    setStatusHint(`Saved "${name}". You'll find it on every ${lookedUp(e.type).name}, in any project`);
   };
   const items = looks.filter((l) => !l.own).map(item);
   if (own.length) items.push({ line: true }, { heading: 'Yours' }, ...own.map(item));

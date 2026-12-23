@@ -231,8 +231,13 @@ function effectControl(c, e, p) {
 
 // Controls that are folded away until wanted.
 function foldedPart(c, e, name, params) {
-  const id = `${e.id} ${name}`;
   const used = params.some((p) => isKeyed(e, p.key) || (p.extra && (e.params[p.key] ?? p.v) !== p.v));
+  const rows = params.flatMap((p) => effectControl(c, e, p));
+  return foldBox(`${e.id} ${name}`, name, used, rows);
+}
+
+// Rows under a heading that opens them. `id`: by what to remember that it is open.
+function foldBox(id, name, used, rows) {
   const part = make('div', `fx-area${used || adjust.areaOpen.has(id) ? ' open' : ''}`);
   const title = make('button', 'fx-area-title', name);
   title.setAttribute('aria-expanded', part.classList.contains('open'));
@@ -242,7 +247,7 @@ function foldedPart(c, e, name, params) {
     if (open) adjust.areaOpen.add(id);
     else adjust.areaOpen.delete(id);
   });
-  part.append(title, ...params.flatMap((p) => effectControl(c, e, p)));
+  part.append(title, ...rows);
   return part;
 }
 

@@ -58,10 +58,16 @@ function controlRow(p, access) {
 
 function choiceControl(p, get, edit) {
   const s = sayAs(make('select', 'fx-choice'), p.label);
-  for (const [v, text] of p.options) {
+  let box = s;
+  for (const [v, text, group] of p.options) {
     const o = make('option', '', text);
     o.value = v;
-    s.append(o);
+    if (group && box.label !== group) {
+      box = make('optgroup');
+      box.label = group;
+      s.append(box);
+    }
+    box.append(o);
   }
   s.addEventListener('change', () => {
     s.blur();

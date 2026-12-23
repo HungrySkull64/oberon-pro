@@ -100,6 +100,32 @@ const effects = [
   ],
   ['change its direction', ({ choose }) => choose('.fx-card.trans .fx-choice >> nth=1', 'up')],
   [
+    'give it another style, a ready-made setting and one of its own',
+    async ({ page, click, choose, type }) => {
+      const card = '.fx-card.trans';
+      await choose(`${card} .fx-row:has-text("Style") .fx-choice`, 'shape');
+      await click(`${card} .fx-look`);
+      await click('.menu >> text=Many hearts');
+      await type(`${card} .fx-row:has-text("How many") .fx-val`, '3');
+      await click(`${card} .fx-area-title:has-text("Edge")`);
+      await type(`${card} .fx-row:has-text("Line on the edge") .fx-val`, '4');
+      assert.ok(await page.locator(`${card} .fx-row:has-text("Line color")`).isVisible(), 'a line has a color');
+      await click(`${card} .fx-look`);
+      assert.ok(await page.locator('.menu >> text=Standard').isVisible());
+      await page.keyboard.press('Escape');
+    },
+  ],
+  [
+    'pick a transition from its right-click menu, by group',
+    async ({ page, click }) => {
+      const grip = page.locator('.tl-clip.video .tl-trans-grip').first();
+      await grip.click({ button: 'right' });
+      await click('.menu >> text=Depth');
+      await click('.menu >> text=Cube');
+      assert.match(await page.locator('.fx-title').textContent(), /Cube/);
+    },
+  ],
+  [
     'find an effect',
     async ({ click, page }) => {
       await click('.lib-tabs button:has-text("Video")');
