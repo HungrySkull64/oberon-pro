@@ -240,7 +240,10 @@ function registerProject(ipcMain, getWin) {
   ipcMain.handle('project:recent', recentProjects);
   ipcMain.handle('project:backup', (e, copy) => keepBackup(copy));
   ipcMain.handle('project:recover', () => recover(getWin()));
-  ipcMain.handle('project:start-file', () => startFile);
+  ipcMain.handle('project:start-file', () => {
+    askedForStart = true;
+    return startFile;
+  });
   ipcMain.on('project:heard', () => clearTimeout(waiting));
   ipcMain.on('project:leave', async () => {
     await stopCollecting();
@@ -251,14 +254,17 @@ function registerProject(ipcMain, getWin) {
 // The project the app was started with, if any. Before the app leaves the folder it was
 // started in, as the path may be seen from there.
 let startFile = null;
+let askedForStart = false; // the window asks when it is ready for a project
 function noteStartFile() {
   startFile = files.projectIn(process.argv, process.cwd());
 }
 
-// The app was started again with a project while already running.
+// The app was started again with a project while already running, or while still starting.
 function openFromOutside(win, argv, cwd) {
   const file = files.projectIn(argv, cwd);
-  if (win && file) win.webContents.send('project:open', file);
+  if (!file) return;
+  if (!askedForStart) startFile = file;
+  else if (win) win.webContents.send('project:open', file);
 }
 
 module.exports = { registerProject, guardUnsaved, noteStartFile, openFromOutside };
