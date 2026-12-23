@@ -35,11 +35,9 @@ pub struct AudioInfo {
 
 /// Probes `path` with the FFmpeg program at `ffmpeg`.
 pub fn probe(ffmpeg_path: &str, path: &str) -> Result<MediaInfo, String> {
-    let out = ffmpeg::command(ffmpeg_path)
-        .arg("-i")
-        .arg(path)
-        .output()
-        .map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
+    let mut cmd = ffmpeg::command(ffmpeg_path);
+    ffmpeg::add_input(&mut cmd, path);
+    let out = cmd.output().map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
     // With no output file FFmpeg always "fails"; the description is on stderr.
     let text = String::from_utf8_lossy(&out.stderr);
     parse(&text).ok_or_else(|| {
@@ -56,7 +54,8 @@ fn re(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
     cell.get_or_init(|| Regex::new(pattern).unwrap())
 }
 
-/// Reads FFmpeg's `-i` description. Returns None when it holds no audio or video.
+/// Reads FFmpeg's `-i` description. A file's own title and comments are in there too, so
+/// only lines that start as FFmpeg's do count. Returns None when it holds no audio or video.
 pub fn parse(text: &str) -> Option<MediaInfo> {
     static DURATION: OnceLock<Regex> = OnceLock::new();
     static STREAM: OnceLock<Regex> = OnceLock::new();
@@ -66,15 +65,18 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
     static HZ: OnceLock<Regex> = OnceLock::new();
     static ROTATION: OnceLock<Regex> = OnceLock::new();
 
-    let duration = re(&DURATION, r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)").captures(text).map(|c| {
-        c[1].parse::<f64>().unwrap() * 3600.0 + c[2].parse::<f64>().unwrap() * 60.0 + c[3].parse::<f64>().unwrap()
-    });
+    let duration =
+        re(&DURATION, r"(?m)^\s*Duration: ([0-9]+):([0-9]{2}):([0-9]{2}(?:\.[0-9]+)?)").captures(text).and_then(|c| {
+            let part = |i: usize| c[i].parse::<f64>().ok();
+            Some(part(1)? * 3600.0 + part(2)? * 60.0 + part(3)?)
+        });
 
     let mut video = None;
     let mut audio = None;
     let lines: Vec<&str> = text.lines().collect();
     for (i, line) in lines.iter().enumerate() {
-        let Some(c) = re(&STREAM, r"Stream #\d+:\d+.*?: (Video|Audio): ([A-Za-z0-9_]+)").captures(line) else {
+        let Some(c) = re(&STREAM, r"^\s*Stream #[0-9]+:[0-9]+.*?: (Video|Audio): ([A-Za-z0-9_]+)").captures(line)
+        else {
             continue;
         };
         let codec = c[2].to_string();
@@ -83,18 +85,18 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             if line.contains("(attached pic)") {
                 continue;
             }
-            let Some(size) = re(&SIZE, r", (\d{2,5})x(\d{2,5})").captures(line) else { continue };
+            let Some(size) = re(&SIZE, r", ([0-9]{2,5})x([0-9]{2,5})").captures(line) else { continue };
             let (mut width, mut height): (u32, u32) = (size[1].parse().ok()?, size[2].parse().ok()?);
-            let fps = re(&FPS, r"([\d.]+) fps").captures(line).or_else(|| re(&TBR, r"([\d.]+)k? tbr").captures(line));
+            let fps = re(&FPS, r"([0-9.]+) fps").captures(line).or_else(|| re(&TBR, r"([0-9.]+)k? tbr").captures(line));
             let rate =
                 fps.and_then(|f| f[1].parse::<f64>().ok()).map(rate_from_fps).unwrap_or(Rate { num: 30, den: 1 });
             // Rotation sits in the stream's side data, on the lines after it.
             let mut rotation = 0;
             for next in lines.iter().skip(i + 1).take(12) {
-                if next.contains("Stream #") {
+                if next.trim_start().starts_with("Stream #") {
                     break;
                 }
-                if let Some(r) = re(&ROTATION, r"rotation of (-?[\d.]+) degrees").captures(next) {
+                if let Some(r) = re(&ROTATION, r"rotation of (-?[0-9.]+) degrees").captures(next) {
                     let deg = r[1].parse::<f64>().unwrap_or(0.0).round() as i32;
                     // FFmpeg reports the display matrix angle (counter-clockwise).
                     rotation = (-deg).rem_euclid(360) as u32;
@@ -106,7 +108,7 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             let full_range = line.contains("(pc");
             video = Some(VideoInfo { codec, width, height, rate, rotation, full_range });
         } else if &c[1] == "Audio" && audio.is_none() {
-            let sample_rate = re(&HZ, r"(\d+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
+            let sample_rate = re(&HZ, r"([0-9]+) Hz").captures(line).and_then(|h| h[1].parse().ok()).unwrap_or(48_000);
             let channels =
                 line.split(" Hz, ").nth(1).and_then(|s| s.split(',').next()).unwrap_or("").trim().to_string();
             audio = Some(AudioInfo { codec, sample_rate, channels });
@@ -167,6 +169,18 @@ At least one output file must be specified";
         let info = parse(text).unwrap();
         assert!(info.video.is_none());
         assert_eq!(info.audio.unwrap().codec, "mp3");
+    }
+
+    #[test]
+    fn a_title_that_looks_like_a_description_is_only_a_title() {
+        // The second has digits of another script, which are no numbers to Rust.
+        for title in ["Duration: 99:00:00.00", "Duration: ٣:٣٣:٣٣", "Stream #0:0: Video: vp9, 99999x99999, 9 fps"]
+        {
+            let named = PHONE.replace("  Duration", &format!("  Metadata:\n    title           : {title}\n  Duration"));
+            assert_eq!(parse(&named), parse(PHONE), "{title}");
+            let only = named.replace("  Duration: 00:00:12.53", "  Duration: N/A");
+            assert_eq!(parse(&only).unwrap().duration, None, "{title}");
+        }
     }
 
     #[test]

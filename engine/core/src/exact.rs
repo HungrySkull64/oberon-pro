@@ -118,9 +118,8 @@ fn spawn(cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Running> {
         cmd.args(["-ss", &from]);
         filter = format!("{steady},{filter}");
     }
-    cmd.arg("-i")
-        .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &filter])
+    ffmpeg::add_input(&mut cmd, &cfg.path);
+    cmd.args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &filter])
         .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
     ffmpeg::spawn(cmd)
 }

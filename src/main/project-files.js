@@ -38,17 +38,18 @@ function writeProject(file, data) {
   writeSafely(file, `${JSON.stringify({ ...data, media }, null, 1)}\n`);
 }
 
-function readProject(file) {
-  let data;
+// What a project file says, as it is.
+function parseProject(file) {
   try {
-    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (e) {
     if (e.code === 'ENOENT') throw new Error(`${path.basename(file)} is no longer there. Was it moved or renamed?`);
     if (e instanceof SyntaxError) throw new Error(`${path.basename(file)} is damaged or isn't a project.`);
     throw e;
   }
-  return locateMedia(data, path.dirname(file));
 }
+
+const readProject = (file) => locateMedia(parseProject(file), path.dirname(file));
 
 // Points each media item to where its file is now, or marks it missing. Only
 // full paths count, so nothing in a project can name a web address.
@@ -77,4 +78,14 @@ function projectIn(words, cwd) {
   return word ? path.resolve(cwd, word) : null;
 }
 
-module.exports = { PROJECT_EXT, projectName, writeSafely, writeProject, readProject, locateMedia, namesIn, projectIn };
+module.exports = {
+  PROJECT_EXT,
+  projectName,
+  writeSafely,
+  writeProject,
+  parseProject,
+  readProject,
+  locateMedia,
+  namesIn,
+  projectIn,
+};

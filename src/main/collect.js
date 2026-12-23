@@ -2,10 +2,12 @@
 // The app's side of collecting a project into one folder: asking where, how far
 // it is, and stopping. The copying is in collect-files.js.
 const { app, dialog, shell } = require('electron');
+const path = require('path');
 const { planCollect, collectInto } = require('./collect-files');
 
 let job = null; // { stop: AbortController, done: promise }
 let last = null; // the newest collected project file
+let picked = null; // the folder the user chose for the next copy
 
 async function askWhere(win) {
   const res = await dialog.showOpenDialog(win, {
@@ -14,12 +16,14 @@ async function askWhere(win) {
     defaultPath: app.getPath('documents'),
     properties: ['openDirectory', 'createDirectory'],
   });
-  return res.canceled ? null : res.filePaths[0] || null;
+  picked = res.canceled ? null : res.filePaths[0] || null;
+  return picked;
 }
 
 // Copies everything; gives null if it was stopped.
 async function collect(win, dir, name, data) {
   if (job) throw new Error('A project is already being collected');
+  if (!dir || dir !== picked || name !== path.basename(name)) throw new Error('Pick where the new folder should go.');
   const stop = new AbortController();
   let shown = 0;
   const progress = (p, what) => {

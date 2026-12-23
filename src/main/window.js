@@ -1,13 +1,18 @@
 'use strict';
 // The editor window: its size, look and the page it loads.
-const { BrowserWindow } = require('electron');
+const { BrowserWindow, session } = require('electron');
 const path = require('path');
 const { guardClose } = require('./export');
+const { guardWindow } = require('./guard');
 const { guardUnsaved } = require('./project');
 
 let win = null;
 
 function createWindow() {
+  // The spelling check would fetch its dictionaries from the internet. Turning it off for
+  // the window alone doesn't stop that.
+  session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerLanguages([]);
   win = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -23,11 +28,13 @@ function createWindow() {
       nodeIntegration: false,
       // The preview runs the native engine in the window's preload (see preload.js).
       sandbox: false,
+      spellcheck: false,
       // Exports keep their speed while the window is minimised.
       backgroundThrottling: false,
     },
   });
   win.removeMenu();
+  guardWindow(win);
   guardClose(win);
   guardUnsaved(win);
   win.once('ready-to-show', () => win.show());

@@ -31,4 +31,5 @@ module.exports = [
   ...require('./dropdown'),
   ...require('./sequences'),
   ...require('./comfort'),
+  ...require('./guard'),
 ];

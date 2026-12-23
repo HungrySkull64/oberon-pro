@@ -37,6 +37,12 @@ pub fn engine_info() -> EngineInfo {
     }
 }
 
+/// The kinds of file FFmpeg may open, for the parts of the app that run it themselves.
+#[napi]
+pub fn media_formats() -> String {
+    wavecut_core::ffmpeg::FORMATS.into()
+}
+
 fn rate(num: i64, den: i64) -> Result<Rate> {
     Rate::new(num, den).ok_or_else(|| err("frame rate must be positive"))
 }

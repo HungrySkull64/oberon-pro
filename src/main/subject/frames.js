@@ -2,6 +2,7 @@
 // A video's pictures for the subject model: SIZE x SIZE red, green and blue, whatever
 // the video's own shape. Frames are numbered as the engine does.
 const { spawn } = require('child_process');
+const { inputArgs } = require('../ffmpeg');
 const { readFrom } = require('../frame-numbers');
 
 const SIZE = 1024;
@@ -12,10 +13,11 @@ const BACKWARD = 24; // frames held at once when going back
 async function* framesFrom({ file, ffmpeg, rate, still }, first, count) {
   const from = readFrom(first, rate);
   const at = still ? [] : ['-ss', from.time];
-  const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', ...at, '-i', file, '-map', '0:v:0', '-an', '-sn'];
+  const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', ...at, ...inputArgs(file)];
+  const only = ['-map', '0:v:0', '-an', '-sn'];
   const filter = `${still ? '' : `${from.filter},`}scale=${SIZE}:${SIZE}:flags=bilinear`;
   const out = ['-frames:v', String(count), '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'];
-  const proc = spawn(ffmpeg, [...args, '-vf', filter, ...out], {
+  const proc = spawn(ffmpeg, [...args, ...only, '-vf', filter, ...out], {
     stdio: ['ignore', 'pipe', 'ignore'],
     windowsHide: true,
   });

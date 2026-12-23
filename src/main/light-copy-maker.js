@@ -5,6 +5,7 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
+const { inputArgs } = require('./ffmpeg');
 const { readFrom } = require('./frame-numbers');
 
 const PIECE_SECONDS = 20;
@@ -33,7 +34,7 @@ function pieceArgs(file, video, n, out, hardware) {
   return [
     ...['-hide_banner', '-loglevel', 'error', '-nostdin', '-y'],
     ...(hardware ? ['-hwaccel', 'auto'] : []),
-    ...['-ss', from.time, '-i', file, '-map', '0:v:0', '-an', '-sn'],
+    ...['-ss', from.time, ...inputArgs(file), '-map', '0:v:0', '-an', '-sn'],
     ...['-vf', `${from.filter},scale=${copySize(width, height).join(':')}:flags=bilinear,format=yuv420p`],
     ...['-fps_mode', 'passthrough', '-frames:v', String(frames)],
     ...['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'fastdecode', '-crf', '23', '-g', '15', '-bf', '0'],

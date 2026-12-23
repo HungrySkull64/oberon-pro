@@ -14,6 +14,7 @@
     "start": "electron .",
     "dev": "node scripts/build-engine.js --debug && electron .",
     "check": "node scripts/check.js",
+    "check:parts": "node scripts/check-parts.js",
     "lint": "eslint .",
     "lint:engine": "cargo clippy --all-targets --manifest-path engine/Cargo.toml -- -D warnings",
     "format": "prettier --write . && cargo fmt --all --manifest-path engine/Cargo.toml",

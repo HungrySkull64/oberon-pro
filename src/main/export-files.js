@@ -28,9 +28,12 @@ function plainName(name) {
   return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(plain) ? `_${plain}` : plain;
 }
 
+const ENDINGS = ['mp4', 'mov', 'mp3', 'wav']; // what the app can make
+
 // Where an export goes: the picked folder, or `fallback` if that is gone, and a
 // name that no file there has yet. `taken` says the typed name was in use.
 function exportPlace({ folder, name, ext }, fallback) {
+  if (!ENDINGS.includes(ext)) throw new Error(`WaveCut Pro can't make .${ext} files`);
   const ending = `.${ext}`;
   const typed = name.trim().toLowerCase().endsWith(ending) ? name.trim().slice(0, -ending.length) : name;
   const wanted = `${plainName(typed) || 'My edit'}${ending}`;

@@ -28,13 +28,13 @@ async function unlessStopped(work, job, limit = Infinity) {
   }
 }
 
-// `o`: what wc.createExporter takes. `scratch`: a file the trial may write.
-async function chooseEncoder(o, wanted, scratch, job) {
+// `o`: what wc.createExporter takes.
+async function chooseEncoder(o, wanted, job) {
   if (wanted !== 'card' || cardGaveUp || !EXPORT_FORMATS[o.format].card) return 'processor';
   const key = [o.format, o.quality, o.width, o.height, o.fpsNum, o.fpsDen].join();
   if (!cardTrials.has(key)) {
     job.progress(0, 'Checking your graphics card');
-    cardTrials.set(key, await unlessStopped(wc.pickEncoder(o, scratch), job));
+    cardTrials.set(key, await unlessStopped(wc.pickEncoder(o), job));
   }
   return cardTrials.get(key);
 }

@@ -111,7 +111,9 @@ function openProject(file) {
   return withWork("Couldn't open the project", async () => {
     const path = file || (await wc.project.askOpen());
     if (!path) return;
-    const { name, data } = await wc.project.read(path);
+    const found = await wc.project.read(path);
+    if (!found) return; // it needs a computer the user doesn't know
+    const { name, data } = found;
     unpackProject(data, KNOWN_PARTS); // a file that can't be opened shouldn't cost a question first
     if (!(await mayLeave())) return;
     const { lost } = loadWork(data);
