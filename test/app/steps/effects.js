@@ -125,12 +125,11 @@ const effects = [
       const lane = page.locator('.fx-card:has-text("Blur") .fx-lane').first();
       const picture = () => page.evaluate(() => document.getElementById('canvas').toDataURL());
       const now = () =>
-        page.evaluate(() => {
-          const [c] = adjustedClips();
-          const e = c.effects.find((x) => x.type === 'blur');
-          const t = adjustTime(c);
-          return { t: tl.playhead, v: valueAt(e, effectParam('blur', 'radius'), t), on: !!keyAt(e, 'radius', t) };
-        });
+        lane.evaluate((el) => ({
+          t: parseFloat(el.querySelector('.fx-lane-head').style.left),
+          v: parseFloat(el.previousElementSibling.querySelector('.fx-val').value),
+          on: !!el.querySelector('.fx-dot-key.here'),
+        }));
       const before = { ...(await now()), picture: await picture() };
       const { x, y, width, height } = await lane.boundingBox();
       await page.mouse.move(x + width * 0.5, y + height - 3);
