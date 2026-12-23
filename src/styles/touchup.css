@@ -82,3 +82,42 @@
   margin: 0;
   accent-color: var(--accent);
 }
+.tu-layers {
+  display: grid;
+  gap: 8px;
+  max-height: 190px;
+  margin-bottom: 12px;
+  overflow: auto;
+}
+.tu-layers[hidden] {
+  display: none;
+}
+.tu-layer {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.tu-layer b {
+  color: var(--accent-2);
+  font-size: 12px;
+}
+.tu-what {
+  color: var(--dim);
+  font-size: 12px;
+}
+.tu-lane {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg);
+}
+.tu-lane i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--accent);
+}

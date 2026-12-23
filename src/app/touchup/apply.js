@@ -26,6 +26,14 @@ function cutClip(c, cuts) {
   }
 }
 
+// Fades out the pieces that end at `to`, the end of it all.
+function fadeOutAt(pieces, to) {
+  for (const x of pieces) {
+    if (clipEnd(x) < to - frameDur() / 2 || nextAdjacent(x)) continue;
+    Object.assign(x, { tout: Math.min(TOUCH_FADE, clipLen(x) / 2), toutKind: 'dissolve' });
+  }
+}
+
 // look: { frame: Backdrop's settings or null, voice: an effect or null, fade: true or false }.
 // Gives the stretch of timeline the result takes: [from, to].
 function touchUpClip(c, cuts, look) {
@@ -39,12 +47,7 @@ function touchUpClip(c, cuts, look) {
   dropSlivers();
   const pieces = tl.clips.filter((x) => !others.has(x.id));
   const to = Math.max(whole.start, ...pieces.map(clipEnd));
-  if (look.fade) {
-    for (const x of pieces) {
-      if (clipEnd(x) < to - frameDur() / 2 || nextAdjacent(x)) continue;
-      Object.assign(x, { tout: Math.min(TOUCH_FADE, clipLen(x) / 2), toutKind: 'dissolve' });
-    }
-  }
+  if (look.fade) fadeOutAt(pieces, to);
   tl.selected = new Set(pieces.map((x) => x.id));
   return [whole.start, to];
 }

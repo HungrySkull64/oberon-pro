@@ -112,10 +112,16 @@ function slipCuts(words, peaks, perSecond, range) {
 // how: { ends, pause (longest allowed, 0 for any), slips }. words: null if unknown.
 function planCuts({ peaks, perSecond, words, range, how }) {
   const runs = loudRuns(peaks, perSecond, ...range);
+  const slips = how.slips && words ? slipCuts(words, peaks, perSecond, range) : null;
+  return cutsFrom({ runs, words, slips, range, how });
+}
+
+// slips: null if they aren't to be cut, or can't be known.
+function cutsFrom({ runs, words, slips, range, how }) {
   const span = talkSpan(runs, words);
   if (!span) return [];
   const found = [];
-  if (how.slips && words) found.push(...slipCuts(words, peaks, perSecond, range), ...noiseCuts(runs, words, span));
+  if (slips) found.push(...slips, ...noiseCuts(runs, words, span));
   if (how.pause) found.push(...pauseCuts(runs, span, how.pause));
   if (how.ends) found.push(...endCuts(range, span));
   return found.filter((c) => c.to - c.from >= MIN_CUT).sort((x, y) => x.from - y.from || x.to - y.to);
