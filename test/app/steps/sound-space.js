@@ -31,7 +31,7 @@ module.exports = [
     async ({ page, key, click, wait }) => {
       before = { undo: await undoSteps(page), layout: await page.evaluate(() => layout.name) };
       await key('d');
-      assert.strictEqual(await page.getAttribute('#sound-btn', 'aria-pressed'), 'true');
+      await wait(() => document.getElementById('sound-btn').getAttribute('aria-pressed') === 'true');
       assert.deepStrictEqual(await namelessControls(page), []);
       track = await page.evaluate(() => mixerTracks().find((t) => !t.lock && !t.mute).id);
       const fader = page.locator(`${strip(track)} .mx-fader`);
