@@ -1,19 +1,23 @@
 'use strict';
 // A video's pictures for the subject model: SIZE x SIZE red, green and blue, whatever
-// the video's own shape. Frames are numbered as the engine does (engine/core/src/player.rs).
+// the video's own shape. Frames are numbered as the engine does (read_from in
+// engine/core/src/player.rs).
 const { spawn } = require('child_process');
 
 const SIZE = 1024;
 const BYTES = SIZE * SIZE * 3;
+const READ_BEFORE = 3; // frames, as in the engine
 const BACKWARD = 24; // frames held at once when going back
 
 // `count` frames from `first` on, one after another; fewer if the video ends.
 async function* framesFrom({ file, ffmpeg, rate, still }, first, count) {
-  const at = still ? [] : ['-ss', ((first * rate[1]) / rate[0]).toFixed(6)];
+  const early = Math.min(first, READ_BEFORE);
+  const at = still ? [] : ['-ss', (((first - early) * rate[1]) / rate[0]).toFixed(6)];
   const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', ...at, '-i', file, '-map', '0:v:0', '-an', '-sn'];
-  const scale = `scale=${SIZE}:${SIZE}:flags=bilinear`;
-  const out = ['-r', rate.join('/'), '-frames:v', String(count), '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'];
-  const proc = spawn(ffmpeg, [...args, '-vf', scale, ...out], {
+  const steady = `fps=fps=${rate.join('/')}:start_time=0:round=near,trim=start_frame=${early}`;
+  const filter = `${still ? '' : `${steady},`}scale=${SIZE}:${SIZE}:flags=bilinear`;
+  const out = ['-frames:v', String(count), '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'];
+  const proc = spawn(ffmpeg, [...args, '-vf', filter, ...out], {
     stdio: ['ignore', 'pipe', 'ignore'],
     windowsHide: true,
   });

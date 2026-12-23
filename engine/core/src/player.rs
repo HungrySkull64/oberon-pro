@@ -110,9 +110,22 @@ pub(crate) fn scale_filter(cfg: &PlayerConfig) -> String {
     format!("scale={w}:{h}:force_original_aspect_ratio=decrease:flags={flags},format=rgba,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black@0")
 }
 
+/// Frames read before the one wanted, which may start a little earlier than its number says.
+const READ_BEFORE: i64 = 3;
+
+/// Reading a video from frame `first` on: the time to go to, and the filter that numbers
+/// its pictures by their time. Phones and screen recorders don't space theirs evenly: this
+/// way a number is the same picture wherever reading starts, which what is drawn over it
+/// relies on (src/main/subject/frames.js does the same).
+pub(crate) fn read_from(rate: Rate, first: i64) -> (String, String) {
+    let early = first.clamp(0, READ_BEFORE);
+    let filter = format!("fps=fps={}/{}:start_time=0:round=near,trim=start_frame={early}", rate.num, rate.den);
+    (ffmpeg::seconds_arg(rate.frame_seconds(first - early)), filter)
+}
+
 /// FFmpeg writing the clip's pictures from frame `first` on, one after another.
 fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
-    let rate = cfg.rate;
+    let (from, steady) = read_from(cfg.rate, first);
     let mut cmd = ffmpeg::command(&cfg.ffmpeg);
     cmd.args(["-loglevel", "error"]);
     if cfg.still {
@@ -122,11 +135,12 @@ fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
             // Decode on the graphics card when there is one that can.
             cmd.args(["-hwaccel", "auto"]);
         }
-        cmd.args(["-ss", &ffmpeg::seconds_arg(rate.frame_seconds(first))]);
+        cmd.args(["-ss", &from]);
     }
-    cmd.arg("-i").arg(&cfg.path).args(["-map", "0:v:0", "-an", "-sn", "-vf", &scale_filter(cfg)]).args([
-        "-r",
-        &format!("{}/{}", rate.num, rate.den),
+    let filter = format!("{steady},{}", scale_filter(cfg));
+    cmd.arg("-i").arg(&cfg.path).args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]).args([
+        "-fps_mode",
+        "passthrough",
         "-f",
         "rawvideo",
         "-pix_fmt",

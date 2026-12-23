@@ -3,7 +3,7 @@
 //! graphics card may be quicker at that or not, so the two are compared once a clip.
 
 use crate::ffmpeg::{self, Running};
-use crate::player::{scale_filter, Frame, PlayerConfig};
+use crate::player::{read_from, scale_filter, Frame, PlayerConfig};
 use std::collections::HashMap;
 use std::io::{self, Read};
 use std::process::ChildStdout;
@@ -112,12 +112,15 @@ fn spawn(cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Running> {
     if way == Way::GraphicsCard {
         cmd.args(["-hwaccel", "auto"]);
     }
+    let mut filter = scale_filter(cfg);
     if !cfg.still {
-        cmd.args(["-ss", &ffmpeg::seconds_arg(cfg.rate.frame_seconds(index))]);
+        let (from, steady) = read_from(cfg.rate, index);
+        cmd.args(["-ss", &from]);
+        filter = format!("{steady},{filter}");
     }
     cmd.arg("-i")
         .arg(&cfg.path)
-        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &scale_filter(cfg)])
+        .args(["-map", "0:v:0", "-an", "-sn", "-frames:v", "1", "-vf", &filter])
         .args(["-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"]);
     ffmpeg::spawn(cmd)
 }
