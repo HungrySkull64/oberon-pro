@@ -66,8 +66,8 @@ function renderExport() {
   $('ex-quality-row').hidden = !f.quality;
   for (const b of $('ex-presets').children) {
     const p = EXPORT_PRESETS.find((x) => x.id === b.dataset.id);
-    b.classList.toggle(
-      'on',
+    showPressed(
+      b,
       Object.keys(p.set).every((k) => p.set[k] === s[k]),
     );
   }

@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="styles/shapes.css">
   <link rel="stylesheet" href="styles/project.css">
   <link rel="stylesheet" href="styles/settings.css">
+  <link rel="stylesheet" href="styles/comfort.css">
   <link rel="stylesheet" href="styles/speed.css">
   <link rel="stylesheet" href="styles/voice.css">
   <link rel="stylesheet" href="styles/sound.css">
@@ -60,11 +61,11 @@
     <section class="panel bin" id="bin">
       <div class="bin-tools" id="bin-tools">
         <button class="tool" id="bin-sort" title="Put loose clips into Videos, Photos and Audio folders">Sort</button>
-        <button class="tool" id="bin-sequence" title="New sequence: another timeline in this project (Ctrl+N)">+ Sequence</button>
-        <button class="tool" id="bin-new" title="New folder">+ Folder</button>
+        <button class="tool" id="bin-sequence" aria-label="New sequence" title="New sequence: another timeline in this project (Ctrl+N)">+ Sequence</button>
+        <button class="tool" id="bin-new" aria-label="New folder" title="New folder">+ Folder</button>
       </div>
       <button class="bin-missing" id="bin-missing" title="These files were moved, renamed or deleted. Show where one is now." hidden></button>
-      <ul id="bin-list" tabindex="0"></ul>
+      <ul id="bin-list" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Media"></ul>
       <div class="drop-hint" id="drop-hint">Drop clips or folders here<br><span>or press Ctrl+I</span><br><span>then drag them onto the timeline</span></div>
     </section>
 
@@ -91,13 +92,13 @@
 
     <section class="panel viewer" id="viewer">
       <div class="viewer-tabs" id="viewer-tabs">
-        <button class="tool back-to-edit" id="back-to-edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
+        <button class="tool back-to-edit" id="back-to-edit" aria-label="Back to the edit" title="Stop looking at this clip and show the edit again (Esc)">← Back to the edit</button>
         <span class="clip-info" id="clip-info"></span>
         <span class="spacer"></span>
         <button class="tool" id="v-quality" title="How sharp the preview is. Lower is easier on your computer. Exports are always full quality."></button>
-        <button class="tool" id="v-zoom-out" title="Zoom the picture out">−</button>
+        <button class="tool" id="v-zoom-out" aria-label="Zoom the picture out" title="Zoom the picture out">−</button>
         <button class="tool v-zoom" id="v-zoom" title="Scroll on the picture to zoom in, drag it to look around, double-click to fit (H)">Fit</button>
-        <button class="tool" id="v-zoom-in" title="Zoom the picture in">+</button>
+        <button class="tool" id="v-zoom-in" aria-label="Zoom the picture in" title="Zoom the picture in">+</button>
       </div>
       <div class="screen" id="screen">
         <div class="frame" id="frame">
@@ -107,8 +108,8 @@
         </div>
         <div class="subject" id="subject" hidden>
           <div class="su-tools" role="toolbar" aria-label="Picking the subject">
-            <button class="tool toggle" id="su-add" title="Clicks add to the subject">+ Add</button>
-            <button class="tool toggle" id="su-away" title="Clicks take parts away. Holding Alt does the same">− Take away</button>
+            <button class="tool toggle" id="su-add" aria-label="Add" title="Clicks add to the subject">+ Add</button>
+            <button class="tool toggle" id="su-away" aria-label="Take away" title="Clicks take parts away. Holding Alt does the same">− Take away</button>
             <span class="sep"></span>
             <button class="tool toggle" id="su-click" title="Click something, or drag a box around it">Click</button>
             <button class="tool toggle" id="su-brush" title="Paint by hand (B)">Brush</button>
@@ -119,7 +120,7 @@
             <button class="tool" id="su-again" title="Forget this subject and pick another">Start over</button>
             <button class="tool" id="su-cancel" title="Close without changing anything (Esc)">Cancel</button>
           </div>
-          <canvas id="su-canvas"></canvas>
+          <canvas id="su-canvas" role="img" aria-label="The picture to pick on"></canvas>
           <div class="su-box" id="su-box" hidden></div>
           <div class="su-ring" id="su-ring" hidden></div>
           <button class="btn primary su-go" id="su-go" title="Enter" hidden></button>
@@ -133,13 +134,13 @@
       <div class="scrub" id="scrub" title="Drag to scrub"><div class="range" id="scrub-range"></div><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
-        <button class="mark" id="mark-in" title="Mark In (I)">{</button>
-        <button class="icon pace" id="rewind" title="Rewind: click again to go faster (J)">◀◀</button>
-        <button class="icon" id="back" title="Previous frame (←)">⏮</button>
-        <button class="icon" id="play" title="Play / pause (Space)">▶</button>
-        <button class="icon" id="fwd" title="Next frame (→)">⏭</button>
-        <button class="icon pace" id="fast" title="Fast forward at 1.5×: click again for 2×, 2.5× and 3× (L)">▶▶</button>
-        <button class="mark" id="mark-out" title="Mark Out (O)">}</button>
+        <button class="mark" id="mark-in" aria-label="Mark In" title="Mark In (I)">{</button>
+        <button class="icon pace" id="rewind" aria-label="Rewind" title="Rewind: click again to go faster (J)">◀◀</button>
+        <button class="icon" id="back" aria-label="Previous frame" title="Previous frame (←)">⏮</button>
+        <button class="icon" id="play" aria-label="Play" title="Play / pause (Space)">▶</button>
+        <button class="icon" id="fwd" aria-label="Next frame" title="Next frame (→)">⏭</button>
+        <button class="icon pace" id="fast" aria-label="Fast forward" title="Fast forward at 1.5×: click again for 2×, 2.5× and 3× (L)">▶▶</button>
+        <button class="mark" id="mark-out" aria-label="Mark Out" title="Mark Out (O)">}</button>
         <button class="mark" id="do-insert" title="Insert (,): puts this clip in at the playhead and pushes everything after it to the right">Insert</button>
         <button class="mark" id="do-overwrite" title="Overwrite (.): lays this clip over whatever is at the playhead; nothing moves">Overwrite</button>
         <span class="tc dim" id="dur">00:00:00:00</span>
@@ -153,7 +154,7 @@
 
     <section class="panel sound" id="sound">
       <div class="snd-bar">
-        <button class="btn" id="snd-play" title="Play this part, or from the playhead (Space)">▶ Play</button>
+        <button class="btn" id="snd-play" aria-label="Play" title="Play this part, or from the playhead (Space)">▶ Play</button>
         <button class="tool toggle" id="snd-loop" title="Play the picked part over and over">Loop</button>
         <span class="sep"></span>
         <span class="snd-acts" id="snd-acts"></span>
@@ -170,41 +171,41 @@
         <span id="snd-times"></span>
         <span class="spacer"></span>
         <div class="snd-meter" id="snd-meter" title="How loud it is, left and right"><div><i></i></div><div><i></i></div></div>
-        <button class="tool" id="snd-zoom-out" title="Zoom out (-)">−</button>
-        <button class="tool" id="snd-zoom-fit" title="Fit to the picked part, or to everything (\)">Fit</button>
-        <button class="tool" id="snd-zoom-in" title="Zoom in (=), or Ctrl+scroll">+</button>
+        <button class="tool" id="snd-zoom-out" aria-label="Zoom the sound out" title="Zoom out (-)">−</button>
+        <button class="tool" id="snd-zoom-fit" aria-label="Fit the sound" title="Fit to the picked part, or to everything (\)">Fit</button>
+        <button class="tool" id="snd-zoom-in" aria-label="Zoom the sound in" title="Zoom in (=), or Ctrl+scroll">+</button>
       </div>
     </section>
 
   <section class="timeline" id="timeline">
     <div class="tl-bar" id="tl-bar">
-      <button class="tool" id="tool-select" title="Select (V): move clips, drag their edges to trim">▸ Select</button>
-      <button class="tool" id="tool-cut" title="Cut (C): click a clip to cut it in two · Shift+click cuts every track">✂︎ Cut</button>
-      <button class="tool" id="tool-push" title="Push (A): grab everything from here on and slide it along · Shift: one track only">⇥ Push</button>
+      <button class="tool" id="tool-select" aria-label="Select tool" title="Select (V): move clips, drag their edges to trim">▸ Select</button>
+      <button class="tool" id="tool-cut" aria-label="Cut tool" title="Cut (C): click a clip to cut it in two · Shift+click cuts every track">✂︎ Cut</button>
+      <button class="tool" id="tool-push" aria-label="Push tool" title="Push (A): grab everything from here on and slide it along · Shift: one track only">⇥ Push</button>
       <span class="sep"></span>
-      <button class="tool" id="t-text" title="Add text at the playhead (T)">T Text</button>
-      <button class="tool" id="t-shape" title="Add a shape at the playhead, or cut a clip to one (U)">◆ Shape</button>
-      <button class="tool" id="t-captions" title="Turn what is said into captions (Shift+9)">❝ Captions</button>
+      <button class="tool" id="t-text" aria-label="Add text" title="Add text at the playhead (T)">T Text</button>
+      <button class="tool" id="t-shape" aria-label="Add a shape" title="Add a shape at the playhead, or cut a clip to one (U)">◆ Shape</button>
+      <button class="tool" id="t-captions" aria-label="Captions" title="Turn what is said into captions (Shift+9)">❝ Captions</button>
       <span class="sep"></span>
-      <button class="tool" id="t-undo" title="Undo (Ctrl+Z)">↶</button>
-      <button class="tool" id="t-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
-      <button class="tool toggle on" id="t-snap" title="Snapping (S)">Snap</button>
-      <button class="tool toggle" id="t-scrub-sound" title="Hear the sound while dragging the playhead (Shift+S)">♪</button>
+      <button class="tool" id="t-undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
+      <button class="tool" id="t-redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+      <button class="tool toggle on" id="t-snap" aria-pressed="true" title="Snapping (S)">Snap</button>
+      <button class="tool toggle" id="t-scrub-sound" aria-label="Sound while dragging the playhead" title="Hear the sound while dragging the playhead (Shift+S)">♪</button>
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
-      <button class="tool" id="t-touchup" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
-      <button class="tool" id="t-isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
-      <button class="tool" id="t-voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Record voice</button>
-      <button class="tool" id="t-keys" title="Keyboard shortcuts (?)">Shortcuts</button>
+      <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
+      <button class="tool" id="t-isolate" aria-label="Isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
+      <button class="tool" id="t-voice" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Record voice</button>
+      <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">Shortcuts</button>
       <span class="spacer"></span>
-      <button class="tool" id="t-zoom-out" title="Zoom out (-)">−</button>
-      <button class="tool" id="t-fit" title="Fit to window (\)">Fit</button>
-      <button class="tool" id="t-zoom-in" title="Zoom in (=)">+</button>
+      <button class="tool" id="t-zoom-out" aria-label="Zoom the timeline out" title="Zoom out (-)">−</button>
+      <button class="tool" id="t-fit" aria-label="Fit the timeline" title="Fit to window (\)">Fit</button>
+      <button class="tool" id="t-zoom-in" aria-label="Zoom the timeline in" title="Zoom in (=)">+</button>
     </div>
     <div class="seq-tabs" id="seq-tabs" hidden></div>
     <div class="tl-body" id="tl-body">
       <div class="tl-heads" id="tl-heads">
-        <div class="tl-corner"><button class="tool" id="t-add-video" title="Add a video track (right-click a track for more)">+V</button><button class="tool" id="t-add-audio" title="Add an audio track (right-click a track for more)">+A</button></div>
+        <div class="tl-corner"><button class="tool" id="t-add-video" aria-label="Add a video track" title="Add a video track (right-click a track for more)">+V</button><button class="tool" id="t-add-audio" aria-label="Add an audio track" title="Add an audio track (right-click a track for more)">+A</button></div>
       </div>
       <div class="tl-scroll" id="tl-scroll">
         <div class="tl-content" id="tl-content">
@@ -225,11 +226,11 @@
   <!-- Panels that are hidden or behind another tab wait here. -->
   <div id="parked" hidden></div>
 
-  <footer class="status"><span id="engine">Engine: loading…</span><span id="hint">Press ? to see every shortcut</span></footer>
+  <footer class="status"><span id="engine" role="status">Engine: loading…</span><span id="hint" role="status">Press ? to see every shortcut</span></footer>
 
-  <div class="sheet" id="sheet" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Keyboard shortcuts" hidden>
     <div class="sheet-card">
-      <div class="sheet-head">Keyboard shortcuts<button class="tool" id="sheet-close">Close</button></div>
+      <div class="sheet-head">Keyboard shortcuts<button class="tool" id="sheet-close" aria-label="Close the shortcuts">Close</button></div>
       <div class="sheet-cols" id="sheet-cols"></div>
     </div>
   </div>
@@ -240,9 +241,9 @@
       <select class="vo-ready" id="vo-mic" title="Which microphone"></select>
       <label class="vo-ready" title="Wear headphones, or the microphone picks it up"><input type="checkbox" id="vo-hear">Hear the edit</label>
       <button class="btn vo-ready" id="vo-cancel">Cancel</button>
-      <button class="btn primary vo-ready" id="vo-start">● Record</button>
+      <button class="btn primary vo-ready" id="vo-start" aria-label="Record">● Record</button>
       <button class="btn vo-busy" id="vo-drop" title="Stop and throw this take away">Discard</button>
-      <button class="btn primary vo-busy" id="vo-stop" title="Stop and keep it (Space)">■ Stop</button>
+      <button class="btn primary vo-busy" id="vo-stop" aria-label="Stop and keep it" title="Stop and keep it (Space)">■ Stop</button>
     </div>
   </div>
 
@@ -265,7 +266,7 @@
       <div class="ps-group">Picture</div>
       <label class="ex-row"><span>Shape</span><select id="ps-shape"></select></label>
       <label class="ex-row"><span>Size</span><select id="ps-size"></select></label>
-      <div class="ex-row"><span>Pixels</span><div class="ps-pixels"><input id="ps-w" type="number" min="64" max="7680" step="2" aria-label="Width"> × <input id="ps-h" type="number" min="64" max="7680" step="2" aria-label="Height"><button class="tool" id="ps-swap" title="Turn it on its side">⇄</button></div></div>
+      <div class="ex-row"><span>Pixels</span><div class="ps-pixels"><input id="ps-w" type="number" min="64" max="7680" step="2" aria-label="Width"> × <input id="ps-h" type="number" min="64" max="7680" step="2" aria-label="Height"><button class="tool" id="ps-swap" aria-label="Turn it on its side" title="Turn it on its side">⇄</button></div></div>
       <label class="ex-row"><span>Frame rate</span><select id="ps-rate"></select></label>
       <button class="btn" id="ps-match" title="Use this video's own size and frame rate"></button>
       <div class="ps-group">Sound</div>
@@ -273,6 +274,16 @@
       <label class="ex-row"><span>Channels</span><select id="ps-mono"></select></label>
       <label class="ex-row"><span>Sample rate</span><select id="ps-sound-rate" title="Of the files you export"></select></label>
       <div class="ex-actions"><button class="btn" id="ps-cancel">Cancel</button><button class="btn primary" id="ps-apply">Apply</button></div>
+    </div>
+  </div>
+
+  <div class="export" id="comfort" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+    <div class="ex-card cf-card">
+      <h3 id="cf-title">Accessibility</h3>
+      <div class="ps-group" id="cf-size-name">Text size</div>
+      <div class="ex-presets cf-sizes" id="cf-sizes" role="group" aria-labelledby="cf-size-name"></div>
+      <label class="cf-calm"><input type="checkbox" id="cf-calm"><span>Calm animations<small>Nothing moves unless you play or drag it</small></span></label>
+      <div class="ex-actions"><button class="btn primary" id="cf-done">Done</button></div>
     </div>
   </div>
 
@@ -361,9 +372,11 @@
   </div>
 
   <script src="app/core/helpers.js"></script>
+  <script src="app/core/comfort.js"></script>
   <script src="app/core/dropdown.js"></script>
   <script src="app/core/speakers.js"></script>
   <script src="app/core/menu.js"></script>
+  <script src="app/core/comfort-window.js"></script>
   <script src="app/project/settings.js"></script>
   <script src="app/panels/dock.js"></script>
   <script src="app/panels/layout.js"></script>

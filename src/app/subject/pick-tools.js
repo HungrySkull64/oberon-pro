@@ -47,20 +47,15 @@ function pickAdvice() {
   return 'Click to add more · Hold Alt to take parts away';
 }
 
-const pressed = (id, on) => {
-  $(id).classList.toggle('on', on);
-  $(id).setAttribute('aria-pressed', on);
-};
-
 function showPickTools() {
   if (!picking.on) return;
   const { following, outlines, before, busy } = picking;
   const away = takesAway();
-  pressed('su-add', !away);
-  pressed('su-away', away);
-  pressed('su-click', !pickTools.brush);
-  pressed('su-brush', pickTools.brush);
-  pressed('su-cut', pickTools.cutOut);
+  showPressed($('su-add'), !away);
+  showPressed($('su-away'), away);
+  showPressed($('su-click'), !pickTools.brush);
+  showPressed($('su-brush'), pickTools.brush);
+  showPressed($('su-cut'), pickTools.cutOut);
   $('su-radius').hidden = !pickTools.brush;
   $('su-radius').value = Math.log(pickTools.radius / BRUSH.least) / Math.log(BRUSH.most / BRUSH.least);
   $('su-undo').disabled = !before.length || !!busy;
@@ -82,7 +77,8 @@ function showGo() {
   if (go.hidden) return;
   const still = range[1] - range[0] === 1;
   const what = toFollow();
-  go.textContent = `${still || !what ? 'Done' : what === 'rest' ? 'Follow the rest' : 'Follow through the clip'} ⏎`;
+  const says = still || !what ? 'Done' : what === 'rest' ? 'Follow the rest' : 'Follow through the clip';
+  sayAs(go, says).textContent = `${says} ⏎`;
   go.disabled = !!picking.busy;
   const area = $('subject').getBoundingClientRect();
   const r = pickView.canvas.getBoundingClientRect();

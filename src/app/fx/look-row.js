@@ -12,15 +12,22 @@ function lookRow(c, e) {
     );
   };
   const name = make('button', 'fx-look', now ? now.name : 'Your settings');
+  sayAs(name, `Look: ${name.textContent}`);
   name.title = 'Ready-made settings, and ones you saved';
   name.addEventListener('click', () => {
     const r = name.getBoundingClientRect();
     openMenu(r.left, r.bottom + 2, lookMenu(e, now, put));
   });
   row.append(
-    iconButton('‹', 'The one before', () => put(nextLook(e, -1))),
+    sayAs(
+      iconButton('‹', 'The one before', () => put(nextLook(e, -1))),
+      'Previous look',
+    ),
     name,
-    iconButton('›', 'Try the next one', () => put(nextLook(e, 1))),
+    sayAs(
+      iconButton('›', 'Try the next one', () => put(nextLook(e, 1))),
+      'Next look',
+    ),
   );
   return row;
 }

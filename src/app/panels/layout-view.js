@@ -52,6 +52,7 @@ function drawGroup(node, el) {
   const strip = make('div', 'dock-tabs');
   for (const id of node.tabs) {
     const b = make('button', `dock-tab${id === node.active ? ' active' : ''}`, PANELS[id].title);
+    if (id === node.active) b.setAttribute('aria-current', true);
     b.title = 'Drag to move · double-click to fill the window · right-click for more';
     b.addEventListener('pointerdown', (e) => startTabDrag(e, id, b));
     b.addEventListener('dblclick', () => fillWindow(id));

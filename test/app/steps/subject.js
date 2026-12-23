@@ -3,6 +3,7 @@
 const assert = require('node:assert');
 const path = require('node:path');
 const { makeBallVideo } = require('../../ball-video');
+const { namelessControls } = require('./names');
 const { row } = require('./places');
 
 // The color shown at a place on the preview, 0 to 1 across and down.
@@ -66,6 +67,7 @@ module.exports = [
     async ({ page, key, wait }) => {
       await key('b');
       assert.ok(await isPressed(page, '#su-brush'));
+      assert.deepStrictEqual(await namelessControls(page), []);
       const before = await page.locator('#su-go').boundingBox();
       await clickPicture(page, 0.8, 0.5);
       await wait((x) => document.getElementById('su-go').getBoundingClientRect().x > x + 20, before.x);

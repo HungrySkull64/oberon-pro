@@ -42,6 +42,7 @@ function controlRow(p, access) {
   const { parts, show } = build(p, access.get, edit);
   const reset = make('button', 'fx-reset', '↺');
   reset.title = 'Back to its starting value';
+  sayAs(reset, `Reset ${p.label}`);
   reset.addEventListener('click', () => {
     edit.change(p.v);
     edit.finish();
@@ -56,7 +57,7 @@ function controlRow(p, access) {
 }
 
 function choiceControl(p, get, edit) {
-  const s = make('select', 'fx-choice');
+  const s = sayAs(make('select', 'fx-choice'), p.label);
   for (const [v, text] of p.options) {
     const o = make('option', '', text);
     o.value = v;
@@ -76,7 +77,7 @@ function choiceControl(p, get, edit) {
 }
 
 function colorControl(p, get, edit) {
-  const i = make('input', 'fx-color');
+  const i = sayAs(make('input', 'fx-color'), p.label);
   i.type = 'color';
   i.addEventListener('input', () => edit.change(i.value));
   i.addEventListener('change', () => {
@@ -100,17 +101,18 @@ function tidyValue(p, v) {
 }
 
 function numberControl(p, get, edit) {
-  const slider = make('input', 'fx-slider');
+  const slider = sayAs(make('input', 'fx-slider'), p.label);
   slider.type = 'range';
   // It runs from 0 to 1, as some values are not spread evenly along it (see params.js).
   slider.min = 0;
   slider.max = 1;
   slider.step = 'any';
-  const field = make('input', 'fx-val');
+  const field = sayAs(make('input', 'fx-val'), `${p.label} in numbers`);
   const show = () => {
     const v = get();
     const along = alongOf(p, v);
     slider.value = along;
+    slider.setAttribute('aria-valuetext', `${shortNumber(p, v)} ${p.unit}`);
     slider.style.setProperty('--at', `${Math.max(0, Math.min(1, along)) * 100}%`);
     if (document.activeElement !== field) field.value = shortNumber(p, v);
   };

@@ -14,12 +14,21 @@ function renderBin() {
   $('bin-sort').disabled = !media.some((m) => m.folder === null);
 }
 
+const KIND_NAMES = { video: 'Video', audio: 'Sound', image: 'Picture', sequence: 'Sequence' };
+
+// What the sign before a name stands for.
+function kindName(x) {
+  if (isFolder(x)) return x.open ? 'Open folder' : 'Folder';
+  return KIND_NAMES[x.kind];
+}
+
 function drawBinRow({ folder, item, depth, count }) {
   const li = make('li');
   const x = folder || item;
   li.binThing = x;
   li.style.paddingLeft = `${8 + depth * 14}px`;
-  li.classList.toggle('selected', bin.picked.has(x));
+  li.setAttribute('role', 'option');
+  markPicked(li);
   const icon = make('span', 'kind');
   const name = make('span', 'bin-name', x.name);
   const meta = make('span', 'meta');
@@ -53,6 +62,8 @@ function drawBinRow({ folder, item, depth, count }) {
     }
     li.draggable = !!item.info && !item.missing;
   }
+  icon.setAttribute('role', 'img');
+  sayAs(icon, kindName(x));
   li.append(icon, name, meta);
   return li;
 }
@@ -62,9 +73,15 @@ const binThingAt = (el) => {
   return li ? li.binThing : null;
 };
 
+function markPicked(li) {
+  const on = bin.picked.has(li.binThing);
+  li.classList.toggle('selected', on);
+  li.setAttribute('aria-selected', on);
+}
+
 // Updates the highlight without redrawing, so a double-click still lands.
 function showPicked() {
-  for (const li of binList.children) li.classList.toggle('selected', bin.picked.has(li.binThing));
+  for (const li of binList.children) markPicked(li);
 }
 
 // ---------- Selecting ----------

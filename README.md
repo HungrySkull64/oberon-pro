@@ -67,6 +67,7 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
     - If it goes wrong somewhere, go to where it starts to and press **Correct it** in Adjust: the correction carries on from there.
 16. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
 17. Press `?` in the app for the full list of shortcuts.
+18. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
 
 ## Arrange the window
 
