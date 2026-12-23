@@ -236,7 +236,7 @@
       <button class="tool toggle" id="t-scrub-sound" aria-label="Sound while dragging the playhead" title="Hear the sound while dragging the playhead (Shift+S)">♪</button>
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
-      <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
+      <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice. Select a whole podcast, stacked on the tracks, to touch it up as one (Shift+T)">✦ Touch up</button>
       <button class="tool" id="t-isolate" aria-label="Isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
       <button class="tool" id="t-voice" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Voice</button>
       <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
@@ -404,6 +404,7 @@
   <div class="export" id="touchup" role="dialog" aria-modal="true" aria-labelledby="tu-title" hidden>
     <div class="ex-card tu-card">
       <h3 id="tu-title">Touch up</h3>
+      <div class="tu-layers" id="tu-layers"></div>
       <canvas class="tu-wave" id="tu-wave"></canvas>
       <div class="tu-listening" id="tu-listening"><div class="ex-bar"><div id="tu-fill"></div></div><span id="tu-doing"></span></div>
       <div class="tu-list" id="tu-list"></div>
@@ -413,6 +414,9 @@
         <label class="tu-pick"><span>Pauses</span><select id="tu-pause"><option value="0">Leave them</option><option value="1.5">Shorten long ones</option><option value="0.7">Keep it tight</option></select></label>
         <label id="tu-frame-row"><input type="checkbox" id="tu-frame"> <span>Frame it over a blurred copy</span></label>
         <label id="tu-voice-row"><input type="checkbox" id="tu-voice"> Clean up the voice: less noise, hum and echo, and evenly loud</label>
+        <label id="tu-quiet-row"><input type="checkbox" id="tu-quiet"> Quiet each microphone while its person isn’t talking</label>
+        <label id="tu-switch-row"><input type="checkbox" id="tu-switch"> Show the camera of whoever is talking</label>
+        <label id="tu-lineUp-row"><input type="checkbox" id="tu-lineUp"> Line the layers up by their sound</label>
         <label><input type="checkbox" id="tu-fade"> Fade out at the end</label>
       </div>
       <p class="ex-note" id="tu-note"></p>
@@ -676,8 +680,14 @@
   <script src="app/touchup/slips.js"></script>
   <script src="app/touchup/plan.js"></script>
   <script src="app/touchup/apply.js"></script>
+  <script src="app/touchup/stack.js"></script>
+  <script src="app/touchup/line-up.js"></script>
+  <script src="app/touchup/shots.js"></script>
+  <script src="app/touchup/stack-apply.js"></script>
   <script src="app/touchup/listen.js"></script>
   <script src="app/touchup/found.js"></script>
+  <script src="app/touchup/stack-scan.js"></script>
+  <script src="app/touchup/stack-window.js"></script>
   <script src="app/touchup/window.js"></script>
   <script src="app/captions/captions.js"></script>
   <script src="app/captions/group.js"></script>

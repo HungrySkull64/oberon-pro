@@ -35,5 +35,6 @@ module.exports = [
   ...require('./reframe'),
   ...require('./deep-color'),
   ...require('./comfort'),
+  ...require('./podcast'),
   ...require('./guard'),
 ];

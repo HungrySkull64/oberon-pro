@@ -1,14 +1,23 @@
 'use strict';
 // The Touch up window: shows what would be cut from a clip and which finishing
 // touches it gets, then does it as one undo step. What to cut is worked out
-// in plan.js, and put on the timeline by apply.js.
+// in plan.js, and put on the timeline by apply.js. Several clips, stacked as a podcast
+// is, are looked at together (stack-window.js).
 
 const TOUCH_KEY = 'touchup';
-const TOUCH_CHOICES = { ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true };
+const TOUCH_CHOICES = {
+  ...{ ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true },
+  ...{ lineUp: true, quiet: true, switch: true }, // of a stack
+};
 // clip: the one on the timeline, or null for media that isn't on it yet
 // words: null until they are known      hears: there is a sound to go by
+// stack: the layers, if it is several clips; m and clip are null then (stack-scan.js)
+// peaks, hear: how loud it is, and the sound from one time to another, for found.js
 // look: { frame, voice }, each null when there is nothing to do; voice is undefined until it is known
-const touch = { m: null, clip: null, range: [0, 0], words: null, cuts: [], how: { ...TOUCH_CHOICES }, look: {} };
+const touch = {
+  ...{ m: null, clip: null, stack: null, range: [0, 0], words: null, cuts: [], look: {} },
+  how: { ...TOUCH_CHOICES },
+};
 
 const canTouchUp = (m) => !!m.info && !m.missing && m.kind !== 'image' && !isFolder(m) && !isSequence(m);
 
@@ -30,7 +39,11 @@ function touchTrouble({ clip, m }, hears) {
 }
 
 function openTouchup(clip = null, m = clip?.m) {
-  const on = m ? { clip, m } : clipToTouch();
+  if ((clip || !m) && countClips(selectedClips()) > 1) openStack();
+  else openOne(m ? { clip, m } : clipToTouch());
+}
+
+function openOne(on) {
   const halves = on.clip ? touchHalves(on.clip) : { picture: true, sound: true };
   const hears = !!on.m?.info?.audio && !!halves.sound;
   const trouble = touchTrouble(on, hears);
@@ -40,7 +53,7 @@ function openTouchup(clip = null, m = clip?.m) {
   }
   activeMode().pause();
   const range = touchRange(on);
-  Object.assign(touch, { ...on, range, hears, words: null, trouble: '', cuts: [], how: savedTouchChoices() });
+  startTouchup({ ...on, stack: null, range, hears, peaks: on.m.peaks, hear: (from, to) => hearMedia(on.m, from, to) });
   touch.look = {
     frame: halves.picture && on.m.info.video ? framing(on.m.info.video, project) : null,
     voice: hears ? undefined : null,
@@ -50,6 +63,15 @@ function openTouchup(clip = null, m = clip?.m) {
   listenForWords();
   setUpVoice();
 }
+
+const startTouchup = (on) =>
+  Object.assign(touch, { ...on, words: null, trouble: '', cuts: [], how: savedTouchChoices() });
+
+// The sound of media m from one time to another.
+const hearMedia = (m, from, to) => {
+  const out = Math.min(mediaLength(m), to);
+  return readClipSound({ m, start: 0, in: 0, out }, from, out - from);
+};
 
 // The part of the media to work on: the clip's, or what is marked in Media.
 function touchRange({ clip, m }) {
@@ -91,28 +113,30 @@ async function listenForWords() {
   } catch (e) {
     if (!stillHere()) return;
     touch.words = [];
-    touch.trouble = 'The words could not be read, so this goes by the sound alone.';
-    setStatus(`Speech recognition: ${e.message}`);
+    wordsFailed(e);
   }
   $('tu-listening').hidden = true;
   planTouchup();
 }
 
-function showListening(share) {
+function wordsFailed(e) {
+  touch.trouble = 'The words could not be read, so this goes by the sound alone.';
+  setStatus(`Speech recognition: ${e.message}`);
+}
+
+function showListening(share, doing = 'Listening for slips…') {
   $('tu-listening').hidden = false;
   $('tu-fill').style.width = `${share * 100}%`;
-  $('tu-doing').textContent = `Listening for slips… ${Math.floor(share * 100)}%`;
+  $('tu-doing').textContent = `${doing} ${Math.floor(share * 100)}%`;
 }
 
 // ---------- What it shows ----------
 
 function showTouchup() {
-  const { how, look } = touch;
-  $('tu-title').textContent = `Touch up ${touch.m.name}`;
-  for (const key of ['ends', 'slips', 'frame', 'voice', 'fade']) $(`tu-${key}`).checked = how[key];
-  $('tu-pause').value = how.pause;
-  $('tu-frame-row').hidden = !look.frame;
-  $('tu-voice-row').hidden = look.voice === null;
+  const { how, m } = touch;
+  if (m) $('tu-title').textContent = `Touch up ${m.name}`;
+  for (const key of Object.keys(TOUCH_CHOICES)) $(`tu-${key}`)[key === 'pause' ? 'value' : 'checked'] = how[key];
+  showTouchRows();
   $('tu-listening').hidden = true;
   $('touchup').hidden = false;
   for (const el of document.body.children) if (el !== $('touchup')) el.inert = true;
@@ -120,15 +144,28 @@ function showTouchup() {
   $('tu-cancel').focus();
 }
 
+// Only the choices that mean something here.
+function showTouchRows() {
+  const { look, stack } = touch;
+  $('tu-frame-row').hidden = !look.frame;
+  $('tu-voice-row').hidden = look.voice === null;
+  $('tu-layers').hidden = !stack;
+  for (const key of ['lineUp', 'quiet', 'switch']) $(`tu-${key}-row`).hidden = !look[key];
+}
+
+// The cuts in one clip.
+function planClip(how) {
+  const { peaks, words, range } = touch;
+  return planCuts({ peaks, perSecond: WAVE_PER_SECOND, words: how.slips ? words : null, range, how });
+}
+
 // Works the cuts out again, keeping what was left out by hand.
 function planTouchup() {
-  const { m, range, words, how, hears } = touch;
+  const { how, hears, stack } = touch;
   const same = (c) => `${c.kind} ${c.from.toFixed(2)}`;
   const before = new Map(touch.cuts.map((c) => [same(c), c.on]));
   const plan = { ends: how.ends, slips: how.slips, pause: +how.pause };
-  const found = hears
-    ? planCuts({ peaks: m.peaks, perSecond: WAVE_PER_SECOND, words: how.slips ? words : null, range, how: plan })
-    : [];
+  const found = hears ? (stack ? planStack(plan) : planClip(plan)) : [];
   touch.cuts = found.map((c) => ({ ...c, on: before.get(same(c)) ?? c.sure }));
   $('tu-wave').hidden = $('tu-list').hidden = !hears;
   if (hears) listFound(touch, touch.cuts, showTouchSums);
@@ -140,7 +177,8 @@ const cutsOn = () => touch.cuts.filter((c) => c.on);
 function showTouchSums() {
   if (touch.hears) drawFound(touch, touch.cuts);
   const { how, look, words } = touch;
-  const waiting = touch.hears && ((how.slips && !words) || (how.voice && look.voice === undefined));
+  const listening = (how.slips && !words) || (how.voice && look.voice === undefined);
+  const waiting = touch.scanning || (touch.hears && listening);
   const whole = touch.range[1] - touch.range[0];
   const left = whole - cutSeconds(cutsOn());
   const sums = `${clockText(whole)} becomes ${clockText(left)}`;
@@ -163,29 +201,32 @@ function closeTouchup() {
   for (const el of document.body.children) el.inert = false;
 }
 
-function doTouchup(thenExport) {
+// Puts one clip's touch-up on the timeline: gives [from, to], or null.
+function doClip(cuts) {
   const { m, range, how, look } = touch;
+  const c = touch.clip || addClip(m, null, trackEnd(trackFor(m)), range[0], range[1], true);
+  if (!c) return null;
+  return touchUpClip(c, cuts, { frame: how.frame && look.frame, voice: how.voice && look.voice, fade: how.fade });
+}
+
+function doTouchup(thenExport) {
+  const { m, stack } = touch;
   const cuts = cutsOn();
   closeTouchup();
   setMode('timeline');
   commit();
-  const c = touch.clip || addClip(m, null, trackEnd(trackFor(m)), range[0], range[1], true);
-  if (!c) return;
-  const [from, to] = touchUpClip(c, cuts, {
-    frame: how.frame && look.frame,
-    voice: how.voice && look.voice,
-    fade: how.fade,
-  });
+  const done = stack ? doStack(cuts) : doClip(cuts);
+  if (!done) return;
+  const [from, to] = done;
+  const name = m ? m.name : `${stack.layers.length} layers`;
   timelineChanged();
   programSeek(from);
   followPlayhead();
-  setStatusHint(
-    `Touched up ${m.name}: ${joinedCuts(cuts).length} cuts, ${clockText(to - from)} long. Ctrl+Z undoes it`,
-  );
+  setStatusHint(`Touched up ${name}: ${joinedCuts(cuts).length} cuts, ${clockText(to - from)} long. Ctrl+Z undoes it`);
   if (!thenExport) return;
   Object.assign(tl, { markIn: from, markOut: to });
   renderRuler();
-  openExport(m.name.replace(/\.[^.]+$/, ''));
+  openExport((m || stack.layers[0].clip.m).name.replace(/\.[^.]+$/, ''));
 }
 
 // ---------- Controls ----------
@@ -194,6 +235,7 @@ for (const key of Object.keys(TOUCH_CHOICES)) {
   $(`tu-${key}`).addEventListener('change', (e) => {
     touch.how[key] = key === 'pause' ? e.target.value : e.target.checked;
     localStorage.setItem(TOUCH_KEY, JSON.stringify(touch.how));
+    if (key === 'lineUp') placeStack();
     planTouchup();
   });
 }

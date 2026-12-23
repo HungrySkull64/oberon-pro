@@ -10,10 +10,11 @@ const cutText = {
   pause: (c) => `Long pause, ${c.length.toFixed(1)} s down to ${c.keep} s`,
   um: (c) => `“${c.text}”`,
   noise: () => 'A sound that isn’t a word',
-  again: (c) => (c.sure ? 'Started again: ' : 'Said twice, maybe on purpose: ') + `“${c.text}”`,
+  again: (c) => (c.sure || c.over ? 'Started again: ' : 'Said twice, maybe on purpose: ') + `“${c.text}”`,
 };
 
-function drawFound({ m, range }, cuts) {
+// peaks: how loud it is, over `range`.
+function drawFound({ peaks, range }, cuts) {
   const cv = $('tu-wave');
   cv.width = cv.clientWidth * devicePixelRatio;
   cv.height = cv.clientHeight * devicePixelRatio;
@@ -21,10 +22,10 @@ function drawFound({ m, range }, cuts) {
   const [a, b] = range;
   const x = (t) => ((t - a) / (b - a)) * cv.width;
   g.fillStyle = 'rgba(62, 230, 200, .6)';
-  const most = Math.max(0.05, loudestIn(m.peaks, WAVE_PER_SECOND, a, b));
+  const most = Math.max(0.05, loudestIn(peaks, WAVE_PER_SECOND, a, b));
   for (let i = 0; i < cv.width; i++) {
     const t = a + (i / cv.width) * (b - a);
-    const loud = loudestIn(m.peaks, WAVE_PER_SECOND, t, t + (b - a) / cv.width) / most;
+    const loud = loudestIn(peaks, WAVE_PER_SECOND, t, t + (b - a) / cv.width) / most;
     const h = Math.max(1, loud * (cv.height - 4));
     g.fillRect(i, (cv.height - h) / 2, 1, h);
   }
@@ -36,8 +37,8 @@ function drawFound({ m, range }, cuts) {
   }
 }
 
-// changed() is called when a cut is ticked or unticked.
-function listFound({ m, range }, cuts, changed) {
+// changed() is called when a cut is ticked or unticked. hear(from, to) gives the sound there.
+function listFound({ hear, range }, cuts, changed) {
   const rows = cuts.map((c) => {
     const row = make('div', `tu-cut${c.on ? '' : ' off'}`);
     const label = make('label');
@@ -49,14 +50,14 @@ function listFound({ m, range }, cuts, changed) {
       row.classList.toggle('off', !c.on);
       changed();
     });
-    const text = make('span', 'tu-text', cutText[c.kind](c));
+    const text = make('span', 'tu-text', cutText[c.kind](c) + (c.over ? ' (someone else talks here)' : ''));
     text.title = text.textContent;
     label.append(box, make('time', '', clockText(c.from - range[0], 1)), text);
     const play = make('button', 'tool', '▶');
     play.title = 'Hear this part as it is now';
     sayAs(play, `Hear ${text.textContent}`);
     showPressed(play, false);
-    play.addEventListener('click', () => hearCut(m, c, play));
+    play.addEventListener('click', () => hearCut(hear, c, play));
     row.append(label, play);
     return row;
   });
@@ -74,17 +75,15 @@ function stopCut() {
   cutHeard.button = null;
 }
 
-async function hearCut(m, c, button) {
+async function hearCut(hear, c, button) {
   const again = cutHeard.button === button;
   stopCut();
   if (again) return;
   cutHeard.button = button;
   showPressed(button, true).textContent = '■';
   await audioOut();
-  const from = Math.max(0, c.from - LISTEN_AROUND);
-  const len = Math.min(mediaLength(m), c.to + LISTEN_AROUND) - from;
-  const s = await readClipSound({ m, start: 0, in: 0, out: from + len }, from, len);
+  const s = await hear(Math.max(0, c.from - LISTEN_AROUND), c.to + LISTEN_AROUND);
   if (cutHeard.button !== button) return; // stopped, or another one was pressed
   if (s) scheduleSamples(s, s.length / 2, audioCtx.currentTime + 0.05, null, cutHeard.sources);
-  cutHeard.timer = setTimeout(stopCut, s ? len * 1000 + 100 : 0);
+  cutHeard.timer = setTimeout(stopCut, s ? (s.length / 2 / AUDIO_RATE) * 1000 + 100 : 0);
 }
