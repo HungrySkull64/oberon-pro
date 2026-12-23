@@ -1,5 +1,5 @@
 'use strict';
-// The edit's sound: mixes each clip's sound and queues it on the speakers.
+// The edit's sound: each clip's, mixed. sound-queue.js puts it on the speakers.
 
 // Applies a clip's transitions and the project's volume to a chunk of its sound,
 // in place (its effects are on it already: heard-sound.js): `frames` stereo
@@ -41,7 +41,7 @@ function softenCuts(c, s, frames, t) {
 function mixedSound(c, from) {
   const player = openHeardSound(c, from);
   const end = Math.ceil((visibleTo(c) - from) * AUDIO_RATE);
-  const state = {};
+  let state = {};
   let at = 0; // sample frames read
   return {
     ...player,
@@ -49,55 +49,18 @@ function mixedSound(c, from) {
       const s = player.readAudio(most);
       const frames = Math.max(0, Math.min(s.length / 2, end - at));
       if (frames) mixClipSound(c, s, frames, from + at / AUDIO_RATE, state);
+      if (!hasSound(c)) s.fill(0); // its track was muted since: ready to be heard again
       at += s.length / 2;
       return s;
     },
+    mark() {
+      const back = player.mark();
+      const [before, n] = [structuredClone(state), at];
+      return () => {
+        back();
+        state = before;
+        at = n;
+      };
+    },
   };
-}
-
-function startAudio(c, t) {
-  let a = prog.audio.get(c.id);
-  if (a) return a;
-  const from = soundStart(c, t);
-  a = { player: atPace(mixedSound(c, from)), clip: c, next: from };
-  prog.audio.set(c.id, a);
-  return a;
-}
-
-const SOUND_RESTART = 0.1; // seconds until sound is back after a change of speed
-
-// Queues sound for every clip that plays in the next AUDIO_AHEAD seconds. A clip not
-// queued yet starts at `from`.
-function progPump(t, from = t) {
-  const until = t + AUDIO_AHEAD * pace.speed;
-  for (const c of tl.clips) {
-    if (!hasSound(c) || visibleTo(c) <= t || visibleFrom(c) >= until + preroll()) continue;
-    startAudio(c, from);
-  }
-  for (const [id, a] of prog.audio) {
-    if (visibleTo(a.clip) <= t || !tl.clips.includes(a.clip)) {
-      a.player.stop();
-      prog.audio.delete(id);
-    } else queueSound(a, until);
-  }
-}
-
-// Queues clip sound `a` up to timeline time `until`. Once it is all queued it stays
-// listed until it has been heard, or it would be started again from here and its last
-// half second would play twice.
-function queueSound(a, until) {
-  const { speed } = pace;
-  const end = visibleTo(a.clip);
-  while (a.next < until && a.next < end - 1e-6) {
-    const s = a.head || a.player.readAudio(AUDIO_RATE / 4);
-    a.head = null;
-    if (!s.length) {
-      if (a.player.ended()) a.next = end;
-      break;
-    }
-    const frames = Math.min(s.length / 2, Math.ceil(((end - a.next) / speed) * AUDIO_RATE));
-    const when = prog.clockStart + (a.next - prog.origin) / speed;
-    if (when >= audioCtx.currentTime) scheduleSamples(s, frames, when, prog.gain, prog.sources);
-    a.next += (frames / AUDIO_RATE) * speed;
-  }
 }

@@ -4,10 +4,10 @@
 // and leaves out the empty start; at the end it plays out what they still hold.
 
 // Reads clip c from timeline time `from`, as the engine's players do: readAudio,
-// ended and stop.
+// ended, stop and mark (recall.js).
 function openHeardSound(c, from) {
   const player = openSound(c, from);
-  const state = {};
+  let state = {}; // what the effects remember
   let taken = 0; // sample frames read from the clip
   let delay = 0; // of the effects, last time
   let skip = 0; // frames still to leave out
@@ -44,6 +44,15 @@ function openHeardSound(c, from) {
     },
     ended: () => player.ended() && rest === 0,
     stop: () => player.stop(),
+    mark() {
+      const back = player.mark();
+      const [before, ...was] = [structuredClone(state), taken, delay, skip, rest];
+      return () => {
+        back();
+        state = before;
+        [taken, delay, skip, rest] = was;
+      };
+    },
   };
 }
 

@@ -27,6 +27,7 @@ module.exports = [
   ...require('./driftwave'),
   ...require('./scrub-sound'),
   ...require('./pace'),
+  ...require('./live-sound'),
   ...require('./dropdown'),
   ...require('./sequences'),
 ];

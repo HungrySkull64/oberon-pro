@@ -17,6 +17,7 @@ const files = [
   'sound/blend-math.js',
   'sound/mixes.js',
   'sound/stretch.js',
+  'playback/recall.js',
 ];
 const names = ['tl', 'beatBlend', 'bentParts', 'soundTime', 'planBlend', 'musicSpan', 'countBeatsBy', 'openSound'];
 const page = (makePlayer) =>

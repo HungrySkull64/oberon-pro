@@ -9,7 +9,7 @@ const prog = {
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
   video: new Map(), // clip id -> { player, clip, key }
-  audio: new Map(), // clip id -> { player, clip, next, state, head }  (next = timeline time of the next sample, head = sound read early)
+  audio: new Map(), // clip id -> { player, clip, next, head, ... }  (sound-queue.js; next = timeline time of the next sample, head = a piece read early)
   sources: [],
   gain: null,
   token: 0,
@@ -92,7 +92,7 @@ function changeProgSpeed(speed) {
   setPace(speed);
   prog.origin = t;
   prog.clockStart = heardTime();
-  progPump(t, t + (audioCtx.currentTime - prog.clockStart + SOUND_RESTART) * speed);
+  progPump(t, timeTakenIn(audioCtx.currentTime + SOUND_RESTART));
   refreshTransport();
 }
 
@@ -114,8 +114,7 @@ async function progPlayFrom(start) {
   for (const c of tl.clips) if (hasSound(c) && visibleFrom(c) <= t && visibleTo(c) > t) startAudio(c, t);
   // True once a clip's first sound is decoded; it is kept for progPump.
   const soundReady = (a) => {
-    a.head ||= a.player.readAudio(AUDIO_RATE / 4);
-    if (!a.head.length) a.head = null;
+    a.head ||= nextPiece(a);
     return a.head || a.player.ended();
   };
   // Wait for the first pictures and sound, so both are there from the start.

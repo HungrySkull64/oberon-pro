@@ -11,6 +11,7 @@ const files = [
   ...['clip-effects', 'transition-span'].map((f) => `fx/${f}.js`),
   ...['song-shape', 'blend-math', 'mixes', 'stretch'].map((f) => `sound/${f}.js`),
   'playback/clips.js',
+  'playback/recall.js',
 ];
 const names = [
   ...['tl', 'changeSpeed', 'clipLen', 'clipEnd', 'mediaTime', 'timeOfMedia', 'splitClip', 'clearRange'],

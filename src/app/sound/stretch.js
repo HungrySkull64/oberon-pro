@@ -19,9 +19,9 @@ function soundStart(c, t) {
 }
 
 // Starts reading clip c from timeline time `from`. Gives back the same
-// readAudio, ended and stop as an engine player.
+// readAudio, ended and stop as an engine player, and mark (playback/recall.js).
 function openSound(c, from) {
-  const player = makePlayer(c.m, { w: 2, h: 2 }, { video: false });
+  const player = recalled(makePlayer(c.m, { w: 2, h: 2 }, { video: false }));
   const parts = bentParts(c);
   const echoes = blendsOf(c).some((b) => b.mix === 'echo' && b.side === 'leaving');
   const whole = (sound) => (echoes ? thenSilence(sound) : sound);
@@ -43,12 +43,13 @@ const thenSilence = (player) => ({
   },
   ended: () => false,
   stop: () => player.stop(),
+  mark: () => player.mark(),
 });
 
 // Reads `player`, whose first sample is number `first` of the media, bent so that
 // media sample at(t) is heard at timeline time t.
 function stretched(player, first, from, at) {
-  const heard = { s: new Float32Array(0), first }; // the media's sound around here
+  const heard = nothingHeard(first);
   let made = 0; // sample frames given out so far
   let next = at(from); // where the piece before would carry on
   let done = false;
@@ -85,15 +86,40 @@ function stretched(player, first, from, at) {
     },
     ended: () => done,
     stop: () => player.stop(),
+    mark() {
+      const start = markBefore(player, heard, Math.min(next, at(from + made / AUDIO_RATE)) - 2 * STRETCH_REACH);
+      const was = [made, next, done];
+      return () => {
+        start.back();
+        Object.assign(heard, nothingHeard(start.first));
+        [made, next, done] = was;
+      };
+    },
   };
+}
+
+// The media's sound around where a stretched player is: samples `s` from media sample
+// `first` on, which came in `reads`: { first, back }, back being the mark before it.
+const nothingHeard = (first) => ({ s: new Float32Array(0), first, reads: [], mark: null });
+
+// Where to read again from to have media sample n on: what is held already was made
+// with the settings of the time.
+function markBefore(player, heard, n) {
+  const { reads } = heard;
+  if (reads.length) return reads.findLast((r) => r.first <= n) || reads[0];
+  heard.mark ||= player.mark();
+  return { first: heard.first, back: heard.mark };
 }
 
 // Reads on until `heard` reaches media sample `end`, or the media is over. False
 // if the engine hasn't decoded that far yet.
 function readUpTo(player, heard, end) {
   while (heard.first + heard.s.length / 2 < end) {
+    heard.mark ||= player.mark?.();
     const s = player.readAudio(AUDIO_RATE / 2);
     if (!s.length) return player.ended();
+    heard.reads.push({ first: heard.first + heard.s.length / 2, back: heard.mark });
+    heard.mark = null;
     const all = new Float32Array(heard.s.length + s.length);
     all.set(heard.s);
     all.set(s, heard.s.length);
@@ -107,6 +133,7 @@ function forgetBefore(heard, n) {
   if (gone < AUDIO_RATE / 2) return; // not worth copying for
   heard.s = heard.s.slice(gone * 2);
   heard.first = n;
+  while (heard.reads[1]?.first <= n) heard.reads.shift();
 }
 
 // Media sample frame n of channel ch; silence before the start and after the end.

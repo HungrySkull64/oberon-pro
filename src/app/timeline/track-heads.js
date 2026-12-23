@@ -57,18 +57,24 @@ function makeHead(t) {
   for (const [field, label, title] of TRACK_SWITCHES[t.kind]) {
     const b = make('button', `tl-switch${t[field] ? ' on' : ''}`, label);
     b.title = title;
-    b.addEventListener('click', () => changeTrack(() => (t[field] = !t[field])));
+    b.addEventListener('click', () => flipSwitch(t, field));
     switches.append(b);
   }
   h.append(name, switches);
   return h;
 }
 
+// Who is heard can change while playing.
+function flipSwitch(t, field) {
+  const heard = ['mute', 'solo'].includes(field);
+  changeTrack(() => (t[field] = !t[field]), heard ? lookChanged : timelineChanged);
+}
+
 // One undo step, then redraw everything that depends on tracks.
-function changeTrack(change) {
+function changeTrack(change, redraw = timelineChanged) {
   commit();
   change();
-  timelineChanged();
+  redraw();
 }
 
 function renameTrack(t, nameEl) {

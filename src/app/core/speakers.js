@@ -27,7 +27,8 @@ function heardTime() {
   return audioCtx.currentTime - (audioCtx.outputLatency || 0) - (audioCtx.baseLatency || 0);
 }
 
-// Schedules interleaved stereo samples to play at `when` (AudioContext time).
+// Schedules interleaved stereo samples to play at `when` (AudioContext time), and gives
+// their source.
 function scheduleSamples(samples, frames, when, gain, list) {
   const buf = audioCtx.createBuffer(2, frames, AUDIO_RATE);
   const l = buf.getChannelData(0);
@@ -45,6 +46,7 @@ function scheduleSamples(samples, frames, when, gain, list) {
     if (i >= 0) list.splice(i, 1);
   };
   list.push(src);
+  return src;
 }
 
 function stopSources(list) {
