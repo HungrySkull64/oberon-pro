@@ -164,9 +164,19 @@ module.exports = [
     },
   ],
   [
-    'go back to editing, where Color is beside Adjust',
+    'go back to editing from the top left, with every panel still in its place',
     async ({ page, click }) => {
-      await click('#color-btn');
+      const places = () =>
+        page.evaluate(() =>
+          ['Effects', 'Adjust', 'Preview', 'Media', 'Timeline'].map((title) => {
+            const tab = [...document.querySelectorAll('.dock-tab')].find((b) => b.textContent === title);
+            const { x, y } = tab.closest('.dock-group').getBoundingClientRect();
+            return [title, ...[x, y].map(Math.round)];
+          }),
+        );
+      const inside = await places();
+      await click('.dock-group:has(.dock-tab:text-is("Looks")) .space-back:has-text("Back to editing")');
+      assert.deepStrictEqual(await places(), inside);
       assert.ok(await page.locator('.dock-tabs:has-text("Adjust") #color-btn:text-is("Color")').isVisible());
     },
   ],

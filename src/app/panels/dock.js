@@ -13,7 +13,7 @@ const dockSplit = (split, sizes, ...kids) => ({ split, sizes, kids });
 
 // The layouts that come with the app. Adjust sits right beside Effects, so an
 // effect is added and set in the same corner. After moving panels around here,
-// see dockRenew.
+// see dockRenew. Color has the frame of Edit, so that nothing moves on the way in.
 const DOCK_LAYOUTS = {
   Edit: () =>
     dockSplit(
@@ -59,10 +59,9 @@ const DOCK_LAYOUTS = {
   Color: () =>
     dockSplit(
       'col',
-      [0.47, 0.34, 0.19],
-      dockSplit('row', [0.24, 0.76], dockGroup('looks', 'effects', 'media'), dockGroup('viewer')),
-      dockSplit('row', [0.66, 0.34], dockGroup('grade', 'fx'), dockGroup('scopes')),
-      dockGroup('timeline'),
+      [0.62, 0.38],
+      dockSplit('row', [0.17, 0.2, 0.63], dockGroup('looks', 'effects'), dockGroup('grade', 'fx'), dockGroup('viewer')),
+      dockSplit('row', [0.17, 0.83], dockGroup('scopes', 'media'), dockGroup('timeline')),
     ),
   Gather: () =>
     dockSplit(
@@ -104,6 +103,25 @@ function dockFind(node, panel) {
     if (g) return g;
   }
   return null;
+}
+
+// The group in the top left corner.
+const dockCorner = (node) => (node.tabs ? node : dockCorner(node.kids[0]));
+
+// Tree `to` with its borders where they are in `from`, as far as the same panels are
+// before them: what is in both stays in its place.
+function dockKeepBorders(to, from) {
+  if (to.tabs || to.split !== from.split) return to;
+  const shares = (k, i) => from.kids[i] && dockPanels(k).some((p) => dockFind(from.kids[i], p));
+  const kids = to.kids.map((k, i) => (shares(k, i) ? dockKeepBorders(k, from.kids[i]) : k));
+  const other = to.kids.findIndex((k, i) => !shares(k, i));
+  const last = Math.min(to.kids.length, from.kids.length) - 1;
+  const n = other < 0 ? last : Math.min(other, last);
+  const sum = (sizes) => sizes.reduce((a, b) => a + b, 0);
+  const kept = from.sizes.slice(0, n);
+  const rest = to.sizes.slice(n);
+  const scale = (1 - sum(kept)) / sum(rest);
+  return { ...to, sizes: [...kept, ...rest.map((s) => s * scale)], kids };
 }
 
 // Drops empty groups, unwraps splits with one part left, folds a row inside a
@@ -221,12 +239,15 @@ function dockCheck(node, known, required) {
 // ---------- When a layout that comes with the app changes ----------
 
 // Raise this when panels move in DOCK_LAYOUTS, and add how they were to DOCK_WAS.
-const DOCK_VERSION = 4;
+const DOCK_VERSION = 5;
 const DOCK_WAS = {
   Edit: ['col(row(effects|viewer|fx)|row(media|timeline))'],
   Cutting: ['col(row(media|viewer|fx+effects)|timeline)'],
   Effects: ['row(effects+media|col(viewer|timeline)|fx)'],
-  Color: ['col(row(effects+media|fx|col(viewer|scopes))|timeline)'],
+  Color: [
+    'col(row(effects+media|fx|col(viewer|scopes))|timeline)',
+    'col(row(looks+effects+media|viewer)|row(grade+fx|scopes)|timeline)',
+  ],
   Sound: [
     'col(row(effects+media|sound|col(viewer|fx))|timeline)',
     'col(row(effects+media|col(viewer|fx)|sound)|timeline)',

@@ -6,12 +6,6 @@ const gradeShowing = () => dockFind(layout.tree, 'grade')?.active === 'grade';
 function toggleColorSpace() {
   toggleSpace('Color');
   if (view.mode === 'source') setMode('timeline');
-  // The timeline is lower in there: keep the track being worked on in sight.
-  const c = gradedClip() || selectedClips()[0];
-  if (c)
-    requestAnimationFrame(() =>
-      lanesEl.querySelector(`[data-track="${c.track}"]`)?.scrollIntoView({ block: 'nearest' }),
-    );
 }
 
 let gradeWasShowing = false;
