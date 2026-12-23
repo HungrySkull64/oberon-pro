@@ -114,4 +114,4 @@ Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).
 - 1.0.0 is for when the v1 list in `docs/spec.md` is done.
-- A published release is tagged `v` and the number, like `v0.7.0`.
+- A published release is tagged `v` and the number, like `v0.7.0`. The FFmpeg source goes with it: `scripts/ffmpeg-source.js` puts it on the draft that CI makes.
