@@ -135,6 +135,53 @@ fn probe_exact_frames_and_playback() {
     let _ = std::fs::remove_file(path);
 }
 
+/// Every frame from last to first, across the stretches it is decoded in.
+#[test]
+fn plays_backwards() {
+    let Some(ff) = ffmpeg() else {
+        eprintln!("FFmpeg not found, skipping");
+        return;
+    };
+    let path = clip(&ff, "backwards");
+    let mut player = Player::new(PlayerConfig {
+        ffmpeg: ff,
+        path: path.to_string_lossy().into(),
+        width: 320,
+        height: 180,
+        rate: Rate { num: 25, den: 1 },
+        has_video: true,
+        has_audio: false,
+        still: false,
+        fine: true,
+    });
+    let asked = Instant::now();
+    let wait = |player: &mut Player, t: f64| {
+        while !player.frame_ready(t) {
+            assert!(asked.elapsed() < Duration::from_secs(20), "no picture arrived for {t}");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    };
+    // From a little past the clip's last frame, 74, which then holds.
+    player.start_back(76.0 / 25.0 + 1e-6).unwrap();
+    for n in (0..=76).rev() {
+        let t = n as f64 / 25.0 + 1e-6;
+        wait(&mut player, t);
+        let f = player.frame_at(t).unwrap();
+        assert_eq!(f.index, n);
+        let shown = n.min(74) as i32;
+        assert!((red(&f.data) as i32 - shown * 3).abs() <= 2, "frame {n}: red {}", red(&f.data));
+        assert!(player.frame_ready(t) && player.frame_at(t).is_none(), "the same frame again");
+    }
+    // Skipping frames, as at a higher speed.
+    player.start_back(2.0).unwrap();
+    for n in [50, 41, 20, 3] {
+        let t = n as f64 / 25.0;
+        wait(&mut player, t);
+        assert_eq!(player.frame_at(t).unwrap().index, n);
+    }
+    let _ = std::fs::remove_file(&path);
+}
+
 /// Some computers offer hardware decoding that then gives no pictures. Stood in
 /// for here by an FFmpeg that fails whenever it is asked for it.
 #[cfg(unix)]

@@ -9,8 +9,8 @@ function videosWanted(from, to, at) {
   return tl.clips
     .filter((c) => shows(c) && (isSequence(c.m) || canStrip(c.m)))
     .flatMap((c) => {
-      const a = Math.max(0, mediaTime(c, Math.max(from, visibleFrom(c))));
-      const b = Math.min(mediaLength(c.m), mediaTime(c, Math.min(to, visibleTo(c))));
+      const [first, last] = mediaSpan(c, Math.max(from, visibleFrom(c)), Math.min(to, visibleTo(c)));
+      const [a, b] = [Math.max(0, first), Math.min(mediaLength(c.m), last)];
       const here = mediaTime(c, at);
       return isSequence(c.m) ? inSequence(c.m, () => videosWanted(a, b, here)) : [{ m: c.m, from: a, to: b, at: here }];
     });

@@ -125,8 +125,8 @@ function drawRoomWave(g, c, parts, h) {
   g.fillStyle = c.disabled ? ROOM_COLORS.bar : ROOM_COLORS.wave;
   for (let x = from; x < to; x++) {
     const [t0, t1] = [roomT(x), roomT(x + 1)];
-    const s0 = soundTime(c, t0, parts);
-    const loud = peakBetween(c.m, s0, soundTime(c, t1, parts)) * clipGain(c, s0) * transitionMix(c, t0);
+    const [s0, s1] = rising(soundTime(c, t0, parts), soundTime(c, t1, parts));
+    const loud = peakBetween(c.m, s0, s1) * clipGain(c, s0) * transitionMix(c, t0);
     const y = Math.min(1, loud) * tall;
     g.fillRect(x, mid - y, 1, Math.max(1, 2 * y));
   }
@@ -151,7 +151,7 @@ function drawVolumeLine(g, c, h) {
 // A line on every beat, stronger where a bar starts, as far apart as fits.
 function drawBeats(g, c, parts, h) {
   const beat = steadyBeat(c.m);
-  if (!beat) return;
+  if (!beat || c.back) return;
   const len = 60 / beat.bpm;
   const every = [1, 4, 16].find((n) => n * len * room.zoom >= 9);
   if (!every) return;

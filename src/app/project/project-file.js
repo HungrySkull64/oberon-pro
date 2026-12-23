@@ -15,8 +15,10 @@
 // 1: the first. 2: has text or shapes, which an app that knows only 1 would lose.
 // 3: has clips at another speed, which older apps would play at the usual one.
 // 4: has more than one sequence, which older apps would not find.
-const PROJECT_FORMAT = 4;
+// 5: has clips that play backwards or change speed, which older apps would play as usual.
+const PROJECT_FORMAT = 5;
 function formatFor(sequences) {
+  if (sequences.some((s) => s.work.clips.some((c) => c.ramp || c.back))) return 5;
   if (sequences.length > 1) return 4;
   const [{ work }] = sequences;
   if (work.clips.some((c) => c.speed)) return 3;
@@ -245,6 +247,8 @@ function readCaption(caption) {
 // What only some clips have.
 function readExtras(clip) {
   if (!isSpeed(clip.speed)) delete clip.speed;
+  if (!isRamp(clip.ramp)) delete clip.ramp;
+  if (clip.back !== true) delete clip.back;
   if (clip.caption) clip.caption = readCaption(clip.caption);
 }
 

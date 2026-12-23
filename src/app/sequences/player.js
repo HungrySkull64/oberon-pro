@@ -7,8 +7,8 @@ function sequencePlayer(m, size, opts) {
   const picture = opts.video === false ? null : sequencePicture(m, size, !!opts.fine);
   const sound = opts.audio === false ? null : sequenceSound(m);
   return {
-    start(t) {
-      picture?.start(t);
+    start(t, back) {
+      picture?.start(t, back);
       sound?.start(t);
     },
     stop() {
@@ -78,12 +78,16 @@ function frameCanvas({ data }, size) {
 // The clips of sequence m being decoded.
 function openParts(m, size, fine) {
   const open = new Map(); // clip id -> see openPart
+  let back = false; // the sequence plays backwards
   const of = (c, t) => {
-    if (!open.has(c.id)) open.set(c.id, openPart(c, t, size, fine));
+    if (!open.has(c.id)) open.set(c.id, openPart(c, t, size, { fine, back }));
     return open.get(c.id);
   };
   return {
     of,
+    turn(way) {
+      back = !!way;
+    },
     stop() {
       for (const p of open.values()) p.player.stop();
       open.clear();
@@ -98,9 +102,10 @@ function openParts(m, size, fine) {
     },
     // Starts the clips that come next, and stops those that are over.
     lookAhead(at) {
-      for (const l of fromFiles(layersAt(at + Math.max(PREROLL, preroll())))) of(l.clip, at);
+      for (const l of fromFiles(layersAt(Math.max(0, at + (back ? -1 : 1) * Math.max(PREROLL, preroll())))))
+        of(l.clip, at);
       for (const [id, p] of open) {
-        if (visibleTo(p.clip) > at) continue;
+        if (back ? visibleFrom(p.clip) <= at : visibleTo(p.clip) > at) continue;
         p.player.stop();
         open.delete(id);
       }
@@ -138,8 +143,9 @@ function sequencePicture(m, size, fine) {
     stop: parts.stop,
     ready: parts.ready,
     drawAt,
-    start(t) {
+    start(t, back) {
       parts.stop();
+      parts.turn(back);
       first = t;
       shown = null;
       parts.ready(t);
@@ -155,8 +161,8 @@ function sequencePicture(m, size, fine) {
   };
 }
 
-// The pictures of one clip in the sequence, from time t on.
-function openPart(c, t, size, fine) {
+// The pictures of one clip in the sequence, from time t on, or from there `back`.
+function openPart(c, t, size, { fine, back }) {
   const v = c.m.info.video;
   const dim = fine && v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
   const player = makePlayer(c.m, dim, { audio: false, fine });
@@ -168,7 +174,8 @@ function openPart(c, t, size, fine) {
   };
   if (c.m.kind === 'image') return { clip: c, player, canvas, ...stillPart(player, canvas, dim, fail) };
   const when = (at) => srcTime(c, at) + 1e-6;
-  player.start(when(Math.max(t, visibleFrom(c))));
+  const first = back ? Math.min(t, visibleTo(c) - frameDur()) : Math.max(t, visibleFrom(c));
+  player.start(when(first), !c.back !== !back);
   return {
     ...{ clip: c, player, canvas },
     ready: (at) => player.frameReady(when(at)),

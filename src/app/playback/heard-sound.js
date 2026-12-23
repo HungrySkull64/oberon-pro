@@ -3,6 +3,14 @@
 // to hear a little ahead (`delay`, in samples), so this reads that much further on
 // and leaves out the empty start; at the end it plays out what they still hold.
 
+// The time that effects which move by themselves go by. At another speed or backwards
+// they still move as set, and carry on where such a clip is cut.
+function rollingTime(c, t, parts) {
+  if (!playsOtherwise(c)) return soundTime(c, t, parts);
+  const first = c.ramp ? rampTime(c.ramp, firstOf(c)) : firstOf(c) / speedOf(c);
+  return wayOf(c) * first + t - c.start;
+}
+
 // Reads clip c from timeline time `from`, as the engine's players do: readAudio,
 // ended, stop and mark (recall.js).
 function openHeardSound(c, from) {
@@ -34,7 +42,10 @@ function openHeardSound(c, from) {
         const frames = s.length / 2;
         const effects = clipEffects(c, 'audio');
         followDelay(soundDelay(effects));
-        applySoundEffects(effects, s, frames, soundTime(c, from + taken / AUDIO_RATE), state);
+        const at = from + taken / AUDIO_RATE;
+        const parts = bentParts(c);
+        const keyTime = (seconds) => soundTime(c, at + seconds, parts);
+        applySoundEffects(effects, s, frames, rollingTime(c, at, parts), state, keyTime);
         taken += frames;
         if (skip < 0) s = afterSilence(s, -skip);
         else if (skip > 0) s = s.subarray(2 * Math.min(skip, frames));

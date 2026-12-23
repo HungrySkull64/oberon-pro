@@ -9,8 +9,10 @@ const LINGER = 0.4; // seconds a caption stays after its last word otherwise
 
 // The words heard in these clips, in order. `heard` maps media to its words. The
 // same recording laid over itself, as people do to make it louder, counts once.
+// Backwards, there are no words to read.
 function wordsOnTimeline(clips, heard) {
-  const all = clips.flatMap((c) =>
+  const forwards = clips.filter((c) => !c.back);
+  const all = forwards.flatMap((c) =>
     (heard.get(c.m) || [])
       .filter((w) => w.from >= c.in - 1e-6 && w.from < c.out - 1e-6)
       .map((w) => ({

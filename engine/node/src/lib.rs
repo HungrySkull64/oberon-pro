@@ -203,6 +203,12 @@ impl Player {
         self.inner.start(time).map_err(err)
     }
 
+    /// Starts decoding pictures from `time` seconds backwards.
+    #[napi]
+    pub fn start_back(&mut self, time: f64) -> Result<()> {
+        self.inner.start_back(time).map_err(err)
+    }
+
     #[napi]
     pub fn stop(&mut self) {
         self.inner.stop();

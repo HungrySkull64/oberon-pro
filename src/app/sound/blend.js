@@ -5,6 +5,8 @@
 const nextOnTrack = (c) =>
   tl.clips.filter((x) => x.track === c.track && x.start >= clipEnd(c) - 1e-6).sort((a, b) => a.start - b.start)[0];
 
+const hasSteadyBeat = (c) => !isUneven(c) && !!steadyBeat(c.m);
+
 // Mixes clip c into the next one: `style` is a type from SOUND_TRANSITIONS.
 async function blendWithNext(c, style = 'smart') {
   const next = nextOnTrack(c);
@@ -17,7 +19,7 @@ async function blendWithNext(c, style = 'smart') {
   await Promise.all([findTempo(c.m), findTempo(next.m)]);
   // Finding the tempo can take a moment: the edit may have changed since.
   if (!tl.clips.includes(c) || nextOnTrack(c) !== next) return;
-  const inStep = steadyBeat(c.m) && steadyBeat(next.m);
+  const inStep = [c, next].every(hasSteadyBeat);
   // Without beats to go by, a plain crossfade as long as one at 120 would be.
   const plain = { bpm: 120, first: 0 };
   const as = (x) => asHeard(inStep ? x : { ...x, m: { ...x.m, beat: plain } });
@@ -28,7 +30,7 @@ async function blendWithNext(c, style = 'smart') {
     return;
   }
   commit();
-  if (c.link || next.link) closeUp(c, next);
+  if ([c, next].some((x) => x.link || isUneven(x))) closeUp(c, next);
   else overlapClips(c, next, plan);
   Object.assign(next, { tin: plan.len, tinKind: 'beat', tinMix: plan.mix, tinAt: plan.at, tinPace: 'even' });
   if (!inStep) setSoundStyle(next, 'dissolve');
@@ -58,6 +60,7 @@ function songOf({ m, by }) {
 
 function blendMessage(a, b, { len, mix }, inStep) {
   const over = `${len.toFixed(1)} s`;
+  if ([a, b].some(isUneven)) return `Crossfade, ${over}. Only songs at one speed can be kept in step`;
   if (!inStep) {
     const unsure = steadyBeat(a.m) ? b.m : a.m;
     return `Crossfade, ${over}. No steady beat found in ${unsure.name}; set its tempo in the Sound panel to match beats`;

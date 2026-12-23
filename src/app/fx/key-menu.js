@@ -4,7 +4,7 @@
 
 // The media time the Adjust panel shows and changes: the playhead, kept inside the clip.
 function adjustTime(c) {
-  const t = mediaTime(c, snapFrame(tl.playhead));
+  const t = pictureTime(c, snapFrame(tl.playhead));
   return Math.max(c.in, Math.min(c.out - frameDur(), t));
 }
 

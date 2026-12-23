@@ -48,7 +48,8 @@ function clipMenuItems(c, t) {
     { label: `Put in its own sequence${n}`, keys: 'Shift+N', disabled: locked, action: sequenceFromSelection },
     { label: 'Mark In and Out around it', keys: 'X', action: () => markAround(c) },
     { line: true },
-    { label: `Speed (${speedText(speedOf(c))})…`, keys: 'Ctrl+R', disabled: locked || isStill(c.m), action: openSpeed },
+    { label: `Speed (${speedLabel(c)})…`, keys: 'Ctrl+R', disabled: locked || isStill(c.m), action: openSpeed },
+    { label: 'Play backwards', checked: !!c.back, disabled: locked || isStill(c.m), action: () => turnRound(c) },
     { label: 'Touch up…', keys: 'Shift+T', disabled: locked || !canTouchUp(c.m), action: () => openTouchup(c) },
     ...soundItems(c),
     ...(takesEffects(clipForEffect(c, 'video'), 'video')

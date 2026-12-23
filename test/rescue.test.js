@@ -169,7 +169,7 @@ function playerOf(s) {
 }
 function playedBack(clip, s) {
   window.openSound = () => playerOf(s);
-  window.soundTime = (c, t) => t;
+  Object.assign(window, { soundTime: (c, t) => t, bentParts: () => [], playsOtherwise: () => false });
   const heard = fx.openHeardSound(clip, 0);
   const got = [];
   while (!heard.ended()) got.push(...heard.readAudio(24000));

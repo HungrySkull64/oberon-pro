@@ -239,6 +239,16 @@ test('text and shapes are saved without a file, and older apps are told', () => 
   assert.strictEqual(unpackProject(data, known).lost, 1, 'one that says nothing about what it is goes');
 });
 
+test('a clip keeps its ramp and its way round, but not broken ones', () => {
+  const [work, ramp] = [sample(), [0.5, 3].map((v, t) => ({ t, v }))];
+  Object.assign(work.tl.clips[0], { ramp, back: true });
+  const data = plain(packProject(work));
+  const read = () => ['ramp', 'back'].map((key) => plain(unpackProject(data, known).clips[0])[key]);
+  assert.deepStrictEqual([data.format, ...read()], [5, ramp, true]);
+  Object.assign(data.clips[0], { ramp: ramp.toReversed(), back: 1 });
+  assert.deepStrictEqual(read(), [undefined, undefined]);
+});
+
 test('a clip keeps its speed, but not one that makes no sense', () => {
   const work = sample();
   const speedOf = (speed) => {

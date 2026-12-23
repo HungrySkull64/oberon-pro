@@ -87,7 +87,7 @@ function refitClips(clips, fps) {
     const end = snap(clipEnd(c));
     const start = Math.max(snap(c.start), ends.get(c.track) ?? 0);
     c.start = start;
-    c.out = c.in + Math.max(end - start, 1 / fps) * speedOf(c);
+    setLength(c, Math.max(end - start, 1 / fps));
     ends.set(c.track, snap(clipEnd(c)));
   }
 }
