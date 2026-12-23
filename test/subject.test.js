@@ -49,9 +49,10 @@ test('a piece of a thing is less than nearly all of it, unless a size is asked f
   const cells = SIDE * SIDE;
   const outlines = new Float32Array(4 * cells).fill(-5);
   [0, 1000, 950, 300].forEach((n, i) => outlines.fill(5, i * cells, i * cells + n));
-  const good = [0.9, 0.9, 0.9, 0.2];
+  const good = [0.9, 0.8, 0.9, 0.5];
   const within = new Uint8Array(cells).fill(15, 0, 1000);
   assert.strictEqual(pieceOutline(outlines, good, { within }).i, 3);
+  assert.strictEqual(pieceOutline(outlines, [0.9, 0.8, 0.9, 0.3], { within }).i, 2, 'a ball has no pieces');
   assert.deepStrictEqual(
     [0, 1, 2].map((size) => pieceOutline(outlines, good, { size }).i),
     [1, 2, 3],
