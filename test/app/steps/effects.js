@@ -1,5 +1,6 @@
 'use strict';
 // Effects and transitions: adding, changing, ordering and copying them.
+const assert = require('node:assert');
 const { clip, effect } = require('./places');
 
 const effects = [
@@ -169,6 +170,31 @@ const effects = [
       // What it hears depends a little on the FFmpeg that reads the sound, so it is
       // taken off again before the edit is written down.
       await key('Control+z');
+    },
+  ],
+  [
+    'see what an effect does by pointing at it',
+    async ({ page, click }) => {
+      const picture = (name) => page.locator(`${effect(name)} canvas`).evaluate((c) => c.toDataURL());
+      const watch = async (tab, name) => {
+        await click(`.lib-tabs [data-tab="${tab}"]`);
+        await page.fill('.lib-find', name);
+        await page.mouse.move(5, 5);
+        const still = await picture(name);
+        await page.locator(effect(name)).hover();
+        await page.waitForTimeout(600);
+        const moved = await picture(name);
+        await page.waitForTimeout(300);
+        assert.notStrictEqual(moved, still);
+        assert.notStrictEqual(await picture(name), moved);
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(100);
+        assert.strictEqual(await picture(name), still);
+      };
+      await watch('audio', 'Pan');
+      await watch('video', 'Twirl');
+      await page.fill('.lib-find', '');
+      await click('.lib-tabs [data-tab="audio"]');
     },
   ],
 ];

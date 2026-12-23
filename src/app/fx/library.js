@@ -40,7 +40,32 @@ const libraryItems = () =>
       }));
 
 const tiles = new Map(); // kind/type -> tile, kept so thumbnails are drawn once
-let hovered = null;
+
+// One tile at a time moves, showing what its effect does (tile-moves.js).
+const TILE_FRAME = 1000 / 40; // ms between pictures: enough to look smooth
+let moving = null;
+function playTile(el, cv, item) {
+  if (calmMotion()) return;
+  const mine = (moving = {});
+  const t0 = performance.now();
+  let last = -Infinity;
+  const tick = (now) => {
+    if (moving !== mine || !el.isConnected) {
+      drawThumb(cv, item, null);
+      return;
+    }
+    if (now - last >= TILE_FRAME) {
+      last = now;
+      drawThumb(cv, item, Math.max(0, now - t0) / 1000);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function stopTile() {
+  moving = null;
+}
+
 function tileFor(item) {
   const key = `${item.sound ? 'sound-' : ''}${item.kind}/${item.type}`;
   if (tiles.has(key)) return tiles.get(key);
@@ -51,6 +76,7 @@ function tileFor(item) {
   el.append(cv, make('span', '', item.name));
   drawThumb(cv, item, null);
   el.addEventListener('dragstart', (e) => {
+    stopTile();
     draggedFx = item;
     e.dataTransfer.setData(FX_DRAG, key);
     e.dataTransfer.effectAllowed = 'copy';
@@ -62,26 +88,8 @@ function tileFor(item) {
   });
   el.addEventListener('dblclick', () => addFx(item));
   if (item.kind === 'audio') el.append(listenButton(item));
-  if (item.kind !== 'audio') {
-    // Moves while the mouse is over it.
-    el.addEventListener('pointerenter', () => {
-      if (calmMotion()) return;
-      const t0 = performance.now();
-      const mine = (hovered = {});
-      const tick = () => {
-        if (hovered !== mine || !el.isConnected) {
-          drawThumb(cv, item, null);
-          return;
-        }
-        drawThumb(cv, item, (performance.now() - t0) / 1000);
-        requestAnimationFrame(tick);
-      };
-      tick();
-    });
-    el.addEventListener('pointerleave', () => {
-      hovered = null;
-    });
-  }
+  el.addEventListener('pointerenter', () => playTile(el, cv, item));
+  el.addEventListener('pointerleave', stopTile);
   tiles.set(key, el);
   return el;
 }
