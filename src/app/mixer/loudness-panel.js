@@ -25,7 +25,7 @@ const loudnessPanel = {
     const m = this.current();
     const i = Math.floor(progClock() / LOUD_STEP) - 1;
     const powers = m?.powers || stripMeters.powers;
-    const heard = m || { whole: wholeLoudness(powers), range: loudnessRange(powers), peak: null };
+    const heard = m || { whole: wholeLoudness(powers), range: NaN, peak: null };
     return { ...heard, now: i >= 0 ? lufs(recentPower(powers, i, SHORT_STEPS)) : -Infinity };
   },
 
