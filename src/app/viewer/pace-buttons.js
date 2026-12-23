@@ -6,13 +6,14 @@ const pressPlay = (way) => activeMode().playAt(nextSpeed(paceNow(), way));
 
 function showPace() {
   const speed = paceNow();
-  for (const [id, way, sign] of [
-    ['rewind', -1, '◀◀'],
-    ['fast', 1, '▶▶'],
+  for (const [id, way, sign, name] of [
+    ['rewind', -1, '◀◀', 'Rewind'],
+    ['fast', 1, '▶▶', 'Fast forward'],
   ]) {
     const on = way < 0 ? speed < 0 : speed > 1;
     $(id).textContent = on ? speedText(Math.abs(speed)) : sign;
-    $(id).classList.toggle('on', on);
+    sayAs($(id), on ? `${name} at ${speedText(Math.abs(speed))}` : name);
+    showPressed($(id), on);
   }
 }
 

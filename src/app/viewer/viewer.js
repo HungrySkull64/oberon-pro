@@ -53,6 +53,7 @@ function refreshTransport() {
     range.style.display = 'block';
   } else range.style.display = 'none';
   $('play').textContent = m.playing() ? '❚❚' : '▶';
+  sayAs($('play'), m.playing() ? 'Pause' : 'Play');
   showPace();
 }
 

@@ -26,7 +26,7 @@ function curveHead(c, e, p, all) {
   adjust.all.push(key);
   adjust.live.push(key);
   const tabs = all.map((x) => {
-    const b = make('button', `tool${x === p ? ' on' : ''}`, x.label);
+    const b = showPressed(make('button', 'tool', x.label), x === p);
     b.show = () => b.classList.toggle('used', isKeyed(effectOf(c, e.id), x.key) || curveNow(c, e.id, x) !== x.v);
     b.show();
     adjust.all.push(b);
@@ -41,6 +41,7 @@ function curveHead(c, e, p, all) {
     changeLive(c, e.id, { [p.key]: p.v });
     lookChanged();
   });
+  sayAs(reset, `Reset ${p.label}`);
   head.append(key, ...tabs, reset);
   head.addEventListener('contextmenu', (ev) => keyMenu(ev, c, e.id, p));
   return head;

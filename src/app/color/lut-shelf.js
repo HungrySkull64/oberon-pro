@@ -113,6 +113,7 @@ function lutControl(p, get, edit) {
   const show = () => {
     const lut = lutShelf.get(get());
     b.textContent = lut ? lut.name : get() ? 'This look is missing' : 'Open a .cube file…';
+    sayAs(b, `${p.label}: ${b.textContent}`);
   };
   return { parts: [b], show };
 }

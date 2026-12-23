@@ -14,6 +14,7 @@ function closeMenu() {
 function openMenu(x, y, items) {
   closeMenu();
   menuEl = make('div', 'menu');
+  menuEl.setAttribute('role', 'menu');
   for (const it of items) menuEl.append(menuItem(it));
   document.body.append(menuEl);
   // Keep it inside the window.
@@ -27,6 +28,7 @@ function menuItem(it) {
   if (it.input) {
     const f = make('input', 'menu-input');
     f.placeholder = it.input;
+    sayAs(f, it.input);
     f.maxLength = 40;
     f.addEventListener('keydown', (e) => {
       e.stopPropagation(); // typing here isn't a shortcut
@@ -41,7 +43,10 @@ function menuItem(it) {
   }
   const b = make('button', 'menu-item');
   b.disabled = !!it.disabled;
+  b.setAttribute('role', it.checked === undefined ? 'menuitem' : 'menuitemcheckbox');
+  if (it.checked !== undefined) b.setAttribute('aria-checked', !!it.checked);
   const tick = make('span', 'tick', it.checked ? '✓' : '');
+  tick.setAttribute('aria-hidden', true);
   b.append(tick, ...(it.picture ? [it.picture] : []), document.createTextNode(it.label));
   if (it.title) b.title = it.title;
   if (it.keys) {

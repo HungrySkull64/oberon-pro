@@ -19,6 +19,7 @@ function renameInBin(f) {
   if (!li) return;
   const box = make('input', 'bin-rename');
   box.value = f.name;
+  sayAs(box, `Name of ${f.name}`);
   box.maxLength = 80;
   bin.renaming = f;
   li.draggable = false;

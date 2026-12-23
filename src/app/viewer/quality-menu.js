@@ -18,6 +18,7 @@ function loadQuality() {
 function showQuality() {
   const level = quality.level === 'auto' ? 'Auto' : `${quality.level}p`;
   $('v-quality').textContent = quality.effects ? level : `${level} · effects off`;
+  sayAs($('v-quality'), `Preview quality: ${$('v-quality').textContent}`);
 }
 
 function changeQuality(change) {

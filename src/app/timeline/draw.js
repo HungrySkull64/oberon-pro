@@ -111,8 +111,8 @@ function renderPlayhead() {
 }
 
 function renderTools() {
-  for (const name of Object.keys(TOOLS)) $(`tool-${name}`).classList.toggle('on', tl.tool === name);
-  $('t-link').classList.toggle('on', tl.linked);
+  for (const name of Object.keys(TOOLS)) showPressed($(`tool-${name}`), tl.tool === name);
+  showPressed($('t-link'), tl.linked);
   const sel = selectedClips();
   const linked = sel.some((c) => c.link);
   $('t-unlink').textContent = linked || sel.length !== 2 ? 'Unlink' : 'Link';

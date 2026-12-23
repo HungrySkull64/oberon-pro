@@ -65,6 +65,7 @@ function tileFor(item) {
   if (item.kind !== 'audio') {
     // Moves while the mouse is over it.
     el.addEventListener('pointerenter', () => {
+      if (calmMotion()) return;
       const t0 = performance.now();
       const mine = (hovered = {});
       const tick = () => {
@@ -111,6 +112,7 @@ function buildLibrary() {
   const box = $('fx-library');
   const find = make('input', 'lib-find');
   find.placeholder = 'Find an effect';
+  sayAs(find, 'Find an effect');
   find.addEventListener('input', () => {
     library.find = find.value;
     renderLibraryItems();
@@ -125,7 +127,7 @@ function buildLibrary() {
   });
   const tabs = make('div', 'lib-tabs');
   for (const [id, name] of LIBRARY_TABS) {
-    const b = make('button', `tool${library.tab === id ? ' on' : ''}`, name);
+    const b = showPressed(make('button', 'tool', name), library.tab === id);
     b.dataset.tab = id;
     b.addEventListener('click', () => showLibraryTab(id));
     tabs.append(b);
