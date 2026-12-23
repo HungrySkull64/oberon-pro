@@ -46,7 +46,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `engine/node/` | The thin layer that lets JavaScript call it |
 | `test/` | Tests. `test/app/` uses the real app |
 | `models/` | The subject model, made by `scripts/subject-model/convert.py`, which says how |
-| `scripts/` | Building, packaging and checking |
+| `scripts/` | Building, packaging and checking. `installer/` is the Windows install wizard, built by `installer.js` with [NSIS](https://nsis.sourceforge.io) from the packaged app |
 
 The window's scripts are classic scripts sharing one scope, loaded in the order `index.html` lists them. A new file must be added there. `npm run check` finds one that is missing, a name used before it is loaded, and a name used twice.
 
@@ -98,9 +98,18 @@ To compare two versions down to the pixels, save both with `npm run test:app -- 
 
 The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app`. The first time, run `node node_modules/electron/install.js` and `npm run speech`.
 
+## The Windows install wizard
+
+`npm run installer`, after `npm run package`, makes `dist/WaveCut-Pro-Setup-<version>.exe`. CI does it with every build, then uses the wizard with the mouse on a drive of its own (`test/app/install-wizard.js`): on a bare drive, in folders with spaces and accents, in Program Files, over an older version, with the app open, and removing it.
+
+- Any folder on any drive must work. One that Windows protects is installed for everyone, after Windows has asked for permission.
+- Removing or updating deletes only the app's own files, never its whole folder: people save things there.
+- An update keeps what the person chose: the folder, the desktop icon, and whether projects open with a double-click.
+- `UNINSTALL_KEY` in `wizard.nsi` never changes, or a new version won't find the old one.
+
 ## Version numbers
 
-Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the zip names (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
+Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the names of the zips and the install wizard (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
 
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).

@@ -23,6 +23,7 @@
     "test:app": "node test/app/walkthrough.js",
     "test:engine": "cargo test --manifest-path engine/Cargo.toml",
     "package": "node scripts/package.js",
+    "installer": "node scripts/installer.js",
     "speech": "node scripts/fetch-speech.js"
   },
   "devDependencies": {

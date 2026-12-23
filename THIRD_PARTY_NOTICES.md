@@ -14,5 +14,6 @@ WaveCut Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the Pol
 | [EdgeTAM](https://github.com/facebookresearch/EdgeTAM) by Meta | The model Isolate uses to find a subject and follow it. It is included in the app (`resources/subject/`) and runs only on the user's computer. Changed by HungrySkullMedia: converted to ONNX in half precision, as four graphs of fixed size (`scripts/subject-model/convert.py`) | Apache-2.0 |
 | [DirectML](https://github.com/microsoft/DirectML) (Windows only, comes with ONNX Runtime) | Running the subject model on the graphics card | Microsoft Software License Terms |
 | [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) (Windows only, comes with ONNX Runtime) | The same | University of Illinois/NCSA |
+| [NSIS](https://nsis.sourceforge.io) (Windows install wizard only) | Installing and removing the app | zlib/libpng |
 
 Full license texts ship with the app in its folder: `WaveCut-Pro-LICENSE.txt` (WaveCut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `Subject-model-LICENSE.txt` (the subject model), `LICENSE` (Electron) and `LICENSES.chromium.html` (Chromium). The Electron, Chromium and FFmpeg licenses apply only to those components, not to WaveCut Pro.

@@ -1,5 +1,5 @@
 name: Build and zip the app
-description: Checks, tests and packages WaveCut Pro on one system, and uploads the zip.
+description: Checks, tests and packages WaveCut Pro on one system, and uploads the zip and, on Windows, the install wizard.
 inputs:
   artifact:
     description: Name of the zip, before the version is added (WaveCut-Pro-win-x64)
@@ -54,9 +54,22 @@ runs:
           macOS) ditto -c -k --keepParent "${{ inputs.folder }}" "$zipfile" ;;
           *) zip -qry -9 "$zipfile" "${{ inputs.folder }}" ;;
         esac
+    - name: Build the install wizard (Windows)
+      if: runner.os == 'Windows'
+      run: |
+        choco install nsis --version 3.13.0 -y --no-progress
+        npm run installer
+        Copy-Item dist/WaveCut-Pro-Setup-*.exe .
+      shell: pwsh
+    - name: Install the app in all sorts of folders, and remove it (Windows)
+      if: runner.os == 'Windows'
+      run: node test/app/install-wizard.js (Get-Item dist/WaveCut-Pro-Setup-*.exe)
+      shell: pwsh
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: ${{ inputs.artifact }}
-        path: WaveCut-Pro-*.zip
+        path: |
+          WaveCut-Pro-*.zip
+          WaveCut-Pro-Setup-*.exe
         compression-level: 0
         retention-days: 30

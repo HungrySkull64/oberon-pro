@@ -1,8 +1,9 @@
 'use strict';
-// Opening .wavecut files with a double-click in Windows. The app has no
-// installer, so this is off until the user turns it on in the project menu. It
-// writes a few entries in the registry for this Windows user only (no
-// administrator needed), and turning it off takes them all out again.
+// Opening .wavecut files with a double-click in Windows. The install wizard
+// turns this on (scripts/installer/shortcuts.nsh). For the app from the zip it is
+// off until the user turns it on in the project menu. It writes a few entries in
+// the registry for this Windows user only (no administrator needed), and turning
+// it off takes them all out again.
 const { execFile } = require('child_process');
 const path = require('path');
 
@@ -11,6 +12,8 @@ const ENDING = `${CLASSES}\\.wavecut`;
 const TYPE = 'WaveCutPro.Project';
 const TYPE_KEY = `${CLASSES}\\${TYPE}`;
 const COMMAND_KEY = `${TYPE_KEY}\\shell\\open\\command`;
+// There when the wizard installed the app for everyone, which one user can't undo.
+const EVERYONE_KEY = COMMAND_KEY.replace('HKCU', 'HKLM');
 
 const commandFor = (exe) => `"${exe}" "%1"`;
 
@@ -38,6 +41,7 @@ async function readKey(key) {
 }
 
 const writeKey = (key, value) => reg('add', key, '/ve', '/t', 'REG_SZ', '/d', value, '/f');
+const isOnForEveryone = async () => (await readKey(EVERYONE_KEY)) !== null;
 const isOn = async () => (await readKey(COMMAND_KEY)) !== null;
 
 async function turnOn(exe) {
@@ -66,7 +70,7 @@ function registerFileType(ipcMain, app) {
   const exe = process.execPath;
   if (possible) followApp(exe).catch(() => {});
   // null: not possible here, so it isn't offered.
-  ipcMain.handle('file-type:get', () => (possible ? isOn() : null));
+  ipcMain.handle('file-type:get', async () => (possible && !(await isOnForEveryone()) ? isOn() : null));
   ipcMain.handle('file-type:set', async (e, on) => {
     if (possible) await (on ? turnOn(exe) : turnOff());
   });

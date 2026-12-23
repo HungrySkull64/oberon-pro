@@ -21,7 +21,7 @@ jobs:
           node-version: 22
       - run: npm run check:parts
 
-  # Windows on its own, so its zip can go out without waiting for the others
+  # Windows on its own, so its zip and install wizard can go out without waiting for the others
   # (GitHub's Mac machines are sometimes slow to free up).
   build-windows:
     runs-on: windows-latest
@@ -100,7 +100,7 @@ jobs:
           path: zips
           merge-multiple: true
       - name: Need the Windows build
-        run: ls zips/WaveCut-Pro-*-win-x64.zip
+        run: ls zips/WaveCut-Pro-*-win-x64.zip zips/WaveCut-Pro-Setup-*.exe
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: package.json
@@ -120,8 +120,8 @@ jobs:
             gh api -X DELETE "repos/$GH_REPO/releases/$id"
           done
           gh release create latest-build --draft --title "Latest build" \
-            --notes "Version $(node -p "require('./src/package.json').version"), built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). When publishing, tag it v$(node -p "require('./src/package.json').version"). Windows: unzip and double-click WaveCut Pro.exe." \
-            --target "$GITHUB_SHA" zips/*.zip
+            --notes "Version $(node -p "require('./src/package.json').version"), built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). When publishing, tag it v$(node -p "require('./src/package.json').version"). Windows: run WaveCut-Pro-Setup, or unzip the zip and double-click WaveCut Pro.exe." \
+            --target "$GITHUB_SHA" zips/*.exe zips/*.zip
 
   # Adds the Linux and Mac zips that finished after the draft went out, if the
   # draft is still this commit's. A system whose build didn't run is left out.
