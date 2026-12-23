@@ -1,13 +1,13 @@
 'use strict';
 // Adding text and shapes: the buttons above the timeline, and where a new one goes.
 
-// Puts new text or a new shape at the playhead, over whatever is there. Says
-// whether there was a track for it.
-function addMade(type, params = {}) {
+// Puts new text or a new shape at the playhead, over whatever is there, or over all of
+// clip `on`. Says whether there was a track for it.
+function addMade(type, params = {}, on = null) {
   setMode('timeline');
   activeMode().pause();
-  const start = snapFrame(tl.playhead);
-  const end = start + STILL_SECONDS;
+  const start = on ? on.start : snapFrame(tl.playhead);
+  const end = on ? clipEnd(on) : start + STILL_SECONDS;
   const before = snapshot();
   const track = trackOnTop(start, end);
   if (!track) {
@@ -16,7 +16,7 @@ function addMade(type, params = {}) {
   }
   commit(before);
   const e = makeEffect(type, params);
-  const c = { ...newClip(MADE_MEDIA, track, start, 0, STILL_SECONDS), effects: [e] };
+  const c = { ...newClip(MADE_MEDIA, track, start, 0, end - start), effects: [e] };
   tl.clips.push(c);
   tl.selected = new Set([c.id]);
   adjust.focus = e.id;

@@ -9,7 +9,7 @@ const { shiftOf } = require('./motion');
 const { SIDE } = require('./outline');
 
 const SURE = 6; // beyond this, how sure the model is says nothing about where the edge is
-const CHANGE_MOST = 0.9; // how far the edge may shift, on average, in outline cells
+const CHANGE_MOST = 0.6; // how far the edge may shift, on average, in outline cells
 
 // The middle of what is inside, or null if nothing is.
 function middle(outline) {

@@ -59,6 +59,7 @@ const KEYMAP = [
   ['Ctrl+R', 'Speed of the selected clips', 'Editing', () => openSpeed()],
   ['Shift+R', 'Record your voice from the playhead on', 'Editing', () => openVoice()],
   ['Shift+T', 'Touch up the selected clip', 'Editing', () => openTouchup()],
+  ['Shift+I', 'Isolate a subject, a shape or text of the selected clip', 'Editing', () => openIsolateMenu()],
   ['Alt+click', 'Pick only the picture or only the sound of a linked clip', 'Editing', null],
   ['Alt+drag', 'Duplicate clip', 'Editing', null],
   ['Ctrl+drop', 'Drop from Media as an insert (pushes the rest right)', 'Editing', null],

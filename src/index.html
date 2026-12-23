@@ -109,15 +109,27 @@
           <div class="empty" id="viewer-empty">Drag clips onto the timeline</div>
         </div>
         <div class="subject" id="subject" hidden>
-          <canvas id="su-canvas"></canvas>
+          <div class="su-tools" role="toolbar" aria-label="Picking the subject">
+            <button class="tool toggle" id="su-add" aria-label="Add" title="Clicks add to the subject">+ Add</button>
+            <button class="tool toggle" id="su-away" aria-label="Take away" title="Clicks take parts away. Holding Alt does the same">− Take away</button>
+            <span class="sep"></span>
+            <button class="tool toggle" id="su-click" title="Click something, or drag a box around it">Click</button>
+            <button class="tool toggle" id="su-brush" title="Paint by hand (B)">Brush</button>
+            <input type="range" id="su-radius" min="0" max="1" step="0.01" title="Brush size ([ and ], or the mouse wheel)" aria-label="Brush size">
+            <span class="spacer"></span>
+            <button class="tool toggle" id="su-cut" title="See it cut out, with the settings in Adjust">Show cut out</button>
+            <button class="tool" id="su-undo" title="Undo the last pick (Ctrl+Z)" aria-label="Undo the last pick">↶</button>
+            <button class="tool" id="su-again" title="Forget this subject and pick another">Start over</button>
+            <button class="tool" id="su-cancel" title="Close without changing anything (Esc)">Cancel</button>
+          </div>
+          <canvas id="su-canvas" role="img" aria-label="The picture to pick on"></canvas>
           <div class="su-box" id="su-box" hidden></div>
+          <div class="su-ring" id="su-ring" hidden></div>
+          <button class="btn primary su-go" id="su-go" title="Enter" hidden></button>
           <div class="su-bar">
             <span id="su-says" role="status"></span>
             <div class="ex-bar" id="su-progress" hidden><div id="su-fill"></div></div>
-            <button class="btn" id="su-again" title="Forget this subject and pick another">Start over</button>
-            <button class="btn" id="su-cancel">Cancel</button>
-            <button class="btn" id="su-stop" title="Keep what has been followed so far">Stop</button>
-            <button class="btn primary" id="su-go"></button>
+            <button class="btn" id="su-stop" title="Keep what has been followed so far (Esc)" hidden>Stop</button>
           </div>
         </div>
       </div>
@@ -205,8 +217,9 @@
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
       <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice (Shift+T)">✦ Touch up</button>
-      <button class="tool" id="t-voice" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Record voice</button>
-      <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">Shortcuts</button>
+      <button class="tool" id="t-isolate" aria-label="Isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
+      <button class="tool" id="t-voice" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Voice</button>
+      <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" aria-label="Zoom the timeline out" title="Zoom out (-)">−</button>
       <button class="tool" id="t-fit" aria-label="Fit the timeline" title="Fit to window (\)">Fit</button>
@@ -528,7 +541,9 @@
   <script src="app/shapes/frame.js"></script>
   <script src="app/subject/pick-view.js"></script>
   <script src="app/subject/picking.js"></script>
+  <script src="app/subject/pick-mouse.js"></script>
   <script src="app/subject/following.js"></script>
+  <script src="app/subject/pick-tools.js"></script>
   <script src="app/fx/adjust.js"></script>
   <script src="app/viewer/guides.js"></script>
   <script src="app/viewer/full-screen.js"></script>
@@ -553,6 +568,7 @@
   <script src="app/fx/library.js"></script>
   <script src="app/fx/library-drop.js"></script>
   <script src="app/shapes/add.js"></script>
+  <script src="app/subject/menu.js"></script>
   <script src="app/sound/stretch.js"></script>
   <script src="app/sound/volume-line.js"></script>
   <script src="app/sound/part-edits.js"></script>

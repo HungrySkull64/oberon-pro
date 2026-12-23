@@ -41,4 +41,23 @@ function bestOutline(outlines, good, clicks) {
   return { i: best, outline: one(best) };
 }
 
-module.exports = { SIDE, toLevels, fromLevels, joined, bestOutline };
+// The same when the mouse asked for a size, 0 the largest to 2 the smallest, or for a
+// piece `within` an outline (in levels) rather than nearly all of it, if it has any.
+const PIECE_MOST = 0.7; // of what it is taken from
+const PIECE_GOOD = 0.5; // how good a piece must look, next to the best outline there
+function pieceOutline(outlines, good, { size = null, within = null }) {
+  const sizes = [1, 2, 3].map((i) => {
+    const outline = outlines.subarray(i * SIDE * SIDE, (i + 1) * SIDE * SIDE);
+    return { i, outline, cells: outline.reduce((n, v) => n + (v > 0), 0) };
+  });
+  sizes.sort((a, b) => b.cells - a.cells);
+  if (size !== null) return sizes[size];
+  const whole = within.reduce((n, level) => n + (level > EDGE), 0);
+  const best = (list) => list.reduce((a, b) => (good[b.i] > good[a.i] ? b : a));
+  const any = best(sizes);
+  const enough = good[any.i] * PIECE_GOOD;
+  const pieces = sizes.filter(({ i, cells }) => cells && cells < whole * PIECE_MOST && good[i] >= enough);
+  return pieces.length ? best(pieces) : any;
+}
+
+module.exports = { SIDE, toLevels, fromLevels, joined, bestOutline, pieceOutline };

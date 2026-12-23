@@ -93,6 +93,7 @@ function putOnClips(clips, item, end) {
   } else {
     for (const c of ok) {
       const e = newEffect(item.type, c, tl.playhead);
+      Object.assign(e.params, item.params);
       c.effects = withEffect(c.effects, e);
       adjust.focus = e.id;
     }

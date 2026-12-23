@@ -3,7 +3,7 @@
 // pointed at, and where a thing is that was seen before (memory.js).
 const { SIZE } = require('./frames');
 const { newMemory, remember, recall, SLOTS, POINTERS, POINTER, TOKENS } = require('./memory');
-const { SIDE, fromLevels, bestOutline } = require('./outline');
+const { SIDE, fromLevels, bestOutline, pieceOutline } = require('./outline');
 
 const NOWHERE = -1; // the kind of a point that isn't one
 
@@ -11,7 +11,7 @@ function createFinder({ run, tensor }) {
   const look = (picture) => run('look', { picture: tensor(new Uint8Array(picture), [1, SIZE, SIZE, 3], 'uint8') });
 
   // One thing's outline and pointer, from its points.
-  async function find(features, { points, base }) {
+  async function find(features, { points, base, size, within }) {
     const given = points.length ? points : [[0, 0, NOWHERE]];
     const places = given.flatMap(([x, y]) => [x * SIZE, y * SIZE]);
     const kinds = given.map((p) => p[2]);
@@ -23,8 +23,11 @@ function createFinder({ run, tensor }) {
       outline: tensor(start, [1, 1, SIDE, SIDE]),
       has_outline: tensor(Float32Array.of(base ? 1 : 0), [1]),
     });
-    const clicks = base ? 2 : points.length;
-    const { i, outline } = bestOutline(answer.outlines.data, answer.good.data, clicks);
+    const [outlines, good] = [answer.outlines.data, answer.good.data];
+    const { i, outline } =
+      size !== undefined || within
+        ? pieceOutline(outlines, good, { size, within })
+        : bestOutline(outlines, good, base ? 2 : points.length);
     const pointer = answer.pointers.data.slice(i * POINTER, (i + 1) * POINTER);
     return { outline: points.length ? outline.slice() : start, pointer };
   }

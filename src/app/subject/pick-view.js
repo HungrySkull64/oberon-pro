@@ -1,15 +1,18 @@
 'use strict';
 // The picture a subject is picked on: one frame of the clip by itself, over the viewer,
-// with what is picked in teal and what a click would add in violet.
+// with what is picked in teal, what a click would add in violet and what it would take
+// away dark. Or as it will look once cut out, with the settings in Adjust.
 
 const PICK_VIEW_MOST = 1280; // pixels across: sharp enough to click on
-const PICK_COLORS = { picked: [62, 230, 200, 0.5], hover: [139, 124, 255, 0.55] };
+const PICK_COLORS = { picked: [62, 230, 200, 0.5], hover: [139, 124, 255, 0.55], gone: [11, 11, 18, 0.7] };
+const BEHIND_CUT = { size: 12, colors: ['#13131d', '#24243a'] }; // squares
 
 const pickView = {
   canvas: $('su-canvas'),
   picture: document.createElement('canvas'), // the frame itself
   tint: document.createElement('canvas'), // an outline as a picture
   player: null,
+  shown: 0, // how many outlines have been shown cut out
 
   // Gets ready for the pictures of media m.
   open(m) {
@@ -38,18 +41,36 @@ const pickView = {
     this.picture.getContext('2d').drawImage(small, 0, 0, this.picture.width, this.picture.height);
   },
 
-  draw(picked, hover) {
+  // `hover` is { outline, away } or nothing. `cut`: the Isolate effect to show it with.
+  draw(picked, hover, cut) {
     const g = this.canvas.getContext('2d');
-    const { width, height } = this.canvas;
-    g.drawImage(this.picture, 0, 0);
-    for (const [outline, color] of [
-      [picked, PICK_COLORS.picked],
-      [hover, PICK_COLORS.hover],
-    ]) {
-      if (!outline) continue;
-      this.fillTint(outline, color);
-      g.drawImage(this.tint, 0, 0, width, height);
+    if (cut && picked) this.drawCut(g, picked, cut);
+    else {
+      g.drawImage(this.picture, 0, 0);
+      if (picked) this.drawTint(g, picked, PICK_COLORS.picked);
     }
+    if (hover) this.drawTint(g, hover.outline, hover.away ? PICK_COLORS.gone : PICK_COLORS.hover);
+  },
+
+  drawTint(g, outline, color) {
+    this.fillTint(outline, color);
+    g.drawImage(this.tint, 0, 0, this.canvas.width, this.canvas.height);
+  },
+
+  drawCut(g, picked, { effect, time }) {
+    const { width, height } = this.canvas;
+    const { size, colors } = BEHIND_CUT;
+    for (let y = 0; y < height; y += size)
+      for (let x = 0; x < width; x += size) {
+        g.fillStyle = colors[(x / size + y / size) % 2];
+        g.fillRect(x, y, size, size);
+      }
+    const step = effectStep(effect, time);
+    const table = tableOf(`picked ${++this.shown}`, picked, [width, height]);
+    const { w, h } = unitFrame(project);
+    const px = 1 / Math.min(w / width, h / height); // as large as it is in the project
+    const steps = [{ ...step, table, values: { ...step.values, ...table.values } }];
+    g.drawImage(runFxSteps(this.picture, steps, px, time), 0, 0);
   },
 
   fillTint(outline, [r, g, b, a]) {
