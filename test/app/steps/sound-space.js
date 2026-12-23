@@ -1,5 +1,5 @@
 'use strict';
-/* global prog, project, loudnessPanel, pitchTiles, roomEl, pitchY, trackById, layout, mixerTracks, clipEnd, selectionChanged, spotsOf */
+/* global prog, project, loudnessPanel, pitchTiles, roomEl, pitchY, trackById, layout, clipEnd, spotsOf */
 // The Sound space: the mixer, loudness, and repairing a noise in the pitch view.
 const assert = require('node:assert');
 const { namelessControls } = require('./names');
@@ -23,17 +23,29 @@ async function dragBox(page, box) {
 }
 
 let before = null; // the undo steps, and the layout, to go back to
-let track = null;
+let clip = null; // the one put there for it
 
 module.exports = [
   [
     'go into the Sound space and mix a track',
     async ({ page, key, click, wait }) => {
       before = { undo: await undoSteps(page), layout: await page.evaluate(() => layout.name) };
+      // Something to hear, on a track that can be changed.
+      clip = await page.evaluate(() => {
+        const { tl, TRACKS, media, addClip } = window.__wavecut;
+        const free = TRACKS.find((t) => t.kind === 'audio' && !t.lock && !t.mute);
+        const end = tl.clips.reduce((n, x) => Math.max(n, clipEnd(x)), 0);
+        const c = addClip(
+          media.find((m) => m.name === 'slow.wav'),
+          free.id,
+          end,
+        );
+        return { id: c.id, track: c.track, start: c.start };
+      });
+      const { track } = clip;
       await key('d');
       assert.ok(await page.locator('#sound-btn:has-text("Back to editing")').isVisible());
       assert.deepStrictEqual(await namelessControls(page), []);
-      track = await page.evaluate(() => mixerTracks().find((t) => !t.lock && !t.mute).id);
       const fader = page.locator(`${strip(track)} .mx-fader`);
       await fader.press('PageDown');
       await fader.press('PageDown');
@@ -76,21 +88,11 @@ module.exports = [
   [
     'mend a spot in the pitch view and put it back',
     async ({ page, click, wait, key }) => {
-      const id = await page.evaluate((on) => {
-        const { tl, media, addClip } = window.__wavecut;
-        const end = tl.clips.reduce((n, x) => Math.max(n, clipEnd(x)), 0);
-        const c = addClip(
-          media.find((m) => m.name === 'slow.wav'),
-          on,
-          end,
-        );
-        tl.selected = new Set([c.id]);
-        selectionChanged();
-        window.__wavecut.openSoundPanel(c);
-        return c.id;
-      }, track);
+      const { id, start } = clip;
+      await page.evaluate((n) => {
+        window.__wavecut.openSoundPanel(window.__wavecut.tl.clips.find((c) => c.id === n));
+      }, id);
       const spots = () => page.evaluate((n) => spotsOf(window.__wavecut.tl.clips.find((c) => c.id === n).effects), id);
-      const start = await page.evaluate((n) => window.__wavecut.tl.clips.find((c) => c.id === n).start, id);
       assert.ok(!(await page.locator('#snd-cut').isVisible()), 'nothing is picked, so nothing to cut out');
       await click('#snd-pitches');
       await wait(() => !pitchTiles.busy && pitchTiles.made.size > 0);
