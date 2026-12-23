@@ -40,7 +40,7 @@ const lutsUsed = (effects) =>
     .filter(Boolean);
 
 // The outlines (subject/reel.js) that these effects use.
-const reelsUsed = (effects) => effects.filter((e) => e.type === 'isolate' && e.params.reel).map((e) => e.params.reel);
+const reelsUsed = (effects) => effects.map((e) => e.params.reel).filter(Boolean);
 
 // A track or the whole mix, with the effects on its strip.
 const packStrip = ({ unknownEffects = [], ...strip }) => ({

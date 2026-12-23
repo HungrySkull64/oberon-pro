@@ -14,6 +14,10 @@
 //   early    goes before the clip's other effects, as it works on the picture as it was shot
 //   needsMedia  for clips from a file, not text or shapes
 //   setUp    what to open once it is on a clip: (clip, effect id)
+//   picksWhat, followedHint   for those with a `reel`, a subject picked on the picture
+//            (subject/picking.js): what to click, like 'to keep', and what to say once followed
+//   followed what else to do once it is: (clip, effect id, reel, the clip it was picked on)
+//   follow   does the following instead, given `picking`, and closes it with closePicking()
 //   words    more words to find it by
 //   delay    for sound: how many samples late it comes out, if it has to hear ahead
 //   tune     for sound: control values for a clip, from what checkSound() heard in it

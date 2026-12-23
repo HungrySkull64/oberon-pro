@@ -1,6 +1,6 @@
 'use strict';
-// Following what is picked (picking.js) through the clip, and the Isolate effect's part of
-// the Adjust panel.
+// Following what is picked (picking.js) through the clip, and the part of the Adjust panel
+// that starts it.
 
 const BATCH = REEL_PART; // outlines put in the reel at once
 
@@ -57,6 +57,11 @@ async function followWay({ frame, end, things }, progress) {
 }
 
 async function followSubject() {
+  const { follow } = pickedForDef();
+  if (follow) {
+    follow(picking);
+    return;
+  }
   const { reel, ways } = plannedFollowing();
   if (!reel) return;
   Object.assign(picking, { reel, following: true, hover: null, stopping: false });
@@ -79,15 +84,15 @@ async function followSubject() {
 
 // Puts the outlines on the clip and shows the result.
 function finishFollowing() {
-  const { clip, effect, reel, stopping } = picking;
+  const { clip, owner, effect, reel, stopping } = picking;
+  const { followed, followedHint } = pickedForDef();
   shelveReel(reel);
   commit();
-  clip.effects = withParam(clip.effects, effect, 'reel', reel.id);
+  followed?.(owner, effect, reel, clip);
+  owner.effects = withParam(owner.effects, effect, 'reel', reel.id);
   closePicking();
   lookChanged();
-  setStatusHint(
-    stopping ? 'Stopped. Pick again in Adjust to follow the rest' : 'Isolated. Put something on the track below it',
-  );
+  setStatusHint(stopping ? 'Stopped. Pick again in Adjust to follow the rest' : followedHint);
 }
 
 function stopFollowing() {
@@ -102,6 +107,7 @@ const toFollow = () =>
 function followOrFinish() {
   if (picking.following || picking.busy || !picking.outlines.length) return;
   if (toFollow()) followSubject();
+  else if (picking.reel && picking.reel.id !== pickedFor().params.reel) finishFollowing();
   else closePicking();
 }
 
@@ -111,7 +117,10 @@ function subjectFace(c, e) {
   const reel = reelShelf.get(e.params.reel);
   const row = make('div', 'su-face');
   if (picking.on && picking.effect === e.id) {
-    row.append(make('span', 'su-note', 'Pick it on the picture. These settings show with Show cut out.'));
+    const says = canShowCut()
+      ? 'Pick it on the picture. These settings show with Show cut out.'
+      : 'Pick it on the picture.';
+    row.append(make('span', 'su-note', says));
     return [row];
   }
   const button = make('button', reel ? 'btn' : 'btn primary', reel ? 'Correct it…' : 'Pick the subject…');
