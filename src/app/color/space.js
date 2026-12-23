@@ -24,15 +24,13 @@ function toggleColorSpace() {
 
 let gradeWasShowing = false;
 
-// Called whenever the layout is drawn: the button in the top bar, and the Color panel,
-// which has nothing in it while it is out of sight.
+// Called whenever the layout is drawn: the Color panel has nothing in it while it is out
+// of sight.
 function showColorSpace() {
   if (gradeWasShowing !== gradeShowing()) {
     gradeWasShowing = gradeShowing();
     renderEffects();
   }
-  const b = $('color-btn');
-  showPressed(b, inColorSpace());
   if (!gradeShowing()) {
     sampler.close();
     if (compare.on) compare.toggle(false);

@@ -45,6 +45,7 @@ function renderGrade() {
   $('gr-clip').textContent = c ? clipName(c) : '';
   $('gr-steps').replaceChildren(...steps.map((e, i) => stepChip(c, e, i, e === now)));
   for (const id of ['gr-add', 'gr-menu']) $(id).disabled = !c;
+  $('gr-reset').disabled = !steps.length;
   showPressed($('gr-compare'), compare.on);
   showPressed($('gr-hold'), compare.held);
   const body = $('gr-body');
@@ -100,12 +101,6 @@ function addStepMenu(c, button) {
   openMenu(r.left, r.bottom + 2, items);
 }
 
-const swapStep = (c, id, change) =>
-  changeEffects(
-    c,
-    c.effects.map((e) => (e.id === id ? { ...e, ...change } : e)),
-  );
-
 function stepChip(c, e, i, chosen) {
   const name = stepName(e);
   const chip = make('div', `gr-step${e.on ? '' : ' off'}${chosen ? ' chosen' : ''}`);
@@ -114,7 +109,7 @@ function stepChip(c, e, i, chosen) {
   onOff.title = e.on ? 'Turn this step off' : 'Turn this step on';
   sayAs(onOff, `Step ${i + 1}, ${name}`);
   onOff.setAttribute('aria-pressed', e.on);
-  onOff.addEventListener('click', () => swapStep(c, e.id, { on: !e.on }));
+  onOff.addEventListener('click', () => swapEffect(c, e.id, { on: !e.on }));
   const open = make('button', 'gr-name', `${i + 1}  ${name}`);
   open.title = `${EFFECT_BY_TYPE.get(e.type).about}\nDrag to change the order · right-click for more`;
   if (chosen) open.setAttribute('aria-current', 'step');
@@ -141,6 +136,7 @@ function stepItems(c, e) {
     { label: 'Move earlier', disabled: i <= 0, action: () => move(-1) },
     { label: 'Move later', disabled: i === steps.length - 1, action: () => move(1) },
     { label: 'Make a second one like it', action: () => doubleStep(c, e) },
+    { label: 'Back to its starting values', action: () => swapEffect(c, e.id, startingValues(e)) },
     { label: 'Remove', action: () => changeEffects(c, withoutEffect(c.effects, e.id)) },
   ];
 }

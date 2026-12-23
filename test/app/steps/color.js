@@ -151,5 +151,23 @@ module.exports = [
       assert.strictEqual(rows.length, 4 + 33 ** 3);
     },
   ],
-  ['go back to editing', async ({ key }) => key('g')],
+  [
+    'reset the color of the clip, and get it back with Undo',
+    async ({ page, key, click }) => {
+      const steps = () => page.locator('.gr-step').count();
+      const before = await steps();
+      await click('#gr-reset');
+      assert.strictEqual(await steps(), 0);
+      assert.ok(await page.locator('#gr-reset').isDisabled());
+      await key('Control+z');
+      assert.strictEqual(await steps(), before);
+    },
+  ],
+  [
+    'go back to editing, where Color is beside Adjust',
+    async ({ page, click }) => {
+      await click('#color-btn');
+      assert.ok(await page.locator('.dock-tabs:has-text("Adjust") #color-btn:text-is("Color")').isVisible());
+    },
+  ],
 ];

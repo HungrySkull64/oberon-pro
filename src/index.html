@@ -53,7 +53,6 @@
       </select>
       <button id="reframe-btn" class="btn" title="Make a vertical or square version of this edit that keeps your subject in the picture (Shift+V)">Reframe</button>
       <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
-      <button id="color-btn" class="btn" title="The Color space: everything for grading, and back again (G)">Color</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
       <button id="import" class="btn">Import</button>
       <button id="do-export" class="btn primary" title="Export the finished video (Ctrl+M)">Export</button>
@@ -168,6 +167,7 @@
         <span class="spacer"></span>
         <button class="tool toggle" id="gr-compare" title="See the picture before and after grading, side by side (B)">Compare</button>
         <button class="tool toggle" id="gr-hold" title="Hold this picture, to compare other shots with it">Hold</button>
+        <button class="tool" id="gr-reset" title="Take every step off, so the clip has the colors it was shot with. Undo brings them back">Reset color</button>
         <button class="tool" id="gr-menu" aria-label="Grade menu" title="Keep this grade, use it on other clips, or save it as a look file">Grade ▾</button>
       </div>
       <div class="gr-body" id="gr-body"></div>
@@ -250,7 +250,7 @@
   </main>
 
   <!-- Panels that are hidden or behind another tab wait here. -->
-  <div id="parked" hidden></div>
+  <div id="parked" hidden><button id="color-btn" class="dock-tab">Color</button></div>
 
   <footer class="status"><span id="engine" role="status">Engine: loading…</span><span id="hint" role="status">Press ? to see every shortcut</span></footer>
 
