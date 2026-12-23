@@ -1,7 +1,7 @@
 'use strict';
-// Where the FFmpeg program is. In order: WAVECUT_FFMPEG, the copy that ships
-// with the app (resources/ffmpeg), the one `npm run ffmpeg` downloads
-// (build/ffmpeg), then whatever is on the PATH.
+// Where the FFmpeg program is, and how it is given a file to read. In order:
+// WAVECUT_FFMPEG, the copy that ships with the app (resources/ffmpeg), the one
+// `npm run ffmpeg` downloads (build/ffmpeg), then whatever is on the PATH.
 const fs = require('fs');
 const path = require('path');
 
@@ -16,4 +16,17 @@ function ffmpegPath() {
   return candidates.find((p) => p && fs.existsSync(p)) || 'ffmpeg';
 }
 
-module.exports = { ffmpegPath };
+// The kinds of file FFmpeg may open; engine/core/src/ffmpeg.rs says why, and
+// test/untrusted.test.js checks that this is the same list.
+const FORMATS = [
+  'mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,asf,flv,live_flv,kux,mpeg,mpegts,mpegvideo,m4v,h264,hevc,vc1,av1,obu,ivf',
+  'dv,mxf,gxf,nut,rm,wtv,mjpeg,mp3,wav,w64,aiff,flac,ogg,aac,loas,ac3,eac3,dts,dtshd,truehd,mlp,caf,amr,au,ape,wv,tta',
+  'tak,mpc,mpc8,xwma,dsf,image2,png_pipe,apng,jpeg_pipe,jpeg_mpf,jpegls_pipe,j2k_pipe,jpegxl_pipe,jpegxl_anim,gif',
+  'gif_pipe,webp_pipe,webp_anim,bmp_pipe,tiff_pipe,qoi_pipe,psd_pipe,ico,iamf',
+].join();
+
+// The words that give FFmpeg a media file: nothing but that file on this computer is
+// read, whatever it says inside. Options for reading it go before these.
+const inputArgs = (file) => ['-protocol_whitelist', 'file', '-format_whitelist', FORMATS, '-i', file];
+
+module.exports = { ffmpegPath, inputArgs, FORMATS };

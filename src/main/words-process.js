@@ -5,6 +5,7 @@
 // { progress }, then { words: [{ text, from, to }] } or { error }.
 const { spawn } = require('child_process');
 const path = require('path');
+const { inputArgs } = require('./ffmpeg');
 const { cutPoint, wordsFrom } = require('./word-parts');
 
 const RATE = 16000;
@@ -35,7 +36,7 @@ function hear(recognizer, samples, at) {
 
 // The file's sound as it is decoded, in blocks of samples.
 async function* soundOf({ file, ffmpeg }) {
-  const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', '-i', file, '-map', '0:a:0', '-vn', '-sn'];
+  const args = ['-hide_banner', '-nostdin', '-loglevel', 'error', ...inputArgs(file), '-map', '0:a:0', '-vn', '-sn'];
   const proc = spawn(ffmpeg, [...args, '-ac', '1', '-ar', String(RATE), '-f', 's16le', 'pipe:1'], {
     stdio: ['ignore', 'pipe', 'ignore'],
     windowsHide: true,

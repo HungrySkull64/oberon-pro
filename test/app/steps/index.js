@@ -29,4 +29,5 @@ module.exports = [
   ...require('./pace'),
   ...require('./dropdown'),
   ...require('./sequences'),
+  ...require('./guard'),
 ];

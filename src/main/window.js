@@ -3,6 +3,7 @@
 const { BrowserWindow } = require('electron');
 const path = require('path');
 const { guardClose } = require('./export');
+const { guardWindow } = require('./guard');
 const { guardUnsaved } = require('./project');
 
 let win = null;
@@ -23,11 +24,14 @@ function createWindow() {
       nodeIntegration: false,
       // The preview runs the native engine in the window's preload (see preload.js).
       sandbox: false,
+      // It would fetch its dictionaries from the internet.
+      spellcheck: false,
       // Exports keep their speed while the window is minimised.
       backgroundThrottling: false,
     },
   });
   win.removeMenu();
+  guardWindow(win);
   guardClose(win);
   guardUnsaved(win);
   win.once('ready-to-show', () => win.show());

@@ -29,7 +29,8 @@ pub struct Beats {
 /// The beats in a file's first sound track; None if it is too short or silent.
 pub fn beats(ffmpeg_path: &str, path: &str) -> Result<Option<Beats>, String> {
     let mut cmd = ffmpeg::command(ffmpeg_path);
-    cmd.args(["-loglevel", "error", "-t", &MOST_SECONDS.to_string(), "-i"]).arg(path);
+    cmd.args(["-loglevel", "error", "-t", &MOST_SECONDS.to_string()]);
+    ffmpeg::add_input(&mut cmd, path);
     cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "1", "-ar", &RATE.to_string(), "-f", "s16le", "pipe:1"]);
     let mut proc = ffmpeg::spawn(cmd).map_err(|e| format!("could not run FFmpeg: {e}"))?;
     let mut bytes = Vec::new();

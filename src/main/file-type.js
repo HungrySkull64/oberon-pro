@@ -4,6 +4,7 @@
 // writes a few entries in the registry for this Windows user only (no
 // administrator needed), and turning it off takes them all out again.
 const { execFile } = require('child_process');
+const path = require('path');
 
 const CLASSES = 'HKCU\\Software\\Classes';
 const ENDING = `${CLASSES}\\.wavecut`;
@@ -13,9 +14,13 @@ const COMMAND_KEY = `${TYPE_KEY}\\shell\\open\\command`;
 
 const commandFor = (exe) => `"${exe}" "%1"`;
 
+// With its full path: by its name alone, a reg.exe put beside a project that is
+// double-clicked would be started instead of Windows' own.
+const REG = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'reg.exe');
+
 function reg(...args) {
   return new Promise((resolve, reject) => {
-    execFile('reg.exe', args, { windowsHide: true }, (e, out, err) =>
+    execFile(REG, args, { windowsHide: true }, (e, out, err) =>
       e ? reject(new Error(`Windows didn't allow it. ${err.trim()}`)) : resolve(out),
     );
   });
