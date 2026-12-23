@@ -139,13 +139,10 @@ function draggedBand(y0, y1) {
 }
 
 const spotsOnTimeline = (c) =>
-  spotsOf(c.effects).map(([a, b, low, high, less]) => ({
-    a: timeOfMedia(c, a),
-    b: timeOfMedia(c, b),
-    low,
-    high,
-    less,
-  }));
+  spotsOf(c.effects).map(([x, y, low, high, less]) => {
+    const [a, b] = timeSpan(c, x, y);
+    return { a, b, low, high, less };
+  });
 
 // The repaired spot at a place in the view.
 function spotAt(x, y) {
@@ -158,7 +155,7 @@ function spotAt(x, y) {
 
 // A part as a spot of clip c: [from, to, low, high] in its media.
 function spotIn(c, { a, b, low = PITCH_RANGE[0] / 2, high = FX_RATE / 2 }) {
-  return [mediaTime(c, Math.max(a, c.start)), mediaTime(c, Math.min(b, clipEnd(c))), low, high];
+  return [...mediaSpan(c, Math.max(a, c.start), Math.min(b, clipEnd(c))), low, high];
 }
 const partSpots = (part, change) => {
   for (const c of partClips(room.track, part.a, part.b)) if (takesEffects(c, 'audio')) change(c, spotIn(c, part));

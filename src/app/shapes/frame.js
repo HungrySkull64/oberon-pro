@@ -26,13 +26,17 @@ function boxValues(e, p, from, to) {
   );
 }
 
-// The mouse as a place on clip c's picture, in project pixels from its middle.
-function placeOnClip(c, ev) {
+// How the frame around effect e of clip c goes along with a subject: only what the clip is does.
+const frameCarry = (c, e) => (isLayerKind(e) ? carryOf(c, tl.playhead) : NOT_CARRIED);
+
+// The mouse as a place on clip c's picture, for effect e: in project pixels from its middle.
+function placeOnClip(c, e, ev) {
   const { w, h } = unitFrame(project);
   const r = canvas.getBoundingClientRect();
   const frame = [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
   const [u, v] = frameToPicture(clipPlacement(c, tl.playhead), frame, w, h);
-  return [(u - 0.5) * w, (v - 0.5) * h];
+  const { x, y, scale } = frameCarry(c, e);
+  return [((u - 0.5) * w - x) / scale, ((v - 0.5) * h - y) / scale];
 }
 
 const madeBox = (c, t) => {
@@ -44,7 +48,9 @@ const madeBox = (c, t) => {
 function madeClipAt(ev) {
   if (view.mode !== 'timeline' || prog.playing) return undefined;
   const clips = layersAt(tl.playhead).map((l) => l.clip);
-  return clips.reverse().find((c) => isMade(c) && unlocked(c) && inBox(madeBox(c, tl.playhead), placeOnClip(c, ev)));
+  return clips
+    .reverse()
+    .find((c) => isMade(c) && unlocked(c) && inBox(madeBox(c, tl.playhead), placeOnClip(c, madeEffect(c), ev)));
 }
 
 function pickMade(c) {
@@ -75,8 +81,10 @@ const shapeFrame = {
     const { w, h } = unitFrame(project);
     const at = clipPlacement(c, tl.playhead);
     const box = boxOf(e, paramsAt(e, adjustTime(c)));
-    const k = at.scale / 100 / unitsPerPixel();
-    spots.put(this.el, pictureToFrame(at, [0.5 + box.x / w, 0.5 + box.y / h], w, h), $('screen'));
+    const carry = frameCarry(c, e);
+    const k = (at.scale / 100 / unitsPerPixel()) * carry.scale;
+    const [x, y] = [box.x * carry.scale + carry.x, box.y * carry.scale + carry.y];
+    spots.put(this.el, pictureToFrame(at, [0.5 + x / w, 0.5 + y / h], w, h), $('screen'));
     this.el.style.width = `${box.w * k}px`;
     this.el.style.height = `${box.h * k}px`;
     this.el.style.transform = `translate(-50%, -50%) rotate(${box.turn + at.rotation}deg)`;
@@ -87,22 +95,23 @@ const shapeFrame = {
   grab(ev, what) {
     const { c, e } = this.now();
     const values = { ...paramsAt(e, adjustTime(c)) };
-    this.drag = { c, e, what, values, box: boxOf(e, values), from: placeOnClip(c, ev), at: ev, moved: false };
+    this.drag = { c, e, what, values, box: boxOf(e, values), from: placeOnClip(c, e, ev), at: ev, moved: false };
+    this.drag.pulls = tl.snap && frameCarry(c, e) === NOT_CARRIED; // the middle of the picture
     $('screen').setPointerCapture(ev.pointerId);
   },
 
   move(ev) {
-    const { c, e, what, values, box, from, at } = this.drag;
+    const { c, e, what, values, box, from, at, pulls } = this.drag;
     if (!this.drag.moved && Math.hypot(ev.clientX - at.clientX, ev.clientY - at.clientY) < 3) return;
     if (!this.drag.moved) commit();
     this.drag.moved = true;
-    const to = placeOnClip(c, ev);
+    const to = placeOnClip(c, e, ev);
     const by = [to[0] - from[0], to[1] - from[1]];
     let next;
-    if (what === 'move') next = movedBox(box, by, tl.snap ? MIDDLE_PULL * unitsPerPixel() : 0);
+    if (what === 'move') next = movedBox(box, by, pulls ? MIDDLE_PULL * unitsPerPixel() : 0);
     else if (what === 'turn') next = { ...box, turn: turnToward(box, to, ev.shiftKey) };
     else next = resizedBox(box, what, by, e.type === 'text' || !ev.shiftKey);
-    this.showMiddles(what === 'move' && tl.snap ? next : null);
+    this.showMiddles(what === 'move' && pulls ? next : null);
     changeLive(c, e.id, boxValues(e, values, box, next));
   },
 
@@ -173,7 +182,7 @@ $('screen').addEventListener(
   'dblclick',
   (ev) => {
     const now = !picking.on && shapeFrame.now();
-    if (!now || !inBox(boxOf(now.e, paramsAt(now.e, adjustTime(now.c))), placeOnClip(now.c, ev))) return;
+    if (!now || !inBox(boxOf(now.e, paramsAt(now.e, adjustTime(now.c))), placeOnClip(now.c, now.e, ev))) return;
     ev.stopPropagation();
     if (now.e.type === 'text') editWords();
   },

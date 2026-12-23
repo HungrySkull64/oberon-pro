@@ -62,16 +62,19 @@ test('fast sound is shorter and keeps its pitch', () => {
   endPace();
 });
 
-test('a picture that trails skips ahead, but only at high speed', () => {
+test('a picture that trails skips ahead, but not at an easy speed', () => {
   const started = [];
-  const v = { player: { frameReady: () => false, start: (t) => started.push(t) } };
-  const play = () => [0, 300, 500, 700].forEach((now) => keepUp(v, 10 + now / 1000, 3, now));
-  play();
+  const v = { player: { frameReady: () => false, start: (t, back) => started.push(t, back) } };
+  const play = (rate) => [0, 300, 500, 700].forEach((now) => keepUp(v, 10 + now / 1000, rate, now));
+  play(1);
   assert.deepStrictEqual(started, []);
-  setPace(3);
-  play();
-  assert.strictEqual(started.length, 1);
+  play(3);
   assert.ok(started[0] > 11 && started[0] < 12);
+  v.behind = null;
+  play(-1);
+  assert.ok(started[2] > 10 && started[2] < 10.5, 'backwards: to an earlier place');
+  assert.deepStrictEqual([started.length, started[1], started[3]], [4, false, true]);
+  setPace(3);
   endPace();
   assert.strictEqual(pace.speed, 1);
 });

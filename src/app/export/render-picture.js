@@ -15,7 +15,7 @@ function openClipPicture(c, t, size) {
   const v = c.m.info.video;
   const dim = v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
   const player = makePlayer(c.m, dim, { audio: false, fine: true });
-  if (c.m.kind !== 'image') player.start(srcTime(c, Math.max(t, visibleFrom(c))) + 1e-6);
+  if (c.m.kind !== 'image') player.start(srcTime(c, Math.max(t, visibleFrom(c))) + 1e-6, c.back);
   return { c, player, ...renderCanvas(dim.w, dim.h) };
 }
 

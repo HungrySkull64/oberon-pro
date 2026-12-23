@@ -19,7 +19,7 @@ function mixedEdit(from, watch) {
   const sound = soundThrough(
     sum,
     () => soundsOn(stripEffects(MIX)),
-    (n) => from + n / AUDIO_RATE,
+    (n) => ({ t: from + n / AUDIO_RATE }),
   );
   let at = 0;
   let settings = mixSettings();
@@ -143,7 +143,7 @@ function openStrip(id, at, desk) {
   const through = soundThrough(
     clips,
     () => soundsOn(stripEffects(id)),
-    (n) => start + n / AUDIO_RATE,
+    (n) => ({ t: start + n / AUDIO_RATE }),
   );
   const sound = keptSound(through, () => [stripEffects(id)]);
   return { voice: newVoice(sound, at), follow: () => sound.follow(clips.follow()), duck: {} };

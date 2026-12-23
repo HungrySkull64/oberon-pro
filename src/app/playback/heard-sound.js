@@ -3,18 +3,28 @@
 // little ahead (`delay`, in samples), so this reads that much further on and leaves
 // out the empty start; at the end it plays out what they still hold.
 
+// The time that effects which move by themselves go by. At another speed or backwards
+// they still move as set, and carry on where such a clip is cut.
+function rollingTime(c, t, parts) {
+  if (!playsOtherwise(c)) return soundTime(c, t, parts);
+  const first = c.ramp ? rampTime(c.ramp, firstOf(c)) : firstOf(c) / speedOf(c);
+  return wayOf(c) * first + t - c.start;
+}
+
 // Reads clip c with its effects from timeline time `from`, as the engine's players do:
 // readAudio, ended, stop and mark (recall.js).
-const openHeardSound = (c, from) =>
-  soundThrough(
-    openSound(c, from),
-    () => clipEffects(c, 'audio'),
-    (n) => soundTime(c, from + n / AUDIO_RATE),
-  );
+function openHeardSound(c, from) {
+  const effects = () => clipEffects(c, 'audio');
+  return soundThrough(openSound(c, from), effects, (n) => {
+    const at = from + n / AUDIO_RATE;
+    const parts = bentParts(c);
+    return { t: rollingTime(c, at, parts), keyTime: (seconds) => soundTime(c, at + seconds, parts) };
+  });
+}
 
-// Reads `player` through the effects that effects() lists. timeAt(n): the time that their
-// keyframes go by at sample frame n.
-function soundThrough(player, effects, timeAt) {
+// Reads `player` through the effects that effects() lists. timesAt(n): { t, keyTime } at
+// sample frame n, as applySoundEffects wants them.
+function soundThrough(player, effects, timesAt) {
   let state = {}; // what the effects remember
   let taken = 0; // sample frames read
   let delay = 0; // of the effects, last time
@@ -42,9 +52,8 @@ function soundThrough(player, effects, timeAt) {
         const frames = s.length / 2;
         const now = effects();
         followDelay(soundDelay(now));
-        const t = timeAt(taken);
-        const pace = ((timeAt(taken + frames) - t) * AUDIO_RATE) / frames;
-        applySoundEffects(now, s, frames, t, state, pace);
+        const { t, keyTime } = timesAt(taken);
+        applySoundEffects(now, s, frames, t, state, keyTime);
         taken += frames;
         if (skip < 0) s = afterSilence(s, -skip);
         else if (skip > 0) s = s.subarray(2 * Math.min(skip, frames));

@@ -7,9 +7,11 @@
 const TRACKS = defaultTracks();
 
 const tl = {
-  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link, speed }
+  // { id, m, track, start, in, out, effects, tin, tout, tinKind, disabled, use, link, speed, ramp, back,
+  // followed }
   // (effects: see fx/catalog.js; tin and the like: fx/transition-span.js; use and link: links.js;
-  // speed: speed.js. in and out are seconds of the media, start is seconds of the timeline)
+  // speed and back: speed.js; ramp: ramp.js; followed: subject/stick.js. in and out are seconds
+  // of the media, start is seconds of the timeline)
   clips: [],
   selected: new Set(),
   trans: null, // the transition picked, while no clip is: see fx/transition-span.js
@@ -29,12 +31,45 @@ const tl = {
 
 const frameDur = () => 1 / project.fps;
 const snapFrame = (t) => Math.max(0, Math.round(t * project.fps) / project.fps);
-const speedOf = (c) => c.speed || 1; // seconds of the media played in one of the timeline
-const clipLen = (c) => (c.out - c.in) / speedOf(c);
+const clipLen = (c) => (c.ramp ? rampTime(c.ramp, c.out) - rampTime(c.ramp, c.in) : (c.out - c.in) / (c.speed || 1));
+// Seconds of the media played in one of the timeline; with a ramp, on average.
+const speedOf = (c) => (c.ramp ? (c.out - c.in) / clipLen(c) : c.speed || 1);
 const clipEnd = (c) => c.start + clipLen(c);
+// Not simply as it was filmed or recorded.
+const playsOtherwise = (c) => !!(c.speed || c.ramp || c.back);
 // Where in its media clip c is at timeline time t, and the other way round.
-const mediaTime = (c, t) => c.in + (t - c.start) * speedOf(c);
-const timeOfMedia = (c, s) => c.start + (s - c.in) / speedOf(c);
+const mediaTime = (c, t) =>
+  c.ramp ? rampAt(c.ramp, rampSeconds(c, t)).s : firstOf(c) + wayOf(c) * (t - c.start) * speedOf(c);
+const timeOfMedia = (c, s) => {
+  if (!c.ramp) return c.start + (wayOf(c) * (s - firstOf(c))) / speedOf(c);
+  return c.start + wayOf(c) * (rampTime(c.ramp, s) - rampTime(c.ramp, firstOf(c)));
+};
+// Where in its media the picture is that shows from timeline time t on. The same as
+// mediaTime, but a frame shown backwards is over where it starts.
+const pictureTime = (c, t) => mediaTime(c, c.back ? t + frameDur() : t);
+const timeOfPicture = (c, s) => timeOfMedia(c, s) - (c.back ? frameDur() : 0);
+// A clip that plays backwards starts at its out and ends at its in.
+const wayOf = (c) => (c.back ? -1 : 1);
+const firstOf = (c) => (c.back ? c.out : c.in);
+const lastOf = (c) => (c.back ? c.in : c.out);
+const rampSeconds = (c, t) => rampTime(c.ramp, firstOf(c)) + wayOf(c) * (t - c.start);
+const speedNow = (c, t) => (c.ramp ? rampAt(c.ramp, rampSeconds(c, t)).v : speedOf(c));
+// The media that clip c plays from timeline time a to b, and when it plays media x to y:
+// [from, to], the earlier first.
+const rising = (a, b) => (a <= b ? [a, b] : [b, a]);
+const mediaSpan = (c, a, b) => rising(mediaTime(c, a), mediaTime(c, b));
+const timeSpan = (c, x, y) => rising(timeOfMedia(c, x), timeOfMedia(c, y));
+// What to change on clip c to start it at timeline time a and end it at b; where it
+// isn't given, it stays exactly as it is.
+function trimmedTo(c, a, b) {
+  const first = a === undefined ? firstOf(c) : mediaTime(c, a);
+  const last = b === undefined ? lastOf(c) : mediaTime(c, b);
+  return { start: a ?? c.start, in: c.back ? last : first, out: c.back ? first : last };
+}
+// Makes clip c last `len` seconds from the first of its media on.
+function setLength(c, len) {
+  c.out = c.ramp ? rampAt(c.ramp, rampTime(c.ramp, c.in) + len).s : c.in + len * speedOf(c);
+}
 const trackKind = (id) => TRACKS.find((t) => t.id === id).kind;
 const tlDuration = () => tl.clips.reduce((d, c) => Math.max(d, clipEnd(c)), 0);
 // Media that looks the same at any time, so a clip of it can be any length.

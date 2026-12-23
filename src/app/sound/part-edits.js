@@ -28,8 +28,9 @@ function takeOutPart(track, a, b, close) {
 // Moves what a clip plays, without moving the clip. Where the media runs out, the
 // clip ends a frame sooner.
 function slipClip(c, by) {
-  by *= speedOf(c);
-  if (c.in + by < 0) return;
+  by *= wayOf(c) * speedOf(c);
+  // With a ramp it would no longer last as long.
+  if (c.ramp || c.in + by < 0) return;
   c.in += by;
   c.out += by;
   const frame = frameDur() * speedOf(c);
@@ -45,7 +46,7 @@ function keepOnlyPart(track, a, b) {
     if (end <= start || trackLocked(c.track)) continue;
     if (start > c.start) c.tin = 0;
     if (end < clipEnd(c)) c.tout = 0;
-    Object.assign(c, { in: mediaTime(c, start), out: mediaTime(c, end), start });
+    Object.assign(c, trimmedTo(c, start, end));
   }
 }
 
@@ -54,12 +55,13 @@ function keepOnlyPart(track, a, b) {
 function changePartVolume(track, a, b, change) {
   for (const c of partClips(track, a, b)) {
     if (!takesEffects(c, 'audio')) continue;
-    c.effects = change(c.effects, mediaTime(c, Math.max(a, c.start)), mediaTime(c, Math.min(b, clipEnd(c))));
+    c.effects = change(c.effects, ...mediaSpan(c, Math.max(a, c.start), Math.min(b, clipEnd(c))));
   }
 }
 
 // Fades [a, b). Right at the clip's own start or end it is the clip's fade, which
 // can be dragged on the timeline; anywhere else it goes on the volume line.
+const OTHER_WAY = { in: 'out', out: 'in' };
 function fadePart(track, a, b, way) {
   for (const c of partClips(track, a, b)) {
     const [x, y] = [Math.max(a, c.start), Math.min(b, clipEnd(c))];
@@ -67,7 +69,7 @@ function fadePart(track, a, b, way) {
       Object.assign(c, { tin: y - x, tinKind: 'dissolve' });
     else if (way === 'out' && clipEnd(c) - y < frameDur() && !nextAdjacent(c))
       Object.assign(c, { tout: y - x, toutKind: 'dissolve' });
-    else c.effects = fadedPart(c.effects, mediaTime(c, x), mediaTime(c, y), way);
+    else c.effects = fadedPart(c.effects, ...mediaSpan(c, x, y), c.back ? OTHER_WAY[way] : way);
   }
 }
 
@@ -76,7 +78,7 @@ function fadePart(track, a, b, way) {
 function dbToFull(track, a, b, peak = -1) {
   const loudest = partClips(track, a, b).map((c) => {
     if (!c.m.peaks || !takesEffects(c, 'audio')) return 0;
-    const [x, y] = [mediaTime(c, Math.max(a, c.start)), mediaTime(c, Math.min(b, clipEnd(c)))];
+    const [x, y] = mediaSpan(c, Math.max(a, c.start), Math.min(b, clipEnd(c)));
     return loudestIn(c.m.peaks, WAVE_PER_SECOND, x, y, c.effects);
   });
   const most = Math.max(0, ...loudest);
@@ -88,8 +90,8 @@ function dbToFull(track, a, b, peak = -1) {
 function takeOutPauses(track, a, b) {
   const pauses = partClips(track, a, b).flatMap((c) => {
     if (!c.m.peaks) return [];
-    const [x, y] = [mediaTime(c, Math.max(a, c.start)), mediaTime(c, Math.min(b, clipEnd(c)))];
-    return findPauses(c.m.peaks, WAVE_PER_SECOND, x, y).map((p) => p.map((t) => timeOfMedia(c, t)));
+    const [x, y] = mediaSpan(c, Math.max(a, c.start), Math.min(b, clipEnd(c)));
+    return findPauses(c.m.peaks, WAVE_PER_SECOND, x, y).map((p) => timeSpan(c, ...p));
   });
   // Last first, so the earlier ones stay where they were found.
   pauses.sort((p, q) => q[0] - p[0]);

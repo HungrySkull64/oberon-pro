@@ -107,6 +107,9 @@ function readState(page) {
       c.effects = rest.effects.map(({ type, on, params, keys }) => ({ type, on, params, ...(keys && { keys }) }));
       // An outline's name is another one every time.
       for (const e of c.effects) if (e.params.reel) e.params = { ...e.params, reel: 'an outline' };
+      // Where it was differs by a hair from one computer to the next.
+      for (const e of c.effects) if (e.params.stuckAt) e.params = { ...e.params, stuckAt: 'a place' };
+      if (rest.followed) c.followed = rest.followed.length;
       return c;
     };
     const text = (id) => document.getElementById(id).textContent;

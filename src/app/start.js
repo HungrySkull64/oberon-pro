@@ -55,6 +55,7 @@ window.__wavecut = {
   addMedia,
   binFolders,
   addClip,
+  clipLen,
   media,
   tl,
   TRACKS,

@@ -5,6 +5,8 @@
 //! the frame that belongs at a time with `frame_at`, and pulls sound with
 //! `read_audio` to keep its audio queue full.
 
+mod backwards;
+
 use crate::ffmpeg::{self, Running};
 use crate::time::Rate;
 use std::io::{self, Read};
@@ -61,10 +63,21 @@ struct VideoStream {
     due: Option<Frame>,
     /// The newest frame that has come due.
     last: i64,
+    /// Playing backwards: frames come with falling numbers.
+    back: bool,
     ended: bool,
 }
 
 impl VideoStream {
+    /// Has frame `index` come up by the time frame `want` shows?
+    fn is_due(&self, index: i64, want: i64) -> bool {
+        if self.back {
+            index >= want
+        } else {
+            index <= want
+        }
+    }
+
     /// The next frame, if one has been read. `ended` says whether more will come.
     fn take_next(&mut self) -> Option<Frame> {
         if self.next.is_some() {
@@ -79,6 +92,14 @@ impl VideoStream {
             }
         }
     }
+}
+
+fn frame_bytes(cfg: &PlayerConfig) -> usize {
+    cfg.width as usize * cfg.height as usize * 4
+}
+
+fn frames_ahead(size: usize) -> usize {
+    (VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD)
 }
 
 type SharedProcess = Arc<Mutex<Option<Running>>>;
@@ -123,8 +144,9 @@ pub(crate) fn read_from(rate: Rate, first: i64) -> (String, String) {
     (ffmpeg::seconds_arg(rate.frame_seconds(first - early)), filter)
 }
 
-/// FFmpeg writing the clip's pictures from frame `first` on, one after another.
-fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
+/// FFmpeg writing the clip's pictures from frame `first` on, one after another: `count`
+/// of them, or all.
+fn video_command(cfg: &PlayerConfig, first: i64, count: Option<i64>, hardware: bool) -> Command {
     let (from, steady) = read_from(cfg.rate, first);
     let mut cmd = ffmpeg::command(&cfg.ffmpeg);
     cmd.args(["-loglevel", "error"]);
@@ -139,6 +161,9 @@ fn video_command(cfg: &PlayerConfig, first: i64, hardware: bool) -> Command {
     }
     let filter = format!("{steady},{}", scale_filter(cfg));
     ffmpeg::add_input(&mut cmd, &cfg.path);
+    if let Some(count) = count {
+        cmd.args(["-frames:v", &count.to_string()]);
+    }
     cmd.args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]).args([
         "-fps_mode",
         "passthrough",
@@ -171,14 +196,10 @@ impl Player {
         &self.cfg
     }
 
-    fn frame_bytes(&self) -> usize {
-        self.cfg.width as usize * self.cfg.height as usize * 4
-    }
-
     /// Starts decoding from `time` seconds. Anything already decoding stops.
     pub fn start(&mut self, time: f64) -> io::Result<()> {
         self.stop();
-        let first = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
+        let first = self.frame_number(time);
         if self.cfg.has_video {
             self.video = Some(self.start_video(first)?);
         }
@@ -188,6 +209,22 @@ impl Player {
         Ok(())
     }
 
+    /// Starts decoding pictures from `time` seconds back to the clip's start: ask for them
+    /// with falling times. There is no sound.
+    pub fn start_back(&mut self, time: f64) -> io::Result<()> {
+        self.stop();
+        let first = self.frame_number(time).max(0);
+        if self.cfg.has_video {
+            self.video = Some(backwards::start(&self.cfg, first)?);
+        }
+        Ok(())
+    }
+
+    /// The number of the frame that shows at `time` seconds.
+    fn frame_number(&self, time: f64) -> i64 {
+        self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time))
+    }
+
     pub fn stop(&mut self) {
         self.video = None;
         self.audio = None;
@@ -195,11 +232,11 @@ impl Player {
 
     fn start_video(&self, first: i64) -> io::Result<VideoStream> {
         let rate = self.cfg.rate;
-        let mut running = ffmpeg::spawn(video_command(&self.cfg, first, true))?;
+        let mut running = ffmpeg::spawn(video_command(&self.cfg, first, None, true))?;
         let mut out = running.0.stdout.take().unwrap();
         let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
-        let size = self.frame_bytes();
-        let (tx, rx) = sync_channel((VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD));
+        let size = frame_bytes(&self.cfg);
+        let (tx, rx) = sync_channel(frames_ahead(size));
         let (spare, spares) = channel::<Vec<u8>>();
         let (cfg, shared) = (self.cfg.clone(), proc.clone());
         thread::Builder::new().name("wavecut-video".into()).spawn(move || {
@@ -214,7 +251,7 @@ impl Player {
                         break;
                     }
                     retried = true;
-                    match restart(&shared, video_command(&cfg, first, false)) {
+                    match restart(&shared, video_command(&cfg, first, None, false)) {
                         Some(again) => out = again,
                         None => break,
                     }
@@ -226,7 +263,7 @@ impl Player {
                 index += 1;
             }
         })?;
-        Ok(VideoStream { proc, frames: rx, spare, next: None, due: None, last: first - 1, ended: false })
+        Ok(VideoStream { proc, frames: rx, spare, next: None, due: None, last: first - 1, back: false, ended: false })
     }
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
@@ -264,10 +301,12 @@ impl Player {
     /// The newest decoded frame due at `time`, skipping late ones. None when the
     /// frame on screen is still the right one, or decoding hasn't caught up.
     pub fn frame_at(&mut self, time: f64) -> Option<Frame> {
+        let want = self.frame_number(time);
         let v = self.video.as_mut()?;
         let mut due: Option<Frame> = v.due.take();
         while let Some(f) = v.take_next() {
-            if f.time <= time {
+            let is_due = if v.back { f.index >= want } else { f.time <= time };
+            if is_due {
                 v.last = f.index;
                 if let Some(late) = due.replace(f) {
                     let _ = v.spare.send(late.data);
@@ -297,11 +336,12 @@ impl Player {
     /// True once `frame_at(time)` is sure to give the right frame (or None because
     /// the last one given still is). Export waits for this; playback can't.
     pub fn frame_ready(&mut self, time: f64) -> bool {
-        let want = self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time));
+        let want = self.frame_number(time);
         let Some(v) = self.video.as_mut() else { return true };
-        while v.last < want && v.next.as_ref().is_none_or(|f| f.index <= want) {
+        // The frame last shown is still before the one wanted, and so may the next one be.
+        while v.last != want && v.is_due(v.last, want) && v.next.as_ref().is_none_or(|f| v.is_due(f.index, want)) {
             let Some(f) = v.take_next() else { return v.ended };
-            if f.index <= want {
+            if v.is_due(f.index, want) {
                 v.last = f.index;
                 if let Some(late) = v.due.replace(f) {
                     let _ = v.spare.send(late.data);

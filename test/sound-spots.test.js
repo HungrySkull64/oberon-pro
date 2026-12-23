@@ -8,7 +8,7 @@ const files = require('./effect-files');
 const RATE = 48000;
 const fx = load(
   [...files, 'project/settings.js'],
-  ['withSoundEffects', 'makeEffect', 'withSpot', 'withoutSpots', 'spotsOf', 'readSpots'],
+  ['withSoundEffects', 'applySoundEffects', 'makeEffect', 'withSpot', 'withoutSpots', 'spotsOf', 'readSpots'],
   { project: {} },
 );
 
@@ -74,4 +74,18 @@ test('spots are added, replaced and put back without touching the old list', () 
 test('damaged spots in a project are left out', () => {
   assert.deepStrictEqual(plain(fx.readSpots('x')), []);
   assert.deepStrictEqual(plain(fx.readSpots([[2, 1, 0, 9], ['a', 2, 3, 4], 5, [1, 2, 3, 4]])), [[1, 2, 3, 4]]);
+});
+
+test('a box follows its recording when the clip plays at another speed or backwards', () => {
+  const effects = [fx.makeEffect('spots', { spots: [[4, 5, 1500, 2500, 60]] })];
+  // Backwards from 6 on at double speed: heard from 0.5 to 1.
+  const s = tones([[2000, 0.2]]);
+  const late = 2048;
+  const all = new Float32Array(s.length + 2 * late);
+  all.set(s);
+  fx.applySoundEffects(effects, all, all.length / 2, 0, {}, (seconds) => 6 - 2 * seconds);
+  const out = all.subarray(2 * late);
+  assert.ok(strength(out, 2000, 0.6, 0.9) < 0.002);
+  near(strength(out, 2000, 0.1, 0.4), 0.2, 0.002);
+  near(strength(out, 2000, 1.1, 2.8), 0.2, 0.002);
 });

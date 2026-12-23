@@ -293,8 +293,14 @@
     <div class="ex-card">
       <h3 id="sp-title">Speed</h3>
       <div class="sp-name" id="sp-name"></div>
+      <div class="ex-presets" role="group" aria-label="How the speed goes"><button class="ex-chip" id="sp-steady">One speed</button><button class="ex-chip" id="sp-ramped">Changes on the way</button></div>
       <div class="ex-presets" id="sp-presets"></div>
+      <div id="sp-ramp" hidden>
+        <div class="ex-presets" id="sp-shapes"></div>
+        <div class="sp-graph" id="sp-graph" title="Double-click to add a point"><canvas id="sp-film" width="800" height="110"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="50" y2="50"/><polyline id="sp-line"/></svg><div id="sp-points"></div></div>
+      </div>
       <div class="sp-row"><input type="range" id="sp-slider" min="0" max="1" step="0.001" aria-label="Speed"><input type="number" id="sp-number" min="0.1" max="10" step="0.05" aria-label="Speed in numbers"><span>×</span></div>
+      <label class="sp-back"><input type="checkbox" id="sp-back"> Play backwards</label>
       <div class="sp-length" id="sp-length"></div>
       <div class="sp-note">Sound keeps its pitch, and what follows on the track moves along.</div>
       <div class="ex-actions"><button class="btn" id="sp-cancel">Cancel</button><button class="btn primary" id="sp-apply">Apply</button></div>
@@ -446,6 +452,7 @@
   <script src="app/fx/effects/shape.js"></script>
   <script src="app/fx/effects/text.js"></script>
   <script src="app/fx/effects/isolate.js"></script>
+  <script src="app/fx/effects/cover.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
   <script src="app/fx/effects/grade.js"></script>
@@ -481,6 +488,7 @@
   <script src="app/fx/gpu-tools.js"></script>
   <script src="app/fx/gpu.js"></script>
   <script src="app/shapes/made.js"></script>
+  <script src="app/subject/stick.js"></script>
   <script src="app/shapes/outline.js"></script>
   <script src="app/shapes/text-lines.js"></script>
   <script src="app/shapes/word-times.js"></script>
@@ -501,7 +509,9 @@
   <script src="app/timeline/timeline.js"></script>
   <script src="app/sequences/sequences.js"></script>
   <script src="app/timeline/links.js"></script>
+  <script src="app/timeline/ramp.js"></script>
   <script src="app/timeline/speed.js"></script>
+  <script src="app/timeline/speed-graph.js"></script>
   <script src="app/timeline/speed-window.js"></script>
   <script src="app/fx/transition-span.js"></script>
   <script src="app/fx/clip-pair.js"></script>
@@ -572,6 +582,7 @@
   <script src="app/subject/picking.js"></script>
   <script src="app/subject/pick-mouse.js"></script>
   <script src="app/subject/following.js"></script>
+  <script src="app/subject/stick-face.js"></script>
   <script src="app/subject/pick-tools.js"></script>
   <script src="app/mixer/strip-pick.js"></script>
   <script src="app/fx/adjust.js"></script>
@@ -599,6 +610,7 @@
   <script src="app/fx/library-drop.js"></script>
   <script src="app/shapes/add.js"></script>
   <script src="app/subject/menu.js"></script>
+  <script src="app/sound/backwards.js"></script>
   <script src="app/sound/stretch.js"></script>
   <script src="app/sound/volume-line.js"></script>
   <script src="app/sound/part-edits.js"></script>

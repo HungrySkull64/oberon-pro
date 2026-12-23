@@ -16,6 +16,8 @@ const LONGEST_NEW_BLEND = 16; // seconds
 const ECHO_BEATS = 6; // how long the first song echoes on
 
 const beatOf = (c) => (c.m.beat && c.m.beat.bpm > 0 ? c.m.beat : null);
+// Its beats don't come evenly, or come last to first: nothing to keep in step with.
+const isUneven = (c) => !!(c.ramp || c.back);
 const nearestTurn = (x) => x - Math.round(x); // -0.5..0.5
 
 // Songs at 70 and 140 beats a minute are already in step, every other beat. This is
@@ -38,6 +40,7 @@ function blendBeats(u, len, bpmA, bpmB, lean = 0) {
 function beatBlend(a, b) {
   const [beatA, beatB] = [beatOf(a), beatOf(b)];
   if (b.tinKind !== 'beat' || b.tinMix === 'echo' || !(b.tin > 0) || !beatA || !beatB) return null;
+  if ([a, b].some(isUneven)) return null;
   const len = b.tin;
   const { from, to } = transitionSpan({ clip: b, side: 'tin' });
   // Too short to finish arriving before it leaves again: a plain crossfade.

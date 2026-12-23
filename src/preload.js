@@ -77,7 +77,8 @@ contextBridge.exposeInMainWorld('wavecut', {
     let still = null;
     let picture = null; // reused for every frame drawFrameAt puts on a canvas
     return {
-      start: (t) => p.start(t),
+      // `back`: pictures from t backwards, to be asked for with falling times.
+      start: (t, back) => (back ? p.startBack(t) : p.start(t)),
       stop: () => p.stop(),
       frameAt: (t) => p.frameAt(t),
       frameReady: (t) => p.frameReady(t),

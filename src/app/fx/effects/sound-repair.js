@@ -167,9 +167,9 @@ const SOUND_REPAIR_EFFECTS = [
       num('strength', 'Strength', 100, [0, 100], '%'),
       hearParam('Only what is taken out'),
     ],
-    run(s, frames, p, st, t, pace) {
+    run(s, frames, p, st, t, placeAt) {
       const { spots, strength } = p;
-      repairSpots(st, s, frames, { spots, strength: strength / 100, flip: p.hear === 'taken' }, t, pace);
+      repairSpots(st, s, frames, { spots, strength: strength / 100, flip: p.hear === 'taken' }, placeAt);
     },
   },
 ];

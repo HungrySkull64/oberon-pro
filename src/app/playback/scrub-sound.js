@@ -47,7 +47,7 @@ function throughStrips(c, from) {
   const player = soundThrough(
     mixedSound(c, from),
     () => soundsOn([...stripEffects(t.id), ...stripEffects(MIX)]),
-    (n) => from + n / AUDIO_RATE,
+    (n) => ({ t: from + n / AUDIO_RATE }),
   );
   const readAudio = (most) => {
     const s = player.readAudio(most);

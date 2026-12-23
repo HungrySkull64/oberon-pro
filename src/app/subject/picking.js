@@ -41,7 +41,7 @@ const frameAtPlayhead = () =>
 
 function clipFrames(c) {
   if (isStill(c.m)) return [0, 1];
-  const [from, to] = [visibleFrom(c), visibleTo(c)].map((t) => mediaTime(c, t));
+  const [from, to] = mediaSpan(c, visibleFrom(c), visibleTo(c));
   return framesShown(from, to, mediaFps(c.m), mediaLength(c.m));
 }
 
@@ -106,7 +106,7 @@ const loadPickFrame = newestWins(async () => {
 
 function drawPicking() {
   const { clip, outlines, hover } = picking;
-  const time = mediaTime(clip, tl.playhead);
+  const time = pictureTime(clip, tl.playhead);
   const cut = pickTools.cutOut && { effect: pickedFor(), time };
   pickView.draw(outlineAround(outlines), hover, cut);
   showPickTools();

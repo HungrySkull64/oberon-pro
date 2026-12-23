@@ -84,8 +84,8 @@ function renderAdjust() {
 function clipTitle(c) {
   const title = make('div', 'fx-title', c.strip ? `${stripName(c.strip)} · all of it` : clipName(c));
   if (c.strip || isStill(c.m)) return title;
-  const b = make('button', 'tool speed-button', `Speed ${speedText(speedOf(c))}`);
-  b.title = 'Play it faster or slower (Ctrl+R)';
+  const b = make('button', 'tool speed-button', `Speed ${speedLabel(c)}`);
+  b.title = 'Play it faster, slower or backwards (Ctrl+R)';
   b.addEventListener('click', openSpeed);
   title.append(b);
   return title;
@@ -144,6 +144,7 @@ const FACES = {
   picked: pickedFace,
   spots: (...e) => spotsFace(...e),
   subject: (...e) => subjectFace(...e),
+  stick: (...e) => stickFace(...e),
 };
 
 // What an effect is set with, in three lists: `looks`, its ready-made settings; `face`,

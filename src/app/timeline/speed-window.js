@@ -1,7 +1,11 @@
 'use strict';
-// The Speed window: how fast the selected clips play. Nothing changes until Apply.
-// The sums are in speed.js.
-const speedDraft = { clips: [], speed: 1 };
+// The Speed window: how fast the selected clips play, at one speed or changing on the
+// way (speed-graph.js), and whether they play backwards. Nothing changes until Apply.
+// The sums are in speed.js and ramp.js.
+
+// shape: the ramp, or null while there is one speed. picked: the point of it that the
+// slider changes. at: how far into the clip the playhead is.
+const speedDraft = { clips: [], speed: 1, shape: null, picked: 0, back: false, changed: false, at: 0.5 };
 
 function openSpeed() {
   const clips = withLinked(selectedClips()).filter((c) => !isStill(c.m));
@@ -10,60 +14,142 @@ function openSpeed() {
     return;
   }
   activeMode().pause();
-  Object.assign(speedDraft, { clips, speed: speedOf(clips[0]) });
-  renderSpeed();
+  const [c] = clips;
+  const shape = c.ramp ? shapeOver(c.ramp, [c.in, c.out], c.back) : null;
+  const at = crosses(c, tl.playhead) ? (mediaTime(c, tl.playhead) - firstOf(c)) / (lastOf(c) - firstOf(c)) : 0.5;
+  Object.assign(speedDraft, { clips, speed: c.ramp ? 1 : speedOf(c), shape, back: !!c.back, at });
+  Object.assign(speedDraft, { picked: shape ? firstShown(shape) : 0, changed: false });
   $('speed').hidden = false;
   blockBehind($('speed'), true);
+  renderSpeed();
+  showGraphClip(draftClip());
   $('sp-slider').focus();
 }
 
+const firstShown = (shape) =>
+  Math.max(
+    0,
+    shape.findIndex((p) => p.at >= 0 && p.at <= 1),
+  );
+
 function closeSpeed() {
+  graph.film++; // no more pictures
   $('speed').hidden = true;
   blockBehind($('speed'), false);
 }
 
-function applySpeed() {
-  document.activeElement?.blur(); // a number still being typed counts
-  const { clips, speed } = speedDraft;
-  closeSpeed();
-  if (clips.every((c) => speedOf(c) === speed)) return;
-  commit();
-  changeSpeed(clips, speed);
-  timelineChanged();
-  setStatusHint(`Speed: ${speedText(speed)}${speed === 1 ? ', as it was filmed' : ''}. What follows moved along`);
+const draftHow = ({ speed, shape, back } = speedDraft) => (shape ? { shape, back } : { speed, back });
+
+// The first clip as it would become.
+function draftClip() {
+  const c = { ...speedDraft.clips[0] };
+  if (speedDraft.changed) setPlaying(c, draftHow());
+  return c;
 }
 
-function draftSpeed(speed) {
-  if (speed > 0) speedDraft.speed = goodSpeed(speed);
+function applySpeed() {
+  document.activeElement?.blur(); // a number still being typed counts
+  const { clips, changed } = speedDraft;
+  closeSpeed();
+  if (!changed) return;
+  commit();
+  changeSpeed(clips, draftHow());
+  timelineChanged();
+  const [c] = clips;
+  const usual = !c.back && !c.ramp && speedOf(c) === 1;
+  setStatusHint(`Speed: ${speedLabel(c)}${usual ? ', as it was filmed' : ''}. What follows moved along`);
+}
+
+// Turns a clip, with its linked half, the other way round.
+function turnRound(c) {
+  const clips = withLinked([c]);
+  commit();
+  changeSpeed(clips, { back: !c.back });
+  timelineChanged();
+  setStatusHint(c.back ? 'Plays backwards, its sound too' : 'Plays forwards again');
+}
+
+// ---------- Changing the draft ----------
+
+function changeSpeedDraft(change) {
+  Object.assign(speedDraft, change, { changed: true });
   renderSpeed();
 }
 
+function draftSpeed(speed) {
+  if (!(speed > 0)) renderSpeed();
+  else if (!speedDraft.shape) changeSpeedDraft({ speed: goodSpeed(speed) });
+  else {
+    const { shape, picked } = speedDraft;
+    changeSpeedDraft({ shape: shape.map((p, i) => (i === picked ? { ...p, v: goodSpeed(speed) } : p)) });
+  }
+}
+
+function draftShape(kind) {
+  const [c] = speedDraft.clips;
+  const shape = rampShape(kind, c.out - c.in, speedDraft.at);
+  // The slider is for the moment itself, if it has one.
+  const picked = Math.max(
+    0,
+    shape.findIndex((p) => p.v === kind.moment),
+  );
+  changeSpeedDraft({ shape, picked });
+}
+
+// ---------- Drawing it ----------
+
 function renderSpeed() {
-  const { clips, speed } = speedDraft;
+  const { clips, shape, picked, back } = speedDraft;
   const [c] = clips;
+  const speed = shape ? shape[picked].v : speedDraft.speed;
   const more = new Set(clips.map((x) => x.link || x)).size - 1;
   $('sp-name').textContent = more ? `${c.m.name} and ${more} more` : c.m.name;
+  showPressed($('sp-steady'), !shape);
+  showPressed($('sp-ramped'), !!shape);
+  $('sp-presets').hidden = !!shape;
+  $('sp-ramp').hidden = !shape;
   $('sp-slider').value = speedAlong(speed);
-  $('sp-number').value = speed;
-  $('sp-length').textContent = `${clockText(clipLen(c), 1)} becomes ${clockText(lengthAt(c, speed), 1)}`;
+  $('sp-number').value = +speed.toFixed(2);
+  $('sp-back').checked = back;
+  $('sp-length').textContent = `${clockText(clipLen(c), 1)} becomes ${clockText(clipLen(draftClip()), 1)}`;
   for (const b of $('sp-presets').children) showPressed(b, +b.dataset.speed === speed);
+  if (shape) showGraph(shape, picked);
+}
+
+function speedChip(text, action) {
+  const b = make('button', 'ex-chip', text);
+  b.addEventListener('click', () => {
+    action();
+    $('sp-slider').focus(); // so that Enter applies it
+  });
+  return b;
 }
 
 for (const speed of SPEED_PRESETS) {
-  const b = make('button', 'ex-chip', speedText(speed));
+  const b = speedChip(speedText(speed), () => draftSpeed(speed));
   b.dataset.speed = speed;
-  b.addEventListener('click', () => {
-    draftSpeed(speed);
-    $('sp-slider').focus(); // so that Enter applies it
-  });
   $('sp-presets').append(b);
 }
+for (const kind of RAMP_SHAPES) {
+  const b = speedChip(kind.name, () => draftShape(kind));
+  b.title = kind.about;
+  $('sp-shapes').append(b);
+}
 
-$('sp-slider').addEventListener('input', (e) => {
-  const speed = speedAt(+e.target.value);
-  // Easy to land on the round ones.
-  draftSpeed(SPEED_PRESETS.find((x) => Math.abs(speed / x - 1) < 0.03) ?? speed);
+graph.changed = (shape, picked) => {
+  if (shape === speedDraft.shape) {
+    speedDraft.picked = picked;
+    renderSpeed();
+  } else changeSpeedDraft({ shape, picked });
+};
+
+$('sp-steady').addEventListener('click', () => speedDraft.shape && changeSpeedDraft({ shape: null }));
+$('sp-ramped').addEventListener('click', () => speedDraft.shape || draftShape(RAMP_SHAPES[0]));
+$('sp-back').addEventListener('change', (e) => {
+  changeSpeedDraft({ back: e.target.checked });
+  showGraphClip(draftClip());
 });
+$('sp-slider').addEventListener('input', (e) => draftSpeed(roundSpeed(speedAt(+e.target.value))));
 $('sp-number').addEventListener('change', (e) => draftSpeed(+e.target.value));
 $('sp-cancel').addEventListener('click', closeSpeed);
 $('sp-apply').addEventListener('click', applySpeed);
@@ -72,7 +158,7 @@ window.addEventListener(
   'keydown',
   (e) => {
     if ($('speed').hidden) return;
-    e.stopImmediatePropagation();
+    if (!e.target.classList.contains('sp-point')) e.stopImmediatePropagation();
     if (e.key === 'Escape') closeSpeed();
     if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') applySpeed();
   },

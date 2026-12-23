@@ -154,7 +154,7 @@ function stagePeaks() {
     const gain = Math.max(...stripGains(trackById(c.track)));
     const end = Math.min(out.length, Math.ceil(clipEnd(c) * WAVE_PER_SECOND));
     for (let i = Math.floor(c.start * WAVE_PER_SECOND); i < end; i++) {
-      const t = Math.max(c.in, mediaTime(c, i / WAVE_PER_SECOND));
+      const t = Math.max(c.in, Math.min(c.out, mediaTime(c, i / WAVE_PER_SECOND)));
       const loud = c.m.peaks[Math.floor(t * WAVE_PER_SECOND)] || 0;
       out[i] = Math.max(out[i], loud * clipGain(c, t) * gain);
     }

@@ -105,7 +105,7 @@ function madePicture(c, t, width, height, part) {
   const time = mediaTime(c, t);
   let p = paramsAt(e, time);
   if (byWord(p)) p = { ...p, now: wordNow(c, wordsIn(p.words), time) };
-  paintMade(scratchCanvas('made', width, height), e.type, p, part);
+  paintMade(scratchCanvas('made', width, height), e.type, p, part, undefined, carryOf(c, t));
   return scratch.made;
 }
 
@@ -124,7 +124,7 @@ function cutToShape(picture, p) {
 // only cut it to its shapes, as the user turned effects off; `ungraded`, leave out its
 // grade; `showPicked`, the id of a Picked Color that shows what it picks.
 function withEffects(c, t, picture, { plain, ungraded, showPicked } = {}) {
-  const time = mediaTime(c, t);
+  const time = pictureTime(c, t);
   let steps = [];
   const run = () => {
     if (steps.length) picture = runFxSteps(picture, steps, picture.width / unitFrame(project).w, time);

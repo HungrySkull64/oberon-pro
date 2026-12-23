@@ -1,7 +1,7 @@
 'use strict';
 // A clip's sound in timeline order, ready to be mixed. Most clips are read
-// straight from the engine. One in a beat blend, or with a speed of its own, is
-// stretched to follow (blend-math.js) without changing its pitch: the sound is cut into short
+// straight from the engine. One in a beat blend, or that plays at another speed or
+// backwards, is stretched to follow (blend-math.js) without changing its pitch: the sound is cut into short
 // pieces, laid closer together or further apart, each moved a little to where it
 // joins the one before best, and crossfaded.
 
@@ -9,7 +9,7 @@ const STRETCH_PIECE = 1920; // sample frames: 40 ms
 const STRETCH_REACH = 560; // how far a piece may move to join well
 const STRETCH_LOOSE = 240; // up to this far out of place (5 ms), just carry on
 
-const isStretched = (c) => speedOf(c) !== 1 || bentParts(c).length > 0;
+const isStretched = (c) => playsOtherwise(c) || bentParts(c).length > 0;
 
 // When clip c's sound starts, if playing starts at t. Sound before the media's
 // start (a crossfade reaching back) is silence.
@@ -21,7 +21,7 @@ function soundStart(c, t) {
 // Starts reading clip c from timeline time `from`. Gives back the same
 // readAudio, ended and stop as an engine player, and mark (playback/recall.js).
 function openSound(c, from) {
-  const player = recalled(makePlayer(c.m, { w: 2, h: 2 }, { video: false }));
+  const player = recalled(c.back ? backwardsSound(c.m) : makePlayer(c.m, { w: 2, h: 2 }, { video: false }));
   const parts = bentParts(c);
   const echoes = blendsOf(c).some((b) => b.mix === 'echo' && b.side === 'leaving');
   const whole = (sound) => (echoes ? thenSilence(sound) : sound);
@@ -29,9 +29,11 @@ function openSound(c, from) {
     player.start(mediaTime(c, from));
     return whole(player);
   }
-  const first = Math.max(0, soundTime(c, from, parts) - (2 * STRETCH_REACH) / AUDIO_RATE);
+  // Backwards, time runs from the media's end.
+  const readAt = (t) => (c.back ? mediaLength(c.m) - soundTime(c, t, parts) : soundTime(c, t, parts));
+  const first = Math.max(0, readAt(from) - (2 * STRETCH_REACH) / AUDIO_RATE);
   player.start(first);
-  const at = (t) => Math.round(soundTime(c, t, parts) * AUDIO_RATE);
+  const at = (t) => Math.round(readAt(t) * AUDIO_RATE);
   return whole(stretched(player, Math.round(first * AUDIO_RATE), from, at));
 }
 

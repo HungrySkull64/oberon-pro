@@ -8,6 +8,10 @@ const TEXT_LAYER = {
   name: 'Text',
   about: 'Words on the picture, or words the video below shows through',
   frame: { x: 'x', y: 'y', w: 'wide', size: 'size', turn: 'turn' },
+  face: 'stick',
+  picksWhat: 'it should stick to',
+  followed: (c, id, reel, on) => stickOn(c, id, reel, on, tl.playhead),
+  followedHint: 'It moves along now. Drag it on the picture to place it',
   params: [
     ...kept([
       words('words', 'Words', 'Your text'),
@@ -18,6 +22,7 @@ const TEXT_LAYER = {
       num('wide', 'Wrap width', 960, [40, 1920], 'px', { step: 1, soft: true, floor: 1 }),
       num('turn', 'Turn', 0, [-180, 180], '°', { step: 0.5, soft: true }),
     ]),
+    ...STICK_PARAMS,
     font('font', 'Font', 'Arial'),
     pick('weight', 'Weight', '700', [
       ['300', 'Light'],

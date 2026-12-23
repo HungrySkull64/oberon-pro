@@ -9,12 +9,12 @@ const isSpot = (x) =>
   Array.isArray(x) && x.length >= 4 && x.every((v) => v === null || Number.isFinite(v)) && x[1] > x[0];
 const readSpots = (list) => (Array.isArray(list) ? list.filter(isSpot) : []);
 
-// The sound at input sample n was heard at media time t + n * pace / FX_RATE.
-function repairSpots(st, s, frames, { spots, strength, flip }, t, pace) {
+// placeAt(seconds): where in the media the sound that far into s is from.
+function repairSpots(st, s, frames, { spots, strength, flip }, placeAt) {
   const list = readSpots(spots);
   spectrumRun(st, s, frames, (power, gain, n) => {
     gain.fill(1);
-    const at = t + ((n + 1 - HALF) * pace) / FX_RATE; // the middle of the piece
+    const at = placeAt((n + 1 - HALF) / FX_RATE); // the middle of the piece
     for (const spot of list) {
       const inside = Math.min(at - spot[0], spot[1] - at) / (SPOT_SOFT * 2) + 0.5;
       if (inside > 0) lessSpot(power, gain, spot, Math.min(1, inside) * strength);
