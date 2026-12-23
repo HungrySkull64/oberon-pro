@@ -29,6 +29,7 @@ function relink(m, path) {
   m.path = path;
   m.name = path.split(/[\\/]/).pop();
   m.missing = false;
+  m.light = null;
   readMedia(m);
 }
 

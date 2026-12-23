@@ -17,7 +17,7 @@ const SETTLE = { least: 40, most: 120 };
 const settleTime = (gap) =>
   gap > SETTLE.most ? SETTLE.least : Math.max(SETTLE.least, Math.min(SETTLE.most, gap * 1.5));
 
-const stillKey = (m, size) => `${m.path}|${size.w}x${size.h}`;
+const stillKey = (m, size) => `${pictureFile(m)}|${size.w}x${size.h}`;
 
 async function exactPicture(c, t, size = prog.size) {
   if (isMade(c)) return null; // composite() draws it

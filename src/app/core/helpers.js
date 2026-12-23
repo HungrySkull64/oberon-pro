@@ -114,7 +114,8 @@ function makePlayer(m, size, opts = {}) {
   if (isSequence(m)) return sequencePlayer(m, size, opts);
   const v = m.info && m.info.video;
   return wc.createPlayer({
-    path: m.path,
+    // A lighter copy has no sound.
+    path: opts.audio === false ? pictureFile(m, opts.fine) : m.path,
     width: size.w,
     height: size.h,
     fpsNum: v ? v.fpsNum : 30,

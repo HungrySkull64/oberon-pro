@@ -1,7 +1,7 @@
 'use strict';
 // Bringing media in: importing files, reading what's in them, and small pictures
 // for the list. The bin that shows them is in bin-view.js and bin-actions.js.
-const media = []; // { path, name, kind, info, error, missing, peaks, folder, thumb }
+const media = []; // { path, name, kind, info, error, missing, peaks, folder, thumb, light }
 const binFolders = [];
 
 const bin = {
@@ -35,6 +35,7 @@ function readMedia(m) {
       m.info = info;
       renderBin();
       makeThumb(m);
+      makeLightCopies();
       // Waveform for anything with sound; the timeline redraws when it arrives.
       if (info.audio)
         wc.peaks(m.path, WAVE_PER_SECOND).then(

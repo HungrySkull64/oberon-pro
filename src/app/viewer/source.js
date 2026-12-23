@@ -191,7 +191,7 @@ function openSource(m) {
   const size = v ? previewSize(v.width, v.height, quality.still()) : { w: 2, h: 2 };
   sizeCanvas(size.w, size.h);
   src.size = size;
-  src.player = makePlayer(m, size);
+  src.player = makePlayer(m, size, { audio: false });
   if (v) {
     viewerShow('video');
     src.infoText = `${m.name} · ${v.width}×${v.height} · ${+src.fps.toFixed(3)} fps · ${v.codec}${m.info.audio ? ` · ${m.info.audio.codec} audio` : ''}`;
@@ -211,7 +211,7 @@ function resizeSource() {
   const { width, height } = src.m.info.video;
   src.size = previewSize(width, height, quality.still());
   sizeCanvas(src.size.w, src.size.h);
-  src.player = makePlayer(src.m, src.size);
+  src.player = makePlayer(src.m, src.size, { audio: false });
   srcSeek(src.time);
 }
 

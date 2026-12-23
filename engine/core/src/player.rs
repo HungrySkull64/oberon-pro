@@ -116,7 +116,7 @@ const READ_BEFORE: i64 = 3;
 /// Reading a video from frame `first` on: the time to go to, and the filter that numbers
 /// its pictures by their time. Phones and screen recorders don't space theirs evenly: this
 /// way a number is the same picture wherever reading starts, which what is drawn over it
-/// relies on (src/main/subject/frames.js does the same).
+/// relies on (src/main/frame-numbers.js does the same).
 pub(crate) fn read_from(rate: Rate, first: i64) -> (String, String) {
     let early = first.clamp(0, READ_BEFORE);
     let filter = format!("fps=fps={}/{}:start_time=0:round=near,trim=start_frame={early}", rate.num, rate.den);
