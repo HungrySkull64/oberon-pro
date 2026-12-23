@@ -24,6 +24,7 @@ function openSocial(from = [...bin.picked]) {
 }
 
 function closeSocial() {
+  document.activeElement?.blur(); // or the next key would still be typed into it
   $('social').hidden = true;
   blockBehind($('social'), false);
   stopSocialShow();

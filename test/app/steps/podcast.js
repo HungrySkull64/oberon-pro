@@ -58,9 +58,9 @@ module.exports = [
   ],
   [
     'touch up both microphones together',
-    async ({ page, click, clickAt, wait }) => {
-      await clickAt(['A1', 3]);
-      await clickAt(['A2', 3], 'Shift');
+    async ({ page, click, wait }) => {
+      await click('.tl-clip:has-text("ann.wav")');
+      await click('.tl-clip:has-text("ben.wav")', { modifiers: ['Shift'] });
       await click('#t-touchup');
       await wait(() => !document.getElementById('tu-go').disabled && document.getElementById('tu-listening').hidden);
       assert.strictEqual(await page.textContent('#tu-title'), 'Touch up this podcast');
