@@ -1,5 +1,5 @@
 'use strict';
-// The two buttons above the Color Wheels: Balance, and Match to another clip. The
+// The buttons above the Color Wheels: Balance, and Match to another clip. The
 // sums are in match-sums.js; here clips' pictures are fetched and the wheels set.
 
 const MATCH_LOOKS = [0.15, 0.5, 0.85]; // how far into a clip its pictures are taken
@@ -82,6 +82,9 @@ function matchRow(c, e) {
     ),
     button('Match to…', 'Gives this clip the light and colors of another one on the timeline', (b) =>
       matchMenu(c, e.id, b),
+    ),
+    button('Reset', 'Puts these wheels back to the middle, as before balancing', () =>
+      swapEffect(c, e.id, startingValues(e)),
     ),
   );
   return row;

@@ -158,6 +158,19 @@ function effectParts(c, e, def) {
   return { looks, face, rows };
 }
 
+const swapEffect = (c, id, change) =>
+  changeEffects(
+    c,
+    c.effects.map((e) => (e.id === id ? { ...e, ...change } : e)),
+  );
+
+// What to change to put an effect back as it is when added. Typed words stay.
+function startingValues(e) {
+  const words = EFFECT_BY_TYPE.get(e.type).params.filter((p) => p.type === 'words');
+  const { params } = makeEffect(e.type, Object.fromEntries(words.map((p) => [p.key, e.params[p.key]])));
+  return { params, keys: undefined };
+}
+
 function effectHeader(c, e, def, card) {
   const head = make('div', 'fx-head');
   const name = make('span', 'fx-name', isGradeStep(e) ? stepName(e) : def.name);
@@ -170,21 +183,8 @@ function effectHeader(c, e, def, card) {
     card.classList.toggle('closed', adjust.closed.has(e.id));
     name.setAttribute('aria-expanded', !adjust.closed.has(e.id));
   });
-  const swap = (change) =>
-    changeEffects(
-      c,
-      c.effects.map((x) => (x.id === e.id ? change(x) : x)),
-    );
-  const onOff = iconButton('', e.on ? 'Turn off' : 'Turn on', () => swap((x) => ({ ...x, on: !x.on })), 'fx-dot');
-  const reset = iconButton('↺', 'Back to its starting values', () => {
-    const start = def.params.filter((p) => p.type === 'words').map((p) => [p.key, e.params[p.key]]);
-    swap((x) => ({
-      ...makeEffect(e.type, Object.fromEntries(start)),
-      id: x.id,
-      on: x.on,
-      ...(x.title && { title: x.title }),
-    }));
-  });
+  const onOff = iconButton('', e.on ? 'Turn off' : 'Turn on', () => swapEffect(c, e.id, { on: !e.on }), 'fx-dot');
+  const reset = iconButton('↺', 'Back to its starting values', () => swapEffect(c, e.id, startingValues(e)));
   const remove = iconButton('✕', 'Remove', () => changeEffects(c, withoutEffect(c.effects, e.id)));
   sayAs(onOff, `${onOff.title} ${def.name}`);
   sayAs(reset, `Reset ${def.name}`);
