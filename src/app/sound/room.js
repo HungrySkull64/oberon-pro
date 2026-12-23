@@ -32,13 +32,13 @@ function roomClips() {
 
 const roomClipAt = (t) => roomClips().find((c) => isAt(c, t));
 
-// Shows the selected clip's track, or stays on the last one while it has sound.
+// Shows the track of the selected clip or the strip picked in the mixer, or stays on the last one while it has sound.
 function followSelection() {
   const heard = (c) => c && takesEffects(c, 'audio');
   const [c] = selectedClips()
     .map((x) => (heard(x) ? x : linkedClip(x)))
     .filter(heard);
-  const track = c?.track ?? (tl.clips.some((x) => x.track === room.track && heard(x)) ? room.track : null);
+  const track = [c?.track, pickedStrip(), room.track].find((id) => tl.clips.some((x) => x.track === id && heard(x)));
   const next = track ?? tl.clips.find(heard)?.track ?? null;
   if (next !== room.track) room.part = null;
   room.track = next;

@@ -24,6 +24,7 @@ function renderLayout() {
   // Everything stays in the page, parked out of sight, so other scripts can
   // still find elements of panels that aren't showing.
   for (const p of Object.values(PANELS)) $('parked').append(p.el, ...(p.extra ? [p.extra] : []));
+  $('parked').append(...spaceDoors());
   dockEl.replaceChildren(drawNode(shown));
   for (const [e, x, y] of scrolled)
     if (dockEl.contains(e)) {
@@ -62,6 +63,7 @@ function drawGroup(node, el) {
     });
     strip.append(b);
   }
+  placeSpaceDoors(node, strip);
   const p = PANELS[node.active];
   if (p.extra) strip.append(p.extra);
   el.append(strip, p.el);

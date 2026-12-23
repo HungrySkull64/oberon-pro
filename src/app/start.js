@@ -22,7 +22,6 @@ window.addEventListener('resize', () => {
   renderRuler();
   renderRoom();
   looksPanel.due();
-  showSpaces();
   showColorSpace();
   renderMixer();
   loudnessPanel.draw();

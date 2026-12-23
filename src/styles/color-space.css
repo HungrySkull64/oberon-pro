@@ -1,13 +1,6 @@
 /* The Color space: the Color panel with its steps, the Looks panel, and what is laid
    over the picture to compare it or to point at a color. */
 
-#color-btn.on,
-#sound-btn.on {
-  border-color: var(--accent);
-  color: var(--text);
-  background: rgba(139, 124, 255, 0.2);
-}
-
 .gr-bar {
   display: flex;
   flex: none;

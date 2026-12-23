@@ -42,7 +42,6 @@ function gradeItems(c) {
       disabled: !before || !gradeOf(before.effects).length,
       action: () => useGradeOn(before, [c]),
     },
-    { label: 'Remove the grade', disabled: empty, action: () => changeEffects(c, withoutGrade(c.effects)) },
     { line: true },
     { heading: 'Save as a .cube' },
     ...LOOK_SIZES.map(([n, label, title]) => ({ label, title, disabled: empty, action: () => saveLookFile(c, n) })),
@@ -58,6 +57,11 @@ function gradeButton(id, action) {
 gradeButton('gr-add', (b) => addStepMenu(gradedClip(), b));
 gradeButton('gr-compare', () => compare.toggle());
 gradeButton('gr-hold', () => compare.hold());
+gradeButton('gr-reset', () => {
+  const c = gradedClip();
+  changeEffects(c, withoutGrade(c.effects));
+  setStatusHint(`${clipName(c)} has its own colors again`);
+});
 gradeButton('gr-menu', (b) => {
   const r = b.getBoundingClientRect();
   openMenu(r.left, r.bottom + 2, gradeItems(gradedClip()));
