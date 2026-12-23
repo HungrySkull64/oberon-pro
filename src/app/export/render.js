@@ -1,6 +1,6 @@
 'use strict';
 // Rendering the timeline to a file. Every frame is drawn by the preview's own
-// code (layersAt, composite, mixClipSound), only at full size and never in a
+// code (layersAt, composite, mixedEdit), only at full size and never in a
 // hurry: each picture is waited for, so nothing is skipped however slow the
 // computer. First all the sound is mixed to a temporary file (render-sound.js),
 // then the pictures go to the engine's Exporter one by one (render-picture.js).
@@ -30,7 +30,7 @@ async function renderToFile(o, from, to, job) {
   if (!f.video && !clips.length) throw new Error('There is no sound to export here');
   const share = f.video ? RENDER_SOUND_SHARE : 0.9;
   if (clips.length) {
-    await renderSound(clips, from, Math.round(seconds * AUDIO_RATE), o.sound, {
+    await renderSound(from, Math.round(seconds * AUDIO_RATE), o.sound, {
       get stopped() {
         return job.stopped;
       },

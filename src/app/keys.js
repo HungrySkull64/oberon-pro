@@ -102,6 +102,7 @@ const KEYMAP = [
   ['S', 'Snapping on / off', 'View', () => toggleSnap()],
   ['Shift+S', 'Hear the sound while dragging the playhead, on / off', 'View', () => toggleScrubSound()],
   ['G', 'Color space, and back', 'View', () => toggleColorSpace()],
+  ['D', 'Sound space, and back', 'View', () => toggleSoundSpace()],
   ['B', 'Compare with the picture before grading', 'View', () => compare.toggle()],
   ['Shift+1', 'Media panel', 'View', () => showPanel('media')],
   ['Shift+5', 'Adjust panel', 'View', () => showPanel('fx')],
@@ -127,6 +128,7 @@ const KEYMAP = [
       else {
         tl.selected.clear();
         tl.trans = null;
+        stripPick.id = null;
         selectionChanged();
       }
     },

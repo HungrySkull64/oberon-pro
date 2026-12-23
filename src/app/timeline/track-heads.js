@@ -134,6 +134,7 @@ headsEl.addEventListener('contextmenu', (e) => {
     items.push(
       { line: true },
       { label: `Rename ${t.id}`, action: () => renameTrack(t, head.querySelector('.tl-head-name')) },
+      ...(t.kind === 'audio' ? [{ label: 'Level and effects…', action: () => openMixer(t.id) }] : []),
       { label: 'Reset height', action: () => changeTrack(() => setTrackHeight(t.id, TRACK_HEIGHT.start)) },
       { label: `Delete ${trackLabel(t)}`, action: () => deleteTrack(t.id) },
     );

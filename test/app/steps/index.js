@@ -29,6 +29,7 @@ module.exports = [
   ...require('./scrub-sound'),
   ...require('./pace'),
   ...require('./live-sound'),
+  ...require('./sound-space'),
   ...require('./dropdown'),
   ...require('./sequences'),
   ...require('./deep-color'),

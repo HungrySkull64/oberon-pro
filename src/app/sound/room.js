@@ -7,10 +7,11 @@
 
 const room = {
   track: null, // the audio track shown
-  part: null, // { a, b } picked out, in timeline seconds
+  part: null, // { a, b } picked out, in timeline seconds; in the pitch view maybe { low, high } in Hz too
   from: 0, // seconds at the left edge
   zoom: 50, // pixels per second
   loop: false,
+  pitches: false, // show pitches in place of the wave (pitch-view.js)
   playing: null, // the part being played: { a, b, started }
   shown: '', // what the view was last fitted to
 };
@@ -31,13 +32,13 @@ function roomClips() {
 
 const roomClipAt = (t) => roomClips().find((c) => isAt(c, t));
 
-// Shows the selected clip's track, or stays on the last one while it has sound.
+// Shows the track of the selected clip or the strip picked in the mixer, or stays on the last one while it has sound.
 function followSelection() {
   const heard = (c) => c && takesEffects(c, 'audio');
   const [c] = selectedClips()
     .map((x) => (heard(x) ? x : linkedClip(x)))
     .filter(heard);
-  const track = c?.track ?? (tl.clips.some((x) => x.track === room.track && heard(x)) ? room.track : null);
+  const track = [c?.track, pickedStrip(), room.track].find((id) => tl.clips.some((x) => x.track === id && heard(x)));
   const next = track ?? tl.clips.find(heard)?.track ?? null;
   if (next !== room.track) room.part = null;
   room.track = next;
@@ -53,8 +54,8 @@ function roomPart() {
   return { a: m.markIn ?? 0, b: m.markOut ?? mediaLength(m) };
 }
 
-function setRoomPart(a, b) {
-  const part = b - a > 0.001 ? { a: Math.max(0, a), b } : null;
+function setRoomPart(a, b, band) {
+  const part = b - a > 0.001 ? { a: Math.max(0, a), b, ...band } : null;
   const m = roomSource();
   if (m) {
     m.markIn = part && part.a;

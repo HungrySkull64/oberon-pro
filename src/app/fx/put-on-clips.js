@@ -24,8 +24,13 @@ function fxRefusal(c, item) {
 }
 
 // Puts something on the clips given, or on those selected. A transition restyles
-// the one picked on the timeline, if there is one.
+// the one picked on the timeline, if there is one. With a strip of the mixer picked, that
+// takes it.
 function addFx(item, clips) {
+  if (!clips && pickedStrip()) {
+    putOnStrip(pickedStrip(), item);
+    return;
+  }
   const picked = item.kind === 'transition' ? pickedTransitions() : [];
   if (item.sound) addSoundTransition(item, picked, clips || clipsForFx(item));
   else if (picked.length) restyleTransitions(picked, item);

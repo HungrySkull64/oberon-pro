@@ -2,7 +2,7 @@
 // How the Sound tab is sorted: by what someone wants to do. Every sound effect
 // stands in one place here (test/effects.test.js), in the order shown.
 const SOUND_GROUPS = [
-  ['Fix a recording', ['rescue', 'denoise', 'wind', 'dry', 'hum', 'clicks', 'unclip', 'gate', 'deess']],
+  ['Fix a recording', ['rescue', 'denoise', 'wind', 'dry', 'hum', 'clicks', 'spots', 'unclip', 'gate', 'deess']],
   ['Make it sound better', ['polish', 'even', 'leveler', 'limiter', 'equalizer', 'eq', 'air', 'bass']],
   ['Volume & sides', ['volume', 'pan', 'width', 'middle']],
   ['Rooms & echoes', ['room', 'echo', 'bounce', 'nextroom']],

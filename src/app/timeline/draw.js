@@ -129,6 +129,7 @@ function renderTimeline() {
   $('t-undo').disabled = !tl.undo.length;
   $('t-redo').disabled = !tl.redo.length;
   renderCaptions();
+  renderMixer();
 }
 
 document.documentElement.style.setProperty('--ruler-h', `${RULER_H}px`);

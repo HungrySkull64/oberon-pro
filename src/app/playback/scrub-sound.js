@@ -22,7 +22,7 @@ const scrubSound = {
   sources: [],
 };
 
-// What can be heard: { id, from, to, open(t), mix(samples, frames, t, state) }.
+// What can be heard: { id, from, to, open(t) }.
 function scrubVoices() {
   if (view.mode === 'source') {
     if (!src.m || !src.m.info || !src.m.info.audio) return [];
@@ -31,15 +31,32 @@ function scrubVoices() {
       player.start(t);
       return player;
     };
-    return [{ id: src.m.path, from: 0, to: src.duration, open, mix: () => {} }];
+    return [{ id: src.m.path, from: 0, to: src.duration, open }];
   }
   return tl.clips.filter(hasSound).map((c) => ({
     id: c.id,
     from: soundStart(c, visibleFrom(c)),
     to: visibleTo(c),
-    open: (t) => openHeardSound(c, t),
-    mix: (...sound) => mixClipSound(c, ...sound),
+    open: (t) => throughStrips(c, t),
   }));
+}
+
+// Clip c by itself, with what its track and the whole mix do to it.
+function throughStrips(c, from) {
+  const t = trackById(c.track);
+  const player = soundThrough(
+    mixedSound(c, from),
+    () => soundsOn([...stripEffects(t.id), ...stripEffects(MIX)]),
+    (n) => ({ t: from + n / AUDIO_RATE }),
+  );
+  const readAudio = (most) => {
+    const s = player.readAudio(most);
+    const gains = stripGains(t).map((g) => g * dbGain(project.volume));
+    addStrip(new Float32Array(s.length), s, gains);
+    if (project.mono) toMono(s, s.length / 2);
+    return s;
+  };
+  return { ...player, readAudio };
 }
 
 // ---------- Reading ahead ----------
@@ -49,7 +66,6 @@ const isLoading = (p) => !p.done;
 
 async function readPiece(voice, piece) {
   const { drag } = scrubSound;
-  const state = {};
   const player = voice.open(piece.from);
   const most = Math.round((piece.to - piece.from) * AUDIO_RATE);
   while (scrubSound.active && drag === scrubSound.drag && piece.frames < most) {
@@ -60,7 +76,6 @@ async function readPiece(voice, piece) {
       continue;
     }
     const frames = Math.min(s.length / 2, most - piece.frames);
-    voice.mix(s, frames, piece.from + piece.frames / AUDIO_RATE, state);
     piece.samples.set(s.subarray(0, 2 * frames), 2 * piece.frames);
     piece.frames += frames;
   }

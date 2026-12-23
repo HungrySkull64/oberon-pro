@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { load } = require('./window-script');
 const files = require('./effect-files');
+const { mixerFiles } = require('./mixer-files');
 
 const RATE = 48000;
 const PIECE = RATE / 4;
@@ -68,13 +69,14 @@ function open() {
     [
       ...files,
       ...['pace', 'clips', 'recall', 'heard-sound', 'sound', 'sound-queue'].map((f) => `playback/${f}.js`),
+      ...mixerFiles,
       ...['song-shape', 'blend-math', 'mixes', 'stretch'].map((f) => `sound/${f}.js`),
     ],
     ['tl', 'TRACKS', 'setPace', 'makeEffect', 'openHeardSound', 'progPump'],
     {
-      ...{ AUDIO_RATE: RATE, AUDIO_AHEAD: 0.5, preroll: () => 0.6, project: { fps: 30, volume: 0 } },
+      ...{ AUDIO_RATE: RATE, AUDIO_AHEAD: 0.5, PREROLL: 0.6, preroll: () => 0.6, project: { fps: 30, volume: 0 } },
       ...{ structuredClone, makePlayer: player, audioCtx: out.ctx, scheduleSamples: out.schedule },
-      ...{ prog: { audio: new Map(), sources: [], gain: {}, origin: 0, clockStart: 0 }, performance: clock },
+      ...{ prog: { sound: null, sources: [], gain: {}, origin: 0, clockStart: 0 }, performance: clock },
     },
   );
   clock.now = () => 1000 * out.ctx.currentTime;

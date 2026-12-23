@@ -1,6 +1,6 @@
 'use strict';
-// Timeline mode: plays the edit. Each clip gets its own engine players (one for
-// picture, one for sound) started just before they're needed. The clock is the
+// Timeline mode: plays the edit. Each clip gets its own engine player for its
+// picture, started just before it's needed; the sound is one mix (sound-queue.js). The clock is the
 // sound card's, so picture follows sound. What shows on screen while paused is in
 // still.js; playing backwards in rewind.js.
 const prog = {
@@ -9,7 +9,7 @@ const prog = {
   origin: 0, // timeline time when the clock started
   clockStart: 0, // AudioContext time when the clock started
   video: new Map(), // clip id -> { player, clip, key }
-  audio: new Map(), // clip id -> { player, clip, next, head, ... }  (sound-queue.js; next = timeline time of the next sample, head = a piece read early)
+  sound: null, // { edit, player, next, head, ... }  (sound-queue.js; next = timeline time of the next sample, head = a piece read early)
   sources: [],
   gain: null,
   token: 0,
@@ -48,8 +48,8 @@ function startVideo(c, t) {
 }
 
 function stopProgSound() {
-  for (const a of prog.audio.values()) a.player.stop();
-  prog.audio.clear();
+  prog.sound?.edit.stop();
+  prog.sound = null;
   stopSources(prog.sources);
 }
 
@@ -111,19 +111,15 @@ async function progPlayFrom(start) {
   stopAll();
   const first = layersAt(t);
   for (const l of fromFiles(first)) startVideo(l.clip, t);
-  for (const c of tl.clips) if (hasSound(c) && visibleFrom(c) <= t && visibleTo(c) > t) startAudio(c, t);
-  // True once a clip's first sound is decoded; it is kept for progPump.
-  const soundReady = (a) => {
-    a.head ||= nextPiece(a);
-    return a.head || a.player.ended();
-  };
+  startSound(t);
+  // True once the first sound is decoded; it is kept for progPump.
+  const soundReady = () => !!(prog.sound.head ||= nextPiece(prog.sound));
   // Wait for the first pictures and sound, so both are there from the start.
   const t0 = performance.now();
   while (
     token === prog.token &&
     performance.now() - t0 < 1500 &&
-    (fromFiles(first).some((l) => !prog.video.get(l.clip.id).player.videoReady()) ||
-      ![...prog.audio.values()].every(soundReady))
+    (fromFiles(first).some((l) => !prog.video.get(l.clip.id).player.videoReady()) || !soundReady())
   )
     await pause(4);
   if (token !== prog.token) return;
