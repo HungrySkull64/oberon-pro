@@ -2,7 +2,7 @@
 // How fast the viewer plays: the steps faster and slower keys and buttons take, and
 // keeping sound and picture right at them. No page elements here (test/pace.test.js);
 // viewer/pace-buttons.js has the buttons, playback/rewind.js plays backwards.
-const FAST = [1.5, 2, 2.5, 3];
+const FAST = [1.5, 2, 2.5, 3, 4, 5];
 
 // speed: seconds of the edit that go by in one, below 0 while rewinding. on: playing, or
 // about to. Stopping puts it back to normal.
