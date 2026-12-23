@@ -53,6 +53,13 @@ select {
   background: var(--panel);
 }
 
+/* Where there is little room, the Preview panel still says the size. */
+@media (max-width: 1080px) {
+  .topbar #format {
+    display: none;
+  }
+}
+
 .brand {
   display: flex;
   align-items: center;
