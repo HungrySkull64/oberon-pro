@@ -20,6 +20,7 @@ const PICTURE_MOVES = {
   shadow: { angle: TURN, line: [0, 40] },
   cutout: { shape: ['heart', 'speech', 'sides'], turn: [20, -20, 10], w: [900, 1500, 1000], seconds: 4 },
   isolate: { mix: [0, 0], seconds: 3.2 },
+  reframe: { x: [90, 0], size: [150, 260], seconds: 3.6 },
   cover: { room: [100, 0], how: ['blur', 'squares'] },
   backdrop: { size: [40, 96] },
 

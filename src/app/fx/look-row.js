@@ -37,7 +37,7 @@ function lookMenu(e, now, put) {
   const item = (look) => ({ label: look.name, checked: look === now || sameLook(look, now), action: () => put(look) });
   const own = looks.filter((l) => l.own);
   const save = (name) => {
-    ownLooks.put(e.type, name, e.params);
+    ownLooks.put(e.type, name, lookValues(e));
     renderEffects();
     setStatusHint(`Saved "${name}". You'll find it on every ${EFFECT_BY_TYPE.get(e.type).name}, in any project`);
   };

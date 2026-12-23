@@ -35,10 +35,18 @@ function dissolveAlpha(transitions) {
 
 // Empty canvases to work on: `placed` holds a layer on its way through a
 // transition, `pair` clips drawn as one, `stencil` what cuts them, `made` a text or
-// shape and `cut` a picture cut to a shape. Drawing for a file (renderCanvas) has a
+// shape, `cut` a picture cut to a shape and `reframed` the part of one that is shown. Drawing for a file (renderCanvas) has a
 // set of its own in ordinary memory: fetching a picture back from the graphics card
 // for every frame made exports much slower.
-const emptyScratch = (inMemory) => ({ inMemory, placed: null, pair: null, stencil: null, made: null, cut: null });
+const emptyScratch = (inMemory) => ({
+  inMemory,
+  placed: null,
+  pair: null,
+  stencil: null,
+  made: null,
+  cut: null,
+  reframed: null,
+});
 const screenScratch = emptyScratch(false);
 const fileScratch = emptyScratch(true);
 let scratch = screenScratch; // the set in use: stackLayers picks it
@@ -119,24 +127,49 @@ function cutToShape(picture, p) {
   return scratch.cut;
 }
 
+// The part of clip c's picture that its Reframe effect shows at media time `time`, filling
+// a picture of the size `out`.
+function reframedPicture(c, picture, p, time, out) {
+  const v = c.m?.info?.video;
+  const media = v ? { w: v.width, h: v.height } : { w: picture.width, h: picture.height };
+  const part = fittedPart(media, { w: picture.width, h: picture.height });
+  const [wide, high] = [part.w * picture.width, part.h * picture.height];
+  const [left, top] = [(picture.width - wide) / 2, (picture.height - high) / 2];
+  const at = cameraAt(p, time, media, out);
+  // The edge of the picture lies between two pixels: stay clear of what is beside it.
+  const within = (from, size, start, whole) => {
+    const long = Math.min(size, whole - 2);
+    return [Math.max(start + 1, Math.min(start + whole - 1 - long, start + from)), long];
+  };
+  const [x, w] = within(at.x * wide, at.w * wide, left, wide);
+  const [y, h] = within(at.y * high, at.h * high, top, high);
+  scratchCanvas('reframed', out.w, out.h).drawImage(picture, x, y, w, h, 0, 0, out.w, out.h);
+  return scratch.reframed;
+}
+
 // A clip's picture with its effects. They run on the clip's own time, so moving
 // effects carry on across a cut. What only the preview asks for (picture.js): `plain`,
 // only cut it to its shapes, as the user turned effects off; `ungraded`, leave out its
-// grade; `showPicked`, the id of a Picked Color that shows what it picks.
-function withEffects(c, t, picture, { plain, ungraded, showPicked } = {}) {
+// grade; `showPicked`, the id of a Picked Color that shows what it picks. `out`: the size
+// { w, h } to make it, if other than the picture's own.
+function withEffects(c, t, picture, { plain, ungraded, showPicked, out } = {}) {
   const time = pictureTime(c, t);
   let steps = [];
   const run = () => {
     if (steps.length) picture = runFxSteps(picture, steps, picture.width / unitFrame(project).w, time);
     steps = [];
   };
-  for (const e of clipEffects(c, 'video')) {
+  for (const e of drawingOrder(clipEffects(c, 'video'))) {
     if (ungraded && isGradeStep(e)) continue;
     const def = EFFECT_BY_TYPE.get(e.type);
     if (def.passes && (!plain || def.cuts)) steps.push(effectStep(e, time, { uShow: +(showPicked === e.id) }));
-    if (!def.cuts || def.passes) continue;
+    const other = def.reframes || (def.cuts && !def.passes);
+    if (!other) continue;
     run();
-    picture = cutToShape(picture, paramsAt(e, time));
+    if (def.reframes) {
+      const size = out || { w: picture.width, h: picture.height };
+      picture = reframedPicture(c, picture, paramsAt(e, time), time, size);
+    } else picture = cutToShape(picture, paramsAt(e, time));
   }
   run();
   return picture;
@@ -148,7 +181,7 @@ function drawLayer(l, g, width, height, blend, part = 'all') {
   const alpha = Math.max(0, Math.min(1, l.alpha * at.opacity));
   if (alpha <= 0) return;
   let picture = isMade(c) ? madePicture(c, l.t, width, height, part) : l.canvas;
-  if (c) picture = withEffects(c, l.t, picture, l);
+  if (c) picture = withEffects(c, l.t, picture, { ...l, out: { w: width, h: height } });
   const moves = (l.transitions || []).filter((tr) => TRANSITION_BY_TYPE.get(tr.type)?.pass);
   g.globalAlpha = alpha;
   g.globalCompositeOperation = blend;

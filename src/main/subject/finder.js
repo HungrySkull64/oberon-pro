@@ -32,6 +32,18 @@ function createFinder({ run, tensor }) {
     return { outline: points.length ? outline.slice() : start, pointer };
   }
 
+  // Everything the model finds at one place, [x, y]: { outlines, good }.
+  async function allAt(features, [x, y]) {
+    const { outlines, good } = await run('pick', {
+      ...features,
+      points: tensor(Float32Array.of(x * SIZE, y * SIZE), [1, 1, 2]),
+      labels: tensor(Float32Array.of(1), [1, 1]),
+      outline: tensor(new Float32Array(SIDE * SIDE), [1, 1, SIDE, SIDE]),
+      has_outline: tensor(Float32Array.of(0), [1]),
+    });
+    return { outlines: outlines.data, good: good.data };
+  }
+
   // The outline and the memory of a thing after seeing it in one frame.
   async function meet(features, frame, thing) {
     const { outline, pointer } = await find(features, thing);
@@ -57,7 +69,7 @@ function createFinder({ run, tensor }) {
     return outline.data.slice();
   }
 
-  return { look, find, meet, findAgain };
+  return { look, find, allAt, meet, findAgain };
 }
 
 module.exports = { createFinder };

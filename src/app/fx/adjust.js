@@ -142,6 +142,7 @@ const FACES = {
   curves: curveFace,
   picked: pickedFace,
   subject: (...e) => subjectFace(...e),
+  reframe: (...e) => reframeFace(...e),
   stick: (...e) => stickFace(...e),
 };
 

@@ -7,6 +7,7 @@ function mouseOnClip({ clip, t }, e) {
   if (isMade(clip)) return inBox(madeBox(clip, t), placeOnClip(clip, e));
   const r = canvas.getBoundingClientRect();
   const place = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  if (findEffect(clip, 'reframe')) return onPicture(clipPlacement(clip, t), project, project, place);
   const v = clip.m.info && clip.m.info.video;
   return v && onPicture(clipPlacement(clip, t), { w: v.width, h: v.height }, unitFrame(project), place);
 }
@@ -31,15 +32,17 @@ const settled = (effects, id, values) =>
   Object.entries(values).reduce((list, [key, v]) => withKeys(list, id, key, [], v), effects);
 
 // Puts a clip in the middle at `size` percent, not turned. It goes into the
-// clip's Transform effect, so it shows in Adjust and can be changed there.
+// clip's Transform effect, so it shows in Adjust and can be changed there. Reframe would
+// fill the frame first, so it goes.
 function placeClip(c, size) {
   const place = { x: 0, y: 0, scale: size, rotation: 0 };
   const old = findEffect(c, 'transform');
   const effects = old
     ? settled(c.effects, old.id, place)
     : [makeEffect('transform', place), ...c.effects.filter((e) => e.type !== 'transform')];
+  const kept = effects.filter((e) => e.type !== 'reframe');
   tl.selected = new Set(withLinked([c]).map((x) => x.id));
-  changeEffects(c, effects);
+  changeEffects(c, kept);
 }
 
 // Sizes and places for a clip with a file.

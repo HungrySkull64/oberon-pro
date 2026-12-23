@@ -67,4 +67,5 @@ window.__wavecut = {
   openSoundPanel,
   roomX,
   wordsKnown,
+  watching,
 };

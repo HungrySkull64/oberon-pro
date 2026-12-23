@@ -39,6 +39,10 @@ function looksOf(type) {
 // and area only in looks people saved.
 const lookParams = (type, look) => EFFECT_BY_TYPE.get(type).params.filter((p) => !p.keep && (look.own || !p.extra));
 
+// What to save as a look of an effect: its settings, but not what is about this clip.
+const lookValues = (e) =>
+  Object.fromEntries(Object.entries(e.params).filter(([key]) => !effectParam(e.type, key)?.keep));
+
 // The effect with a look put on. Controls with keyframes keep them.
 function withLook(e, look) {
   const params = { ...e.params };

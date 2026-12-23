@@ -57,6 +57,12 @@ function registerSubject(ipcMain) {
       if (!e.sender.isDestroyed()) e.sender.send('subject:followed', { frames, seen, on });
     }),
   );
+  // `what`: { video, first, end } and maybe { frame, things }. Gives false if it was stopped.
+  ipcMain.handle('subject:watch', (e, what) =>
+    ask('watch', { ...what, ffmpeg: ffmpegPath() }, ({ looks }) => {
+      if (!e.sender.isDestroyed()) e.sender.send('subject:watched', looks);
+    }),
+  );
   ipcMain.on('subject:stop', () => child?.postMessage({ stop: true }));
   ipcMain.on('subject:close', close);
 }

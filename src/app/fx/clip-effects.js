@@ -45,6 +45,17 @@ function reordered(effects, id, beforeId) {
   return rest;
 }
 
+// The order to draw them in. What goes by an outline of a subject is about the picture as it
+// was shot, so it comes before Reframe, and the rest is about what is in the frame.
+function drawingOrder(effects) {
+  const has = (e, test) => test(EFFECT_BY_TYPE.get(e.type));
+  const reframe = effects.find((e) => has(e, (def) => def.reframes));
+  if (!reframe) return effects;
+  const rest = effects.filter((e) => e !== reframe);
+  const outlined = rest.findLastIndex((e) => has(e, (def) => def.params.some((p) => p.type === 'reel')));
+  return [...rest.slice(0, outlined + 1), reframe, ...rest.slice(outlined + 1)];
+}
+
 const STILL = { x: 0, y: 0, scale: 100, rotation: 0 };
 // How a clip's picture sits in the frame at timeline time t: place, see-through and blend mode.
 function clipPlacement(c, t) {
@@ -61,10 +72,15 @@ function clipPlacement(c, t) {
     blend: blend ? blend.mode : 'source-over',
   };
 }
-// The most a clip is ever enlarged, in percent (export decodes it that sharp).
+// The most a clip is ever enlarged, in percent (it is decoded that sharp).
 function largestScale(c) {
-  const e = findEffect(c, 'transform');
-  return e ? Math.max(e.params.scale, ...keysOf(e, 'scale').map((k) => k.v)) : 100;
+  const most = (type, key) => {
+    const e = findEffect(c, type);
+    return e ? Math.max(e.params[key], ...keysOf(e, key).map((k) => k.v)) : 100;
+  };
+  const v = c.m?.info?.video;
+  const filled = v && findEffect(c, 'reframe') ? fillingSize({ w: v.width, h: v.height }, project) : 100;
+  return (most('transform', 'scale') * most('reframe', 'size') * filled) / 1e4;
 }
 // A clip's loudness at media time t as a multiplier (its waveform is drawn with it).
 function clipGain(c, t) {

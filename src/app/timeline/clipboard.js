@@ -52,6 +52,9 @@ function pasteAttributes() {
   commit();
   const first = clipboard[0];
   const from = first.link ? clipboard.filter((c) => c.link === first.link) : [first];
-  for (const c of selectedClips()) c.effects = pastedEffects(c, from);
+  for (const c of selectedClips()) {
+    c.effects = pastedEffects(c, from);
+    watchPasted(c, from);
+  }
   timelineChanged();
 }

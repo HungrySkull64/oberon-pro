@@ -1,0 +1,25 @@
+/* What is being followed for Reframe (app/reframe/watching.js), in a line under the viewer's picture. */
+.rf-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+}
+.rf-bar[hidden] {
+  display: none;
+}
+#rf-says {
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rf-bar .ex-bar {
+  flex: 1;
+  min-width: 60px;
+  margin: 0;
+}
+#rf-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}

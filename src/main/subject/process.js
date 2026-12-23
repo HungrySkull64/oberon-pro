@@ -6,11 +6,16 @@
 //   open    { video: { file, rate, still }, ffmpeg }    which video the rest is about
 //   pick    { frame, things }                           -> the outline of each thing
 //   follow  { frame, things, end }                      sends { id, frames, seen } as it goes
-// { stop: true } ends the following under way, which then answers as usual.
+//   watch   { video, ffmpeg, first, end }               finds the subject by itself -> all looks
+//                                                       (watcher.js), or null if it was stopped;
+//                                                       sends { id, looks } as it goes
+//   watch   { ..., frame, things }                      the same for things picked in a frame
+// { stop: true } ends the following or watching under way, which then answers as usual.
 const os = require('os');
 const { SIZE } = require('./frames');
 const { openGraphs } = require('./graphs');
 const { createFollower } = require('./follower');
+const { createWatcher } = require('./watcher');
 
 const SEEN = { w: 480, h: 270 };
 const TELL_EVERY = 250; // ms
@@ -51,6 +56,25 @@ async function follow({ id, frame, things, end }) {
   say({ id, frames });
 }
 
+async function watch({ id, video, ffmpeg, first, end, frame, things }) {
+  stopped = false;
+  graphs ||= openGraphs();
+  const watcher = createWatcher(graphs, { ...video, ffmpeg });
+  const found = things ? watcher.watchThings(frame, things, first, end) : watcher.watch(first, end);
+  const looks = [];
+  let sent = 0;
+  let told = performance.now();
+  for await (const { frame: at, box, cut } of found) {
+    if (stopped) return null;
+    looks.push({ frame: at, box, cut });
+    if (performance.now() - told < TELL_EVERY) continue;
+    say({ id, looks: looks.slice(sent) });
+    sent = looks.length;
+    told = performance.now();
+  }
+  return looks;
+}
+
 const jobs = {
   open: ({ video, ffmpeg }) => {
     graphs ||= openGraphs();
@@ -58,6 +82,7 @@ const jobs = {
   },
   pick: ({ frame, things }) => follower.pick(frame, things),
   follow,
+  watch,
 };
 
 let last = Promise.resolve(); // one job at a time

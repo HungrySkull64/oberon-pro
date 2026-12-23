@@ -67,9 +67,14 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
     - If it goes wrong somewhere, go to where it starts to and press **Correct it** in Adjust: the correction carries on from there.
     - **Blur a face or a thing**, in the same menu, hides it instead, with a blur, squares or one color that goes wherever it goes.
     - To make text or a shape go along with something, put it over the video, press **Stick to a subject** in Adjust and pick who or what. Drag it on the picture to place it beside them. It stays on them when you move, cut or resize the video, and it can grow as they get closer.
-16. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
-17. Press `?` in the app for the full list of shortcuts.
-18. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
+16. To turn a wide edit into a vertical one, press **Reframe** at the top (or Shift+V) and choose **Vertical 9:16**. You get a second version in a tab of its own, and the wide one stays as it was. Each clip fills the tall frame, and a calm camera keeps its subject in view.
+    - The app finds the subject by itself, again after every cut in a clip, on your computer. You can go on editing meanwhile, and an export waits for it.
+    - If it follows the wrong thing somewhere, stop there, click the clip and press **Follow something else…** in Adjust. Click the right one, and that shot follows it.
+    - **Closer** zooms in, **Steady camera** says how much the camera stays put, and **Move across** and **Move down** place it by hand.
+    - For one clip only, choose **Fill the frame and follow its subject** in the same menu. It is also an effect.
+17. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
+18. Press `?` in the app for the full list of shortcuts.
+19. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
 
 ## Arrange the window
 

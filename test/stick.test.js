@@ -103,6 +103,14 @@ test('it stays on the subject when the video is moved, cut, sped up or resized',
   near(w.carryOf(c, 2.75).x, (0.3 - 0.5) * 1920 * 2 + 50 - (0.1 - 0.5) * 1920);
 });
 
+test('it goes along with what Reframe shows of the video', () => {
+  const { on, c } = stuck();
+  const before = w.carryOf(c, 1);
+  on.effects = [w.makeEffect('reframe', { size: 200 })]; // without a track, the middle
+  near(before.x, 192);
+  near(w.carryOf(c, 1).x, (0.2 - 0.5) * 1920 * 2 - (0.1 - 0.5) * 1920);
+});
+
 test('it stays on the subject when the video plays backwards or its speed changes on the way', () => {
   const { on, c } = stuck({ video: { back: true } });
   near(w.carryOf(c, 1).x, -192); // the video's frame 49 at first, and 39 a second later

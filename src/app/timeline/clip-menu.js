@@ -61,6 +61,7 @@ function clipMenuItems(c, t) {
                 { label: 'Blur a subject…', disabled: locked || !canIsolate(c), action: blurSubject },
               ]),
           { label: 'Cut to a shape', disabled: locked, action: cutToAShape },
+          { label: 'Fill the frame, follow the subject', disabled: locked, action: reframeClip },
         ]
       : []),
     { label: 'Adjust its effects…', keys: 'Shift+5', action: () => showPanel('fx') },

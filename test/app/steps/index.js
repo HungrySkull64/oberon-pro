@@ -31,6 +31,7 @@ module.exports = [
   ...require('./live-sound'),
   ...require('./dropdown'),
   ...require('./sequences'),
+  ...require('./reframe'),
   ...require('./comfort'),
   ...require('./guard'),
 ];

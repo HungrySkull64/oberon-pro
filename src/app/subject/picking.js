@@ -56,8 +56,10 @@ function subjectVideo(m) {
 // frames to follow it through.
 function pickSubject(c, id, { owner = c, reel = effectOf(owner, id).params.reel, range = clipFrames(c) } = {}) {
   if (picking.on) closePicking();
+  pauseWatching();
   activeMode().pause();
   setMode('timeline');
+  showPanel('viewer');
   tl.selected = new Set(withLinked([owner]).map((x) => x.id));
   if (!isAt(c, tl.playhead)) programSeek(c.start);
   Object.assign(picking, { on: true, clip: c, owner, effect: id, range, frame: null, before: [] });

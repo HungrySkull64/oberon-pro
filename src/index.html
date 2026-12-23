@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
   <link rel="stylesheet" href="styles/subject.css">
+  <link rel="stylesheet" href="styles/reframe.css">
   <link rel="stylesheet" href="styles/captions.css">
   <link rel="stylesheet" href="styles/meter.css">
 </head>
@@ -50,6 +51,7 @@
         <option value="21:9">21:9 Cinema</option>
         <option value="custom" hidden>Custom size</option>
       </select>
+      <button id="reframe-btn" class="btn" title="Make a vertical or square version of this edit that keeps your subject in the picture (Shift+V)">Reframe</button>
       <button id="driftwave-btn" class="btn driftwave-btn" hidden>Driftwave</button>
       <button id="color-btn" class="btn" title="The Color space: everything for grading, and back again (G)">Color</button>
       <button id="layout-btn" class="btn" title="Arrange the panels">Layout</button>
@@ -133,6 +135,7 @@
           </div>
         </div>
       </div>
+      <div class="rf-bar" id="rf-bar" hidden><span id="rf-says"></span><div class="ex-bar"><div id="rf-fill"></div></div><button class="tool" id="rf-stop" aria-label="Stop following the subject" title="Leaves the clips that are still to do in the middle">Stop</button></div>
       <div class="scrub" id="scrub" title="Drag to scrub"><div class="range" id="scrub-range"></div><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
@@ -431,6 +434,9 @@
   <script src="app/fx/effects/shape.js"></script>
   <script src="app/fx/effects/text.js"></script>
   <script src="app/fx/effects/isolate.js"></script>
+  <script src="app/reframe/track.js"></script>
+  <script src="app/reframe/camera.js"></script>
+  <script src="app/fx/effects/reframe.js"></script>
   <script src="app/fx/effects/cover.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
@@ -581,6 +587,9 @@
   <script src="app/fx/library-drop.js"></script>
   <script src="app/shapes/add.js"></script>
   <script src="app/subject/menu.js"></script>
+  <script src="app/reframe/watching.js"></script>
+  <script src="app/reframe/refit.js"></script>
+  <script src="app/reframe/menu.js"></script>
   <script src="app/sound/backwards.js"></script>
   <script src="app/sound/stretch.js"></script>
   <script src="app/sound/volume-line.js"></script>

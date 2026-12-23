@@ -9,21 +9,22 @@
 //   demoOn   an effect the thumbnail puts underneath first: [type, values]
 //   cuts     cuts the picture: to a shape (layers.js), or with its passes. Shows even with
 //            effects turned off in the preview
+//   reframes shows another part of the picture (reframe/camera.js). Shows even with effects off too
 //   frame    which controls hold its place and size, for the frame on the picture (shapes/frame.js)
 //   single   a clip only ever needs one
 //   early    goes before the clip's other effects, as it works on the picture as it was shot
 //   needsMedia  for clips from a file, not text or shapes
 //   setUp    what to open once it is on a clip: (clip, effect id)
-//   picksWhat, followedHint   for those with a `reel`, a subject picked on the picture
-//            (subject/picking.js): what to click, like 'to keep', and what to say once followed
+//   picksWhat, followedHint   for a subject picked on the picture (subject/picking.js): what
+//            to click, like 'to keep', and what to say once followed
 //   followed what else to do once it is: (clip, effect id, reel, the clip it was picked on)
 //   follow   does the following instead, given `picking`, and closes it with closePicking()
 //   words    more words to find it by
 //   delay    for sound: how many samples late it comes out, if it has to hear ahead
 //   tune     for sound: control values for a clip, from what checkSound() heard in it
 //            (sound effects get their group and order from sound-groups.js)
-//   face     what its main controls are drawn as: 'wheels', 'curves' or 'picked' (see color/), 'subject' or 'stick';
-//            controls marked onFace have no row of their own
+//   face     what its main controls are drawn as: 'wheels', 'curves' or 'picked' (see color/),
+//            'subject', 'stick' or 'reframe'; controls marked onFace have no row of their own
 //   table    for shaders: a table made from its values and the media time, read with
 //            tableAt() (glsl.js)
 //   values   for shaders: more values than its controls, from those and the media time
@@ -76,6 +77,7 @@ const EFFECTS = [
   ...FRAME_EFFECTS,
   CUTOUT_EFFECT,
   ISOLATE_EFFECT,
+  REFRAME_EFFECT,
   COVER_EFFECT,
   ...BACKDROP_EFFECTS,
   ...COLOR_EFFECTS,

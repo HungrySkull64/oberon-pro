@@ -23,6 +23,13 @@ function clipWithSubject(c, reel, t) {
   return all.reduce((best, x) => (!best || away(x) < away(best) ? x : best), null);
 }
 
+// The part of its picture that clip c shows at time t if it has Reframe (reframe/camera.js).
+function cameraOn(c, t, [w, h], frame) {
+  const e = clipEffects(c, 'video').find((x) => EFFECT_BY_TYPE.get(x.type).reframes);
+  const time = pictureTime(c, t);
+  return e && cameraAt(paramsAt(e, time), time, { w, h }, frame);
+}
+
 // Where the subject is at time t, for a text or shape c with the values p: { x, y } in
 // project pixels from the middle of the frame, and { size }. null if it isn't there.
 function subjectAt(c, p, t) {
@@ -37,6 +44,12 @@ function subjectAt(c, p, t) {
   const frame = unitFrame(project);
   const part = fittedPart({ w: reel.shape[0], h: reel.shape[1] }, frame);
   const placed = clipPlacement(on, at);
+  const camera = cameraOn(on, at, reel.shape, frame);
+  if (camera) {
+    [place.x, place.y] = [(place.x - camera.x) / camera.w, (place.y - camera.y) / camera.h];
+    place.size /= camera.w * part.w; // as sizes are for a picture that fits the frame
+    [part.w, part.h] = [1, 1];
+  }
   const onLayer = [0.5 + (place.x - 0.5) * part.w, 0.5 + (place.y - 0.5) * part.h];
   const [x, y] = pictureToFrame(placed, onLayer, frame.w, frame.h);
   return { x: (x - 0.5) * frame.w, y: (y - 0.5) * frame.h, size: (place.size * placed.scale) / 100 };

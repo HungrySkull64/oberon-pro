@@ -54,6 +54,8 @@ contextBridge.exposeInMainWorld('wavecut', {
     pick: (frame, things) => ipcRenderer.invoke('subject:pick', frame, things),
     follow: (way) => ipcRenderer.invoke('subject:follow', way),
     onFollowed: (fn) => ipcRenderer.on('subject:followed', (e, news) => fn(news)),
+    watch: (what) => ipcRenderer.invoke('subject:watch', what),
+    onWatched: (fn) => ipcRenderer.on('subject:watched', (e, looks) => fn(looks)),
     stop: () => ipcRenderer.send('subject:stop'),
     close: () => ipcRenderer.send('subject:close'),
   },
