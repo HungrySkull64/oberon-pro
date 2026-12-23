@@ -2,38 +2,43 @@
 // Setting and removing keyframes in the Adjust panel: the diamond beside every
 // control, and the right-click menus of a control and of one keyframe.
 
-// The media time the Adjust panel shows and changes: the playhead, kept inside the clip.
+// The media time the Adjust panel shows and changes: the playhead, kept inside the clip,
+// or the keyframe it is on.
 function adjustTime(c) {
   const t = pictureTime(c, snapFrame(tl.playhead));
-  return Math.max(c.in, Math.min(c.out - frameDur(), t));
+  return onKeyframe(c, Math.max(c.in, Math.min(c.out - frameDur(), t)));
+}
+
+// Before a keyframe is set or changed: with the playhead somewhere else, that would be at
+// an end of the clip and out of sight, so the playhead goes there.
+function comeToClip(c) {
+  if (isAt(c, tl.playhead)) return;
+  programSeek(timeOfKey(c, adjustTime(c)));
+  followPlayhead();
 }
 
 const effectOf = (c, id) => c.effects.find((e) => e.id === id);
 
-function toggleKey(c, id, p) {
+// Sets a keyframe at the playhead on all of these controls, or removes it from all.
+function toggleKeys(c, id, params) {
+  comeToClip(c);
   const e = effectOf(c, id);
   const t = adjustTime(c);
-  const here = keyAt(e, p.key, t);
-  const v = valueAt(e, p, t);
+  if (keyAt(e, params[0].key, t)) {
+    changeEffects(c, withKeysAt(c.effects, id, params, t));
+    return;
+  }
   changeEffects(
     c,
-    here
-      ? withKeys(
-          c.effects,
-          id,
-          p.key,
-          keysOf(e, p.key).filter((k) => k !== here),
-          v,
-        )
-      : withKey(c.effects, id, p.key, t, v),
+    params.reduce((list, p) => withKey(list, id, p.key, t, valueAt(e, p, t)), c.effects),
   );
 }
 
-// `toggle`: what a click does, if it isn't this control alone.
-function keyButton(c, id, p, toggle = () => toggleKey(c, id, p)) {
+// `params`: the controls it is for, if it isn't this one alone.
+function keyButton(c, id, p, params = [p]) {
   const b = sayAs(make('button', 'fx-key'), `Keyframe for ${p.label}`);
   b.title = 'Keyframe: click to set or remove one at the playhead · right-click for more';
-  b.addEventListener('click', toggle);
+  b.addEventListener('click', () => toggleKeys(c, id, params));
   b.show = () => {
     const e = effectOf(c, id);
     b.classList.toggle('keyed', isKeyed(e, p.key));
@@ -62,7 +67,7 @@ function keyMenu(ev, c, id, p) {
     { heading: p.label },
     {
       label: keyAt(e, p.key, adjustTime(c)) ? 'Remove keyframe here' : 'Set keyframe here',
-      action: () => toggleKey(c, id, p),
+      action: () => toggleKeys(c, id, [p]),
     },
   ];
   if (p.type === 'number') {
@@ -85,21 +90,29 @@ function keyMenu(ev, c, id, p) {
   openMenu(ev.clientX, ev.clientY, items);
 }
 
-// The menu of one keyframe.
-function easeMenu(ev, c, id, p, i) {
+// The menu of one keyframe, the ith of these controls.
+function easeMenu(ev, c, id, params, i) {
   ev.preventDefault();
   ev.stopPropagation();
-  const keys = keysOf(effectOf(c, id), p.key);
-  const put = (list) => changeEffects(c, withKeys(c.effects, id, p.key, list, keys[i].v));
+  const k = keysOf(effectOf(c, id), params[0].key)[i];
+  const change = (fn) => changeEffects(c, withKeysAt(c.effects, id, params, k.t, fn));
+  const everywhere = () =>
+    changeEffects(
+      c,
+      params.reduce((list, p) => {
+        const keys = keysOf(effectOf(c, id), p.key).map((x) => ({ ...x, ease: k.ease }));
+        return withKeys(list, id, p.key, keys);
+      }, c.effects),
+    );
   openMenu(ev.clientX, ev.clientY, [
     { heading: 'On to the next keyframe' },
     ...EASES.map(([ease, label]) => ({
       label,
-      checked: keys[i].ease === ease,
-      action: () => put(keys.map((k, n) => (n === i ? { ...k, ease } : k))),
+      checked: k.ease === ease,
+      action: () => change((x) => ({ ...x, ease })),
     })),
     { line: true },
-    { label: 'Use for all of these', action: () => put(keys.map((k) => ({ ...k, ease: keys[i].ease }))) },
-    { label: 'Remove keyframe', action: () => put(keys.filter((k, n) => n !== i)) },
+    { label: 'Use for all of these', action: everywhere },
+    { label: 'Remove keyframe', action: () => change(null) },
   ]);
 }

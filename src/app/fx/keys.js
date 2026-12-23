@@ -109,6 +109,17 @@ function withKey(effects, id, key, t, v) {
   ]);
 }
 
+// Changes the keyframes of all these controls that are at t. Without `change`, they go.
+function withKeysAt(effects, id, params, t, change) {
+  const e = effects.find((x) => x.id === id);
+  return params.reduce((list, p) => {
+    const at = (k) => Math.abs(k.t - t) < KEY_NEAR;
+    const keys = keysOf(e, p.key);
+    const next = change ? keys.map((k) => (at(k) ? change(k) : k)) : keys.filter((k) => !at(k));
+    return withKeys(list, id, p.key, next, valueAt(e, p, t));
+  }, effects);
+}
+
 // Changes a control as the user sees it at time t: a keyframed control gets a
 // keyframe there, any other just takes the value.
 function withValue(effects, id, key, v, t) {
