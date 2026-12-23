@@ -46,9 +46,9 @@ function pickedFace(c, e) {
   point.title = 'Click a color in the preview, or drag a box over all of it. Shift adds more';
   point.addEventListener('click', () => (asking ? sampler.close() : sampler.open(c, e.id)));
   const showing = shownPick === e.id;
-  const shows = make('button', `fx-tune${showing ? ' on' : ''}`, 'Show what is picked');
+  const shows = make('button', 'fx-tune', 'Show what is picked');
   shows.title = 'Greys out the rest of the preview. Never in an export';
-  shows.setAttribute('aria-pressed', showing);
+  showPressed(shows, showing);
   shows.addEventListener('click', () => {
     shownPick = showing ? null : e.id;
     lookChanged();

@@ -101,10 +101,9 @@ function lookTile(look, stars) {
   use.addEventListener('blur', stop);
   use.addEventListener('focus', () => use.matches(':focus-visible') && start());
   const starred = stars.has(look.key);
-  const star = make('button', `look-star${starred ? ' on' : ''}`, starred ? '★' : '☆');
+  const star = showPressed(make('button', 'look-star', starred ? '★' : '☆'), starred);
   star.title = starred ? 'Take the star off' : 'Star it, to keep it at the top';
-  star.setAttribute('aria-label', `Star ${look.name}`);
-  star.setAttribute('aria-pressed', starred);
+  sayAs(star, `Star ${look.name}`);
   star.addEventListener('click', () => {
     starLook(look.key);
     renderLooks();

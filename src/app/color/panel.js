@@ -45,13 +45,8 @@ function renderGrade() {
   $('gr-clip').textContent = c ? clipName(c) : '';
   $('gr-steps').replaceChildren(...steps.map((e, i) => stepChip(c, e, i, e === now)));
   for (const id of ['gr-add', 'gr-menu']) $(id).disabled = !c;
-  for (const [id, on] of [
-    ['gr-compare', compare.on],
-    ['gr-hold', !!compare.held],
-  ]) {
-    $(id).classList.toggle('on', on);
-    $(id).setAttribute('aria-pressed', on);
-  }
+  showPressed($('gr-compare'), compare.on);
+  showPressed($('gr-hold'), compare.held);
   const body = $('gr-body');
   const top = body.querySelector('.gr-controls')?.scrollTop || 0;
   if (now) body.replaceChildren(stepView(c, now));
@@ -117,7 +112,7 @@ function stepChip(c, e, i, chosen) {
   chip.setAttribute('role', 'listitem');
   const onOff = make('button', 'gr-dot');
   onOff.title = e.on ? 'Turn this step off' : 'Turn this step on';
-  onOff.setAttribute('aria-label', `Step ${i + 1}, ${name}`);
+  sayAs(onOff, `Step ${i + 1}, ${name}`);
   onOff.setAttribute('aria-pressed', e.on);
   onOff.addEventListener('click', () => swapStep(c, e.id, { on: !e.on }));
   const open = make('button', 'gr-name', `${i + 1}  ${name}`);

@@ -116145,7 +116145,7 @@
   ],
   "steps": [
    1,
-   1
+   2
   ],
   "tool": "select",
   "snap": true,
@@ -116173,7 +116173,7 @@
    ]
   ],
   "time": "00:00:00:00",
-  "hint": "Type your words. Drag the text on the picture to move it",
+  "hint": "Click a color in the picture, or drag a box over all of it. Shift adds more. Esc when done",
   "bin": [
    [
     "one.mp4",
@@ -116450,7 +116450,7 @@
   ],
   "steps": [
    1,
-   1
+   2
   ],
   "tool": "select",
   "snap": true,
@@ -116478,7 +116478,7 @@
    ]
   ],
   "time": "00:00:00:00",
-  "hint": "Type your words. Drag the text on the picture to move it",
+  "hint": "Click a color in the picture, or drag a box over all of it. Shift adds more. Esc when done",
   "bin": [
    [
     "one.mp4",
@@ -116755,7 +116755,7 @@
   ],
   "steps": [
    1,
-   1
+   2
   ],
   "tool": "select",
   "snap": true,
@@ -116783,7 +116783,7 @@
    ]
   ],
   "time": "00:00:00:00",
-  "hint": "Type your words. Drag the text on the picture to move it",
+  "hint": "Click a color in the picture, or drag a box over all of it. Shift adds more. Esc when done",
   "bin": [
    [
     "one.mp4",

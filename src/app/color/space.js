@@ -32,8 +32,7 @@ function showColorSpace() {
     renderEffects();
   }
   const b = $('color-btn');
-  b.classList.toggle('on', inColorSpace());
-  b.setAttribute('aria-pressed', inColorSpace());
+  showPressed(b, inColorSpace());
   if (!gradeShowing()) {
     sampler.close();
     if (compare.on) compare.toggle(false);

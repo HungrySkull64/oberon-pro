@@ -171,12 +171,12 @@ function scopeView(id) {
   cv.dataset.scope = id;
   cv.title = SCOPES[id][1];
   cv.setAttribute('role', 'img');
-  cv.setAttribute('aria-label', `${SCOPES[id][0]} scope`);
+  sayAs(cv, `${SCOPES[id][0]} scope`);
   box.append(cv);
   if (id === 'color') {
     const zoom = make('button', 'tool scope-zoom', `${scopes.zoom}×`);
     zoom.title = 'Closer to the middle, or far enough out for the strongest colors';
-    zoom.setAttribute('aria-label', `Size of the Color scope, ${scopes.zoom} times`);
+    sayAs(zoom, `Size of the Color scope, ${scopes.zoom} times`);
     zoom.addEventListener('click', () => {
       scopes.zoom = COLOR_ZOOMS[(COLOR_ZOOMS.indexOf(scopes.zoom) + 1) % COLOR_ZOOMS.length];
       buildScopes();
