@@ -117,7 +117,7 @@ contextBridge.exposeInMainWorld('wavecut', {
       close: () => fs.closeSync(fd),
     };
   },
-  // Recording a voice (main/voice.js). Asks for the microphone where that is needed.
+  // Recording a voice (main/recordings.js). Asks for the microphone where that is needed.
   micAllowed: () => ipcRenderer.invoke('voice:allowed'),
   newVoiceFile: async (rate) => {
     const file = await ipcRenderer.invoke('voice:new-file');

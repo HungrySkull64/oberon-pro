@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/comfort.css">
   <link rel="stylesheet" href="styles/speed.css">
-  <link rel="stylesheet" href="styles/voice.css">
+  <link rel="stylesheet" href="styles/record.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
   <link rel="stylesheet" href="styles/subject.css">
@@ -239,7 +239,7 @@
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
       <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice. Select a whole podcast, stacked on the tracks, to touch it up as one (Shift+T)">✦ Touch up</button>
       <button class="tool" id="t-isolate" aria-label="Isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
-      <button class="tool" id="t-voice" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Voice</button>
+      <button class="tool" id="t-record" aria-label="Record voice" title="Record your voice from the playhead on, while the edit plays (Shift+R)">● Voice</button>
       <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
       <span class="spacer"></span>
       <button class="tool" id="t-zoom-out" aria-label="Zoom the timeline out" title="Zoom out (-)">−</button>
@@ -279,15 +279,15 @@
     </div>
   </div>
 
-  <div class="voice" id="voice" role="dialog" aria-modal="true" aria-label="Record your voice" hidden>
-    <div class="vo-card" id="vo-card">
-      <div class="vo-hearing"><div class="vo-says" id="vo-says" role="status"></div><div class="vo-bar"><i id="vo-level"></i></div></div>
-      <select class="vo-ready" id="vo-mic" title="Which microphone"></select>
-      <label class="vo-ready" title="Wear headphones, or the microphone picks it up"><input type="checkbox" id="vo-hear">Hear the edit</label>
-      <button class="btn vo-ready" id="vo-cancel">Cancel</button>
-      <button class="btn primary vo-ready" id="vo-start" aria-label="Record">● Record</button>
-      <button class="btn vo-busy" id="vo-drop" title="Stop and throw this take away">Discard</button>
-      <button class="btn primary vo-busy" id="vo-stop" aria-label="Stop and keep it" title="Stop and keep it (Space)">■ Stop</button>
+  <div class="recorder" id="recorder" role="dialog" aria-modal="true" aria-label="Record your voice" hidden>
+    <div class="rec-card" id="rec-card">
+      <div class="rec-hearing"><div class="rec-says" id="rec-says" role="status"></div><div class="rec-bar"><i id="rec-level"></i></div></div>
+      <select class="rec-ready" id="rec-mic" title="Which microphone"></select>
+      <label class="rec-ready" title="Wear headphones, or the microphone picks it up"><input type="checkbox" id="rec-hear">Hear the edit</label>
+      <button class="btn rec-ready" id="rec-cancel">Cancel</button>
+      <button class="btn primary rec-ready" id="rec-start" aria-label="Record">● Record</button>
+      <button class="btn rec-busy" id="rec-drop" title="Stop and throw this take away">Discard</button>
+      <button class="btn primary rec-busy" id="rec-stop" aria-label="Stop and keep it" title="Stop and keep it (Space)">■ Stop</button>
     </div>
   </div>
 
@@ -678,9 +678,9 @@
   <script src="app/sound/meter.js"></script>
   <script src="app/mixer/strip-view.js"></script>
   <script src="app/mixer/panel.js"></script>
-  <script src="app/sound/voice.js"></script>
-  <script src="app/sound/mic.js"></script>
-  <script src="app/sound/voice-bar.js"></script>
+  <script src="app/record/take.js"></script>
+  <script src="app/record/mic.js"></script>
+  <script src="app/record/bar.js"></script>
   <script src="app/media/bin-tree.js"></script>
   <script src="app/media/light-copy-plan.js"></script>
   <script src="app/media/media.js"></script>

@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const stage = (want) => document.getElementById('voice').dataset.stage === want;
+const stage = (want) => document.getElementById('recorder').dataset.stage === want;
 const voiceClip = (page) =>
   page.evaluate(() => {
     const c = window.__wavecut.tl.clips.find((x) => x.m.name === 'Voice 1.wav');
@@ -18,9 +18,9 @@ module.exports = [
     'record a voice while the edit plays, then undo it',
     async ({ page, click, key, wait }) => {
       await key('Home');
-      await click('#t-voice');
-      await wait(() => !document.getElementById('vo-start').disabled);
-      await click('#vo-start');
+      await click('#t-record');
+      await wait(() => !document.getElementById('rec-start').disabled);
+      await click('#rec-start');
       await wait(stage, 'on');
       await wait(() => window.__wavecut.tl.playhead > 1);
       await key('Space');
@@ -38,31 +38,31 @@ module.exports = [
   [
     'start recording a voice and throw it away',
     async ({ page, click, wait }) => {
-      await click('#t-voice');
-      await wait(() => !document.getElementById('vo-start').disabled);
-      await click('#vo-start');
+      await click('#t-record');
+      await wait(() => !document.getElementById('rec-start').disabled);
+      await click('#rec-start');
       await wait(stage, 'on');
-      await click('#vo-drop');
+      await click('#rec-drop');
       assert.strictEqual(await voiceClip(page), undefined);
-      assert.strictEqual(await page.locator('#voice').isVisible(), false);
+      assert.strictEqual(await page.locator('#recorder').isVisible(), false);
     },
   ],
   [
     'stop a voice before it starts, which leaves no file',
     async ({ page, dir, click, key, wait }) => {
       const before = recordings(dir);
-      await click('#t-voice');
-      await wait(() => !document.getElementById('vo-start').disabled);
-      await click('#vo-start');
+      await click('#t-record');
+      await wait(() => !document.getElementById('rec-start').disabled);
+      await click('#rec-start');
       // The moment its file is asked for, just as the countdown ends.
       await page.evaluate(
         () =>
           new Promise((done) => {
-            const says = document.getElementById('vo-says');
+            const says = document.getElementById('rec-says');
             new MutationObserver(() => {
               if (says.textContent !== 'Recording in 1') return;
               setTimeout(() => {
-                document.getElementById('vo-stop').click();
+                document.getElementById('rec-stop').click();
                 done();
               }, 702);
             }).observe(says, { childList: true });

@@ -4,7 +4,7 @@ const { app, systemPreferences } = require('electron');
 const path = require('path');
 const { newVoiceFile } = require('./voice-file');
 
-function registerVoice(ipcMain) {
+function registerRecordings(ipcMain) {
   // Windows asks by itself, or has it in its settings.
   ipcMain.handle('voice:allowed', () =>
     process.platform === 'darwin' ? systemPreferences.askForMediaAccess('microphone') : true,
@@ -12,4 +12,4 @@ function registerVoice(ipcMain) {
   ipcMain.handle('voice:new-file', () => newVoiceFile(path.join(app.getPath('documents'), 'WaveCut Pro Recordings')));
 }
 
-module.exports = { registerVoice };
+module.exports = { registerRecordings };

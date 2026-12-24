@@ -1,6 +1,6 @@
 'use strict';
 // The microphone: finding one, opening it and passing its sound on. It is only
-// open while the voice bar is (voice-bar.js).
+// open while the voice bar is (bar.js).
 
 const MIC_TROUBLE = {
   NotFoundError: 'No microphone found. Plug one in and try again',

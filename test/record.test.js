@@ -1,5 +1,5 @@
 'use strict';
-// Recording a voice: what is kept of it, where it goes (src/app/sound/voice.js),
+// Recording a voice: what is kept of it, where it goes (src/app/record/take.js),
 // and its file (src/main/voice-file.js).
 const test = require('node:test');
 const assert = require('node:assert');
@@ -13,8 +13,8 @@ const RATE = 48000;
 const nothing = () => {};
 const page = () =>
   load(
-    [...['tracks', 'timeline', 'links', 'edits'].map((f) => `timeline/${f}.js`), 'sound/voice.js'],
-    ['tl', 'TRACKS', 'voiceTake', 'voiceTrack', 'placeVoice', 'tracksOf', 'undo'],
+    [...['tracks', 'timeline', 'links', 'edits'].map((f) => `timeline/${f}.js`), 'record/take.js'],
+    ['tl', 'TRACKS', 'soundTake', 'voiceTrack', 'placeVoice', 'tracksOf', 'undo'],
     {
       ...{ project: { fps: 30 }, AUDIO_RATE: RATE, setStatusHint: nothing, useSettings: nothing },
       ...{ renderTimeline: nothing, renderEffects: nothing, programEdited: nothing, checkPlaced: nothing },
@@ -31,7 +31,7 @@ const pieces = (at, count, size = 2048) =>
 test('a take holds exactly what was said from its start on', () => {
   const t = page();
   const got = [];
-  const take = t.voiceTake((s) => got.push(...s));
+  const take = t.soundTake((s) => got.push(...s));
   const all = pieces(10, 6);
   all.slice(0, 4).forEach(take.add); // the edit has not started playing yet
   assert.strictEqual(got.length, 0);
@@ -45,7 +45,7 @@ test('a take holds exactly what was said from its start on', () => {
 test('a microphone that starts late leaves the take in place', () => {
   const t = page();
   const got = [];
-  const take = t.voiceTake((s) => got.push(...s));
+  const take = t.soundTake((s) => got.push(...s));
   take.begin(9.5);
   pieces(10, 1).forEach(take.add);
   assert.strictEqual(got.length, RATE / 2 + 2048);

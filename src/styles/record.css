@@ -1,18 +1,18 @@
-/* Recording a voice (app/sound/voice-bar.js): the bar above the tracks, and the
+/* Recording a voice (app/sound/bar.js): the bar above the tracks, and the
    take growing on its track. */
-.voice {
+.recorder {
   position: fixed;
   inset: 0;
   z-index: 60;
 }
 
-.voice[hidden],
-.voice:not([data-stage='ready']) .vo-ready,
-.voice[data-stage='ready'] .vo-busy {
+.recorder[hidden],
+.recorder:not([data-stage='ready']) .rec-ready,
+.recorder[data-stage='ready'] .rec-busy {
   display: none;
 }
 
-.vo-card {
+.rec-card {
   position: absolute;
   display: flex;
   align-items: center;
@@ -26,7 +26,7 @@
   white-space: nowrap;
 }
 
-.vo-card select {
+.rec-card select {
   max-width: 200px;
   padding: 4px 6px;
   border: 1px solid var(--line);
@@ -34,58 +34,58 @@
   background: var(--bg);
 }
 
-.vo-card label {
+.rec-card label {
   display: flex;
   align-items: center;
   gap: 5px;
   color: var(--dim);
 }
 
-.vo-card input {
+.rec-card input {
   accent-color: var(--accent);
 }
 
-.vo-hearing {
+.rec-hearing {
   display: grid;
   gap: 5px;
   width: 290px;
 }
 
-.voice:not([data-stage='ready']) .vo-hearing {
+.recorder:not([data-stage='ready']) .rec-hearing {
   width: 170px;
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
-.vo-says {
+.rec-says {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.vo-bar {
+.rec-bar {
   height: 5px;
   border-radius: 3px;
   background: var(--line);
   overflow: hidden;
 }
 
-.vo-bar i {
+.rec-bar i {
   display: block;
   width: 0;
   height: 100%;
   background: var(--accent-2);
 }
 
-.voice[data-word='Too loud'] .vo-bar i {
+.recorder[data-word='Too loud'] .rec-bar i {
   background: var(--accent);
 }
 
-.voice[data-stage='on'] .vo-says::before {
+.recorder[data-stage='on'] .rec-says::before {
   content: '● ';
   color: var(--accent);
 }
 
-#voice-ghost {
+#take-ghost {
   position: absolute;
   top: 5px;
   bottom: 5px;

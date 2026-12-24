@@ -1,15 +1,15 @@
 'use strict';
 // Recording a voice onto the timeline: when a take runs, which of the
 // microphone's sound belongs to it, and where it lands. No page elements here
-// (test/voice.test.js); voice-bar.js has the buttons.
+// (test/record.test.js); bar.js has the buttons.
 
 // stage: null, 'ready' (the bar is open), 'count' (3, 2, 1) or 'on'
-const voice = { stage: null, from: 0 };
-const isRecording = () => voice.stage === 'count' || voice.stage === 'on';
+const recorder = { stage: null, from: 0 };
+const isRecording = () => recorder.stage === 'count' || recorder.stage === 'on';
 
 // Keeps what was said from AudioContext time `start` on. Until that is known,
 // pieces wait. `write` gets the samples to keep, in order.
-function voiceTake(write) {
+function soundTake(write) {
   let start = null;
   let waiting = [];
   let samples = 0;
