@@ -21,6 +21,19 @@ jobs:
           node-version: 22
       - run: npm run check:parts
 
+  # Keys, personal email addresses and personal folders in anything committed, older
+  # versions and messages too. What goes out is checked again below, opened up.
+  private:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # the whole history
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm run check:private
+
   # The FFmpeg that ships in the Windows and Linux apps, without the DVD unlocking code
   # that ready-made ones have. Kept between runs until its recipe changes.
   ffmpeg:
@@ -117,11 +130,12 @@ jobs:
   # repo's owner; Lux decides what gets published. A version that has notes in
   # docs/releases/ and isn't out yet gets its title, tag and notes, ready to publish.
   # Any other build is called "Latest build".
-  # Goes out as soon as the Windows build, the walkthrough and the parts check pass, with
+  # Goes out as soon as the Windows build, the walkthrough and the checks for
+  # known problems and private things pass, with
   # whatever other builds are done by then; latest-build-rest adds the others.
   latest-build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-windows, walkthrough, parts]
+    needs: [build-windows, walkthrough, parts, private]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -139,8 +153,12 @@ jobs:
             package.json
             docs/releases
             scripts/ffmpeg-source.js
+            scripts/check-private.js
+            scripts/private
           sparse-checkout-cone-mode: false
           path: src
+      - name: Nothing private in what goes out
+        run: node src/scripts/check-private.js zips/Oberon-Pro-*
       # FFmpeg is GPL: its source goes with every release.
       - name: Get the FFmpeg source of these builds
         run: node src/scripts/ffmpeg-source.js zips
@@ -188,8 +206,12 @@ jobs:
         with:
           sparse-checkout: |
             scripts/ffmpeg-source.js
+            scripts/check-private.js
+            scripts/private
           sparse-checkout-cone-mode: false
           path: src
+      - name: Nothing private in what goes out
+        run: node src/scripts/check-private.js zips/Oberon-Pro-*
       # FFmpeg is GPL: its source goes with every release.
       - name: Get the FFmpeg source of these builds
         run: node src/scripts/ffmpeg-source.js zips

@@ -88,6 +88,17 @@ Videos and projects can come from anyone, so nothing in them is trusted:
 - Start other programs by their full path.
 - `npm run check:parts` looks for known problems in the parts the app is built on. CI runs it with every build, and a problem in something that ships stops the build. The cure is nearly always a newer version.
 
+## Nothing private goes out
+
+The repository, its history, CI's logs and every release are public, and what has been public once can't be taken back.
+
+- No keys or passwords, personal email addresses, real names or folders with somebody's name: not in code, comments, tests, pictures or commit messages. Commit with a no-reply address. Made-up people in tests are Jo and Lena.
+- `npm run check:private` looks for these in everything committed, older versions too. Run it after committing and before pushing: afterwards is too late. It can't recognise a real name or what a picture shows, so look at those yourself.
+- CI runs it again, and opens up the zips and the install wizard to check every file in them. If either finds something, no release draft is made.
+- It says where something is, never what. Keep it so, and never write what it should protect into its rules or tests.
+- Something it finds that isn't private is allowed in `scripts/private/rules.js`, as narrowly as possible.
+- The app itself holds no keys and has no accounts. Anything that would need one doesn't belong in it.
+
 ## Checking that everything still works
 
 | Command | What it does |
@@ -97,6 +108,7 @@ Videos and projects can come from anyone, so nothing in them is trusted:
 | `npm run lint:engine` | The same for the engine (Rust) |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
 | `npm run check:parts` | Known security problems in what the app is built on (needs the internet) |
+| `npm run check:private` | Nothing private in anything committed |
 | `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work, and what someone new sees |
 
 If you changed behaviour on purpose, record again with `npm run test:app -- --update` and check that the difference in `test/app/walkthrough.json` is only what you meant. Add a step to `test/app/steps/` for each new feature.
