@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { _electron } = require('playwright-core');
+const { passStartPage } = require('./harness');
 const fileType = require('../../src/main/file-type');
 
 if (process.platform !== 'win32' || !process.env.CI) {
@@ -43,6 +44,7 @@ async function turnOnInMenu() {
   const app = await _electron.launch({ executablePath: exe });
   const page = await app.firstWindow();
   await page.waitForFunction(() => window.__oberon && !window.__oberon.work.busy);
+  await passStartPage(page);
   await page.click('#project-btn');
   await page.click('.menu-item:has-text("Open projects by double-click")');
   for (let i = 0; i < 50 && (await fileType.readKey(fileType.ENDINGS[0])) === null; i++) await wait(200);

@@ -40,15 +40,20 @@ function addRecent(file) {
   }
 }
 
-const recentProjects = () =>
-  recentPaths()
-    .filter((f) => fs.existsSync(f))
-    .map((file) => ({ file, name: files.projectName(file) }));
+// Those that are still there: [{ file, name, folder, saved }], `saved` in ms.
+async function recentProjects() {
+  const looked = recentPaths().map(async (file) => {
+    const there = await fs.promises.stat(file).catch(() => null);
+    const folder = path.basename(path.dirname(file));
+    return there && { file, name: files.projectName(file), folder, saved: there.mtimeMs };
+  });
+  return (await Promise.all(looked)).filter(Boolean);
+}
 
 // Where dialogs start: beside the last project.
 const projectsFolder = () => {
-  const [last] = recentProjects();
-  return last ? path.dirname(last.file) : app.getPath('documents');
+  const last = recentPaths().find((f) => fs.existsSync(f));
+  return last ? path.dirname(last) : app.getPath('documents');
 };
 
 // ---------- Dialogs ----------

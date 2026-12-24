@@ -97,11 +97,14 @@ async function mayLeave() {
 
 // ---------- Opening ----------
 
+// Returns false if the user would rather keep what is open.
 function newProject() {
   return withWork("Couldn't start a new project", async () => {
-    if (!(await mayLeave())) return;
+    if (!(await mayLeave())) return false;
     loadWork(work.blank);
     setWork(null, UNTITLED, projectWork(packWork()));
+    closeStartPage();
+    return true;
   });
 }
 
@@ -118,6 +121,7 @@ function openProject(file) {
     if (!(await mayLeave())) return;
     const { lost } = loadWork(data);
     setWork(path, name, projectWork(packWork()));
+    closeStartPage();
     setStatusHint(
       lost ? `Opened ${name}, but ${lost} damaged clip${lost > 1 ? 's' : ''} had to be left out` : `Opened ${name}`,
     );
@@ -127,7 +131,7 @@ function openProject(file) {
 // ---------- Starting and closing ----------
 
 // Runs once, last: brings back work from before a crash, or opens the project
-// the app was started with.
+// the app was started with. If there is neither, the start page asks what to do.
 async function startWork() {
   work.blank = packWork();
   setWork(null, UNTITLED, projectWork(work.blank));
@@ -140,6 +144,9 @@ async function startWork() {
   });
   const file = await ob.project.startFile();
   if (file && !work.changed) await openProject(file);
+  tour.due = await ob.firstTime();
+  if (work.file || work.changed) closeStartPage();
+  else openStartPage(false);
   setInterval(watchWork, 1000);
 }
 

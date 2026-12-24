@@ -59,6 +59,8 @@ async function startFilm(kind, size) {
 contextBridge.exposeInMainWorld('oberon', {
   // The app's version (package.json), shown in the title and status bar.
   appVersion: require('../package.json').version,
+  // Whether the app is open for the first time ever (src/main/first-time.js).
+  firstTime: () => ipcRenderer.invoke('app:first-time'),
   // Everything in the window, `times` as big as normal.
   setTextSize: (times) => webFrame.setZoomFactor(times),
   engineInfo: () => (engine ? { ...engine.engineInfo(), ffmpeg } : { error: String(loadError && loadError.message) }),

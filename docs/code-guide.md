@@ -40,6 +40,8 @@ How Oberon Pro's code is laid out and how to keep it easy to read. `npm run lint
 | `src/app/social/` | The social media clip: a sequence that starts with a rough cut of a few clips. `styles.js` holds the looks (to add one, add an entry), `moves.js` how pictures and words move in them. `moments.js` scores what is seen in a clip and finds the best parts, `cut.js` makes the list of shots, on the beat or by what is said, and `lay-out.js` puts it all on the tracks of a new sequence. Those five work without page elements. `glimpses.js` looks through the clips, `preview.js` plays the result in the window, `choices.js` remembers what was chosen and `window.js` is the window |
 | `src/app/media/` | The media bin. `light-copies.js` has lighter copies of heavy videos made (by `src/main/light-copy-maker.js`), which the preview reads instead: `pictureFile()` says which file to use, and exports always get the original |
 | `src/app/project/` | Saving, opening and new projects. `project-file.js` says what an `.oberon` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
+| `src/app/start-page/` | The page the app opens on. `start-page.js` shows it over the editor, which waits behind it with an empty project, and `recent.js` is what it says about earlier projects |
+| `src/app/tour/` | The look around for someone new. `stops.js` is what it shows and says: keep it short, and up to date when a panel moves. `place.js` works out where the card goes. It is offered once, the first time the app is ever opened (`src/main/first-time.js`), after the first new project |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/speed-check/` | The speed check. `scenes.js` lays out an edit that is never part of the project, `timing.js` times playing, stopping and exporting it with the app's own players and exporter, `run.js` does it all in turn, and `verdict.js` works out from the numbers which settings suit the computer. Work done in the background waits while `speedCheck.job` is set: anything new of that kind must too, or it is timed along. The test videos come from `src/main/speed-check.js` |
@@ -93,7 +95,7 @@ Videos and projects can come from anyone, so nothing in them is trusted:
 | `npm run lint:engine` | The same for the engine (Rust) |
 | `npm test`, `npm run test:engine` | The sums, and the engine |
 | `npm run check:parts` | Known security problems in what the app is built on (needs the internet) |
-| `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work |
+| `npm run test:app` | Opens the real app and uses it with mouse and keys, comparing the edit after every step with a recording. Then checks that closing and crashing lose no work, and what someone new sees |
 
 If you changed behaviour on purpose, record again with `npm run test:app -- --update` and check that the difference in `test/app/walkthrough.json` is only what you meant. Add a step to `test/app/steps/` for each new feature.
 
