@@ -12,7 +12,7 @@ A free, fast desktop video editor for Windows, Mac and Linux. Easy to start with
 
 Get the newest version from [Releases](https://github.com/HungrySkull64/wavecut-pro/releases/latest). On Windows, run **WaveCut-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **WaveCut Pro.exe**. On a Mac, unzip and open **WaveCut Pro**; on Linux, unzip and open `wavecut-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
 
-It is free for noncommercial use (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
+It is free for noncommercial use, and you may earn money from the videos you make with it (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
 
 ## How it's built
 
@@ -129,4 +129,4 @@ Each CI run on GitHub builds WaveCut Pro for Windows, Linux and Mac (unsigned). 
 
 ## License
 
-Copyright (c) 2026 HungrySkullMedia. [PolyForm Noncommercial 1.0.0](LICENSE), the same as Driftwave: free to use, study and change for any noncommercial purpose. Nobody may sell it. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright (c) 2026 HungrySkullMedia. [PolyForm Noncommercial 1.0.0](LICENSE): free to use, study and change for any noncommercial purpose. On top of that, you may earn money from your own videos made with it, for example on a monetized channel. Nobody may sell the app itself. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

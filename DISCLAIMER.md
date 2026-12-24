@@ -12,7 +12,7 @@ The Software is not affiliated with, endorsed by or sponsored by TikTok, YouTube
 The Software does not circumvent, and is not designed to circumvent, digital rights management (DRM) or any other technological protection measure.
 
 ## 4. Commercial use
-Commercial use of the Software, including selling it or any copy or derivative work of it, is prohibited without the prior written permission of the copyright holder, as set out in the license.
+People may earn money from their own videos made with the Software, for example on a monetized channel, as set out in the additional permission in the license. Any other commercial use, including selling the Software or any copy or derivative work of it, is prohibited without the prior written permission of the copyright holder.
 
 ## 5. No warranty; limitation of liability
 The Software is provided "as is", without warranty of any kind, express or implied. To the fullest extent permitted by law, the copyright holder and contributors shall not be liable for any claim, damages or other liability arising from the Software or its use, including any loss of footage or projects.

@@ -15,6 +15,7 @@ test('the license page is the whole license, without Markdown', () => {
   assert.match(text, /Copyright \(c\) 2026 HungrySkullMedia/);
   assert.match(text, /You may not sublicense|NO OTHER RIGHTS/);
   assert.match(text, /Changes and New Works License/);
+  assert.match(text, /you may earn money from them/);
   assert.doesNotMatch(text, /\*\*|\]\(#|<https?:|^#/m);
 });
 
