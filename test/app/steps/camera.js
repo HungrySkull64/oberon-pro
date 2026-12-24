@@ -74,7 +74,8 @@ module.exports = [
       await wait(stage, 'on');
       await page.waitForTimeout(1000);
       await key('Space');
-      await wait(() => window.__oberon.tl.clips.some((c) => c.m.name === 'Camera 1.mp4'));
+      // Its waveform too: the sequence's length is measured again when that arrives.
+      await wait(() => window.__oberon.tl.clips.some((c) => c.m.name === 'Camera 1.mp4' && c.m.peaks));
       const clips = await filmClips(page);
       assert.deepStrictEqual(clips.map((c) => c.use).sort(), ['audio', 'video']);
       assert.ok(clips.every((c) => c.start === 0 && c.len > 0.8 && c.len < 10));
