@@ -38,5 +38,6 @@ module.exports = [
   ...require('./comfort'),
   ...require('./podcast'),
   ...require('./camera'),
+  ...require('./speed-check'),
   ...require('./guard'),
 ];

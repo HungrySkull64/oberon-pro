@@ -79,6 +79,7 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
 20. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
 21. Press `?` in the app for the full list of shortcuts.
 22. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
+23. Playback not smooth? Click **Auto** above the preview and choose **Speed check…**. It times playback, dragging and export on your computer with videos it makes itself, and **Use these settings** sets what suits it best. **Copy results** gives you every number as text. Nothing is sent anywhere.
 
 ## Arrange the window
 

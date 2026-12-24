@@ -29,7 +29,7 @@ function stripOptions(m, rate) {
   return { path: pictureFile(m), longest: Math.round(Math.min(stripSize, Math.max(width, height))), ...rate };
 }
 
-const mayMakeStrips = () => (rewind.on || !activeMode().playing()) && !exp.job;
+const mayMakeStrips = () => (rewind.on || !activeMode().playing()) && !exp.job && !speedCheck.job;
 
 // Pictures of another size than the preview now wants are no use any more.
 function checkStripSize() {

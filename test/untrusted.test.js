@@ -32,8 +32,8 @@ test('nothing hands FFmpeg a media file without those limits', () => {
   const bare = fs
     .readdirSync(main, { recursive: true })
     .filter((f) => f.endsWith('.js') && f !== 'ffmpeg.js')
-    .filter((f) => /'-i', (?!files\.pictures)/.test(fs.readFileSync(path.join(main, f), 'utf8')));
-  assert.deepStrictEqual(bare, [], 'use inputArgs()'); // files.pictures: the app made it itself
+    .filter((f) => /'-i', (?!files\.pictures|madeUp)/.test(fs.readFileSync(path.join(main, f), 'utf8')));
+  assert.deepStrictEqual(bare, [], 'use inputArgs()'); // those two the app made itself
 });
 
 test('every kind of file the app takes still opens', { skip: noFfmpeg }, async (t) => {
