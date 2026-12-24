@@ -1,0 +1,73 @@
+/* The tour for someone new (app/tour/): the window goes dark but for one part, with a
+   card beside it. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+}
+.tour[hidden],
+.tour [hidden] {
+  display: none !important;
+}
+.tour.asking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 11, 18, 0.78);
+}
+.tour-light {
+  position: absolute;
+  border-radius: 6px;
+  outline: 2px solid var(--accent-2);
+  box-shadow: 0 0 0 200vmax rgba(11, 11, 18, 0.72);
+  transition:
+    left 0.25s,
+    top 0.25s,
+    width 0.25s,
+    height 0.25s;
+}
+.tour.asking .tour-light {
+  display: none;
+}
+.tour-card {
+  position: absolute;
+  width: 330px;
+  max-width: calc(100vw - 28px);
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.tour.asking .tour-card {
+  position: static;
+}
+.tour-card h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.tour-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tour-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tour-acts .tool {
+  margin-left: -9px;
+}
+#tour-count {
+  margin-right: auto;
+  color: var(--dim);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tour-card :focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}

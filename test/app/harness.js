@@ -67,9 +67,23 @@ async function removeFolder(dir, tries = 15) {
   }
 }
 
+// From the start page to an empty project, if the app opened on it. Versions up to 1.1.0
+// have none.
+async function passStartPage(page) {
+  await page.waitForFunction(() => {
+    const start = document.getElementById('start');
+    return !start || start.hidden || start.dataset.stage === 'open';
+  });
+  if (!(await page.locator('#start').isVisible())) return;
+  await page.click('#st-new');
+  await page.waitForFunction(() => document.getElementById('start').hidden && !window.__oberon.work.busy);
+  if (await page.locator('#tour').isVisible()) await page.click('#tour-end');
+}
+
 // `again`: what an earlier openApp gave, to start the app once more as the same user.
 // `answers`: for dialogs that open as the app starts (see answerDialogs).
-async function openApp({ root = ROOT, again, answers } = {}) {
+// `startPage`: stay on the start page.
+async function openApp({ root = ROOT, again, answers, startPage } = {}) {
   const dir = again ? again.dir : fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-app-'));
   const files = again ? again.files : makeMedia(dir);
   const app = await _electron.launch({
@@ -95,6 +109,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.waitForFunction(() => window.__oberon);
   await page.evaluate(noteStreams);
+  if (!startPage) await passStartPage(page);
   const kill = async () => {
     // Not app.close(): after a failure the app may be busy, or asking a question.
     const gone = new Promise((done) => {
@@ -181,4 +196,4 @@ function answerDialogs(app, answers) {
   }, answers);
 }
 
-module.exports = { answerDialogs, openApp, readState, placeOn };
+module.exports = { answerDialogs, openApp, passStartPage, readState, placeOn };

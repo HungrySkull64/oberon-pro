@@ -57,6 +57,7 @@ function closeRecorder() {
   showSelfView();
   blockBehind($('recorder'), false);
   if (recBar.offAgain) setStatusHint(recBar.offAgain.trim());
+  offerTour(); // if recording was the first thing someone new did
 }
 
 const recSays = (text) => {

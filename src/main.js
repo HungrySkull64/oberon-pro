@@ -3,6 +3,7 @@
 // requests to the modules in src/main/:
 //   window.js   the editor window
 //   guard.js    what that window may never do
+//   first-time.js  whether the app was ever opened before
 //   media.js    the Import dialog
 //   project.js  project files: dialogs, recent ones, unsaved work
 //   collect.js  copying a project with its media into one folder
@@ -28,6 +29,7 @@ if (!app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', path.join(app.getPath('appData'), 'Wave Cut Pro'));
 }
 const { createWindow, getWin, focusWindow } = require('./main/window');
+const { isFirstTime } = require('./main/first-time');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
 const { registerCaptions } = require('./main/captions');
@@ -67,6 +69,8 @@ if (!app.requestSingleInstanceLock()) {
   noteStartFile();
   process.chdir(path.dirname(process.execPath));
   registerFileType(ipcMain, app);
+  const firstTime = isFirstTime(app.getPath('userData'));
+  ipcMain.handle('app:first-time', () => firstTime);
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());
 }

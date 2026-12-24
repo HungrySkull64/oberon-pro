@@ -106,9 +106,13 @@ function newestWins(job) {
 }
 
 // While a window like Export is open, nothing behind it can be clicked, tabbed to
-// or edited.
+// or edited. One can open over another: when it closes, the other is in front again.
+const inFront = [];
 function blockBehind(el, on) {
-  for (const x of document.body.children) if (x !== el) x.inert = on;
+  if (inFront.includes(el)) inFront.splice(inFront.indexOf(el), 1);
+  if (on) inFront.push(el);
+  const front = inFront.at(-1);
+  for (const x of document.body.children) x.inert = !!front && x !== front;
 }
 
 // Whether media m has more than 8 bits a color, as 10-bit cameras record it.
