@@ -109,7 +109,8 @@ const tests = {
   async 'over WaveCut Pro, as the app was called'({ newer, drive }) {
     const before = `${drive}\\Mine\\${m.OLD_NAME}`;
     await m.installOldName(before);
-    const seen = await m.wizard(newer, [LICENSE, { see: 'Destination Folder', press: 'Install' }, lastPage()]);
+    const last = lastPage({ tick: [icon] }); // says how it was, too
+    const seen = await m.wizard(newer, [LICENSE, { see: 'Destination Folder', press: 'Install' }, last]);
     assert.match(seen, new RegExp(`'${icon}' was ticked`), 'there was a desktop icon, so it stays');
     const home = `${drive}\\Mine\\${NAME}`;
     m.isInstalled(home, '1.0.0');
