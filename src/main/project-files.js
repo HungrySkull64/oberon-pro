@@ -2,11 +2,14 @@
 // Project files on disk (no Electron here, so it can be tested on its own):
 // writing them safely, and finding their media again after a move.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { isKey } = require('./known-places');
 
 const PROJECT_EXT = 'oberon';
 // The second is from when the app was called WaveCut Pro (up to 1.0.1).
 const PROJECT_EXTS = [PROJECT_EXT, 'wavecut'];
+const MOST_KEYS = 4; // of one media file: the computers it was saved on last
 
 const isProject = (file) => PROJECT_EXTS.some((ext) => file.toLowerCase().endsWith(`.${ext}`));
 const projectName = (file) => (isProject(file) ? path.parse(file).name : path.basename(file));
@@ -30,13 +33,53 @@ function writeSafely(file, text) {
   }
 }
 
-// Each media file is saved with its full path and with its path seen from the
-// project (`near`), so a project folder can move with its media in it.
-function writeProject(file, data) {
+// Is `inner` this folder, or anywhere in it?
+function isIn(folder, inner) {
+  const way = path.relative(folder, inner);
+  return !path.isAbsolute(way) && way.split(path.sep)[0] !== '..';
+}
+
+// Where a media file is, seen from the project's folder, so that the two can move together.
+// Null unless it is in there or in a folder beside it: a longer way would tell in which
+// folders someone keeps things, and through their home folder also who they are.
+function nearPath(dir, file, home = os.homedir()) {
+  const near = path.relative(dir, file);
+  if (path.isAbsolute(near)) return null; // on another drive
+  const [first, second] = near.split(path.sep);
+  if (second === '..') return null;
+  const shared = first === '..' ? path.dirname(dir) : dir;
+  const throughHome = isIn(shared, home) && (first === '..' || (shared !== home && isIn(home, file)));
+  if (throughHome || (first === '..' && shared === path.parse(shared).root)) return null;
+  return near.split(path.sep).join('/');
+}
+
+const nameIn = (file) => file.split(/[\\/]/).pop();
+// What stands for a path in a project. Versions up to 1.2.0 need a full path there: they
+// don't find this one, and ask where the file is.
+const standIn = (file) => `/${nameIn(file)}`;
+
+// The keys of a list of media in known-places.js. Without them a project is still whole:
+// it then asks where its media is.
+function keysOf(media, places) {
+  const full = media.filter((m) => path.isAbsolute(m.path));
+  try {
+    const keys = places.keep(full.map((m) => m.path));
+    return new Map(full.map((m, i) => [m, keys[i]]));
+  } catch {
+    return new Map();
+  }
+}
+
+// Each media file is saved with its name, its keys in `places` (this computer's
+// known-places.js), and `near` if it moves along with the project. Keys from other
+// computers stay, so a project that goes back and forth works on each of them.
+function writeProject(file, data, places) {
   const dir = path.dirname(file);
+  const keys = keysOf(data.media, places);
   const media = data.media.map((m) => {
-    const near = path.relative(dir, m.path);
-    return path.isAbsolute(near) ? m : { ...m, near: near.split(path.sep).join('/') }; // absolute: on another drive
+    const near = path.isAbsolute(m.path) ? nearPath(dir, m.path) : null;
+    const known = [...new Set([keys.get(m), ...(m.known || [])])].filter(isKey).slice(0, MOST_KEYS);
+    return { ...m, path: standIn(m.path), known, ...(near && { near }) };
   });
   writeSafely(file, `${JSON.stringify({ ...data, media }, null, 1)}\n`);
 }
@@ -52,19 +95,23 @@ function parseProject(file) {
   }
 }
 
-const readProject = (file) => locateMedia(parseProject(file), path.dirname(file));
+const readProject = (file, places) => locateMedia(parseProject(file), path.dirname(file), places);
 
 // Points each media item to where its file is now, or marks it missing. Only
-// full paths count, so nothing in a project can name a web address.
-function locateMedia(data, dir) {
+// full paths count, so nothing in a project can name a web address. Projects saved up to
+// 1.2.0 have the full path in them, and so does the safety copy.
+function locateMedia(data, dir, places) {
   if (!Array.isArray(data?.media)) return data;
   const isThere = (p) => path.isAbsolute(p) && fs.existsSync(p);
   const media = data.media.map((item) => {
     if (typeof item?.path !== 'string') return item;
     const { near, ...m } = item;
-    if (isThere(m.path)) return { ...m, missing: false };
+    const full = Array.isArray(m.known) && m.path === standIn(m.path) ? null : m.path;
+    const known = (Array.isArray(m.known) ? m.known : []).map(places.find);
     const moved = typeof near === 'string' && dir ? path.resolve(dir, near) : null;
-    return moved && isThere(moved) ? { ...m, path: moved, missing: false } : { ...m, missing: true };
+    const paths = [full, ...known, moved].filter(Boolean);
+    const there = paths.find(isThere);
+    return { ...m, path: there || paths[0] || nameIn(m.path), missing: !there };
   });
   return { ...data, media };
 }
@@ -87,6 +134,7 @@ module.exports = {
   isProject,
   projectName,
   writeSafely,
+  nearPath,
   writeProject,
   parseProject,
   readProject,

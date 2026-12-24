@@ -7,8 +7,7 @@
 // and the id of the one on stage.
 // A clip names its media by its place in the media list; text and shapes have none
 // (null), and a sequence placed in another is named by its id (`sequence`).
-// src/main/project-files.js puts it on disk and adds where the media is, seen from
-// the project file.
+// src/main/project-files.js puts it on disk, and takes out in which folders the media is.
 //
 // Raise PROJECT_FORMAT only when an older app would misread the file. Things that
 // are only added (a new field on a clip, track or effect) don't need it.
@@ -77,6 +76,7 @@ function packProject({ sequences, now, media, folders, luts = new Map(), reels =
     format: formatFor(sequences),
     media: items.map((m) => ({
       path: m.path,
+      known: m.known || [],
       name: m.name,
       kind: m.kind,
       folder: m.folder ?? null,
@@ -104,7 +104,7 @@ function projectWork(data) {
     ...(data.sequences && { sequences: data.sequences.map((s) => ({ ...s, view: null, open: null })), now: null }),
     luts: null, // big, and clips name the ones they use
     reels: null, // the same
-    media: data.media.map((m) => ({ ...m, info: null, beat: m.beat?.mine ? m.beat : null })),
+    media: data.media.map((m) => ({ ...m, known: null, info: null, beat: m.beat?.mine ? m.beat : null })),
     folders: data.folders.map((f) => ({ ...f, open: null })),
   });
 }
@@ -215,6 +215,7 @@ function readMediaItem(m, folders) {
   if (!isThing(m) || typeof m.path !== 'string' || !['video', 'audio', 'image'].includes(m.kind)) return null;
   return {
     path: m.path,
+    known: isList(m.known) ? m.known : [], // see src/main/project-files.js
     name: String(m.name || m.path.split(/[\\/]/).pop()),
     kind: m.kind,
     info: isInfo(m.info) ? m.info : null,

@@ -72,6 +72,8 @@ People keep their project files for years, so what is in them must keep its mean
 - A project with more than one sequence is saved as format 4, with a list of them. A clip of a sequence names it by its id (`sequence`).
 - Text and shapes have no media: their `media` is `null`. Only a project that has some is saved as format 2, so older apps can still open the others.
 - A project with a clip that plays backwards or with a ramp, or that uses the mixer, is saved as format 5.
+- People share their projects, so nothing in one tells whose computer it was made on or in which folders things are. A media file is saved as its name, a key that only this computer can turn into a path (`src/main/known-places.js`), and where it is seen from the project if it is right beside it (`near`). Never save a path. Projects up to 1.2.0 have full paths, and must always open.
+- Copies made to be shared don't say where they were filmed (`src/main/filmed-at/`). It is wiped in place in the copy, so the pictures and sound stay exactly the same. The original is never touched.
 - Raise `PROJECT_FORMAT` only when an older app would misread the file.
 
 ## Files from other people

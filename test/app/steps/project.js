@@ -37,6 +37,7 @@ module.exports = [
       await key('Control+s');
       await isOpen(wait, 'My film');
       assert.ok(fs.existsSync(path.join(dir, FILE)), 'the file has its ending');
+      assert.ok(!fs.readFileSync(path.join(dir, FILE), 'utf8').includes(path.basename(dir)), 'it names no folders');
       assert.strictEqual(await page.locator('#project-btn.changed').count(), 0);
     },
   ],
@@ -104,7 +105,10 @@ module.exports = [
       await click('#collect .ex-stage.done .ex-close');
       const copy = path.join(out, 'My film', FILE);
       const { media } = JSON.parse(fs.readFileSync(copy, 'utf8'));
-      assert.ok(media.length && media.every((m) => fs.existsSync(m.path) && m.near.startsWith('Media/')));
+      assert.ok(
+        media.length &&
+          media.every((m) => m.near.startsWith('Media/') && fs.existsSync(path.join(out, 'My film', m.near))),
+      );
       const file = await page.evaluate(() => window.__oberon.work.file);
       assert.strictEqual(file, path.join(dir, FILE), 'the project that was open still is');
     },

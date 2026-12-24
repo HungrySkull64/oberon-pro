@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
 const { Transform } = require('stream');
+const { wipePlace } = require('./filmed-at');
 const { kindOf } = require('./media-kinds');
 const { PROJECT_EXT, writeProject } = require('./project-files');
 
@@ -63,6 +64,7 @@ function makeFolder(dir, name) {
   }
 }
 
+// Gives whether the copy no longer says where it was filmed.
 async function copyFile(from, to, signal, copied) {
   const count = new Transform({
     highWaterMark: CHUNK,
@@ -79,8 +81,19 @@ async function copyFile(from, to, signal, copied) {
       signal,
     },
   );
+  const wiped = placeWiped(to);
   const { atime, mtime } = fs.statSync(from);
   fs.utimesSync(to, atime, mtime);
+  return wiped;
+}
+
+// Takes where it was filmed out of a copy. False if that can't be done.
+function placeWiped(copy) {
+  try {
+    return wipePlace(copy);
+  } catch {
+    return false; // a damaged file, most likely: it is copied as it is
+  }
 }
 
 function checkRoom(dir, bytes) {
@@ -90,9 +103,10 @@ function checkRoom(dir, bytes) {
   if (bytes > free) throw new Error(`There isn't enough room there: it needs ${gb(bytes)} and ${gb(free)} is free.`);
 }
 
-// Makes the copy in `dir` and gives back { folder, file, bytes, missing }. If it
-// is stopped (`signal`) or fails, the new folder goes again; nothing else is touched.
-async function collectInto(dir, name, data, { signal, progress = () => {} } = {}) {
+// Makes the copy in `dir` and gives back { folder, file, bytes, missing, unsure }: `unsure`
+// are the names of copies that may still say where they were filmed. If it is stopped
+// (`signal`) or fails, the new folder goes again; nothing else is touched.
+async function collectInto(dir, name, data, { signal, places, progress = () => {} } = {}) {
   const plan = planCollect(data.media);
   checkRoom(dir, plan.bytes);
   const folder = makeFolder(dir, name);
@@ -100,22 +114,24 @@ async function collectInto(dir, name, data, { signal, progress = () => {} } = {}
     const into = path.join(folder, MEDIA_FOLDER);
     if (plan.files.length) fs.mkdirSync(into);
     let done = 0;
-    const places = new Map();
+    const unsure = [];
+    const copies = new Map();
     for (const f of plan.files) {
       const to = path.join(into, f.name);
-      await copyFile(f.from, to, signal, (n) => {
+      const wiped = await copyFile(f.from, to, signal, (n) => {
         done += n;
         progress(plan.bytes ? Math.min(1, done / plan.bytes) : 1, f.name);
       });
-      places.set(f.from, to);
+      if (!wiped) unsure.push(f.name);
+      copies.set(f.from, to);
     }
     const media = data.media.map((m) => {
-      const to = places.get(m.path);
-      return to ? { ...m, path: to, name: path.basename(to) } : m;
+      const to = copies.get(m.path);
+      return to ? { ...m, path: to, name: path.basename(to), known: [] } : m;
     });
     const file = path.join(folder, `${name}.${PROJECT_EXT}`);
-    writeProject(file, { ...data, media });
-    return { folder, file, bytes: plan.bytes, missing: plan.missing };
+    writeProject(file, { ...data, media }, places);
+    return { folder, file, bytes: plan.bytes, missing: plan.missing, unsure };
   } catch (e) {
     fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
     throw e;

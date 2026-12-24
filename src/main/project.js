@@ -8,6 +8,7 @@ const path = require('path');
 const { MEDIA_EXT } = require('./media-kinds');
 const { stopCollecting } = require('./collect');
 const { computersIn } = require('./network-places');
+const { placesHere } = require('./places-here');
 const files = require('./project-files');
 
 const RECENT_MAX = 8;
@@ -167,12 +168,12 @@ async function readProject(win, file) {
   if (!(await mayConnect(win, name, computersIn(data, file)))) return null;
   addRecent(file);
   mine.add(file);
-  return { name, data: files.locateMedia(data, path.dirname(file)) };
+  return { name, data: files.locateMedia(data, path.dirname(file), placesHere()) };
 }
 
 function writeProject(file, data) {
   if (!mine.has(file)) throw new Error('Pick where to save this project first.');
-  files.writeProject(file, data);
+  files.writeProject(file, data, placesHere());
   addRecent(file);
   return { name: files.projectName(file) };
 }
@@ -209,7 +210,8 @@ async function recover(win) {
   });
   if (response === 0) {
     if (copy.file) mine.add(copy.file);
-    return { ...copy, data: files.locateMedia(copy.data, copy.file && path.dirname(copy.file)) };
+    const dir = copy.file && path.dirname(copy.file);
+    return { ...copy, data: files.locateMedia(copy.data, dir, placesHere()) };
   }
   keepBackup(null);
   return null;

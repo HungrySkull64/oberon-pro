@@ -3,6 +3,7 @@
 // it is, and stopping. The copying is in collect-files.js.
 const { app, dialog, shell } = require('electron');
 const path = require('path');
+const { placesHere } = require('./places-here');
 const { planCollect, collectInto } = require('./collect-files');
 
 let job = null; // { stop: AbortController, done: promise }
@@ -32,7 +33,7 @@ async function collect(win, dir, name, data) {
     win.setProgressBar(p);
     win.webContents.send('collect:progress', p, what);
   };
-  const copying = collectInto(dir, name, data, { signal: stop.signal, progress });
+  const copying = collectInto(dir, name, data, { signal: stop.signal, places: placesHere(), progress });
   job = { stop, done: copying.catch(() => {}) };
   try {
     const made = await copying;

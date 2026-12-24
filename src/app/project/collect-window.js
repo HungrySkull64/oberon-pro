@@ -20,7 +20,7 @@ async function openCollect() {
   activeMode().pause();
   const plan = await ob.collect.plan(packWork().media);
   $('co-what').textContent =
-    `Copies "${work.name}" and its media (${manyFiles(plan.files)}, ${fileSize(plan.bytes)}) into a new folder. Your own files stay where they are.`;
+    `Copies "${work.name}" and its media (${manyFiles(plan.files)}, ${fileSize(plan.bytes)}) into a new folder. The copies don't say where they were filmed. Your own files stay as they are.`;
   showLeftOut($('co-missing'), plan.missing);
   collectStage('setup');
   $('collect').hidden = false;
@@ -31,6 +31,11 @@ async function openCollect() {
 function showLeftOut(el, missing) {
   el.hidden = !missing;
   el.textContent = `${manyFiles(missing)} missing, so not copied. Find ${missing === 1 ? 'it' : 'them'} in Media first to include ${missing === 1 ? 'it' : 'them'}.`;
+}
+
+function showUnsure(el, names) {
+  el.hidden = !names.length;
+  el.textContent = `May still say where ${names.length === 1 ? 'it was' : 'they were'} filmed: ${names.join(', ')}`;
 }
 
 function closeCollect() {
@@ -55,6 +60,7 @@ async function startCollect() {
     }
     $('co-result').textContent = `${made.folder} · ${fileSize(made.bytes)}`;
     showLeftOut($('co-left-out'), made.missing.length);
+    showUnsure($('co-unsure'), made.unsure);
     collectStage('done');
     $('co-show').focus();
   } catch (e) {

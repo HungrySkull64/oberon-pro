@@ -7,6 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { plain } = require('./window-script');
+const { openPlaces } = require('../src/main/known-places');
 const disk = require('../src/main/project-files');
 const { w, known, sample, packProject, unpackProject } = require('./project-sample');
 
@@ -121,13 +122,18 @@ test('a project folder can move with its media, and lost files are marked', () =
   const clip = path.join(old, 'clips', 'a.mp4');
   fs.writeFileSync(clip, '');
   const file = path.join(old, 'Film.oberon');
-  disk.writeProject(file, {
-    media: [{ path: clip }, { path: path.join(old, 'gone.mp4') }, { path: 'http://x/y.mp4' }],
-  });
+  const places = openPlaces(path.join(dir, 'places.json'), disk.writeSafely);
+  disk.writeProject(
+    file,
+    {
+      media: [{ path: clip }, { path: path.join(old, 'gone.mp4') }, { path: 'http://x/y.mp4' }],
+    },
+    places,
+  );
   assert.deepStrictEqual(fs.readdirSync(old).sort(), ['Film.oberon', 'clips'], 'no half-written file is left');
   fs.renameSync(old, path.join(dir, 'new'));
-  const { media } = disk.readProject(path.join(dir, 'new', 'Film.oberon'));
-  assert.deepStrictEqual(media[0], { path: path.join(dir, 'new', 'clips', 'a.mp4'), missing: false });
+  const { media } = disk.readProject(path.join(dir, 'new', 'Film.oberon'), places);
+  assert.deepStrictEqual([media[0].path, media[0].missing], [path.join(dir, 'new', 'clips', 'a.mp4'), false]);
   assert.deepStrictEqual(
     media.slice(1).map((m) => m.missing),
     [true, true],
