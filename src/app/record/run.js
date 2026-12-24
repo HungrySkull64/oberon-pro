@@ -121,7 +121,7 @@ async function endTake(why = '') {
   if (!wasOn || !(long > 0.2)) {
     dropFiles(files);
     shutRecorder();
-    if (why) setStatusHint(why);
+    if (why) setStatusHint(why + recBar.offAgain);
     return;
   }
   if (files.films.length) await keepFilms(files.films, at, why);
@@ -141,26 +141,33 @@ async function keepFilms(films, at, why) {
   recSays('Saving the recording…');
   const made = [];
   let trouble = '';
+  const note = (e) => {
+    trouble = errorText(e);
+  };
+  await Promise.all(films.map(({ film }) => film.end(at).catch(note)));
+  closeInputs(); // saving can take a while, and needs none of them
+  showSelfView();
   for (const { film, place } of films) {
     try {
-      await film.end(at);
       const m = await recordedMedia(await film.file.finish(), recordingsFolder());
       if (m.info) made.push({ m, place });
     } catch (e) {
-      trouble = errorText(e);
+      note(e);
     }
   }
   shutRecorder();
   const [c] = placeFilms(made, recorder.from);
   if (trouble) setStatusHint(`${why}Part of the recording could not be saved. ${trouble}`);
   else if (made.length > 1 && c)
-    setStatusHint(`${why}Your screen and camera are on the timeline. Press Space to watch them`);
+    setStatusHint(`${why}Your screen and camera are on the timeline. Press Space to watch them.${recBar.offAgain}`);
   else sayWhere(c, made[0]?.m.name, 'watch', why);
 }
 
 const sayWhere = (c, name, sense, why) =>
   setStatusHint(
-    c ? `${why}${name} is on ${trackLabel(trackById(c.track))}. Press Space to ${sense} it` : `${why}It is in Media`,
+    c
+      ? `${why}${name} is on ${trackLabel(trackById(c.track))}. Press Space to ${sense} it.${recBar.offAgain}`
+      : `${why}It is in Media.${recBar.offAgain}`,
   );
 
 function shutRecorder() {

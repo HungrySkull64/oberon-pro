@@ -8,6 +8,9 @@
 
 .recorder[hidden],
 .recorder:not([data-stage='ready']) .rec-ready,
+.recorder:not([data-stage='off']) .rec-off,
+.recorder:not([data-stage='off'], [data-stage='ready']) .rec-setup,
+.recorder[data-stage='off'] .rec-busy,
 .recorder[data-stage='ready'] .rec-busy,
 .recorder[data-stage='saving'] .rec-busy {
   display: none;
@@ -32,9 +35,41 @@
   gap: 12px;
 }
 
-.rec-card select {
+.rec-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rec-notice::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--dim);
+  border-radius: 50%;
+}
+
+.rec-notice.live {
+  color: var(--accent-2);
+}
+
+.rec-notice.live::before {
+  border-color: var(--accent-2);
+  background: var(--accent-2);
+}
+
+.rec-card .rec-pick {
+  display: grid;
   flex: 1 1 0;
   min-width: 0;
+  font-size: 11px;
+}
+
+.rec-card select {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
   padding: 4px 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -58,7 +93,7 @@
   width: 290px;
 }
 
-.recorder:not([data-stage='ready']) .rec-hearing {
+.recorder:not([data-stage='off'], [data-stage='ready']) .rec-hearing {
   width: 200px;
   font-size: 16px;
   font-variant-numeric: tabular-nums;

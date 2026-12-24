@@ -3,7 +3,7 @@
 // belongs to it, and where a voice lands (film.js has the pictures). No page elements here
 // (test/record.test.js); bar.js has the buttons.
 
-// stage: null, 'ready' (the bar is open), 'count' (3, 2, 1), 'on' or 'saving'
+// stage: null, 'off' (the bar is open, nothing is on yet), 'ready' (what was picked is on), 'count' (3, 2, 1), 'on' or 'saving'
 const recorder = { stage: null, from: 0 };
 const isRecording = () => recorder.stage === 'count' || recorder.stage === 'on';
 

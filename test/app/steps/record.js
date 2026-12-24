@@ -11,6 +11,13 @@ const voiceClip = (page) =>
     return c && { start: c.start, len: c.out - c.in };
   });
 
+// Nothing is on until this.
+async function turnOn({ click, wait }) {
+  await wait(() => !document.getElementById('rec-on').disabled);
+  await click('#rec-on');
+  await wait(() => !document.getElementById('rec-start').disabled);
+}
+
 const recordings = (dir) => fs.readdirSync(path.join(dir, 'WaveCut Pro Recordings'));
 
 module.exports = [
@@ -18,8 +25,10 @@ module.exports = [
     'record a voice while the edit plays, then undo it',
     async ({ page, click, key, wait }) => {
       await key('Home');
+      const before = await page.evaluate(() => window.streams.length);
+      assert.strictEqual(before, 0, 'no microphone or camera was on during all the editing so far');
       await click('#t-record');
-      await wait(() => !document.getElementById('rec-start').disabled);
+      await turnOn({ click, wait });
       await click('#rec-start');
       await wait(stage, 'on');
       await wait(() => window.__wavecut.tl.playhead > 1);
@@ -39,7 +48,7 @@ module.exports = [
     'start recording a voice and throw it away',
     async ({ page, click, wait }) => {
       await click('#t-record');
-      await wait(() => !document.getElementById('rec-start').disabled);
+      await turnOn({ click, wait });
       await click('#rec-start');
       await wait(stage, 'on');
       await click('#rec-drop');
@@ -52,7 +61,7 @@ module.exports = [
     async ({ page, dir, click, key, wait }) => {
       const before = recordings(dir);
       await click('#t-record');
-      await wait(() => !document.getElementById('rec-start').disabled);
+      await turnOn({ click, wait });
       await click('#rec-start');
       // The moment its file is asked for, just as the countdown ends.
       await page.evaluate(

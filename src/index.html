@@ -283,15 +283,17 @@
 
   <div class="recorder" id="recorder" role="dialog" aria-modal="true" aria-label="Record yourself" hidden>
     <div class="rec-card" id="rec-card">
-      <div class="rec-row rec-ready">
-        <select id="rec-mic" aria-label="Microphone" title="Which microphone"></select>
-        <select id="rec-camera" aria-label="Camera" title="Film yourself: you see it in the preview, just where it will be"></select>
-        <select id="rec-screen" aria-label="Screen" title="Record what is on your screen. With the camera on too, you are in the corner"></select>
+      <div class="rec-notice rec-setup" id="rec-notice" role="status"></div>
+      <div class="rec-row rec-setup">
+        <label class="rec-pick">Microphone<select id="rec-mic" title="Which microphone"></select></label>
+        <label class="rec-pick">Camera<select id="rec-camera" title="Film yourself: you see it in the preview, just where it will be"></select></label>
+        <label class="rec-pick">Screen<select id="rec-screen" title="Record what is on your screen. With the camera on too, you are in the corner"></select></label>
       </div>
       <div class="rec-row">
         <div class="rec-hearing"><div class="rec-says" id="rec-says" role="status"></div><div class="rec-bar"><i id="rec-level"></i></div></div>
-        <label class="rec-ready" title="Hear the edit while you record. Wear headphones, or the microphone picks it up"><input type="checkbox" id="rec-hear">Hear the edit</label>
-        <button class="btn rec-ready" id="rec-cancel">Cancel</button>
+        <label class="rec-setup" title="Hear the edit while you record. Wear headphones, or the microphone picks it up"><input type="checkbox" id="rec-hear">Hear the edit</label>
+        <button class="btn rec-setup" id="rec-cancel">Cancel</button>
+        <button class="btn primary rec-off" id="rec-on" title="Turns on what you picked, to check it before you record">Turn on</button>
         <button class="btn primary rec-ready" id="rec-start" aria-label="Record">● Record</button>
         <button class="btn rec-busy" id="rec-drop" title="Stop and throw this take away">Discard</button>
         <button class="btn primary rec-busy" id="rec-stop" aria-label="Stop and keep it" title="Stop and keep it (Space)">■ Stop</button>

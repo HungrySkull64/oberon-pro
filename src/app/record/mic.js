@@ -7,6 +7,7 @@ const MIC_TROUBLE = {
   NotAllowedError: 'The microphone is blocked. Allow it for desktop apps in your computer’s privacy settings',
   NotReadableError: 'Another app is using the microphone. Close it there and try again',
 };
+MIC_TROUBLE.OverconstrainedError = MIC_TROUBLE.NotFoundError;
 const micTrouble = (e) => MIC_TROUBLE[e.name] || `The microphone did not start: ${errorText(e)}`;
 
 let micModule = null; // loads once, and again if that failed
@@ -23,7 +24,7 @@ async function openMic(id, onSound, onLost) {
   await micModule;
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
-      ...(id && { deviceId: { ideal: id } }),
+      ...(id && { deviceId: { exact: id } }),
       channelCount: { ideal: 1 },
       // As it is: these would thin the voice out. Effects can clean it up later.
       echoCancellation: false,

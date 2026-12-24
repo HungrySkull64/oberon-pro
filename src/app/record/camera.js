@@ -13,6 +13,8 @@ const FILM_TROUBLE = {
     NotAllowedError: 'The screen can’t be recorded. Allow it in your computer’s privacy settings',
   },
 };
+// Only the one that was picked is ever turned on, never another in its place.
+FILM_TROUBLE.camera.OverconstrainedError = FILM_TROUBLE.camera.NotFoundError;
 const filmTrouble = (kind, e) => FILM_TROUBLE[kind][e.name] || `The ${kind} did not start: ${errorText(e)}`;
 
 const FILM_CODECS = ['avc1.640034', 'avc1.4D0034', 'avc1.42E034']; // H.264, the best first
@@ -24,7 +26,7 @@ const MOST_WAITING = 30; // pictures; a computer too slow for more gets repeated
 async function openCameraStream(id) {
   if (!(await wc.film.allowed())) throw new DOMException('', 'NotAllowedError');
   const video = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
-  return navigator.mediaDevices.getUserMedia({ video: { deviceId: { ideal: id }, ...video } });
+  return navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, ...video } });
 }
 
 async function openScreenStream(id) {

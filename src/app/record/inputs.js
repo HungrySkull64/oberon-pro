@@ -1,6 +1,7 @@
 'use strict';
 // What is recorded from: the microphone, camera and screen picked in the recording bar.
-// Each is opened as it is picked and closed when another one is, or with the bar.
+// Nothing is ever on until the person presses Turn on there. From then on each is opened
+// as it is picked and closed when another one is, or with the bar.
 
 const REC_KEY = 'voice'; // { mic, hear, camera } as last chosen, on this computer
 const NO_MIC = 'none';
@@ -57,7 +58,33 @@ function closeInput(input) {
   Object.assign(input, { open: null, opening: false, trouble: '', turn: input.turn + 1 });
 }
 
-const closeInputs = () => allInputs().forEach(closeInput);
+// Turns everything off.
+function closeInputs() {
+  if (inputsOn()) recBar.offAgain = ` The ${inputsOn()} ${isAre()} off again.`;
+  allInputs().forEach(closeInput);
+}
+
+// Turns on what is picked: the only way anything gets to be on.
+async function turnOn() {
+  if (recorder.stage !== 'off' || $('rec-on').disabled) return;
+  setRecStage('ready');
+  const { mic, camera, screen } = pickedInputs();
+  keepRecChoices();
+  $('rec-start').disabled = true;
+  $('rec-cancel').focus();
+  await Promise.all([switchInput('screen', screen), switchInput('camera', camera), switchInput('mic', mic)]);
+}
+
+const INPUT_NAMES = { mic: 'microphone', camera: 'camera', screen: 'screen recording' };
+const namesOn = () =>
+  Object.keys(inputs)
+    .filter((kind) => inputs[kind].open)
+    .map((kind) => INPUT_NAMES[kind]);
+const inputsOn = () =>
+  namesOn()
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' and $1');
+const isAre = () => (namesOn().length > 1 ? 'are' : 'is');
 
 // Unplugged: a take ends there and is kept.
 function lostInput(what) {
@@ -89,7 +116,11 @@ async function listInputs() {
   fillInput('rec-camera', { '': 'Camera off' }, cameras, camera);
 }
 
-const pickedInputs = () => ({ mic: $('rec-mic').value, camera: $('rec-camera').value });
+const pickedInputs = () => ({
+  mic: $('rec-mic').value,
+  camera: $('rec-camera').value,
+  screen: $('rec-screen').value,
+});
 
 async function listScreens() {
   fillInput('rec-screen', { '': 'Screen off' }, {}, '');
@@ -98,8 +129,23 @@ async function listScreens() {
 
 // ---------- What it says ----------
 
+// Says plainly whether anything is on.
+function showNotice() {
+  const on = inputsOn();
+  $('rec-notice').classList.toggle('live', !!on);
+  $('rec-notice').textContent = on
+    ? `On now: ${on}. Off again when you stop or cancel`
+    : 'Your microphone and camera are off. Pick what to record with, then turn it on';
+}
+
 // The recording may start once everything picked is open, or could not be.
 function showInputs() {
+  showNotice();
+  if (recorder.stage === 'off') {
+    const picked = Object.entries(pickedInputs()).some(([kind, id]) => wantsInput(kind, id));
+    $('rec-on').disabled = !picked;
+    recSays(picked ? '' : 'Pick what to record');
+  }
   if (recorder.stage !== 'ready') return;
   const opening = allInputs().some((x) => x.opening);
   const open = allInputs().some((x) => x.open);

@@ -1,14 +1,20 @@
 'use strict';
-// The recording bar over the timeline: pick a microphone, a camera or a screen, see that
-// it hears and sees you, record while the edit plays, and stop. inputs.js opens what is
+// The recording bar over the timeline: pick a microphone, a camera or a screen, turn
+// them on, see that they hear and see you, record while the edit plays, and stop. inputs.js opens what is
 // picked and run.js does the recording.
 
-const recBar = { level: newLevel(), word: newWord() };
+const recBar = {
+  level: newLevel(),
+  word: newWord(),
+  offAgain: '', // what to say about what was on, once it is off
+};
 
 const setRecStage = (stage) => {
   recorder.stage = stage;
   $('recorder').hidden = !stage;
-  if (stage) $('recorder').dataset.stage = stage;
+  if (!stage) return;
+  $('recorder').dataset.stage = stage;
+  placeRecBar();
 };
 
 async function openRecorder() {
@@ -17,21 +23,21 @@ async function openRecorder() {
   activeMode().pause();
   viewZoom.fit();
   recorder.from = snapFrame(tl.playhead);
-  setRecStage('ready');
+  setRecStage('off');
+  recBar.offAgain = '';
   blockBehind($('recorder'), true);
-  placeRecBar();
-  const { mic, hear, camera } = recChoices();
-  $('rec-hear').checked = hear;
-  $('rec-start').disabled = true;
-  recSays('Opening the microphone…');
+  $('rec-hear').checked = recChoices().hear;
+  $('rec-on').disabled = true;
+  showNotice();
+  recSays('');
   $('rec-cancel').focus();
   requestAnimationFrame(recLoop);
   listScreens();
   rescueFilms();
-  await listInputs();
-  if (recorder.stage !== 'ready') return;
-  switchInput('camera', $('rec-camera').value && camera);
-  await switchInput('mic', mic);
+  await listInputs(); // their names only: that turns nothing on
+  if (recorder.stage !== 'off') return;
+  showInputs();
+  if (!$('rec-on').disabled) $('rec-on').focus();
 }
 
 // Recordings a crash cut short go to Media.
@@ -50,6 +56,7 @@ function closeRecorder() {
   setRecStage(null);
   showSelfView();
   blockBehind($('recorder'), false);
+  if (recBar.offAgain) setStatusHint(recBar.offAgain.trim());
 }
 
 const recSays = (text) => {
@@ -57,12 +64,15 @@ const recSays = (text) => {
   $('rec-says').title = text;
 };
 
-// Just above the tracks, over the buttons that can't be used meanwhile.
+// Just above the tracks, over the buttons that can't be used meanwhile, and lower if it
+// would cover the picture: you want to see yourself.
 function placeRecBar() {
   const r = $('timeline').getBoundingClientRect();
   const card = $('rec-card');
   card.style.left = `${r.left + r.width / 2}px`;
-  card.style.bottom = `${innerHeight - $('tl-bar').getBoundingClientRect().bottom}px`;
+  const above = innerHeight - $('tl-bar').getBoundingClientRect().bottom;
+  const clear = innerHeight - $('frame').getBoundingClientRect().bottom - card.offsetHeight - 6;
+  card.style.bottom = `${clear > 0 ? Math.min(above, clear) : above}px`;
 }
 
 // ---------- What shows meanwhile ----------
@@ -114,6 +124,7 @@ function showTakeGhost() {
 // ---------- Controls ----------
 
 $('t-record').addEventListener('click', openRecorder);
+$('rec-on').addEventListener('click', turnOn);
 $('rec-start').addEventListener('click', startTake);
 $('rec-stop').addEventListener('click', () => endTake());
 $('rec-drop').addEventListener('click', dropTake);
@@ -122,7 +133,8 @@ $('rec-hear').addEventListener('change', keepRecChoices);
 for (const kind of ['mic', 'camera', 'screen']) {
   $(`rec-${kind}`).addEventListener('change', (e) => {
     keepRecChoices();
-    switchInput(kind, e.target.value);
+    if (recorder.stage === 'ready') switchInput(kind, e.target.value);
+    else showInputs();
   });
 }
 window.addEventListener('resize', placeRecBar);
@@ -133,7 +145,7 @@ window.addEventListener(
     if (!recorder.stage) return;
     e.stopImmediatePropagation();
     if (e.repeat) return;
-    if (recorder.stage === 'ready') {
+    if (['off', 'ready'].includes(recorder.stage)) {
       if (e.key === 'Escape') closeRecorder();
       return;
     }
