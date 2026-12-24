@@ -12,7 +12,7 @@ Oberon Pro is a free, fast desktop video editor for Windows, Mac and Linux. Easy
 
 Get the newest version from [Releases](https://github.com/HungrySkull64/oberon-pro/releases/latest). On Windows, run **Oberon-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, WaveCut Pro included, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **Oberon Pro.exe**. On a Mac, unzip and open **Oberon Pro**; on Linux, unzip and open `oberon-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
 
-It is free for noncommercial use, its code is open for anyone to read, and you may earn money from the videos you make with it (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
+Its code is open for anyone to read. **Oberon Pro is free for noncommercial use.** You also have added permission to make money from any video you produce with it, including on monetized channels. The software itself may not be sold. See [LICENSE](LICENSE). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
 
 ## How it's built
 
@@ -134,4 +134,6 @@ Each CI run on GitHub builds Oberon Pro for Windows, Linux and Mac (unsigned). W
 
 ## License
 
-Copyright (c) 2026 HungrySkullMedia. [PolyForm Noncommercial 1.0.0](LICENSE): free to use, study and change for any noncommercial purpose. On top of that, you may earn money from your own videos made with it, for example on a monetized channel. Nobody may sell the app itself. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Oberon Pro is free for noncommercial use.** You also have added permission to make money from any video you produce with it, including on monetized channels. The software itself may not be sold.
+
+The full terms are in [LICENSE](LICENSE): the PolyForm Noncommercial License 1.0.0, which also lets you study and change the software for any noncommercial purpose, with that added permission. Copyright (c) 2026 HungrySkullMedia. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
