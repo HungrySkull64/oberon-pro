@@ -2,17 +2,286 @@
 
 # Oberon Pro
 
-Oberon Pro is a free, fast desktop video editor for Windows, Mac and Linux. Easy to start with, with short-form vertical video as a first-class use case, and with spaces of their own for deeper color and sound work. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
+A free, fast desktop video editor for Windows, Mac and Linux. It is easy to start with, made for short vertical videos as much as wide ones, and has spaces of their own for deeper color and sound work.
 
-> Version 1.2. Import, preview, export to MP4, 10-bit HEVC, ProRes, MP3 or WAV, and a working timeline with a shortcut for everything: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Text and shapes are layers of their own, with colors, gradients and transparency, and can clip or cut a hole in the video below them. Speech turns into captions, on your own computer, that you can correct in a list and style all at once, with each word lit as it is said. Sound has a space of its own: a mixer with levels and effects for every track, loudness measured against what each platform asks for, and a view of the pitches in a recording where single noises can be mended. A project can hold several sequences, each in its own tab with its own size and undo, and one can be placed inside another like any clip. A person or a thing can be isolated without a green screen: click it, and it is followed through the clip, on your own computer. Text and shapes can stick to it and move along, and a face or a number plate can stay blurred wherever it goes. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them. Projects save to `.oberon` files (older `.wavecut` ones open too), with a safety copy of unsaved work in case of a crash. A project can be collected with all its media into one folder, and Windows opens projects with a double-click (without the install wizard, turn that on in the project menu).
+Everything runs on your own computer. There is no account, and none of your videos are sent anywhere, not even for captions or for following a person through a clip. The app is free, and its code is open for anyone to read.
 
-<p align="center"><img src="docs/screenshot.png" width="720" alt="Oberon Pro"></p>
+<p align="center"><img src="docs/pictures/edit.webp" width="860" alt="Oberon Pro with a title over a video: effects at the left, the preview at the right, the timeline below"></p>
+
+**On this page:** [Download](#download) · [Your first video](#your-first-video) · [Everything it does](#everything-it-does) · [Every effect and transition](#every-effect-and-transition) · [Shortcuts](#shortcuts) · [Good to know](#good-to-know) · [Driftwave](#together-with-driftwave) · [For developers](#how-its-built) · [License](#license)
 
 ## Download
 
-Get the newest version from [Releases](https://github.com/HungrySkull64/oberon-pro/releases/latest). On Windows, run **Oberon-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, WaveCut Pro included, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **Oberon Pro.exe**. On a Mac, unzip and open **Oberon Pro**; on Linux, unzip and open `oberon-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
+Get the newest version from [Releases](https://github.com/HungrySkull64/oberon-pro/releases/latest).
 
-Its code is open for anyone to read. **Oberon Pro is free for noncommercial use.** You also have added permission to make money from any video you produce with it, including on monetized channels and in paid work for clients. The software itself may not be sold. See [LICENSE](LICENSE). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
+- **Windows:** run **Oberon-Pro-Setup**. It shows the license, lets you choose any folder on any drive, and offers a desktop icon. If you'd rather not install anything, unzip the Windows zip and open **Oberon Pro.exe**.
+- **Linux:** unzip the Linux zip and open `oberon-pro`.
+- **Mac (Apple silicon):** the newest Mac version is [1.2.0](https://github.com/HungrySkull64/oberon-pro/releases/tag/v1.2.0). Version 1.2.1 has no Mac file. Unzip it and open **Oberon Pro**.
+
+It is not signed, so Windows and Mac may ask whether you trust it. On Windows choose **More info**, then **Run anyway**. On a Mac, allow it in System Settings under Privacy & Security.
+
+A new version goes over the old one, WaveCut Pro included (the app's name before 1.1). Windows Settings › Apps removes it again. Your projects and settings stay either way.
+
+## Your first video
+
+1. On the start page, click **Create a new video**. The first time, the app offers a short look around.
+2. Drop clips, music and pictures into **Media** at the bottom left, then drag them onto the timeline.
+3. Cut with the Cut tool (**C**) and move things with the Select tool (**V**). **Q** and **W** trim a clip to the playhead and close the gap.
+4. Drag an effect or a transition from **Effects** onto a clip or a cut, and change it in **Adjust**.
+5. Press **T** for text, or **Captions** to have what is said written out.
+6. Press **Export**, pick where the video is going, and wait for the bar.
+
+Press `?` in the app to see every shortcut.
+
+## Everything it does
+
+### Start, save and pick up again
+
+<p align="center"><img src="docs/pictures/start-page.webp" width="860" alt="The start page: create a new video, record yourself or open a project"></p>
+
+- A **start page** with three choices, **Create a new video**, **Record yourself** and **Open a project**, and your last projects one click away. To see it again, click the project's name at the top.
+- Projects save as `.oberon` files. Older `.wavecut` ones open too.
+- A safety copy of unsaved work, offered back after a crash.
+- If files have moved, the app says so and helps you find them.
+- **Collect into one folder** copies a project with all its media to one place. Its copies of MP4, MOV, JPEG, PNG and WebP files no longer say where they were filmed.
+- Projects don't have the full folder paths of your videos in them, so sharing one doesn't show the name you use on your computer.
+- Landscape, vertical, square, portrait, classic and cinema shapes, or any size you type, with ready-made settings for TikTok, Reels, Shorts, YouTube and Instagram.
+
+### Media
+
+- Takes the usual video, sound and picture files: MP4, MOV, MKV, WebM, AVI, MTS, MP3, WAV, FLAC, M4A, PNG, JPG, WebP, GIF and more.
+- Folders inside folders. Drop a whole folder and it stays one, and **Sort** files loose clips into Videos, Photos and Audio.
+- Click a clip to look at it by itself, mark the part you want with **I** and **O**, then insert it (`,`) or overwrite with it (`.`).
+
+### The timeline
+
+- Up to 30 video and 30 audio tracks. Lock, hide, mute, solo, rename and resize them.
+- **Select**, **Cut** and **Push** tools. A mark shows exactly which clips a cut will go through, and Push slides everything after the place you grab.
+- Clips snap to edges, the playhead and markers, with a bright line at the catch.
+- A video's sound sits on its own track, linked to the picture. Alt+click picks one half, and Ctrl+L unlinks them.
+- Insert, Overwrite, Lift, Extract, markers, copy and paste, pasting only the effects, and undo for your edits.
+- **Speed**, from 0.1 to 10 times, with voices keeping their pitch. **Changes on the way** slows a clip down or speeds it up inside itself, along points you drag. **Play backwards** turns it round, with its sound.
+- **Sequences:** one project can hold several timelines, each in its own tab with its own size. Place one inside another like any clip.
+
+### Preview
+
+- Lands on the exact frame, follows the playhead while you drag it, and lets you hear the sound as you do.
+- Plays at up to 5 times the speed, forwards (**L**) and backwards (**J**).
+- Zoom in on the picture, go full screen, show guides, or save the picture you see.
+- Heavy parts of the edit are prepared while you pause, and 4K videos get a smaller copy to preview from, so playback stays smooth. Exports always use your originals.
+- **Speed check** times the app on your computer and picks the settings that suit it.
+
+### Effects, transitions and keyframes
+
+<p align="center"><img src="docs/pictures/transitions.webp" width="860" alt="A Wave Break between two clips: one washes over the other behind a line of foam"></p>
+
+- 69 picture effects, 54 sound effects and 58 picture transitions. [All of them are listed below.](#every-effect-and-transition)
+- Point at one and its tile shows what it does. Press ▶ on a sound effect to hear it before you add it.
+- Ready-made settings to step through, and your own saved ones.
+- Nearly every picture effect can be blended, or kept to an oval, a box or one side of the picture.
+- Click a transition on the timeline to change its length, pace, colors, direction and more. Right-click it to swap it for another.
+
+<p align="center"><img src="docs/pictures/keyframes.webp" width="860" alt="A twirl that changes over the clip, along a curve in the Adjust panel"></p>
+
+- Effect settings can change over time with **keyframes**. Drag the curve and the preview follows, or right-click a setting for a ready-made move over the whole clip.
+
+### Text, shapes and captions
+
+<p align="center"><img src="docs/pictures/captions.webp" width="860" alt="Captions made from speech in a vertical video, with the word being said lit up"></p>
+
+- Text in any font on your computer, and shapes such as circles, stars, hearts, arrows and speech bubbles, with colors, gradients, outlines and see-through.
+- Text or a shape can clip the video below it, or cut a hole in it.
+- **Captions** writes down what is said. Correct the words in a list, style all captions at once, light up each word as it is said, leave out "um" and "uh", and save them as an `.srt` file.
+
+### Touch up: tidy a talk in one go
+
+<p align="center"><img src="docs/pictures/edit-by-words.webp" width="560" alt="Touch up, showing every word of a talk as text, with a slip crossed out and a sentence selected"></p>
+
+- Select a clip and press **✦ Touch up** (Shift+T). It lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear each one and untick what should stay.
+- **Every word** shows the talk as text. Select words, press Delete, and that part of the video goes with them.
+- It can also clean up the voice, frame a small picture over a blurred copy of itself, and fade out at the end.
+- **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, quiet microphones are turned down, and with several cameras the picture goes to whoever is talking.
+- What you get are ordinary clips and effects, so you can change all of it.
+
+### Isolate: no green screen needed
+
+<p align="center"><img src="docs/pictures/isolate.webp" width="860" alt="A rabbit picked out of its background with one click, ready to be followed through the clip"></p>
+
+- Press **Isolate** (Shift+I) and click a person or a thing. The app finds it in every frame.
+- Make the rest see-through, blurred, black and white or one color. Add and take away parts by clicking, or paint them with a brush.
+- If it goes wrong somewhere, **Correct it** there and it carries on from that frame.
+- **Blur a face or a thing** hides it wherever it goes.
+- **Stick to a subject** makes text or a shape move along with someone, and grow as they come closer.
+- You can also keep only what is inside a shape or inside text.
+
+### Reframe: from wide to vertical
+
+<p align="center"><img src="docs/pictures/reframe.webp" width="860" alt="The same clip as a vertical video, with the rabbit kept in view"></p>
+
+- Press **Reframe** (Shift+V) for a vertical, portrait, square or wide version in a tab of its own. The first one stays as it was.
+- A calm camera keeps the subject in view, and finds it again after every cut. **Follow something else…** changes who it follows.
+
+### Social media clips
+
+<p align="center"><img src="docs/pictures/social-clip.webp" width="760" alt="Making a social media clip: four videos, a style, some words and a song, with a moving preview"></p>
+
+- **New social media clip…** (Shift+C) makes a rough cut to start from. Pick clips, one of six styles, some words and a song, and it cuts the best moments to the beat.
+- **Someone talking** keeps what is said instead, without the pauses, and adds captions.
+- It opens as a sequence of its own, where you do the real edit.
+
+### Color
+
+<p align="center"><img src="docs/pictures/color.webp" width="860" alt="The Color space: looks, color wheels, scopes and the picture before and after"></p>
+
+- Press **G** for a space made for color: your grade as a row of steps you can name, reorder and turn off.
+- Color wheels, curves, **Color by Color**, and **Picked Color** for changing just one color you point at.
+- **Balance** fixes a clip's colors, and **Match to…** gives it those of another clip.
+- Ten ready-made looks shown on your own picture, your own saved ones, and look files (`.cube` LUTs). You can save a grade as one too.
+- **Camera Log** reads flat footage from the big camera makers.
+- Scopes, and before and after side by side.
+- 10-bit video keeps its full depth, all the way into a 10-bit export.
+
+### Sound
+
+<p align="center"><img src="docs/pictures/sound.webp" width="860" alt="The Sound space: a song up close with a line on every beat, and the mixer below"></p>
+
+- Press **D** for a space made for sound, with a **mixer** that has a level, a side and effects for every track. **Make way** turns music down while someone talks.
+- See a sound up close, and cut, silence or fade any part of it. **Remove pauses** tightens up talking.
+- **Rescue Recording** listens to a bad recording and sets itself up against noise, wind and hum. There is a separate tool for each problem too.
+- **Pitches** shows what is in a recording from low to high. Draw a box around a beep or a cough and mend it, or take it out.
+- **Smart Blend** mixes one song into the next with the beats in step. Or choose **Beat Blend**, **Bass Swap**, **Filter Sweep** or **Echo Out** yourself.
+- **Loudness** measures the edit against what YouTube, podcasts or television ask for, and **Make it right** brings it there.
+
+### Record yourself
+
+- Press **● Record** (Shift+R) to record your voice, your camera or your screen, straight onto the timeline while the edit plays.
+- Everything is off until you press **Turn on**, and off again as soon as you stop.
+
+### Export
+
+- Presets for TikTok, Reels and Shorts, for YouTube, for a small file and for a master copy.
+- MP4 (H.264, HEVC or HEVC 10-bit), ProRes, or only the sound as MP3 or WAV. 720p up to 4K, from 23.976 to 60 frames a second.
+- The whole timeline, or only the part between your In and Out marks.
+- Uses your graphics card when it passes a quick check, and your processor when it doesn't.
+- Never replaces a file that is already there.
+
+### Make it yours
+
+- Drag a panel's tab to move it, drag borders to resize, and double-click a tab to fill the window.
+- Eight ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Color, Gather and Sound), and your own saved ones.
+- Larger text and calmer animations under **Accessibility…** in the project menu. Controls have names for screen readers.
+
+## Every effect and transition
+
+<details>
+<summary><b>69 picture effects</b></summary>
+
+| Group | What is in it |
+| --- | --- |
+| Frame | Transform, Opacity, Blend, Crop, Tilt 3D, Shadow & Outline, Cut to a shape, Isolate, Reframe, Blurred Backdrop |
+| Blur & Glow | Blur a subject, Blur, Streak Blur, Glow, Sharpen, Rush, Lens Blur, Miniature |
+| Color | Light, Color, Three Tone, Black & White, Invert, Levels, Flat Colors, Two Color, Color Swap, Keep One Color, Color Cycle, Color Wheels, Curves, Color by Color, Look File, Camera Log, Picked Color |
+| Gradients | Gradient Map, Gradient Wash |
+| Chromatics | Color Split, Prism |
+| Cut Out | Green Screen, Brightness Cut |
+| Distortion | Ripple, Bulge, Twirl, Mirror, Shake, Fisheye, Heat Haze, Ribbed Glass, Tunnel, Mosaic, Repeat, Slices |
+| Texture | Film Grain, Vignette, Worn Tape, Flash, Light Leak, Halftone, LED Wall, Sketch, Paint |
+| Oberon Originals | Drift, Undertow, Neon Reef, Signal Break, Shallows, Night Tide, Riptide |
+
+</details>
+
+<details>
+<summary><b>54 sound effects</b></summary>
+
+| Group | What is in it |
+| --- | --- |
+| Fix a recording | Rescue Recording, Noise Remover, Wind Remover, Less Room, Hum Remover, Click Remover, Spot Repair, Distortion Repair, Quiet Gaps, Soft S |
+| Make it sound better | Voice Polish, Even Loudness, Leveler, Loud, Equalizer, Tone, Sparkle, Deep Bass |
+| Volume & sides | Volume, Pan, Width, Vocal Cut |
+| Rooms & echoes | Room, Echo, Bouncing Echo, Next Room |
+| Change a voice | Pitch, Harmony, Robot, Voice Synth, Talking Box |
+| Phones, radios & old gear | Phone Call, Speaker, Old Record, Drive, Bit Crush, Low & High Cut |
+| Movement | Filter Sweep, Wah, Chorus, Phaser, Tremble, Tape Wobble, Orbit |
+| On the beat | Pump, Chop, Stutter, Backwards Bits, Tape Stop |
+| Oberon Originals | Submerge, Tide, Whirlpool, Siren Song, Shoreline |
+
+</details>
+
+<details>
+<summary><b>58 picture transitions, and 6 for sound</b></summary>
+
+| Group | What is in it |
+| --- | --- |
+| Fades and light | Dissolve, Through Black, Through White, Through a Color, Defocus, Camera Flash, Overexpose, Light Leak, Film Burn |
+| Oberon Originals | Wave Break, Signal Break, Tape Skip, Meltdown, Scanner, Neon Lines, Flicker Cut, Sound Bars |
+| Moves | Slide Over, Push, Whip, Zoom Through, Spin, Squeeze, Hard Shake, Film Roll, Sliding Doors, Strips, Pop In, Fall Away, Card Swap |
+| Shapes and wipes | Wipe, Circle, Shape, Clock Sweep, Spiral, Blinds, Torn Paper |
+| Patterns | Checkers, Honeycomb, Dot Screen, Speckle, Brush Strokes, Ink Bleed, Burn Through |
+| Depth | Cube, Flip Over, Swing Open, Page Turn, Fly Past |
+| Bends and blurs | Whirlpool, Water Ripple, Liquid, Kaleidoscope, Big Pixels, Bubble, Prism, Light Speed, Shatter |
+| Between two sounds or songs | Crossfade, Smart Blend, Beat Blend, Bass Swap, Filter Sweep, Echo Out |
+
+</details>
+
+## Shortcuts
+
+<details>
+<summary><b>Show the shortcuts</b></summary>
+
+| Key | Action |
+| --- | --- |
+| V / C / A | Select / Cut / Push tools |
+| Space, K | Play or stop, stop |
+| L / J | Play forwards / backwards; press again to go faster (hold K and tap them to step a frame) |
+| ← / → (Shift: 5 frames) | Previous / next frame |
+| ↑ / ↓, Home / End | Previous / next edit, start / end |
+| I / O / X, Ctrl+Shift+X | Mark In / Out / clip, clear marks |
+| M | Add a marker |
+| `,` / `.` | Insert / overwrite with the clip picked in Media |
+| `;` / `'` | Lift / extract the marked range |
+| Q / W | Trim the clip's start / end to the playhead and close the gap |
+| Ctrl+K, Ctrl+Shift+K | Cut at the playhead, on all tracks |
+| Delete / Shift+Delete | Delete / delete and close the gap |
+| T / U | Add text / a shape |
+| Ctrl+D / Ctrl+Shift+D / Shift+D | Cross dissolve / audio crossfade / both |
+| Ctrl+R | Speed of the selected clips |
+| Shift+E, Ctrl+L | Turn a clip off or on, link or unlink picture and sound |
+| Shift+T / Shift+I / Shift+V | Touch up / Isolate / Reframe |
+| Shift+R / Shift+C | Record / new social media clip |
+| Ctrl+N, Shift+N | New sequence, put the selected clips in one of their own |
+| Ctrl+← / → | Previous / next keyframe |
+| Ctrl+C / X / V, Ctrl+Alt+V | Copy / cut / paste, paste effects |
+| Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
+| Alt+drag, Alt+click | Duplicate a clip, pick only its picture or its sound |
+| Ctrl+drop | Drop from Media as an insert |
+| G / D | Color space / Sound space, and back |
+| B | Compare with the picture before grading |
+| `=` / `-` / `\`, S, Shift+S | Zoom in / out / fit, snapping, sound while dragging the playhead |
+| H, F | Fit the picture in the viewer, full screen |
+| Shift+1 / 5 / 6 / 7 / 8 / 9 | Media / Adjust / Sound / Effects / Scopes / Captions panel |
+| `` ` `` | Fill the window with the panel under the mouse |
+| Ctrl+I / Ctrl+M | Import / export |
+| Ctrl+S / Ctrl+O | Save / open a project |
+| ? | Show every shortcut |
+
+</details>
+
+## Good to know
+
+- Captions, Touch up's listening and **Someone talking** understand English only.
+- Without a graphics card, 4K at 60 frames a second can stutter, and following a subject takes a while.
+- Isolate finds single loose hairs hard, and subjects that look like what is behind them.
+- Reframe follows one subject at a time.
+- The Mac version has had the least testing.
+
+## Together with Driftwave
+
+If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In Oberon Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
+
+- Watching something in Driftwave? Press the button and choose **Bring it in at this moment**. The file goes into Media and opens at the same spot, ready to mark.
+- Right-click a clip in Media, in the preview or on the timeline and choose **Play in Driftwave** to watch the original file there.
+
+It is off until you turn it on, stays on this computer, and each app works without the other.
 
 ## How it's built
 
@@ -38,102 +307,10 @@ npm run engine    # builds the Rust engine (npm run engine:debug for a faster bu
 npm start         # opens Oberon Pro
 ```
 
-## How to edit
-
-The app opens on a start page: **Create a new video**, **Record yourself**, **Open a project**, or pick up one of your last projects with a click. The first time ever, it also offers a short look around. To see the page again, click the project's name at the top and choose **Start page**.
-
-Everything happens on one timeline, by mouse or by keyboard. Press `?` to see every shortcut.
-
-1. Drop clips, music and pictures into **Media** at the bottom left (or Ctrl+I). Drop a whole folder and it stays a folder. **+ Folder** makes your own, and **Sort** files loose clips into Videos, Photos and Audio.
-2. Click one to look at it in the preview, mark In (I) and Out (O), then press `,` to insert or `.` to overwrite at the playhead. **Back to the edit** (Esc) shows your edit again. You can also drag it onto the timeline or double-click it.
-   A video with sound goes on as two linked clips: the picture on a video track and its sound on the audio track below (V1 with A1, V2 with A2). They move, trim, cut and delete together. Alt+click picks one half alone. To separate them, right-click either one and choose **Unlink picture and sound** (the first item), or press Ctrl+L or the Unlink button.
-3. Cut with the Cut tool (C) or Ctrl+K. The Cut tool cuts the clip you click and its linked half; hold Alt to cut only that layer, or Shift to cut every track. A mark shows exactly which clips a click will cut. Right-click a clip for everything else you can do with it, and drag a box on empty space to pick several clips. Move clips and trim their edges with the Select tool (V); they snap to edges, the playhead and markers, and a bright line shows the snap. The Push tool (A) grabs everything from where you click onwards and slides it. Q and W trim the clip under the playhead to it. Hold Ctrl while dropping from Media to insert instead of overwrite.
-4. Ctrl+D adds a 1 second cross dissolve at the nearest edit (or a fade at the start and end). Shift+D adds one on video and sound.
-5. Scroll on the picture to zoom in, drag to look around, double-click (or H) to fit.
-6. Click a clip and use the **Adjust** panel (Shift+5) to move, scale, rotate, fade or change its volume. Drag a value sideways to change it.
-7. To grade, add **Color Wheels** (Effects > Video > Color). **Balance** fixes a clip's colors and **Match to…** gives it those of another clip; then drag the wheels to taste. **Curves** and **Color by Color** are drawn by hand, and **Look File** opens a LUT (`.cube`). **Reset** undoes a balance, and **Reset color** in the Color space puts back the colors the clip was shot with. For more, press **G** or click **Color** beside Adjust: the **Color** space has your grade as a row of steps you can name, reorder and turn off, a library of looks shown on your own picture, larger wheels and the **Scopes**. **B** compares before and after, **Picked Color** changes only a color you point at, **Camera Log** reads flat footage from the big camera makers, and the Grade menu uses a grade on other clips or saves it as a `.cube`. G, or **Back to editing** at the top left, brings you back, and the panels stay where they are both ways. 10-bit video keeps its full depth through all of this, so skies stay smooth; export it as **HEVC 10-bit** or **ProRes** to keep that in the file.
-8. For a transition, drag one from Effects > Transitions onto a cut, or onto the start or end of a clip. There are 57, from plain fades to a **Wave Break**, and pointing at one plays it. Click it on the timeline to change it in Adjust: its length and pace, its ready-made settings (step through them with the arrows), and controls of its own such as colors, edges, direction and motion blur. **Save these settings as…** keeps yours for every project. Right-click it to swap it for another.
-9. For music and voices, double-click a sound on the timeline to open it big in the **Sound** panel (Shift+6). Drag across it to pick a part, then cut it out, keep only it, silence it, fade it, or drag **Volume** up and down. Space plays the part, and **Remove pauses** tightens up talking. The song's tempo shows at the right, with a line on each beat to snap to.
-10. To mix two songs, put one after the other and drag **Smart Blend** from Effects > Transitions onto where they meet (or right-click the first and choose **Blend into the next song**). It finds a good place, glides from the first tempo to the second with the beats in step, evens out their loudness, and picks the way to mix that suits them. You can choose that yourself: **Beat Blend**, **Bass Swap**, **Filter Sweep** or **Echo Out**.
-11. To rescue a bad recording, drop **Rescue Recording** (Effects > Sound > Fix a recording) on it. It listens to the clip and sets itself up to take out noise, wind and hum and even out the voice, and every part of it can be adjusted. The same group has a separate tool for each problem.
-12. The meter at the right of the timeline shows how loud things are, left and right, and sums it up in a word: Quiet, Good or Too loud.
-13. To tidy up a talk in one go, click it and press **✦ Touch up** (Shift+T). It listens to the clip and lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear any of them with ▶ and untick what should stay. **Every word** shows all that is said as text: drag over words, or double-click for a whole sentence, and press Delete, and that part of the video goes with them. Words that are crossed out can be put back the same way. It can also frame a small picture over a blurred copy of itself, clean up the voice (noise, hum and echo out, loudness even) and fade out at the end. The listening happens on your computer (English only), and the result is ordinary clips and effects you can change.
-
-    **Podcasts:** put each person's recording on a track of its own, one above the other (A1, A2, A3 and so on, with or without cameras), select them all and press **✦ Touch up**. It works out who talks when, and touches them up as one: recordings that started at different times are lined up by their sound, cuts go through every track at once, each voice is cleaned, a microphone goes quiet while its person isn't talking, and with several cameras the picture goes to whoever is. Music under it isn't cut. People who each recorded at home share no sound to line up by, so those stay where you put them.
-14. To play a clip faster or slower, right-click it and choose **Speed** (Ctrl+R). Picture and sound change together, voices keep their pitch, and what follows moves along. **Changes on the way** makes it slow down or speed up inside the clip: pick a shape, then drag its points. **Play backwards** turns it round, its sound too.
-15. To record yourself, put the playhead where you want to start and press **● Record** (Shift+R). Your microphone and camera are off until you pick them there and press **Turn on**, and off again as soon as you stop or cancel. Check that the bar moves, and record while the edit plays. Space stops, and the take lands on a free track, in the sequence you have open. The files are in Documents, in Oberon Pro Recordings.
-
-    **Camera:** pick one, and you see yourself in the preview, just where you will be: all over the frame, or in the corner if there is already a picture there. **Screen** records what is on your screen, with you in the corner if the camera is on too. Move and resize yourself afterwards like any other clip. Everything stays on your computer.
-16. For more with sound, press **D** or click **Sound** beside Adjust. In the **Mixer** every track has a level, a side and effects of its own, and **Make way** turns music down by itself while someone talks. **Loudness** measures the whole edit against what YouTube, podcasts or television ask for, and **Make it right** brings it there. **Pitches** in the Sound panel shows what is in a recording from low to high: draw a box around a beep, a ring or a cough and press **Mend** or **Take out**.
-17. **Isolate**, next to Touch up on the timeline bar (or Shift+I), keeps one part of a clip and hides the rest: a person or a thing, a shape, or what is inside text.
-    - For a person or a thing, point at the picture to see what a click would pick, and click it, or drag a box around it. The mouse wheel asks for a smaller or larger piece. Hold **Alt** and the plus becomes a minus: clicks then take parts away. The brush (B) paints by hand, and Alt works there too.
-    - **Show cut out** shows the result as you pick, with the settings in Adjust beside it. **Follow through the clip**, right by the subject, or Enter, then finds it in every frame, both ways from there.
-    - The rest can be see-through, so whatever is on the track below shows, or blurred, black and white, or one color. You can also soften the edge, grow or shrink it, or keep everything but the subject.
-    - If it goes wrong somewhere, go to where it starts to and press **Correct it** in Adjust: the correction carries on from there.
-    - **Blur a face or a thing**, in the same menu, hides it instead, with a blur, squares or one color that goes wherever it goes.
-    - To make text or a shape go along with something, put it over the video, press **Stick to a subject** in Adjust and pick who or what. Drag it on the picture to place it beside them. It stays on them when you move, cut or resize the video, and it can grow as they get closer.
-18. To turn a wide edit into a vertical one, press **Reframe** at the top (or Shift+V) and choose **Vertical 9:16**. You get a second version in a tab of its own, and the wide one stays as it was. Each clip fills the tall frame, and a calm camera keeps its subject in view.
-    - The app finds the subject by itself, again after every cut in a clip, on your computer. You can go on editing meanwhile, and an export waits for it.
-    - If it follows the wrong thing somewhere, stop there, click the clip and press **Follow something else…** in Adjust. Click the right one, and that shot follows it.
-    - **Closer** zooms in, **Steady camera** says how much the camera stays put, and **Move across** and **Move down** place it by hand.
-    - For one clip only, choose **Fill the frame and follow its subject** in the same menu. It is also an effect.
-19. For a head start on a video for social media, press **▾** beside **+ Sequence** in Media and choose **New social media clip…** (or press Shift+C). Pick a few clips, a style, some words and a song. It finds the best moments, cuts them to the beat, and shows you the result as you choose. **Someone talking** keeps what is said instead, without the pauses, with captions. **Make sequence** puts this rough cut on a timeline of its own, and there you do the real edit.
-20. Press **Export** (Ctrl+M), pick a preset, name the file, choose the folder it goes in, and wait for the bar. At the top, choose **Whole timeline** or **Marked part**, which is what lies between your In (I) and Out (O). The file looks and sounds like the preview, at full size. MP4s are made by your graphics card when it passes a quick check, which is faster; if it can't, or gives up partway, the processor does it instead.
-21. Press `?` in the app for the full list of shortcuts.
-22. To make the text bigger or calm the animations, click the project's name at the top and choose **Accessibility…**. Every control also has a name for screen readers.
-23. Playback not smooth? Click **Auto** above the preview and choose **Speed check…**. It times playback, dragging and export on your computer with videos it makes itself, and **Use these settings** sets what suits it best. **Copy results** gives you every number as text. Nothing is sent anywhere.
-
-## Arrange the window
-
-Drag a panel's tab to move it: to the middle of another panel to share its space, or to an edge to sit beside it. Drag the borders to resize, and double-click a tab to fill the window with it. The **Layout** button has ready-made layouts (Edit, Vertical, Simple, Cutting, Effects, Gather, Sound), shows and hides panels, and saves your own. Your arrangement is kept between launches.
-
-## Together with Driftwave
-
-If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In Oberon Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
-
-- Watching something in Driftwave? Press the button and choose **Bring it in at this moment**. The file goes into Media and opens at the same spot, ready to mark.
-- Right-click a clip in Media, in the preview or on the timeline and choose **Play in Driftwave** to watch the original file there.
-
-It is off until you turn it on, stays on this computer, and each app works without the other.
-
-## Keys
-
-| Key | Action |
-| --- | --- |
-| V / C / A | Select / Cut / Push tools |
-| H | Fit the picture in the viewer (scroll on it to zoom) |
-| Space, K / L | Play / stop (hold K and tap J or L to step a frame; J reverse comes later) |
-| ← / → (Shift: 5 frames) | Previous / next frame |
-| ↑ / ↓, Home / End | Previous / next edit, start / end |
-| I / O / X, Ctrl+Shift+X | Mark In / Out / clip, clear marks |
-| `,` / `.` | Insert / Overwrite with the clip picked in Media |
-| F | Preview over the full screen |
-| `;` / `'` | Lift / Extract the marked range |
-| Q / W | Trim the clip's start / end to the playhead and close the gap |
-| Ctrl+K, Ctrl+Shift+K | Cut at the playhead, on all tracks |
-| Delete / Shift+Delete | Delete / delete and close the gap |
-| Ctrl+D / Ctrl+Shift+D / Shift+D | Cross dissolve / audio crossfade / both |
-| Shift+E, M | Enable or disable clip, add marker |
-| Ctrl+← / → | Previous / next keyframe |
-| Ctrl+C / X / V, Ctrl+Alt+V | Copy / cut / paste, paste effects |
-| Alt+drag | Duplicate a clip |
-| Ctrl+drop | Drop from Media as an insert |
-| Alt+click, Ctrl+L | Pick only the picture or only the sound of a clip; unlink or link them |
-| Alt+scroll on a track header | Make that track taller or shorter (or drag its bottom edge) |
-| +V / +A, right-click a header | Add tracks (up to 30 of each), rename, delete an empty one |
-| M / S / L / ◉ on a header | Mute, solo, lock, hide a track |
-| Drag [ ] on the ruler | Move the In and Out marks |
-| Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
-| = / - / \, S | Zoom in / out / fit, snapping |
-| Shift+1 / Shift+5 / Shift+6 / Shift+7 | Media / Adjust / Sound / Effects panel |
-| ` | Fill the window with the panel under the mouse |
-
-## Download
-
-Each CI run on GitHub builds Oberon Pro for Windows, Linux and Mac (unsigned). Windows gets an install wizard as well as a zip. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
-
 ## License
 
 **Oberon Pro is free for noncommercial use.** You also have added permission to make money from any video you produce with it, including on monetized channels and in paid work for clients. The software itself may not be sold.
 
 The full terms are in [LICENSE](LICENSE): the PolyForm Noncommercial License 1.0.0, which also lets you study and change the software for any noncommercial purpose, with that added permission. Copyright (c) 2026 HungrySkullMedia. See also [DISCLAIMER.md](DISCLAIMER.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The videos in the pictures on this page are from [Big Buck Bunny](https://peach.blender.org) (© 2008 Blender Foundation, www.bigbuckbunny.org) and [Sintel](https://durian.blender.org) (© Blender Foundation, www.sintel.org), cropped and edited here, both under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
