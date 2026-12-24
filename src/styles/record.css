@@ -1,4 +1,4 @@
-/* Recording a voice (app/sound/bar.js): the bar above the tracks, and the
+/* Recording (app/record/): the bar above the tracks, and the
    take growing on its track. */
 .recorder {
   position: fixed;
@@ -8,15 +8,15 @@
 
 .recorder[hidden],
 .recorder:not([data-stage='ready']) .rec-ready,
-.recorder[data-stage='ready'] .rec-busy {
+.recorder[data-stage='ready'] .rec-busy,
+.recorder[data-stage='saving'] .rec-busy {
   display: none;
 }
 
 .rec-card {
   position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
   max-width: 96vw;
   padding: 10px 14px;
   transform: translateX(-50%);
@@ -26,8 +26,15 @@
   white-space: nowrap;
 }
 
+.rec-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .rec-card select {
-  max-width: 200px;
+  flex: 1 1 0;
+  min-width: 0;
   padding: 4px 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -52,7 +59,7 @@
 }
 
 .recorder:not([data-stage='ready']) .rec-hearing {
-  width: 170px;
+  width: 200px;
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
@@ -92,4 +99,14 @@
   border: 1px solid var(--accent);
   border-radius: 4px;
   background: rgba(139, 124, 255, 0.28);
+}
+
+/* What is filmed, in the preview where it will be (app/record/self-view.js) */
+.frame .rec-view {
+  position: absolute;
+  z-index: 2;
+}
+
+.frame .rec-view.mirrored {
+  transform: scaleX(-1);
 }

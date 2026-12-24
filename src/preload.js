@@ -9,6 +9,7 @@ const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
 const { kindOf } = require('./main/media-kinds');
+const { openPictures } = require('./main/film-file');
 const { openVoiceFile } = require('./main/voice-file');
 
 const ffmpeg = ffmpegPath();
@@ -27,6 +28,33 @@ const exportFile = (kind, file) => {
   if (!file || file !== exportFiles[kind]) throw new Error('This file is not part of an export');
   return file;
 };
+
+// A film being recorded: H.264 pictures of `size` ({ w, h, fps }), and its sound if sound() is asked for.
+async function startFilm(kind, size) {
+  const { raw, sound } = await ipcRenderer.invoke('film:start', kind);
+  const pictures = openPictures(raw, size);
+  let voice = null;
+  const close = () => {
+    pictures.close();
+    voice?.close();
+  };
+  return {
+    write: (picture) => pictures.write(picture),
+    sound: (rate) => {
+      voice = openVoiceFile(sound, rate);
+      return { write: (s) => voice.write(s) };
+    },
+    // Gives the finished file's path.
+    finish: () => {
+      close();
+      return ipcRenderer.invoke('film:finish', raw);
+    },
+    discard: () => {
+      close();
+      return ipcRenderer.invoke('film:discard', raw);
+    },
+  };
+}
 
 contextBridge.exposeInMainWorld('wavecut', {
   // The app's version (package.json), shown in the title and status bar.
@@ -117,12 +145,21 @@ contextBridge.exposeInMainWorld('wavecut', {
       close: () => fs.closeSync(fd),
     };
   },
-  // Recording a voice (main/recordings.js). Asks for the microphone where that is needed.
+  // Recording (main/recordings.js). Asks for the microphone where that is needed.
   micAllowed: () => ipcRenderer.invoke('voice:allowed'),
   newVoiceFile: async (rate) => {
     const file = await ipcRenderer.invoke('voice:new-file');
     const out = openVoiceFile(file, rate);
     return { path: file, write: (s) => out.write(s), close: () => out.close(), discard: () => out.discard() };
+  },
+  film: {
+    allowed: () => ipcRenderer.invoke('film:allowed'),
+    screens: () => ipcRenderer.invoke('film:screens'),
+    // The screen getDisplayMedia() gives next.
+    pickScreen: (id) => ipcRenderer.invoke('film:pick-screen', id),
+    start: startFilm,
+    // Films a crash cut short, made whole: their files.
+    rescue: () => ipcRenderer.invoke('film:rescue'),
   },
   // The graphics card that can make this export, or "processor".
   pickEncoder: (opts) => need().pickEncoder({ ...opts, ffmpeg }, `${exportFile('sound', exportFiles.sound)}.mp4`),

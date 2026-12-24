@@ -59,8 +59,9 @@ module.exports = [
         () =>
           new Promise((done) => {
             const says = document.getElementById('rec-says');
-            new MutationObserver(() => {
+            new MutationObserver((_, seen) => {
               if (says.textContent !== 'Recording in 1') return;
+              seen.disconnect();
               setTimeout(() => {
                 document.getElementById('rec-stop').click();
                 done();

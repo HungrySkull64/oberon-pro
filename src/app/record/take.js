@@ -1,9 +1,9 @@
 'use strict';
-// Recording a voice onto the timeline: when a take runs, which of the
-// microphone's sound belongs to it, and where it lands. No page elements here
+// Recording onto the timeline: when a take runs, which of the microphone's sound
+// belongs to it, and where a voice lands (film.js has the pictures). No page elements here
 // (test/record.test.js); bar.js has the buttons.
 
-// stage: null, 'ready' (the bar is open), 'count' (3, 2, 1) or 'on'
+// stage: null, 'ready' (the bar is open), 'count' (3, 2, 1), 'on' or 'saving'
 const recorder = { stage: null, from: 0 };
 const isRecording = () => recorder.stage === 'count' || recorder.stage === 'on';
 
@@ -46,15 +46,19 @@ function voiceTrack(t, to = Infinity) {
   return (free.find((tr) => tr.name === 'Voice') || free[0])?.id;
 }
 
-// Puts a finished take on the timeline as one undo step.
+// The same, on a new track named Voice if none is free; null when there is no room for one.
+function soundTrackForTake(t, to) {
+  const free = voiceTrack(t, to);
+  if (free || !addTrack('audio')) return free ?? null;
+  const added = tracksOf('audio').at(-1);
+  added.name = 'Voice';
+  return added.id;
+}
+
+// Puts a finished voice on the timeline as one undo step.
 function placeVoice(m, t) {
   const before = snapshot();
-  let track = voiceTrack(t, t + mediaLength(m));
-  if (!track && addTrack('audio')) {
-    const added = tracksOf('audio').at(-1);
-    added.name = 'Voice';
-    track = added.id;
-  }
+  const track = soundTrackForTake(t, t + mediaLength(m));
   if (!track) return null;
   commit(before);
   return addClip(m, track, t, null, null, true);

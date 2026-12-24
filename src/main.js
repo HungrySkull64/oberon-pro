@@ -9,7 +9,7 @@
 //   file-type.js  opening projects with a double-click in Windows
 //   export.js   saving a finished video: Save dialog, unfinished files
 //   picture.js  saving or copying one picture from the preview
-//   recordings.js  recording a voice
+//   recordings.js  recording a voice, a camera or the screen
 //   words.js    speech recognition, for Touch up
 //   subject.js  finding and following a subject, for Isolate
 //   light-copies.js  lighter copies of heavy videos, for the preview
