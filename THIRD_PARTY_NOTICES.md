@@ -1,6 +1,6 @@
 # Third-party notices
 
-Oberon Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the PolyForm Noncommercial License 1.0.0, with an additional permission for your own videos (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
+Oberon Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the PolyForm Noncommercial License 1.0.0, with an additional permission for the videos you make with it (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
 
 | Component | Used for | License |
 | --- | --- | --- |

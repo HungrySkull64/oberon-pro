@@ -11,7 +11,7 @@ Copyright (c) 2026 HungrySkullMedia. All rights not expressly granted are reserv
 
 1. License. Oberon Pro (the "Software") is licensed, not sold, under the PolyForm Noncommercial License 1.0.0 with an additional permission, both reproduced in full below. By installing, copying or using the Software, you agree to be bound by its terms.
 
-2. Noncommercial Use, and Your Videos. You may use the Software to make your own videos and earn money from them, for example on a monetized channel, as the additional permission below says. Otherwise, you may use, copy, modify and distribute the Software solely for noncommercial purposes. Selling the Software, licensing it for a fee, or otherwise exploiting the Software or any copy or derivative work of it for commercial purposes is prohibited without the prior written permission of the copyright holder.
+2. Noncommercial Use, and Videos You Make. You may use the Software to make any videos, for yourself or for others, and earn money from doing so, for example on a monetized channel or in paid work for clients, as the additional permission below says. Otherwise, you may use, copy, modify and distribute the Software solely for noncommercial purposes. Selling the Software, licensing it for a fee, or otherwise exploiting the Software or any copy or derivative work of it for commercial purposes is prohibited without the prior written permission of the copyright holder.
 
 3. Notices. Any copy or derivative work of the Software that you distribute must include this notice and the license below.
 
