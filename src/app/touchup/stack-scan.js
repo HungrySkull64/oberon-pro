@@ -57,7 +57,9 @@ function placeStack() {
     const c = { ...l.clip, start: l.from };
     l.peaks = peaksOnTime(c, stack.seconds, !!l.sound);
     l.words =
-      l.sound && l.heard && l.heard.map((w) => wordOnTime(c, w)).filter((w) => w.from >= l.from && w.from < l.to);
+      l.sound &&
+      l.heard &&
+      l.heard.map((w, at) => ({ ...wordOnTime(c, w), at })).filter((w) => w.from >= l.from && w.from < l.to);
   }
   readStack(stack);
   touch.range = Object.assign(touch.range, [0, stack.seconds]);

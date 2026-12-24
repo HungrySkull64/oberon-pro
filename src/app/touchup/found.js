@@ -5,6 +5,7 @@
 const LISTEN_AROUND = 1.2; // seconds heard before and after a cut
 
 const cutText = {
+  words: (c) => `Taken out: “${c.text}”`,
   start: () => 'Loose start',
   end: () => 'Loose end',
   pause: (c) => `Long pause, ${c.length.toFixed(1)} s down to ${c.keep} s`,
@@ -37,7 +38,7 @@ function drawFound({ peaks, range }, cuts) {
   }
 }
 
-// changed() is called when a cut is ticked or unticked. hear(from, to) gives the sound there.
+// changed(c) is called when a cut is ticked or unticked. hear(from, to) gives the sound there.
 function listFound({ hear, range }, cuts, changed) {
   const rows = cuts.map((c) => {
     const row = make('div', `tu-cut${c.on ? '' : ' off'}`);
@@ -48,7 +49,7 @@ function listFound({ hear, range }, cuts, changed) {
     box.addEventListener('change', () => {
       c.on = box.checked;
       row.classList.toggle('off', !c.on);
-      changed();
+      changed(c);
     });
     const text = make('span', 'tu-text', cutText[c.kind](c) + (c.over ? ' (someone else talks here)' : ''));
     text.title = text.textContent;
@@ -75,14 +76,14 @@ function stopCut() {
   cutHeard.button = null;
 }
 
-async function hearCut(hear, c, button) {
+async function hearCut(hear, c, button, around = LISTEN_AROUND) {
   const again = cutHeard.button === button;
   stopCut();
   if (again) return;
   cutHeard.button = button;
   showPressed(button, true).textContent = '■';
   await audioOut();
-  const s = await hear(Math.max(0, c.from - LISTEN_AROUND), c.to + LISTEN_AROUND);
+  const s = await hear(Math.max(0, c.from - around), c.to + around);
   if (cutHeard.button !== button) return; // stopped, or another one was pressed
   if (s) scheduleSamples(s, s.length / 2, audioCtx.currentTime + 0.05, null, cutHeard.sources);
   cutHeard.timer = setTimeout(stopCut, s ? (s.length / 2 / AUDIO_RATE) * 1000 + 100 : 0);

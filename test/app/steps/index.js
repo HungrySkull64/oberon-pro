@@ -38,6 +38,7 @@ module.exports = [
   ...require('./deep-color'),
   ...require('./comfort'),
   ...require('./podcast'),
+  ...require('./by-words'),
   ...require('./camera'),
   ...require('./speed-check'),
   ...require('./start-page'),
