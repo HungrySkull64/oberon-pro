@@ -13,6 +13,7 @@
 //   words.js    speech recognition, for Touch up
 //   subject.js  finding and following a subject, for Isolate
 //   light-copies.js  lighter copies of heavy videos, for the preview
+//   prepared.js  heavy parts of the edit made ready, for the preview
 //   driftwave.js  playing clips in the Driftwave player, and asking what it plays
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
@@ -39,6 +40,7 @@ const { registerRecordings } = require('./main/recordings');
 const { registerWords } = require('./main/words');
 const { registerSubject } = require('./main/subject');
 const { registerLightCopies } = require('./main/light-copies');
+const { registerPrepared } = require('./main/prepared');
 const { registerDriftwave } = require('./main/driftwave');
 const { registerProject, noteStartFile, openFromOutside } = require('./main/project');
 
@@ -53,6 +55,7 @@ registerRecordings(ipcMain);
 registerWords(ipcMain);
 registerSubject(ipcMain);
 registerLightCopies(ipcMain);
+registerPrepared(ipcMain);
 registerDriftwave(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {

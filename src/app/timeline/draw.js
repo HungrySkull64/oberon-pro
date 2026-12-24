@@ -32,6 +32,7 @@ function renderRuler() {
     rulerEl.append(tick);
   }
   renderMarks();
+  renderReady();
   for (const t of tl.markers) {
     const mk = make('div', 'tl-marker');
     mk.style.left = `${xOf(t)}px`;
@@ -121,6 +122,7 @@ function renderTools() {
 }
 
 function renderTimeline() {
+  lookAgain();
   renderTracks();
   renderRuler();
   renderClips();

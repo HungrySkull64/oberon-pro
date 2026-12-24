@@ -60,6 +60,7 @@ const qualityItems = () => [
     checked: quality.effects,
     action: () => changeQuality({ effects: !quality.effects }),
   },
+  prepareItem(),
   ...lightCopyItems(),
   { line: true },
 ];

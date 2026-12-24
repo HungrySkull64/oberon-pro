@@ -29,6 +29,7 @@ fn every_format_reads_back() {
         (Format::H264, "a.mp4"),
         (Format::Hevc, "b.mp4"),
         (Format::ProRes, "c.mov"),
+        (Format::Prepared, "p.mp4"),
         (Format::Mp3, "d.mp3"),
         (Format::Wav, "e.wav"),
     ] {

@@ -119,11 +119,14 @@ function showProgramExact() {
   showProgramStrips();
   showProgramFrames();
   fillStrips();
+  prepareParts();
 }
 
 // Redraws the frame on screen after a change to how clips look, without
 // decoding again, so controls can be dragged smoothly.
 function redrawProgram() {
+  lookAgain();
+  prepareParts();
   if (prog.playing || view.mode !== 'timeline') return;
   const s = exactProg.shown;
   const layers = layersAt(tl.playhead);
@@ -157,6 +160,7 @@ function rewindProgram(t) {
 
 // After an edit: what's on screen may have changed.
 function programEdited() {
+  lookAgain();
   if (progOn()) {
     progPause();
     return;
@@ -170,6 +174,7 @@ function programEdited() {
 
 function programResize() {
   sizeProgram();
+  lookAgain();
   exactProg.shown = null;
   stillPlayers.clear();
   stillImages.clear();

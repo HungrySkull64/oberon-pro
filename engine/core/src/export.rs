@@ -20,6 +20,8 @@ pub enum Format {
     Hevc,
     /// MOV with ProRes 422 HQ and uncompressed sound, for more editing.
     ProRes,
+    /// MP4 with H.264 that is quick to make and to play, and big: for the preview's own use.
+    Prepared,
     /// Sound only.
     Mp3,
     Wav,
@@ -31,6 +33,7 @@ impl Format {
             "h264" => Format::H264,
             "hevc" => Format::Hevc,
             "prores" => Format::ProRes,
+            "prepared" => Format::Prepared,
             "mp3" => Format::Mp3,
             "wav" => Format::Wav,
             _ => return None,
@@ -137,6 +140,10 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
             add(&["-tag:v", "hvc1", "-c:a", "aac", "-b:a", sound_rate, "-movflags", "+faststart"]);
         }
         Format::ProRes => add(&["-c:v", "prores_ks", "-profile:v", "3", "-vendor", "apl0", "-c:a", "pcm_s24le"]),
+        Format::Prepared => {
+            add(&["-c:v", "libx264", "-preset", "ultrafast", "-tune", "fastdecode", "-crf", "14", "-g", "15"]);
+            add(&["-c:a", "aac"]);
+        }
         Format::Mp3 => add(&["-c:a", "libmp3lame", "-b:a", sound_rate]),
         Format::Wav => add(&["-c:a", "pcm_s24le"]),
     }
@@ -190,7 +197,7 @@ impl Exporter {
         if !cfg.format.has_video() && cfg.audio.is_none() {
             return Err(bad("there is no sound to export"));
         }
-        if cfg.deep && cfg.format == Format::H264 {
+        if cfg.deep && matches!(cfg.format, Format::H264 | Format::Prepared) {
             return Err(bad("H.264 is made with 8 bits a color"));
         }
         let mut cmd = ffmpeg::command(&cfg.ffmpeg);

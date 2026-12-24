@@ -402,7 +402,7 @@ pub fn beats(ffmpeg: String, path: String) -> AsyncTask<BeatsTask> {
 pub struct ExportOptions {
     pub ffmpeg: String,
     pub output: String,
-    /// "h264", "hevc", "prores", "mp3" or "wav".
+    /// "h264", "hevc", "prores", "prepared", "mp3" or "wav".
     pub format: String,
     /// "small", "high" or "best".
     pub quality: String,

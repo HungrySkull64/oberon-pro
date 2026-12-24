@@ -110,6 +110,16 @@
   pointer-events: none;
 }
 
+.tl-ready {
+  /* over what was made ready to play */
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent-2);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .tl-marker {
   position: absolute;
   bottom: 2px;

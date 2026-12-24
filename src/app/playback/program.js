@@ -1,6 +1,6 @@
 'use strict';
 // Timeline mode: plays the edit. Each clip gets its own engine player for its
-// picture, started just before it's needed; the sound is one mix (sound-queue.js). The clock is the
+// picture, started just before it's needed, unless that part was made ready (prepared.js); the sound is one mix (sound-queue.js). The clock is the
 // sound card's, so picture follows sound. What shows on screen while paused is in
 // still.js; playing backwards in rewind.js.
 const prog = {
@@ -67,6 +67,7 @@ function stopProgSound() {
 function stopAll() {
   for (const v of prog.video.values()) v.player.stop();
   prog.video.clear();
+  closeParts();
   stopProgSound();
 }
 
@@ -120,8 +121,7 @@ async function progPlayFrom(start) {
     prog.gain.connect(soundOut());
   }
   stopAll();
-  const first = layersAt(t);
-  for (const l of fromFiles(first)) startVideo(l.clip, t);
+  const first = startPictures(t);
   startSound(t);
   // True once the first sound is decoded; it is kept for progPump.
   const soundReady = () => !!(prog.sound.head ||= nextPiece(prog.sound));
@@ -130,7 +130,7 @@ async function progPlayFrom(start) {
   while (
     token === prog.token &&
     performance.now() - t0 < 1500 &&
-    (fromFiles(first).some((l) => !prog.video.get(l.clip.id).player.videoReady()) || !soundReady())
+    (first.some((player) => !player.videoReady()) || !soundReady())
   )
     await pause(4);
   if (token !== prog.token) return;
@@ -161,9 +161,39 @@ function progTick() {
   const t = progClock();
   tl.playhead = t;
   progPump(t);
-  // Picture: every layer now, with the next ones warming up.
-  const layers = layersAt(t);
+  showPictures(t);
+  renderPlayhead();
+  followPlayhead();
+  refreshTransport();
+  if (t >= tlDuration()) progPause();
+}
+
+// Has the pictures for time t decoded: gives the players.
+function startPictures(t) {
+  const ready = readyPart(t);
+  if (ready) return [openReadyPart(ready, t).player];
+  return fromFiles(layersAt(t)).map((l) => startVideo(l.clip, t).player);
+}
+
+// The picture at t, made ready or drawn now, with what comes next warming up.
+function showPictures(t) {
+  const soon = t + preroll();
+  const [now, next] = [readyPart(t), readyPart(soon)];
   sizeCanvas(prog.playSize.w, prog.playSize.h);
+  if (now) showPart(now, t);
+  else drawPlaying(t);
+  startPictures(soon);
+  closeParts([now, next]);
+  for (const [id, v] of prog.video) {
+    const wanted = tl.clips.includes(v.clip) && visibleTo(v.clip) >= t - 0.05 && visibleFrom(v.clip) <= soon + 0.05;
+    if (wanted && !(now && next)) continue;
+    v.player.stop();
+    prog.video.delete(id);
+  }
+}
+
+function drawPlaying(t) {
+  const layers = layersAt(t);
   for (const l of fromFiles(layers)) {
     const v = startVideo(l.clip, t);
     const picture = layerCanvas(v.key, isDeep(l.clip.m), v.size);
@@ -172,15 +202,4 @@ function progTick() {
     if (picture.hasFrame) keepUp(v, at, pace.speed * wayOf(l.clip) * speedNow(l.clip, t));
   }
   drawLayers(layers);
-  for (const l of fromFiles(layersAt(t + preroll()))) startVideo(l.clip, t + preroll());
-  for (const [id, v] of prog.video) {
-    if (!tl.clips.includes(v.clip) || visibleTo(v.clip) < t - 0.05 || visibleFrom(v.clip) > t + preroll() + 0.05) {
-      v.player.stop();
-      prog.video.delete(id);
-    }
-  }
-  renderPlayhead();
-  followPlayhead();
-  refreshTransport();
-  if (t >= tlDuration()) progPause();
 }

@@ -24,6 +24,7 @@ module.exports = [
   ...require('./color'),
   ...require('./subject'),
   ...require('./light-copies'),
+  ...require('./prepared'),
   ...require('./locked'),
   ...require('./driftwave'),
   ...require('./scrub-sound'),

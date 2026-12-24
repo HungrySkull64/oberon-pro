@@ -56,6 +56,24 @@ async function startFilm(kind, size) {
   };
 }
 
+// The engine's exporter, as the page gets it.
+function openExporter(opts) {
+  const x = new (need().Exporter)({ ...opts, ffmpeg });
+  const pixels = opts.deep ? DEEP_PIXELS : undefined;
+  return {
+    // Reads the canvas right away; the promise settles once the frame is written.
+    writeCanvas: (canvas) => {
+      const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height, pixels).data;
+      return x.write(new Uint8Array(px.buffer));
+    },
+    finish: () => x.finish(),
+    cancel: () => x.cancel(),
+  };
+}
+
+// The files for prepared parts the app process gave, which the page can have written.
+const preparedFiles = new Set();
+
 contextBridge.exposeInMainWorld('oberon', {
   // The app's version (package.json), shown in the title and status bar.
   appVersion: require('../package.json').version,
@@ -97,6 +115,24 @@ contextBridge.exposeInMainWorld('oberon', {
     onProgress: (fn) => ipcRenderer.on('light-copy:progress', (e, file, made) => fn(file, made)),
     bytes: () => ipcRenderer.invoke('light-copy:bytes'),
     delete: () => ipcRenderer.invoke('light-copy:delete'),
+  },
+  // Heavy parts of the edit made ready to play (src/main/prepared.js).
+  prepared: {
+    // A new file for one, or null when the disk is nearly full.
+    newFile: async () => {
+      const file = await ipcRenderer.invoke('prepared:new-file');
+      if (file) preparedFiles.add(file);
+      return file;
+    },
+    write: (opts) => {
+      if (!preparedFiles.has(opts.output)) throw new Error('This file is not for a prepared part');
+      return openExporter({ ...opts, format: 'prepared', quality: 'high', audioRate: 48000 });
+    },
+    bytes: (file) => ipcRenderer.invoke('prepared:bytes', file),
+    delete: (files) => ipcRenderer.invoke('prepared:delete', files),
+    deleteAll: () => ipcRenderer.invoke('prepared:delete-all'),
+    // When each of these files last changed.
+    changed: (files) => ipcRenderer.invoke('prepared:changed', files),
   },
   // JPEGs of a clip, for scrubbing: a stretch of it, or single ones from all over.
   strip: (opts, first, count) => need().strip({ ...opts, ffmpeg }, first, count),
@@ -165,17 +201,7 @@ contextBridge.exposeInMainWorld('oberon', {
   pickEncoder: (opts) => need().pickEncoder({ ...opts, ffmpeg }, `${exportFile('sound', exportFiles.sound)}.mp4`),
   createExporter: (opts) => {
     exportFile('part', opts.output);
-    const x = new (need().Exporter)({ ...opts, ffmpeg });
-    const pixels = opts.deep ? DEEP_PIXELS : undefined;
-    return {
-      // Reads the canvas right away; the promise settles once the frame is written.
-      writeCanvas: (canvas) => {
-        const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height, pixels).data;
-        return x.write(new Uint8Array(px.buffer));
-      },
-      finish: () => x.finish(),
-      cancel: () => x.cancel(),
-    };
+    return openExporter(opts);
   },
   exportPlace: (wanted) => ipcRenderer.invoke('export:place', wanted),
   askExportFolder: (current) => ipcRenderer.invoke('export:ask-folder', current),

@@ -63,6 +63,7 @@ module.exports = [
         const tries = [
           () => oberon.createSoundFile(f),
           () => oberon.createExporter({ ...options, audio: f, audioRate: 48000 }),
+          () => oberon.prepared.write({ output: f, width: 2, height: 2, fpsNum: 1, fpsDen: 1 }),
           () => oberon.project.write(f, { media: [] }),
           () => oberon.collect.start(f, 'copy', { media: [] }),
         ];
@@ -77,7 +78,7 @@ module.exports = [
         }
         return said;
       }, file);
-      assert.deepStrictEqual(refused, ['refused', 'refused', 'refused', 'refused']);
+      assert.deepStrictEqual(refused, Array(5).fill('refused'));
       assert.ok(!fs.existsSync(file));
     },
   ],

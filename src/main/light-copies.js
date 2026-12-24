@@ -11,11 +11,13 @@ const { makeCopy } = require('./light-copy-maker');
 let current = null; // { name, copy } being made
 const inUse = new Set(); // names of those this window was given
 
-// Not with the settings on Windows, which may be copied between computers.
-function copiesFolder() {
+// A folder for big files that can be made again. Not with the settings on Windows, which
+// may be copied between computers.
+function bigFilesFolder(name) {
   const local = process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir') && process.env.LOCALAPPDATA;
-  return path.join(local ? path.join(local, 'Oberon Pro') : app.getPath('userData'), 'Light copies');
+  return path.join(local ? path.join(local, 'Oberon Pro') : app.getPath('userData'), name);
 }
+const copiesFolder = () => bigFilesFolder('Light copies');
 
 // Up to 1.0.1 they were in a folder with the app's old name. They are big, so they
 // move along instead of being made again.
@@ -85,4 +87,4 @@ function registerLightCopies(ipcMain) {
   app.on('will-quit', stopCopy);
 }
 
-module.exports = { registerLightCopies };
+module.exports = { bigFilesFolder, registerLightCopies };
