@@ -120,6 +120,8 @@ const tests = {
     assert.strictEqual(m.opensProjects('HKCU'), `"${home}\\${NAME}.exe" "%1"`);
     execFileSync(`${home}\\Uninstall ${NAME}.exe`, ['/S', `_?=${home}`], { windowsVerbatimArguments: true });
     m.isGone();
+    // The next person installs here too, and may not remove a folder that is ours.
+    fs.rmSync(path.dirname(home), { recursive: true });
   },
 
   async 'Program Files, for someone who has to ask Windows first'({ newer, drive }) {
