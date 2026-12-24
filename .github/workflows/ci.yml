@@ -84,8 +84,10 @@ jobs:
       - name: Use the app and compare with the recording
         run: xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:app
 
-  # Puts the newest builds on one draft release, "Latest build". A draft is
-  # visible only to the repo's owner; Lux decides what gets published.
+  # Puts the newest builds on one draft release. A draft is visible only to the
+  # repo's owner; Lux decides what gets published. A version that has notes in
+  # docs/releases/ and isn't out yet gets its title, tag and notes, ready to publish.
+  # Any other build is called "Latest build".
   # Goes out as soon as the Windows build, the walkthrough and the parts check pass, with
   # whatever other builds are done by then; latest-build-rest adds the others.
   latest-build:
@@ -105,27 +107,37 @@ jobs:
         with:
           sparse-checkout: |
             package.json
+            docs/releases
             scripts/ffmpeg-source.js
           sparse-checkout-cone-mode: false
           path: src
       # FFmpeg is GPL: its source goes with every release.
       - name: Get the FFmpeg source of these builds
         run: node src/scripts/ffmpeg-source.js zips
-      - name: Replace the "Latest build" draft
+      - name: Replace the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | startswith("WaveCut Pro "))))'
         run: |
           # Runs can finish out of order: never replace a newer build with an older one.
-          old=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '[.[] | select(.draft and .name == "Latest build")][0].target_commitish // empty')
+          old=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[$DRAFTS][0].target_commitish // empty")
           if [ -n "$old" ] && [ "$(gh api "repos/$GH_REPO/compare/$old...$GITHUB_SHA" --jq .status)" = behind ]; then
             echo "Latest build is already newer ($old)"; exit 0
           fi
-          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft and .name == "Latest build") | .id'); do
+          for id in $(gh api "repos/$GH_REPO/releases?per_page=100" --jq "$DRAFTS | .id"); do
             gh api -X DELETE "repos/$GH_REPO/releases/$id"
           done
-          gh release create latest-build --draft --title "Latest build" \
-            --notes "Version $(node -p "require('./src/package.json').version"), built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). When publishing, tag it v$(node -p "require('./src/package.json').version"). Windows: run WaveCut-Pro-Setup, or unzip the zip and double-click WaveCut Pro.exe." \
+          version=$(node -p "require('./src/package.json').version")
+          notes="src/docs/releases/$version.md"
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v$version" --jq '.[].ref')
+          if [ -f "$notes" ] && ! grep -qx "refs/tags/v$version" <<< "$tags"; then
+            tag="v$version"; title="WaveCut Pro $version"
+          else
+            tag=latest-build; title="Latest build"; notes=notes.md
+            echo "Version $version, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: run WaveCut-Pro-Setup, or unzip the zip and double-click WaveCut Pro.exe." > "$notes"
+          fi
+          gh release create "$tag" --draft --title "$title" --notes-file "$notes" \
             --target "$GITHUB_SHA" zips/*.exe zips/*.zip zips/*.tar.gz
 
   # Adds the Linux and Mac zips that finished after the draft went out, if the
@@ -154,10 +166,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | startswith("WaveCut Pro "))))'
         run: |
-          draft=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '[.[] | select(.draft and .name == "Latest build")][0]')
+          draft=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[$DRAFTS][0]")
           if [ "$(echo "$draft" | jq -r .target_commitish)" != "$GITHUB_SHA" ]; then
-            echo "Latest build is from another commit now"; exit 0
+            echo "The draft is from another commit now, or it is published"; exit 0
           fi
           tag=$(echo "$draft" | jq -r .tag_name)
           for z in zips/*.zip zips/*.tar.gz; do
