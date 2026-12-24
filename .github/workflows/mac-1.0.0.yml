@@ -1,0 +1,48 @@
+name: Mac zip for 1.0.0
+
+# Version 1.0.0 was published before GitHub had a Mac free to build it on. This makes
+# the Mac zip from exactly the published code and adds it to that release, as its notes
+# say. Runs only when this file changes, and goes away once the zip is there.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/mac-1.0.0.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: v1.0.0
+      - uses: ./.github/actions/build
+        with:
+          artifact: WaveCut-Pro-mac-arm64-unsigned
+          folder: WaveCut Pro-darwin-arm64
+
+  add:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: v1.0.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: WaveCut-Pro-mac-arm64-unsigned
+          path: zips
+      # FFmpeg is GPL: its source goes with every release.
+      - name: Get the FFmpeg source of this build
+        run: node scripts/ffmpeg-source.js zips
+      - name: Add both to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls zips/WaveCut-Pro-1.0.0-mac-arm64-unsigned.zip
+          gh release upload v1.0.0 zips/*.zip zips/*.tar.gz
