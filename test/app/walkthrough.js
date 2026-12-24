@@ -16,6 +16,7 @@ const { answerDialogs, openApp, readState, placeOn } = require('./harness');
 const { ffmpegPath } = require('../../src/main/ffmpeg');
 const steps = require('./steps');
 const checkSafety = require('./safety');
+const checkFirstTime = require('./first-time');
 
 const RECORDING = path.join(__dirname, 'walkthrough.json');
 const option = (name) => {
@@ -130,6 +131,7 @@ async function walk() {
   if (keep) fs.mkdirSync(keep, { recursive: true });
   const seen = JSON.parse(JSON.stringify(await walk()));
   await checkSafety();
+  await checkFirstTime();
   if (process.argv.includes('--update')) {
     fs.writeFileSync(RECORDING, `${JSON.stringify(seen, null, 1)}\n`);
     console.log(`Recorded ${steps.length} steps`);

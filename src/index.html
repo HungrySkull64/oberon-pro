@@ -38,8 +38,30 @@
   <link rel="stylesheet" href="styles/social.css">
   <link rel="stylesheet" href="styles/meter.css">
   <link rel="stylesheet" href="styles/mixer.css">
+  <link rel="stylesheet" href="styles/start-page.css">
+  <link rel="stylesheet" href="styles/tour.css">
 </head>
 <body>
+  <!-- Covers the editor from the first moment; start-page.js shows what is on it. -->
+  <div class="start" id="start" data-stage="loading" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <div class="st-page">
+      <div class="st-head">
+        <img src="assets/logo.svg" alt="">
+        <div><h1 id="st-title">Welcome to Oberon Pro</h1><p>What would you like to do?</p></div>
+        <button class="btn" id="st-back" hidden></button>
+      </div>
+      <div class="st-choices">
+        <button class="st-choice main" id="st-new"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg><b>Create a new video</b><span>Start with your own clips, photos and music</span></button>
+        <button class="st-choice" id="st-record"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 11l6-3.5v9l-6-3.5"/></svg><b>Record yourself</b><span>Your camera, your voice or your screen. Everything stays off until you turn it on</span></button>
+        <button class="st-choice" id="st-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6.5A1.5 1.5 0 0 1 4.500 5H9l2.500 3h8A1.5 1.5 0 0 1 21 9.500V18a1.5 1.5 0 0 1-1.500 1.500h-15A1.5 1.5 0 0 1 3 18z"/></svg><b>Open a project</b><span>Pick a project you saved on this computer</span></button>
+      </div>
+      <h2 class="st-before" id="st-before">Pick up where you left off</h2>
+      <ul class="st-recent" id="st-recent" aria-labelledby="st-before"></ul>
+      <p id="st-none" hidden>The projects you save will be here, one click away.</p>
+      <div class="st-foot"><button class="tool" id="st-comfort">Text size and animations…</button></div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="assets/logo.svg" alt=""> Oberon Pro</div>
     <div class="project"><button id="project-btn" class="project-btn"><span id="project-name">Untitled project</span></button><button id="format" title="Project settings">1920×1080 · 30 fps</button></div>
@@ -278,6 +300,19 @@
     <div class="sheet-card">
       <div class="sheet-head">Keyboard shortcuts<button class="tool" id="sheet-close" aria-label="Close the shortcuts">Close</button></div>
       <div class="sheet-cols" id="sheet-cols"></div>
+    </div>
+  </div>
+
+  <div class="tour" id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" hidden>
+    <div class="tour-light" id="tour-light"></div>
+    <div class="tour-card" id="tour-card">
+      <div aria-live="polite"><h2 id="tour-title"></h2><p id="tour-text"></p></div>
+      <div class="tour-acts">
+        <button class="tool" id="tour-end"></button>
+        <span id="tour-count"></span>
+        <button class="btn" id="tour-back">Back</button>
+        <button class="btn primary" id="tour-next"></button>
+      </div>
     </div>
   </div>
 
@@ -759,6 +794,11 @@
   <script src="app/sequences/commands.js"></script>
   <script src="app/sequences/tabs.js"></script>
   <script src="app/keys.js"></script>
+  <script src="app/tour/stops.js"></script>
+  <script src="app/tour/place.js"></script>
+  <script src="app/tour/tour.js"></script>
+  <script src="app/start-page/recent.js"></script>
+  <script src="app/start-page/start-page.js"></script>
   <script src="app/start.js"></script>
 </body>
 </html>

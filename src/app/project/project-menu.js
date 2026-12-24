@@ -29,6 +29,7 @@ async function projectMenu() {
   $('project-btn').blur(); // so the keys go back to editing
   const recent = (await ob.project.recent()).filter((r) => r.file !== work.file);
   const items = [
+    { label: 'Start page', title: 'The page the app opens on', action: () => openStartPage() },
     { label: 'New project', keys: 'Ctrl+Alt+N', action: newProject },
     { label: 'Open…', keys: 'Ctrl+O', action: () => openProject() },
     { line: true },

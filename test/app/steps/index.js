@@ -39,5 +39,7 @@ module.exports = [
   ...require('./comfort'),
   ...require('./podcast'),
   ...require('./camera'),
+  ...require('./start-page'),
+  // Last: Playwright can't click any more after the page it kept from loading.
   ...require('./guard'),
 ];
