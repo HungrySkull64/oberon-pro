@@ -107,6 +107,10 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 - An update keeps what the person chose: the folder, the desktop icon, and whether projects open with a double-click.
 - `UNINSTALL_KEY` in `wizard.nsi` never changes, or a new version won't find the old one.
 
+## Other people's software
+
+Everything that ships with the app needs a row in `THIRD_PARTY_NOTICES.md` and its license text in the app's folder. `npm run package` collects the texts of the engine's Rust parts itself (`scripts/engine-licenses.js`). For anything else that comes without its text, add it to `licenses/`, and bring it up to date when that part gets a new version.
+
 ## Version numbers
 
 Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the names of the zips and the install wizard (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
@@ -114,4 +118,4 @@ Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).
 - 1.0.0 is for when the v1 list in `docs/spec.md` is done.
-- A published release is tagged `v` and the number, like `v0.7.0`. The FFmpeg source goes with it: `scripts/ffmpeg-source.js` puts it on the draft that CI makes. Write the notes in `docs/releases/X.Y.Z.md` first: that draft then comes with its title, tag and notes, and only has to be published.
+- A published release is tagged `v` and the number, like `v0.7.0`. The FFmpeg source and its build scripts go with it: `scripts/ffmpeg-source.js` puts them on the draft that CI makes. Write the notes in `docs/releases/X.Y.Z.md` first: that draft then comes with its title, tag and notes, and only has to be published.

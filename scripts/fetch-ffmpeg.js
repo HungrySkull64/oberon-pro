@@ -22,7 +22,8 @@ const ARCH = argOf('arch') || process.arch;
 const EXE = PLATFORM === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
 // Windows and Linux: yt-dlp's FFmpeg builds (GPL). Mac: Martin Riedl's signed
 // release builds (GPL), as yt-dlp doesn't make Mac builds.
-const YTDLP = 'https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/';
+const SCRIPTS = 'https://github.com/yt-dlp/FFmpeg-Builds';
+const YTDLP = `${SCRIPTS}/releases/download/latest/`;
 const NAME =
   PLATFORM === 'win32'
     ? 'ffmpeg-master-latest-win64-gpl.zip'
@@ -112,7 +113,7 @@ async function licenseText(dir, { release }) {
 }
 
 // Where the build came from, for SOURCE.txt.
-function originLines(url) {
+function originLines(url, scripts) {
   if (PLATFORM === 'darwin') {
     return [
       'This is an unmodified, signed build from https://ffmpeg.martin-riedl.de',
@@ -121,8 +122,10 @@ function originLines(url) {
     ];
   }
   return [
-    'This is an unmodified build from https://github.com/yt-dlp/FFmpeg-Builds',
-    'Build scripts (which pin every library it was built with): https://github.com/yt-dlp/FFmpeg-Builds',
+    `This is an unmodified build from ${SCRIPTS}`,
+    `Build scripts: ${SCRIPTS}/tree/${scripts}`,
+    'They name the address and exact version of every library built into it (in scripts.d).',
+    `Build scripts archive: ${SCRIPTS}/archive/${scripts}.tar.gz`,
   ];
 }
 
@@ -136,7 +139,7 @@ function sourceLines({ commit, release }) {
   ];
 }
 
-function sourceText({ target, name, sha, url, version }) {
+function sourceText({ target, name, sha, url, version, scripts }) {
   const label = version.build || version.release;
   return [
     `FFmpeg (${EXE}) included with WaveCut Pro (${target})`,
@@ -145,12 +148,21 @@ function sourceText({ target, name, sha, url, version }) {
     `SHA-256 of the downloaded archive: ${sha}`,
     'Licence: GNU General Public License v3 (see LICENSE.txt next to this file).',
     '',
-    ...originLines(url),
+    ...originLines(url, scripts),
     ...sourceLines(version),
-    'A copy of the FFmpeg source is also attached to each WaveCut Pro release on GitHub:',
+    'Copies are also attached to each WaveCut Pro release on GitHub:',
     'https://github.com/HungrySkull64/wavecut-pro/releases',
     '',
   ].join('\n');
+}
+
+// The exact build scripts behind the newest build: the commit its tag is on.
+function scriptsCommit() {
+  if (PLATFORM === 'darwin') return '';
+  const answer = execFileSync('git', ['ls-remote', SCRIPTS, 'refs/tags/latest'], { encoding: 'utf8' });
+  const commit = firstMatch(/^([0-9a-f]{40})\s/, answer);
+  if (!commit) throw new Error('No commit found for the FFmpeg build scripts');
+  return commit;
 }
 
 async function main() {
@@ -159,6 +171,7 @@ async function main() {
     console.log('FFmpeg already in build/ffmpeg (use --force to refresh)');
     return;
   }
+  const scripts = scriptsCommit();
   const archive = await download();
   const sha = checkedSha(archive);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ffmpeg-'));
@@ -177,7 +190,7 @@ async function main() {
   fs.copyFileSync(exe, path.join(OUT, EXE));
   if (PLATFORM !== 'win32') fs.chmodSync(path.join(OUT, EXE), 0o755);
   save('LICENSE.txt', license);
-  save('SOURCE.txt', sourceText({ target, name, sha, url: archive.url, version }));
+  save('SOURCE.txt', sourceText({ target, name, sha, url: archive.url, version, scripts }));
   if (version.commit) save('COMMIT', version.commit);
   if (version.release) save('TAG', `n${version.release}`);
   save('TARGET', target);

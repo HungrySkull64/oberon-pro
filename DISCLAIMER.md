@@ -18,6 +18,6 @@ Commercial use of the Software, including selling it or any copy or derivative w
 The Software is provided "as is", without warranty of any kind, express or implied. To the fullest extent permitted by law, the copyright holder and contributors shall not be liable for any claim, damages or other liability arising from the Software or its use, including any loss of footage or projects.
 
 ## 6. Third-party components
-Components included with the Software, such as FFmpeg and Electron, are licensed under their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Components included with the Software, such as FFmpeg and Electron, are licensed under their own terms, and nothing in this disclaimer or in the Software's license limits the rights those terms give. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 This document is provided for information and does not constitute legal advice.
