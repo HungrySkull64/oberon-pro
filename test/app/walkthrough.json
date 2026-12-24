@@ -146980,7 +146980,7 @@
    "timeline"
   ]
  },
- "look at the start page and go back to the edit": {
+ "stop a speed check": {
   "clips": [
    {
     "file": "ann.wav",
@@ -147125,6 +147125,550 @@
   ],
   "time": "00:00:00:00",
   "hint": "The microphone and camera are off again.",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "sky.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "ann.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Camera 1.mp4",
+    6,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 6,
+    "name": "Recordings",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "check the speed and use the settings that suit this computer": {
+  "clips": [
+   {
+    "file": "ann.wav",
+    "id": 1,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "ben.wav",
+    "id": 2,
+    "track": "A2",
+    "start": 0,
+    "in": 0,
+    "out": 23.5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   2,
+   2
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 39.16667,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4.66667
+   ],
+   [
+    "Sequence 4",
+    true,
+    false,
+    2
+   ],
+   [
+    "Sequence 5",
+    true,
+    false,
+    5
+   ],
+   [
+    "Sequence 6",
+    true,
+    true,
+    24
+   ],
+   [
+    "Sequence 3",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Your settings now suit this computer",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "sky.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "ann.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Camera 1.mp4",
+    6,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 6,
+    "name": "Recordings",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
+ "look at the start page and go back to the edit": {
+  "clips": [
+   {
+    "file": "ann.wav",
+    "id": 1,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "ben.wav",
+    "id": 2,
+    "track": "A2",
+    "start": 0,
+    "in": 0,
+    "out": 23.5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   2,
+   2
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 39.16667,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4.66667
+   ],
+   [
+    "Sequence 4",
+    true,
+    false,
+    2
+   ],
+   [
+    "Sequence 5",
+    true,
+    false,
+    5
+   ],
+   [
+    "Sequence 6",
+    true,
+    true,
+    24
+   ],
+   [
+    "Sequence 3",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Your settings now suit this computer",
   "bin": [
    [
     "one.mp4",
