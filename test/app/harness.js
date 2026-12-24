@@ -40,6 +40,20 @@ function makeMedia(dir) {
   return files;
 }
 
+// Runs in the window: keeps every microphone, camera and screen that is ever turned on.
+function noteStreams() {
+  window.streams = [];
+  const devices = navigator.mediaDevices;
+  for (const ask of ['getUserMedia', 'getDisplayMedia']) {
+    const real = devices[ask].bind(devices);
+    devices[ask] = async (what) => {
+      const stream = await real(what);
+      window.streams.push(stream);
+      return stream;
+    };
+  }
+}
+
 // The app's helper processes can still be writing for a moment after it is gone.
 async function removeFolder(dir, tries = 15) {
   try {
@@ -80,6 +94,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.waitForFunction(() => window.__wavecut);
+  await page.evaluate(noteStreams);
   const kill = async () => {
     // Not app.close(): after a failure the app may be busy, or asking a question.
     const gone = new Promise((done) => {

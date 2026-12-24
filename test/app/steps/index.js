@@ -15,7 +15,7 @@ module.exports = [
   ...require('./short-clips'),
   ...require('./sound'),
   ...require('./speed'),
-  ...require('./voice'),
+  ...require('./record'),
   ...require('./touchup'),
   ...require('./settings'),
   ...require('./shapes'),
@@ -37,5 +37,6 @@ module.exports = [
   ...require('./deep-color'),
   ...require('./comfort'),
   ...require('./podcast'),
+  ...require('./camera'),
   ...require('./guard'),
 ];
