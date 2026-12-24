@@ -121,3 +121,66 @@
   border-radius: 3px;
   background: var(--accent);
 }
+
+/* Every word */
+.tu-views {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+.tu-views[hidden] {
+  display: none;
+}
+.tu-by-words {
+  margin: 10px 0 14px;
+}
+.tu-said {
+  height: 260px;
+  padding: 4px 10px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  line-height: 1.7;
+}
+.tu-paragraph {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  margin: 6px 0;
+}
+.tu-paragraph time {
+  color: var(--dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+.tu-paragraph b {
+  display: block;
+  color: var(--accent-2);
+}
+.tu-paragraph p {
+  margin: 0;
+}
+.tu-word {
+  cursor: text;
+}
+.tu-word.gone {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.tu-word[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.tu-no-words {
+  color: var(--dim);
+}
+.tu-word-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+#tu-word-hint {
+  color: var(--dim);
+  font-size: 12px;
+}

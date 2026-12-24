@@ -13,9 +13,12 @@ const TOUCH_CHOICES = {
 // words: null until they are known      hears: there is a sound to go by
 // stack: the layers, if it is several clips; m and clip are null then (stack-scan.js)
 // peaks, hear: how loud it is, and the sound from one time to another, for found.js
+// said: every word, in order (said.js)      out: the ids of those taken out by hand
+// ticked: the cuts that were ticked or unticked by hand, and which it was
 // look: { frame, voice }, each null when there is nothing to do; voice is undefined until it is known
 const touch = {
   ...{ m: null, clip: null, stack: null, range: [0, 0], words: null, cuts: [], look: {} },
+  ...{ said: [], out: new Set(), ticked: new Map() },
   how: { ...TOUCH_CHOICES },
 };
 
@@ -64,8 +67,11 @@ function openOne(on) {
   setUpVoice();
 }
 
-const startTouchup = (on) =>
+function startTouchup(on) {
   Object.assign(touch, { ...on, words: null, trouble: '', cuts: [], how: savedTouchChoices() });
+  Object.assign(touch, { said: [], out: new Set(), ticked: new Map() });
+  startWordView();
+}
 
 // The sound of media m from one time to another.
 const hearMedia = (m, from, to) => {
@@ -156,20 +162,50 @@ function showTouchRows() {
 // The cuts in one clip.
 function planClip(how) {
   const { peaks, words, range } = touch;
-  return planCuts({ peaks, perSecond: WAVE_PER_SECOND, words: how.slips ? words : null, range, how });
+  const known = how.slips || how.gone.size ? words : null;
+  return planCuts({ peaks, perSecond: WAVE_PER_SECOND, words: known, range, how });
 }
 
-// Works the cuts out again, keeping what was left out by hand.
+const sameCut = (c) => `${c.kind} ${c.from.toFixed(2)}`;
+
+// Everything to cut: what is found, and the words taken out by hand.
+function allCuts() {
+  const { how, stack, out } = touch;
+  const lists = stack ? stack.layers.map((l) => ownWords(l, stack.podcast)) : [touch.words];
+  touch.said = saidIn(lists);
+  const gone = new Set(touch.said.filter((w) => out.has(w.id)).map((w) => w.word));
+  const plan = { ends: how.ends, slips: how.slips, pause: +how.pause, gone };
+  const hand = handCuts(touch.said, out, touchSound());
+  if (stack) markTalkedOver(hand, touch.said, stack.layers);
+  return withHandCuts(stack ? planStack(plan) : planClip(plan), hand);
+}
+
+const touchSound = () => ({ peaks: touch.peaks, perSecond: WAVE_PER_SECOND, range: touch.range });
+
+// Works the cuts out again, keeping what was chosen by hand.
 function planTouchup() {
-  const { how, hears, stack } = touch;
-  const same = (c) => `${c.kind} ${c.from.toFixed(2)}`;
-  const before = new Map(touch.cuts.map((c) => [same(c), c.on]));
-  const plan = { ends: how.ends, slips: how.slips, pause: +how.pause };
-  const found = hears ? (stack ? planStack(plan) : planClip(plan)) : [];
-  touch.cuts = found.map((c) => ({ ...c, on: before.get(same(c)) ?? c.sure }));
-  $('tu-wave').hidden = $('tu-list').hidden = !hears;
-  if (hears) listFound(touch, touch.cuts, showTouchSums);
+  const { hears, ticked } = touch;
+  touch.cuts = (hears ? allCuts() : []).map((c) => ({ ...c, on: ticked.get(sameCut(c)) ?? c.sure }));
+  $('tu-wave').hidden = !hears;
+  if (hears) listFound(touch, touch.cuts, tickCut);
+  showWordView();
   showTouchSums();
+}
+
+// A cut was ticked or unticked in the list. Unticking words puts them back.
+function tickCut(c) {
+  rememberWords();
+  if (c.kind !== 'words') {
+    touch.ticked.set(sameCut(c), c.on);
+    showWordView();
+    showTouchSums();
+    return;
+  }
+  const row = touch.cuts.indexOf(c);
+  for (const id of c.ids) touch.out.delete(id);
+  planTouchup();
+  const boxes = $('tu-list').querySelectorAll('input');
+  (boxes[Math.min(row, boxes.length - 1)] || $('tu-cancel')).focus();
 }
 
 const cutsOn = () => touch.cuts.filter((c) => c.on);
@@ -250,6 +286,7 @@ window.addEventListener(
     if ($('touchup').hidden) return;
     e.stopImmediatePropagation();
     if (e.key === 'Escape') closeTouchup();
+    else wordKey(e);
   },
   true,
 );

@@ -261,7 +261,7 @@
       <button class="tool toggle" id="t-scrub-sound" aria-label="Sound while dragging the playhead" title="Hear the sound while dragging the playhead (Shift+S)">♪</button>
       <button class="tool" id="t-unlink" title="Unlink (or link) the selected clips' picture and sound (Ctrl+L)">Unlink</button>
       <button class="tool toggle on" id="t-link" title="Linked Selection: picking a clip's picture also picks its sound. Alt+click picks one alone.">Linked</button>
-      <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips and long pauses, frame a small picture and clean up the voice. Select a whole podcast, stacked on the tracks, to touch it up as one (Shift+T)">✦ Touch up</button>
+      <button class="tool" id="t-touchup" aria-label="Touch up" title="Touch up the selected clip: trim its loose ends, take out slips, long pauses or any words you pick, frame a small picture and clean up the voice. Select a whole podcast, stacked on the tracks, to touch it up as one (Shift+T)">✦ Touch up</button>
       <button class="tool" id="t-isolate" aria-label="Isolate" title="Keep only a person, a thing, a shape or text of the clip, and hide the rest (Shift+I)">◎ Isolate</button>
       <button class="tool" id="t-record" aria-label="Record yourself" title="Record your voice, your camera or your screen from the playhead on, while the edit plays (Shift+R)">● Record</button>
       <button class="tool" id="t-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
@@ -453,7 +453,15 @@
       <div class="tu-layers" id="tu-layers"></div>
       <canvas class="tu-wave" id="tu-wave"></canvas>
       <div class="tu-listening" id="tu-listening"><div class="ex-bar"><div id="tu-fill"></div></div><span id="tu-doing"></span></div>
+      <div class="tu-views" id="tu-views">
+        <button class="tool" id="tu-see-found">What it found</button>
+        <button class="tool" id="tu-see-said" title="Read everything that is said, and take out words or whole sentences">Every word</button>
+      </div>
       <div class="tu-list" id="tu-list"></div>
+      <div class="tu-by-words" id="tu-by-words" hidden>
+        <div class="tu-said" id="tu-said" role="listbox" aria-multiselectable="true" aria-label="Every word" tabindex="0"></div>
+        <div class="tu-word-tools"><button class="tool" id="tu-hear" aria-label="Hear the picked words" title="Hear the picked words (Space)">▶</button><button class="btn" id="tu-take">Take out</button><span id="tu-word-hint"></span></div>
+      </div>
       <div class="tu-options">
         <label><input type="checkbox" id="tu-ends"> Trim the loose start and end</label>
         <label><input type="checkbox" id="tu-slips"> Take out slips and restarts</label>
@@ -761,9 +769,11 @@
   <script src="app/touchup/line-up.js"></script>
   <script src="app/touchup/shots.js"></script>
   <script src="app/touchup/stack-apply.js"></script>
+  <script src="app/touchup/said.js"></script>
   <script src="app/touchup/listen.js"></script>
   <script src="app/touchup/found.js"></script>
   <script src="app/touchup/stack-scan.js"></script>
+  <script src="app/touchup/word-view.js"></script>
   <script src="app/touchup/stack-window.js"></script>
   <script src="app/touchup/window.js"></script>
   <script src="app/captions/captions.js"></script>

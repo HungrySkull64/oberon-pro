@@ -105,11 +105,13 @@ function slipCuts(words, peaks, perSecond, range) {
     to: edge(s.next),
     sure: s.sure,
     text: s.text,
+    said: words.slice(s.first, s.next),
   }));
 }
 
 // Everything found in [a, b) of the media: [{ kind, from, to, sure, … }], in order.
-// how: { ends, pause (longest allowed, 0 for any), slips }. words: null if unknown.
+// how: { ends, pause (longest allowed, 0 for any), slips, gone (a Set of words taken out
+// by hand: the talk starts and ends without them) }. words: null if unknown.
 function planCuts({ peaks, perSecond, words, range, how }) {
   const runs = loudRuns(peaks, perSecond, ...range);
   const slips = how.slips && words ? slipCuts(words, peaks, perSecond, range) : null;
@@ -118,7 +120,7 @@ function planCuts({ peaks, perSecond, words, range, how }) {
 
 // slips: null if they aren't to be cut, or can't be known.
 function cutsFrom({ runs, words, slips, range, how }) {
-  const span = talkSpan(runs, words);
+  const span = talkSpan(runs, how.gone?.size && words ? words.filter((w) => !how.gone.has(w)) : words);
   if (!span) return [];
   const found = [];
   if (slips) found.push(...slips, ...noiseCuts(runs, words, span));
