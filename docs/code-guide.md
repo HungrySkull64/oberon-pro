@@ -44,6 +44,7 @@ How Oberon Pro's code is laid out and how to keep it easy to read. `npm run lint
 | `src/app/tour/` | The look around for someone new. `stops.js` is what it shows and says: keep it short, and up to date when a panel moves. `place.js` works out where the card goes. It is offered once, the first time the app is ever opened (`src/main/first-time.js`), after the first new project |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
+| `src/app/speed-check/` | The speed check. `scenes.js` lays out an edit that is never part of the project, `timing.js` times playing, stopping and exporting it with the app's own players and exporter, `run.js` does it all in turn, and `verdict.js` works out from the numbers which settings suit the computer. Work done in the background waits while `speedCheck.job` is set: anything new of that kind must too, or it is timed along. The test videos come from `src/main/speed-check.js` |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
 | `engine/core/` | The Rust engine, with no ties to Node or the window, so Driftwave can share it |
 | `engine/node/` | The thin layer that lets JavaScript call it |

@@ -34,7 +34,7 @@ async function startExport() {
   const { from, to } = exportRange();
   if (exp.job || !(to > from)) return;
   const f = EXPORT_FORMATS[exp.set.format];
-  localStorage.setItem('export-settings', JSON.stringify(exp.set));
+  keepExportSettings();
   const job = { stopped: false, started: performance.now(), shown: 0, progress: exportProgress };
   exp.job = job;
   let begun = false;

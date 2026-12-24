@@ -15,7 +15,7 @@ const countLightBytes = () =>
 
 // Makes the copies that are missing, one after another. Call it when there may be some.
 const makeLightCopies = newestWins(async () => {
-  while (lightCopies.on) {
+  while (lightCopies.on && !speedCheck.job) {
     const m = nextToLighten(media, new Set(tl.clips.map((c) => c.m)));
     if (!m) return;
     await makeLightCopy(m);

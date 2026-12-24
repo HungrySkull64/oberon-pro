@@ -212,6 +212,16 @@ contextBridge.exposeInMainWorld('oberon', {
     return exportFiles;
   },
   endExport: (ok) => ipcRenderer.invoke('export:end', ok),
+  // Timing the app (src/main/speed-check.js): test videos, and a file to export to.
+  speedCheck: {
+    begin: async () => {
+      const files = await ipcRenderer.invoke('speed-check:begin');
+      exportFiles = files || {};
+      return files;
+    },
+    end: () => ipcRenderer.invoke('speed-check:end'),
+    copy: (text) => ipcRenderer.invoke('speed-check:copy', text),
+  },
   exportProgress: (p) => ipcRenderer.send('export:progress', p),
   onExportStop: (fn) => ipcRenderer.on('export:stop', () => fn()),
   showExport: () => ipcRenderer.send('export:show'),

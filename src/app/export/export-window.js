@@ -21,6 +21,8 @@ function loadExportSettings() {
   }
 }
 
+const keepExportSettings = () => localStorage.setItem('export-settings', JSON.stringify(exp.set));
+
 const hasMarks = () => tl.markIn !== null || tl.markOut !== null;
 const partOf = (range) => exportPart(range, tl.markIn, tl.markOut, tlDuration());
 // What will be exported.

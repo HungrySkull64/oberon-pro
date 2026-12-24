@@ -62,6 +62,7 @@ const qualityItems = () => [
   },
   prepareItem(),
   ...lightCopyItems(),
+  speedCheckItem(),
   { line: true },
 ];
 

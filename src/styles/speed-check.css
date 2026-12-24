@@ -1,0 +1,9 @@
+/* The Speed check window (app/speed-check/window.js). It borrows the Export window's card,
+   rows and bar. */
+#speed-check .ex-row {
+  grid-template-columns: 170px 1fr;
+  overflow-wrap: anywhere;
+}
+#sc-advice {
+  margin: 14px 0 4px;
+}

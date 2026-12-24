@@ -46,6 +46,7 @@ const mayPrepare = () =>
   !progOn() &&
   !activeMode().playing() &&
   !exp.job &&
+  !speedCheck.job &&
   !isRecording() &&
   !exactProg.busy &&
   !$('viewer').closest('[inert]');

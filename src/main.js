@@ -15,6 +15,7 @@
 //   subject.js  finding and following a subject, for Isolate
 //   light-copies.js  lighter copies of heavy videos, for the preview
 //   prepared.js  heavy parts of the edit made ready, for the preview
+//   speed-check.js  test videos for timing the app, and what computer this is
 //   driftwave.js  playing clips in the Driftwave player, and asking what it plays
 //   engine.js   loading the Rust engine (used by the window's preload)
 //   ffmpeg.js   finding the FFmpeg program
@@ -43,6 +44,7 @@ const { registerWords } = require('./main/words');
 const { registerSubject } = require('./main/subject');
 const { registerLightCopies } = require('./main/light-copies');
 const { registerPrepared } = require('./main/prepared');
+const { registerSpeedCheck } = require('./main/speed-check');
 const { registerDriftwave } = require('./main/driftwave');
 const { registerProject, noteStartFile, openFromOutside } = require('./main/project');
 
@@ -58,6 +60,7 @@ registerWords(ipcMain);
 registerSubject(ipcMain);
 registerLightCopies(ipcMain);
 registerPrepared(ipcMain);
+registerSpeedCheck(ipcMain);
 registerDriftwave(ipcMain, getWin);
 
 if (!app.requestSingleInstanceLock()) {
