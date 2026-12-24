@@ -61,6 +61,7 @@ const qualityItems = () => [
     action: () => changeQuality({ effects: !quality.effects }),
   },
   ...lightCopyItems(),
+  speedCheckItem(),
   { line: true },
 ];
 

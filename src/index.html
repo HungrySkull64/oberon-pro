@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="styles/settings.css">
   <link rel="stylesheet" href="styles/comfort.css">
   <link rel="stylesheet" href="styles/speed.css">
+  <link rel="stylesheet" href="styles/speed-check.css">
   <link rel="stylesheet" href="styles/record.css">
   <link rel="stylesheet" href="styles/sound.css">
   <link rel="stylesheet" href="styles/touchup.css">
@@ -379,6 +380,32 @@
       <div class="ex-presets cf-sizes" id="cf-sizes" role="group" aria-labelledby="cf-size-name"></div>
       <label class="cf-calm"><input type="checkbox" id="cf-calm"><span>Calm animations<small>Nothing moves unless you play or drag it</small></span></label>
       <div class="ex-actions"><button class="btn primary" id="cf-done">Done</button></div>
+    </div>
+  </div>
+
+  <div class="export" id="speed-check" data-stage="setup" role="dialog" aria-modal="true" aria-labelledby="sc-title" hidden>
+    <div class="ex-card">
+      <h3 id="sc-title">Speed check</h3>
+      <div class="ex-stage setup">
+        <p class="ex-text">Times playback, dragging and export on this computer, then finds the settings that suit it.</p>
+        <p class="ex-note">Your project isn't touched, and nothing leaves this computer. Leave the computer alone while it runs.</p>
+        <div class="ex-actions"><button class="btn ex-close">Cancel</button><button class="btn primary" id="sc-go">Start</button></div>
+      </div>
+      <div class="ex-stage busy">
+        <div class="ex-bar"><div class="ex-fill" id="sc-fill"></div></div>
+        <div class="ex-line"><span id="sc-now" role="status"></span></div>
+        <div class="ex-actions"><button class="btn" id="sc-stop">Stop</button></div>
+      </div>
+      <div class="ex-stage done">
+        <div id="sc-results"></div>
+        <div id="sc-advice"></div>
+        <div id="sc-changes"></div>
+        <div class="ex-actions"><button class="btn ex-close">Close</button><button class="btn" id="sc-copy" title="Every number, as text to paste somewhere">Copy results</button><button class="btn primary" id="sc-use">Use these settings</button></div>
+      </div>
+      <div class="ex-stage failed">
+        <p class="ex-text" id="sc-error"></p>
+        <div class="ex-actions"><button class="btn primary ex-close">Close</button></div>
+      </div>
     </div>
   </div>
 
@@ -762,6 +789,11 @@
   <script src="app/export/export-window.js"></script>
   <script src="app/export/export-place.js"></script>
   <script src="app/export/export-run.js"></script>
+  <script src="app/speed-check/verdict.js"></script>
+  <script src="app/speed-check/scenes.js"></script>
+  <script src="app/speed-check/timing.js"></script>
+  <script src="app/speed-check/run.js"></script>
+  <script src="app/speed-check/window.js"></script>
   <script src="app/touchup/slips.js"></script>
   <script src="app/touchup/plan.js"></script>
   <script src="app/touchup/apply.js"></script>

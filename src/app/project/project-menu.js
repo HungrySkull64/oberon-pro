@@ -43,6 +43,7 @@ async function projectMenu() {
     { line: true },
     { label: 'Project settings…', action: openSettings },
     { label: 'Accessibility…', title: 'Text size and calmer animations', action: openComfort },
+    speedCheckItem(),
     driftwaveSwitch(),
   ];
   const doubleClick = await ob.opensByDoubleClick();
