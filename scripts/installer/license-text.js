@@ -17,7 +17,7 @@ Copyright (c) 2026 HungrySkullMedia. All rights not expressly granted are reserv
 
 4. Content. The Software does not host, provide or endorse any content. You are solely responsible for ensuring that any content you edit or export with the Software is used lawfully.
 
-5. Third-Party Components. FFmpeg, Electron and other components included with the Software are licensed under their own terms, as listed in THIRD_PARTY_NOTICES.md in the folder it is installed in.
+5. Third-Party Components. FFmpeg, Electron and other components included with the Software are licensed under their own terms, as listed in THIRD_PARTY_NOTICES.md in the folder it is installed in. Nothing in this notice or in the license below limits the rights those terms give you.
 
 6. No Warranty. The Software is provided "as is", without warranty of any kind. To the fullest extent permitted by law, the copyright holder shall not be liable for any damages arising from the use of the Software, including any loss of footage or projects.
 

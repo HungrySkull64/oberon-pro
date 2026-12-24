@@ -5,6 +5,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { engineLicenses } = require('./engine-licenses');
 
 const root = path.join(__dirname, '..');
 const run = (cmd, args) =>
@@ -38,6 +39,7 @@ const { packager } = require('@electron/packager');
       /^\/docs/,
       /^\/scripts/,
       /^\/models/,
+      /^\/licenses/,
       otherSystems,
       /^\/\.github/,
       /^\/eslint\.config\.js/,
@@ -65,6 +67,8 @@ const { packager } = require('@electron/packager');
     ['models/subject/LICENSE.txt', 'Subject-model-LICENSE.txt'],
   ])
     fs.copyFileSync(path.join(root, from), path.join(out, to));
+  fs.cpSync(path.join(root, 'licenses'), path.join(out, 'licenses'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'licenses', 'Engine.txt'), engineLicenses());
   console.log(`Packaged: ${path.relative(root, out)}`);
 })().catch((e) => {
   console.error(e);
