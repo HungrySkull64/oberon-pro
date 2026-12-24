@@ -7,8 +7,8 @@ const path = require('node:path');
 const { openApp, answerDialogs } = require('./harness');
 
 const addMedia = async ({ page, files }) => {
-  await page.evaluate((f) => window.__wavecut.addMedia(f), files.slice(0, 1));
-  await page.waitForFunction(() => window.__wavecut.media[0].info);
+  await page.evaluate((f) => window.__oberon.addMedia(f), files.slice(0, 1));
+  await page.waitForFunction(() => window.__oberon.media[0].info);
 };
 const closeWindow = ({ app }) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
 const askedWhat = ({ app }) => app.evaluate(({ dialog }) => dialog.asked);
@@ -22,9 +22,9 @@ async function closing(first) {
   await addMedia(first);
   await answerDialogs(first.app, { button: 2 });
   await closeWindow(first);
-  await first.page.waitForFunction(() => !window.__wavecut.work.busy);
+  await first.page.waitForFunction(() => !window.__oberon.work.busy);
   assert.match(await askedWhat(first), /Save your changes/);
-  const file = path.join(first.dir, 'Closed.wavecut');
+  const file = path.join(first.dir, 'Closed.oberon');
   await answerDialogs(first.app, { button: 0, save: file });
   const closed = gone(first);
   await closeWindow(first);
@@ -41,7 +41,7 @@ async function crashing(first) {
   await second.kill();
   assert.ok(fs.existsSync(copy), 'a safety copy was made');
   const third = await openApp({ again: first, answers: { button: 0 } });
-  await third.page.waitForFunction(() => window.__wavecut.media.length === 1 && window.__wavecut.work.changed);
+  await third.page.waitForFunction(() => window.__oberon.media.length === 1 && window.__oberon.work.changed);
   return third;
 }
 

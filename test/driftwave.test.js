@@ -14,7 +14,7 @@ const STATE = { path: FILE, link: null, time: 12.5 };
 
 // Runs `use` with an address of its own, and a link to it that is off at first.
 async function withLink(use) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-link-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-link-'));
   const address = process.platform === 'win32' ? `\\\\.\\pipe\\${path.basename(dir)}` : path.join(dir, 'link.sock');
   let now = null;
   const link = createDriftwaveLink({ address, retry: 20, tell: (s) => (now = s) });

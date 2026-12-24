@@ -1,7 +1,7 @@
 'use strict';
 // Talks to the Driftwave player through its Editor link: a pipe on this computer
 // with one JSON message per line (docs/editor-link.md in Driftwave's repository).
-// WaveCut Pro only ever connects to it, so nothing here listens for other apps.
+// Oberon Pro only ever connects to it, so nothing here listens for other apps.
 const net = require('net');
 const path = require('path');
 

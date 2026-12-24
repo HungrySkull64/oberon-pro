@@ -1,14 +1,14 @@
 //! 10-bit video keeps its colors, exactly, from a file to the window and back into a
 //! file. Skipped when FFmpeg isn't installed.
 
+use oberon_core::encoders::Encoder;
+use oberon_core::exact::{exact_frame, Stop};
+use oberon_core::export::{ExportConfig, Exporter, Format, Quality};
+use oberon_core::player::PlayerConfig;
+use oberon_core::probe::probe;
+use oberon_core::time::Rate;
 use std::collections::HashSet;
 use std::process::Command;
-use wavecut_core::encoders::Encoder;
-use wavecut_core::exact::{exact_frame, Stop};
-use wavecut_core::export::{ExportConfig, Exporter, Format, Quality};
-use wavecut_core::player::PlayerConfig;
-use wavecut_core::probe::probe;
-use wavecut_core::time::Rate;
 
 const W: u32 = 512;
 const H: u32 = 64;
@@ -49,12 +49,12 @@ fn picture(ff: &str, path: &str) -> Vec<[f64; 4]> {
 
 #[test]
 fn ten_bits_there_and_back() {
-    let ff = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ff = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if !Command::new(&ff).arg("-version").output().is_ok_and(|o| o.status.success()) {
         eprintln!("FFmpeg not found, skipping");
         return;
     }
-    let dir = std::env::temp_dir().join(format!("wavecut-deep-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oberon-deep-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = |name: &str| dir.join(name).to_str().unwrap().to_string();
 

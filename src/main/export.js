@@ -34,7 +34,7 @@ function beginExport(win, wanted, sources) {
   job = {
     wanted,
     part: partPath(path.join(wanted.folder, placeFor(wanted).file)),
-    sound: path.join(app.getPath('temp'), `wavecut-export-${process.pid}.f32`),
+    sound: path.join(app.getPath('temp'), `oberon-export-${process.pid}.f32`),
     awake: powerSaveBlocker.start('prevent-app-suspension'),
   };
   return { part: job.part, sound: job.sound };

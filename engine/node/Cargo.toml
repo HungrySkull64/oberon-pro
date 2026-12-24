@@ -1,6 +1,6 @@
 [package]
-name = "wavecut-node"
-description = "Node/Electron bindings for the WaveCut Pro engine"
+name = "oberon-node"
+description = "Node/Electron bindings for the Oberon Pro engine"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
 test = false
 
 [dependencies]
-wavecut-core = { path = "../core" }
+oberon-core = { path = "../core" }
 napi = { version = "3", default-features = false, features = ["napi6"] }
 napi-derive = "3"
 

@@ -162,6 +162,6 @@ function setCaptionLength(length) {
 
 async function saveCaptionFile() {
   const captions = captionClips().map((c) => ({ text: captionText(c), from: c.start, to: clipEnd(c) }));
-  const name = await wc.saveCaptions(srtText(captions), $('project-name').textContent);
+  const name = await ob.saveCaptions(srtText(captions), $('project-name').textContent);
   if (name) setStatusHint(`Saved ${name}`);
 }

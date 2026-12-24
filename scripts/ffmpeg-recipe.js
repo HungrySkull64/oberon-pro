@@ -33,7 +33,7 @@ function forbidden(program) {
   return null;
 }
 
-const sourceText = (system) => `FFmpeg included with WaveCut Pro (${system}-x64)
+const sourceText = (system) => `FFmpeg included with Oberon Pro (${system}-x64)
 
 Version: ${FFMPEG.version}
 Licence: GNU General Public License v3 (see LICENSE.txt next to this file).
@@ -41,15 +41,15 @@ Licence: GNU General Public License v3 (see LICENSE.txt next to this file).
 Built by HungrySkullMedia from FFmpeg's unchanged source, with the build tools of
 ${SCRIPTS}, leaving out the DVD and Blu-ray parts:
 ${LEFT_OUT.join(' ')}
-The build script is scripts/build-ffmpeg.js in https://github.com/HungrySkull64/wavecut-pro
+The build script is scripts/build-ffmpeg.js in https://github.com/HungrySkull64/oberon-pro
 
 FFmpeg source for this exact version: ${SOURCE}/tree/${FFMPEG.commit}
 Source archive: ${FFMPEG.archive}
 Build scripts: ${SCRIPTS}/tree/${TOOLS.commit}
 They name the address and exact version of every library built into it (in scripts.d).
 Build scripts archive: ${SCRIPTS}/archive/${TOOLS.commit}.tar.gz
-Copies are also attached to each WaveCut Pro release on GitHub:
-https://github.com/HungrySkull64/wavecut-pro/releases
+Copies are also attached to each Oberon Pro release on GitHub:
+https://github.com/HungrySkull64/oberon-pro/releases
 `;
 
 module.exports = { FFMPEG, TOOLS, LEFT_OUT, forbidden, sourceText };

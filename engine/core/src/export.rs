@@ -201,7 +201,7 @@ impl Exporter {
         let mut proc = Running(cmd.spawn()?);
         let stdin = proc.0.stdin.take();
         let mut err = proc.0.stderr.take().unwrap();
-        let errors = thread::Builder::new().name("wavecut-export-log".into()).spawn(move || {
+        let errors = thread::Builder::new().name("oberon-export-log".into()).spawn(move || {
             let mut text = Vec::new();
             let _ = err.read_to_end(&mut text);
             String::from_utf8_lossy(&text).into_owned()

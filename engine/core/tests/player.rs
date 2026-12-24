@@ -1,22 +1,22 @@
 //! Plays a generated clip through FFmpeg. Skipped when FFmpeg isn't installed.
 
+use oberon_core::exact::{exact_frame, Stop};
+use oberon_core::player::{Player, PlayerConfig};
+use oberon_core::probe::probe;
+use oberon_core::time::Rate;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};
-use wavecut_core::exact::{exact_frame, Stop};
-use wavecut_core::player::{Player, PlayerConfig};
-use wavecut_core::probe::probe;
-use wavecut_core::time::Rate;
 
 fn ffmpeg() -> Option<String> {
-    let bin = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let bin = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     Command::new(&bin).arg("-version").output().ok().filter(|o| o.status.success()).map(|_| bin)
 }
 
 /// A 3 s, 25 fps, 320x180 clip whose frame number is burned into the colour of
 /// the top-left pixel (red = frame * 3), with a 440 Hz tone.
 fn clip(ffmpeg: &str, name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("wavecut-test-{name}-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oberon-test-{name}-{}.mp4", std::process::id()));
     let ok = Command::new(ffmpeg)
         .args([
             "-y",
@@ -131,7 +131,7 @@ fn probe_exact_frames_and_playback() {
     }
     assert!(samples >= 48_000);
     // FFmpeg's test tone is at 1/8 volume: about 3 s of peaks near 0.125.
-    let peaks = wavecut_core::waveform::peaks(&ff, path.to_str().unwrap(), 100).unwrap();
+    let peaks = oberon_core::waveform::peaks(&ff, path.to_str().unwrap(), 100).unwrap();
     assert!((295..=305).contains(&peaks.len()), "{} peaks", peaks.len());
     assert!((0.1..0.15).contains(&peaks[100]), "peak {}", peaks[100]);
     let _ = std::fs::remove_file(path);

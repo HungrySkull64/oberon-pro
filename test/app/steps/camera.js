@@ -9,12 +9,12 @@ const canTurnOn = () => !document.getElementById('rec-on').disabled;
 const stage = (want) => document.getElementById('recorder').dataset.stage === want;
 const filmClips = (page) =>
   page.evaluate(() => {
-    const { tl } = window.__wavecut;
+    const { tl } = window.__oberon;
     return tl.clips
       .filter((c) => c.m.name.startsWith('Camera'))
       .map((c) => ({ use: c.use, start: c.start, len: c.out - c.in, size: c.effects[0]?.params.scale }));
   });
-const recordings = (dir) => fs.readdirSync(path.join(dir, 'WaveCut Pro Recordings')).filter((f) => !/^Voice/.test(f));
+const recordings = (dir) => fs.readdirSync(path.join(dir, 'Oberon Pro Recordings')).filter((f) => !/^Voice/.test(f));
 
 async function openCamera({ click, choose, wait }) {
   await click('#t-record');
@@ -61,7 +61,7 @@ module.exports = [
       const { page, dir, click, key, wait } = user;
       await key('Home');
       await page.evaluate(() => {
-        const { addClip, media } = window.__wavecut;
+        const { addClip, media } = window.__oberon;
         addClip(
           media.find((m) => m.name === 'one.mp4'),
           'V1',
@@ -74,7 +74,7 @@ module.exports = [
       await wait(stage, 'on');
       await page.waitForTimeout(1000);
       await key('Space');
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.m.name === 'Camera 1.mp4'));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.m.name === 'Camera 1.mp4'));
       const clips = await filmClips(page);
       assert.deepStrictEqual(clips.map((c) => c.use).sort(), ['audio', 'video']);
       assert.ok(clips.every((c) => c.start === 0 && c.len > 0.8 && c.len < 10));

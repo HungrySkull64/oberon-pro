@@ -1,7 +1,7 @@
-//! WaveCut Pro engine core.
+//! Oberon Pro engine core.
 //!
 //! Plain Rust with no Node or UI ties, so it can be tested on its own and shared
-//! by WaveCut Pro and Driftwave. `wavecut-node` exposes it to the Electron app.
+//! by Oberon Pro and Driftwave. `oberon-node` exposes it to the Electron app.
 //!
 //! - `time`: tick-based timeline time and frame rates
 //! - `probe`: what a media file holds (size, frame rate, length, audio)

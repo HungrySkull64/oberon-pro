@@ -42,7 +42,7 @@ module.exports = [
     async (user) => {
       await user.click('#driftwave-btn');
       await pick(user, 'Bring it in at this moment');
-      await user.wait(() => window.__wavecut.src.m?.name === 'film.mp4' && window.__wavecut.src.time === 1.5);
+      await user.wait(() => window.__oberon.src.m?.name === 'film.mp4' && window.__oberon.src.time === 1.5);
       assert.strictEqual(player.heard.at(-1).cmd, 'pause');
     },
   ],

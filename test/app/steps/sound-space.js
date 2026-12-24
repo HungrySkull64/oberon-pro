@@ -5,14 +5,14 @@ const assert = require('node:assert');
 const { namelessControls } = require('./names');
 const { panelPlaces } = require('./places');
 
-const undoSteps = (page) => page.evaluate(() => window.__wavecut.tl.undo.length);
+const undoSteps = (page) => page.evaluate(() => window.__oberon.tl.undo.length);
 const strip = (id) => `.mx-strip[data-id="${id}"]`;
 
 // Drags a box in the pitch view: seconds from..to, and low..high Hz.
 async function dragBox(page, box) {
   const [x0, y0, x1, y1] = await page.evaluate(([from, to, low, high]) => {
     const r = roomEl.getBoundingClientRect();
-    const { roomX } = window.__wavecut;
+    const { roomX } = window.__oberon;
     const y = (hz) => r.top + pitchY(hz, roomEl.clientHeight);
     return [r.left + roomX(from), y(high), r.left + roomX(to), y(low)];
   }, box);
@@ -33,7 +33,7 @@ module.exports = [
       before = { undo: await undoSteps(page), layout: await page.evaluate(() => layout.name) };
       // Something to hear, on a track that can be changed.
       clip = await page.evaluate(() => {
-        const { tl, TRACKS, media, addClip } = window.__wavecut;
+        const { tl, TRACKS, media, addClip } = window.__oberon;
         const free = TRACKS.find((t) => t.kind === 'audio' && !t.lock && !t.mute);
         const end = tl.clips.reduce((n, x) => Math.max(n, clipEnd(x)), 0);
         const c = addClip(
@@ -91,9 +91,9 @@ module.exports = [
     async ({ page, click, wait, key }) => {
       const { id, start } = clip;
       await page.evaluate((n) => {
-        window.__wavecut.openSoundPanel(window.__wavecut.tl.clips.find((c) => c.id === n));
+        window.__oberon.openSoundPanel(window.__oberon.tl.clips.find((c) => c.id === n));
       }, id);
-      const spots = () => page.evaluate((n) => spotsOf(window.__wavecut.tl.clips.find((c) => c.id === n).effects), id);
+      const spots = () => page.evaluate((n) => spotsOf(window.__oberon.tl.clips.find((c) => c.id === n).effects), id);
       assert.ok(!(await page.locator('#snd-cut').isVisible()), 'nothing is picked, so nothing to cut out');
       await click('#snd-pitches');
       await wait(() => !pitchTiles.busy && pitchTiles.made.size > 0);

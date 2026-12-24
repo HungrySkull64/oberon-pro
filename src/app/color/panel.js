@@ -148,7 +148,7 @@ function doubleStep(c, e) {
   changeEffects(c, [...c.effects.slice(0, at), copy, ...c.effects.slice(at)]);
 }
 
-const STEP_DRAG = 'application/x-wavecut-step';
+const STEP_DRAG = 'application/x-oberon-step';
 
 function dragStep(chip, c, e) {
   chip.draggable = true;

@@ -3,7 +3,7 @@
  * Builds the FFmpeg that ships in the Windows and Linux apps into build/ffmpeg-<system>/.
  * It is made with yt-dlp's build tools (https://github.com/yt-dlp/FFmpeg-Builds), but
  * without their DVD and Blu-ray parts: those can unlock copy-protected discs, which
- * WaveCut Pro must not hand out. FFmpeg's own source is used as it is.
+ * Oberon Pro must not hand out. FFmpeg's own source is used as it is.
  *
  *   node scripts/build-ffmpeg.js win32|linux        (needs Docker; takes about 10 minutes)
  *

@@ -8,7 +8,7 @@ Function folderPageShown
   SendMessage $0 ${WM_SETTEXT} 0 "STR:$(^InstallBtn)"
 FunctionEnd
 
-; "D:\" and "D:\Apps" become "D:\WaveCut Pro" and "D:\Apps\WaveCut Pro", so the
+; "D:\" and "D:\Apps" become "D:\Oberon Pro" and "D:\Apps\Oberon Pro", so the
 ; app's files never lie among someone's own.
 Function giveAppItsFolder
   ${Do}
@@ -126,7 +126,8 @@ FunctionEnd
 ; installing. If the person says no to Windows, everything stays as it was.
 Function folderProblemLeave
   ${If} $OldFolder != ""
-    !insertmacro waitForAppToClose "$OldFolder"
+    !insertmacro waitForAppToClose "$OldFolder\${EXE}"
+    !insertmacro waitForAppToClose "$OldFolder\${OLD_EXE}"
   ${EndIf}
   Call letOtherSetupStart
   ClearErrors

@@ -25,10 +25,10 @@ function shadesIn(file) {
 }
 
 const newSequence = async ({ page, click, wait }) => {
-  const before = await page.evaluate(() => window.__wavecut.sequences.length);
+  const before = await page.evaluate(() => window.__oberon.sequences.length);
   await click('#bin-sequence');
-  await wait((n) => window.__wavecut.sequences.length === n + 1, before);
-  return page.evaluate(() => window.__wavecut.stage.now.name);
+  await wait((n) => window.__oberon.sequences.length === n + 1, before);
+  return page.evaluate(() => window.__oberon.stage.now.name);
 };
 
 let sky = null; // the name of the sequence with the sky
@@ -41,16 +41,16 @@ module.exports = [
       const file = path.join(dir, 'sky.mp4');
       makeSky(file);
       sky = await newSequence(user);
-      await page.evaluate((f) => window.__wavecut.addMedia([f]), file);
-      await wait(() => window.__wavecut.media.find((m) => m.name === 'sky.mp4')?.thumb);
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      await wait(() => window.__oberon.media.find((m) => m.name === 'sky.mp4')?.thumb);
       await drag(row('sky.mp4'), ['V1', 0]);
-      await page.evaluate(() => window.__wavecut.showPanel('effects'));
+      await page.evaluate(() => window.__oberon.showPanel('effects'));
       await click('.lib-tabs [data-tab="video"]');
       await page.fill('.lib-find', 'Levels');
       await page.dblclick(effect('Levels'));
       await page.press('.lib-find', 'Escape');
       await page.evaluate(() => {
-        const [levels] = window.__wavecut.tl.clips[0].effects;
+        const [levels] = window.__oberon.tl.clips[0].effects;
         Object.assign(levels.params, { black: 40, white: 58 });
       });
       await key('Home');
@@ -68,7 +68,7 @@ module.exports = [
       assert.match(about, /hevc \(Main 10\).*yuv420p10le/);
       const shades = shadesIn(out);
       assert.ok(shades > 150, `only ${shades} shades`);
-      assert.strictEqual(await page.evaluate(() => window.__wavecut.media.at(-1).info.video.depth), 10);
+      assert.strictEqual(await page.evaluate(() => window.__oberon.media.at(-1).info.video.depth), 10);
       return out;
     },
   ],

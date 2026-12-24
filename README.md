@@ -1,18 +1,18 @@
-<p align="center"><img src="build/icon.png" width="128" alt="WaveCut Pro logo"></p>
+<p align="center"><img src="build/icon.png" width="128" alt="Oberon Pro logo"></p>
 
-# WaveCut Pro
+# Oberon Pro
 
-A free, fast desktop video editor for Windows, Mac and Linux. Easy to start with, with short-form vertical video as a first-class use case, and with spaces of their own for deeper color and sound work. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
+Oberon Pro (called WaveCut Pro until version 1.1) is a free, fast desktop video editor for Windows, Mac and Linux. Easy to start with, with short-form vertical video as a first-class use case, and with spaces of their own for deeper color and sound work. It shares its engine with [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), so over time the two become one app that both plays and edits.
 
-> Version 1.0. Import, preview, export to MP4, 10-bit HEVC, ProRes, MP3 or WAV, and a working timeline with a shortcut for everything: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Text and shapes are layers of their own, with colors, gradients and transparency, and can clip or cut a hole in the video below them. Speech turns into captions, on your own computer, that you can correct in a list and style all at once, with each word lit as it is said. Sound has a space of its own: a mixer with levels and effects for every track, loudness measured against what each platform asks for, and a view of the pitches in a recording where single noises can be mended. A project can hold several sequences, each in its own tab with its own size and undo, and one can be placed inside another like any clip. A person or a thing can be isolated without a green screen: click it, and it is followed through the clip, on your own computer. Text and shapes can stick to it and move along, and a face or a number plate can stay blurred wherever it goes. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them. Projects save to `.wavecut` files, with a safety copy of unsaved work in case of a crash. A project can be collected with all its media into one folder, and Windows opens projects with a double-click (without the install wizard, turn that on in the project menu).
+> Version 1.1. Import, preview, export to MP4, 10-bit HEVC, ProRes, MP3 or WAV, and a working timeline with a shortcut for everything: Select, Cut and Push tools, magnetic snapping, Insert and Overwrite, Lift and Extract, Q and W trims, audio waveforms, and an Effects panel with color, gradient, chromatic, blur, distortion, texture and sound effects plus transitions, added to clips by drag or double-click. Text and shapes are layers of their own, with colors, gradients and transparency, and can clip or cut a hole in the video below them. Speech turns into captions, on your own computer, that you can correct in a list and style all at once, with each word lit as it is said. Sound has a space of its own: a mixer with levels and effects for every track, loudness measured against what each platform asks for, and a view of the pitches in a recording where single noises can be mended. A project can hold several sequences, each in its own tab with its own size and undo, and one can be placed inside another like any clip. A person or a thing can be isolated without a green screen: click it, and it is followed through the clip, on your own computer. Text and shapes can stick to it and move along, and a face or a number plate can stay blurred wherever it goes. Every effect setting can be keyframed over the clip and limited to part of the picture, every effect has ready-made settings plus your own saved ones, and sound effects can be heard before you add them. Projects save to `.oberon` files (older `.wavecut` ones open too), with a safety copy of unsaved work in case of a crash. A project can be collected with all its media into one folder, and Windows opens projects with a double-click (without the install wizard, turn that on in the project menu).
 
-<p align="center"><img src="docs/screenshot.png" width="720" alt="WaveCut Pro"></p>
+<p align="center"><img src="docs/screenshot.png" width="720" alt="Oberon Pro"></p>
 
 ## Download
 
-Get the newest version from [Releases](https://github.com/HungrySkull64/wavecut-pro/releases/latest). On Windows, run **WaveCut-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **WaveCut Pro.exe**. On a Mac, unzip and open **WaveCut Pro**; on Linux, unzip and open `wavecut-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
+Get the newest version from [Releases](https://github.com/HungrySkull64/oberon-pro/releases/latest). On Windows, run **Oberon-Pro-Setup**: it shows the license, lets you choose any folder on any drive, and offers a desktop icon. A new version goes over the old one, WaveCut Pro included, and Windows Settings › Apps removes it again; your projects and settings stay either way. If you'd rather not install anything, unzip the Windows zip and open **Oberon Pro.exe**. On a Mac, unzip and open **Oberon Pro**; on Linux, unzip and open `oberon-pro`. It is not signed, so Windows and Mac may ask whether you trust it: on Windows choose **More info**, then **Run anyway**; on a Mac, allow it in System Settings under Privacy & Security.
 
-It is free for noncommercial use, and you may earn money from the videos you make with it (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
+It is free for noncommercial use, its code is open for anyone to read, and you may earn money from the videos you make with it (see [LICENSE](LICENSE)). What version 1 set out to do is in [docs/spec.md](docs/spec.md).
 
 ## How it's built
 
@@ -22,7 +22,7 @@ It is free for noncommercial use, and you may earn money from the videos you mak
 | Editor window | Classic scripts loaded in order, sharing one scope | `src/index.html`, `src/app/` |
 | Engine core | Rust, no Node or UI ties, shareable with Driftwave: probing, decoding ahead, exact frames, writing the finished video | `engine/core/` |
 | Media I/O | The FFmpeg program (built from its unchanged source, without the DVD parts), driven through pipes | `engine/core/src/ffmpeg.rs` |
-| Engine bindings | Rust to Node via napi-rs, loaded as `wavecut_engine.node` | `engine/node/` |
+| Engine bindings | Rust to Node via napi-rs, loaded as `oberon_engine.node` | `engine/node/` |
 
 The [code guide](docs/code-guide.md) has the map of the folders, the rules the code follows, and how to check that everything still works.
 
@@ -35,7 +35,7 @@ npm install
 npm run ffmpeg    # downloads an FFmpeg to try the app with (or put ffmpeg on your PATH)
 npm run speech    # downloads the speech model into build/speech (Touch up uses it)
 npm run engine    # builds the Rust engine (npm run engine:debug for a faster build)
-npm start         # opens WaveCut Pro
+npm start         # opens Oberon Pro
 ```
 
 ## How to edit
@@ -59,7 +59,7 @@ Everything happens on one timeline, by mouse or by keyboard. Press `?` to see ev
 
     **Podcasts:** put each person's recording on a track of its own, one above the other (A1, A2, A3 and so on, with or without cameras), select them all and press **✦ Touch up**. It works out who talks when, and touches them up as one: recordings that started at different times are lined up by their sound, cuts go through every track at once, each voice is cleaned, a microphone goes quiet while its person isn't talking, and with several cameras the picture goes to whoever is. Music under it isn't cut. People who each recorded at home share no sound to line up by, so those stay where you put them.
 14. To play a clip faster or slower, right-click it and choose **Speed** (Ctrl+R). Picture and sound change together, voices keep their pitch, and what follows moves along. **Changes on the way** makes it slow down or speed up inside the clip: pick a shape, then drag its points. **Play backwards** turns it round, its sound too.
-15. To record yourself, put the playhead where you want to start and press **● Record** (Shift+R). Your microphone and camera are off until you pick them there and press **Turn on**, and off again as soon as you stop or cancel. Check that the bar moves, and record while the edit plays. Space stops, and the take lands on a free track, in the sequence you have open. The files are in Documents, in WaveCut Pro Recordings.
+15. To record yourself, put the playhead where you want to start and press **● Record** (Shift+R). Your microphone and camera are off until you pick them there and press **Turn on**, and off again as soon as you stop or cancel. Check that the bar moves, and record while the edit plays. Space stops, and the take lands on a free track, in the sequence you have open. The files are in Documents, in Oberon Pro Recordings.
 
     **Camera:** pick one, and you see yourself in the preview, just where you will be: all over the frame, or in the corner if there is already a picture there. **Screen** records what is on your screen, with you in the corner if the camera is on too. Move and resize yourself afterwards like any other clip. Everything stays on your computer.
 16. For more with sound, press **D** or click **Sound** beside Adjust. In the **Mixer** every track has a level, a side and effects of its own, and **Make way** turns music down by itself while someone talks. **Loudness** measures the whole edit against what YouTube, podcasts or television ask for, and **Make it right** brings it there. **Pitches** in the Sound panel shows what is in a recording from low to high: draw a box around a beep, a ring or a cough and press **Mend** or **Take out**.
@@ -86,7 +86,7 @@ Drag a panel's tab to move it: to the middle of another panel to share its space
 
 ## Together with Driftwave
 
-If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In WaveCut Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
+If you also have [Driftwave Media Player](https://github.com/HungrySkull64/driftwave-media-player), the two can hand files to each other. In Driftwave, turn on **Editor link** in ⚙ › App. In Oberon Pro, click the project's name and choose **Connect to Driftwave**. A **Driftwave** button appears at the top, with a teal dot once they have found each other.
 
 - Watching something in Driftwave? Press the button and choose **Bring it in at this moment**. The file goes into Media and opens at the same spot, ready to mark.
 - Right-click a clip in Media, in the preview or on the timeline and choose **Play in Driftwave** to watch the original file there.
@@ -127,7 +127,7 @@ It is off until you turn it on, stays on this computer, and each app works witho
 
 ## Download
 
-Each CI run on GitHub builds WaveCut Pro for Windows, Linux and Mac (unsigned). Windows gets an install wizard as well as a zip. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
+Each CI run on GitHub builds Oberon Pro for Windows, Linux and Mac (unsigned). Windows gets an install wizard as well as a zip. It isn't code-signed yet, so SmartScreen may say "Unknown publisher": click **More info → Run anyway**.
 
 ## License
 

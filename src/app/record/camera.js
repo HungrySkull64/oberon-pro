@@ -24,13 +24,13 @@ const QUIET = 300;
 const MOST_WAITING = 30; // pictures; a computer too slow for more gets repeated ones
 
 async function openCameraStream(id) {
-  if (!(await wc.film.allowed())) throw new DOMException('', 'NotAllowedError');
+  if (!(await ob.film.allowed())) throw new DOMException('', 'NotAllowedError');
   const video = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
   return navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, ...video } });
 }
 
 async function openScreenStream(id) {
-  await wc.film.pickScreen(id);
+  await ob.film.pickScreen(id);
   const video = { width: { max: 2560 }, height: { max: 1440 }, frameRate: { ideal: 30, max: 30 } };
   return navigator.mediaDevices.getDisplayMedia({ video });
 }
@@ -129,7 +129,7 @@ async function startFilm(kind, pictures, fps, onTrouble) {
   const last = pictures.last();
   const even = (n) => Math.max(2, n - (n % 2));
   const size = { w: even(last.displayWidth), h: even(last.displayHeight), fps };
-  const file = await wc.film.start(kind, size);
+  const file = await ob.film.start(kind, size);
   let trouble = null;
   const fail = (e) => {
     if (!trouble) onTrouble(e);
@@ -194,6 +194,6 @@ async function cameraNames() {
 
 // The screens there are, the same way.
 async function screenNames() {
-  const all = await wc.film.screens();
+  const all = await ob.film.screens();
   return Object.fromEntries(all.map(({ id }, i) => [id, all.length > 1 ? `Screen ${i + 1}` : 'Whole screen']));
 }

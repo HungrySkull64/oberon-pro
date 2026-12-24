@@ -18,7 +18,7 @@ function collectStage(stage) {
 async function openCollect() {
   if (!$('collect').hidden || !$('export').hidden) return;
   activeMode().pause();
-  const plan = await wc.collect.plan(packWork().media);
+  const plan = await ob.collect.plan(packWork().media);
   $('co-what').textContent =
     `Copies "${work.name}" and its media (${manyFiles(plan.files)}, ${fileSize(plan.bytes)}) into a new folder. Your own files stay where they are.`;
   showLeftOut($('co-missing'), plan.missing);
@@ -41,14 +41,14 @@ function closeCollect() {
 
 async function startCollect() {
   if (isCollecting()) return;
-  const dir = await wc.collect.askWhere();
+  const dir = await ob.collect.askWhere();
   if (!dir || isCollecting()) return;
   collectStage('busy');
   showCollected(0, 'Starting…');
   $('co-stop').disabled = false;
   $('co-stop').focus();
   try {
-    const made = await wc.collect.start(dir, work.name, packWork());
+    const made = await ob.collect.start(dir, work.name, packWork());
     if (!made) {
       collectStage('setup');
       return;
@@ -71,15 +71,15 @@ function showCollected(p, what) {
 
 function stopCollect() {
   $('co-stop').disabled = true;
-  wc.collect.stop();
+  ob.collect.stop();
 }
 
 $('co-go').addEventListener('click', startCollect);
 $('co-stop').addEventListener('click', stopCollect);
-$('co-show').addEventListener('click', () => wc.collect.show());
+$('co-show').addEventListener('click', () => ob.collect.show());
 $('co-back').addEventListener('click', () => collectStage('setup'));
 for (const b of document.querySelectorAll('#collect .ex-close')) b.addEventListener('click', closeCollect);
-wc.collect.onProgress(showCollected);
+ob.collect.onProgress(showCollected);
 
 window.addEventListener(
   'keydown',

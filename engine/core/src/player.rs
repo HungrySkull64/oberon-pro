@@ -256,7 +256,7 @@ impl Player {
         let (tx, rx) = sync_channel(frames_ahead(size));
         let (spare, spares) = channel::<Vec<u8>>();
         let (cfg, shared) = (self.cfg.clone(), proc.clone());
-        thread::Builder::new().name("wavecut-video".into()).spawn(move || {
+        thread::Builder::new().name("oberon-video".into()).spawn(move || {
             let mut index = first;
             let mut retried = cfg.still;
             loop {
@@ -291,7 +291,7 @@ impl Player {
         let mut proc = ffmpeg::spawn(cmd)?;
         let mut out = proc.0.stdout.take().unwrap();
         let (tx, rx) = sync_channel(AUDIO_AHEAD);
-        thread::Builder::new().name("wavecut-audio".into()).spawn(move || {
+        thread::Builder::new().name("oberon-audio".into()).spawn(move || {
             let mut bytes = vec![0u8; AUDIO_CHUNK * 4];
             loop {
                 // Read a whole chunk, or what's left at the end.

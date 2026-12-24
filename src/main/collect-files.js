@@ -1,6 +1,6 @@
 'use strict';
 // Copies a project and all its media into one new folder (no Electron here, so
-// it can be tested on its own): <name>/<name>.wavecut and <name>/Media/...
+// it can be tested on its own): <name>/<name>.oberon and <name>/Media/...
 // The project file goes in last, so a folder without one is an unfinished copy.
 const fs = require('fs');
 const path = require('path');

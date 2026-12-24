@@ -84,7 +84,7 @@ const runWatching = newestWins(async () => {
   }
   watching.running = false;
   watching.done = 0;
-  if (!picking.on) wc.subject.close(); // it takes much memory
+  if (!picking.on) ob.subject.close(); // it takes much memory
   showWatching();
 });
 
@@ -98,7 +98,7 @@ async function watchOne(job) {
   Object.assign(watching, { told: [], started: performance.now(), frames: end - first });
   showWatching();
   try {
-    const told = await wc.subject.watch({ video, first, end, ...things });
+    const told = await ob.subject.watch({ video, first, end, ...things });
     if (!watching.list.includes(job)) return; // stopped
     if (!told) {
       job.again = true;
@@ -122,19 +122,19 @@ function watchedHint(track) {
   return 'Reframed. If it follows the wrong thing somewhere, stop there and pick the right one in Adjust';
 }
 
-wc.subject.onWatched((looks) => {
+ob.subject.onWatched((looks) => {
   watching.told.push(...looks);
   showWatching();
 });
 
 // Picking a subject needs the model at once.
 function pauseWatching() {
-  if (watching.running) wc.subject.stop();
+  if (watching.running) ob.subject.stop();
 }
 
 function stopWatching() {
   watching.list.length = 0;
-  wc.subject.stop();
+  ob.subject.stop();
   showWatching();
   renderEffects();
 }

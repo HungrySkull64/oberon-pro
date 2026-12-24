@@ -28,8 +28,8 @@ test('a recording is divided in a gap, not in a word', () => {
 test('news of the listening that comes after the words is not passed on', async () => {
   let news;
   let finish;
-  const wc = { onWordsProgress: (f) => (news = f), readWords: () => new Promise((done) => (finish = done)) };
-  const { wordsOf } = load('touchup/listen.js', ['wordsOf'], { wc, mediaLength: () => 10 });
+  const ob = { onWordsProgress: (f) => (news = f), readWords: () => new Promise((done) => (finish = done)) };
+  const { wordsOf } = load('touchup/listen.js', ['wordsOf'], { ob, mediaLength: () => 10 });
   const heard = [];
   const words = wordsOf({ path: 'talk.mp4' }, (share) => heard.push(share));
   news(5);

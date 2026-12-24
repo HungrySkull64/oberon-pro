@@ -6,7 +6,7 @@ const LIGHT_KEY = 'wavecut.light-copies';
 const lightCopies = { on: localStorage.getItem(LIGHT_KEY) !== 'off', bytes: 0, making: null };
 
 const countLightBytes = () =>
-  wc.lightCopy.bytes().then(
+  ob.lightCopy.bytes().then(
     (bytes) => {
       lightCopies.bytes = bytes;
     },
@@ -30,7 +30,7 @@ async function makeLightCopy(m) {
   try {
     const { width, height, fpsNum, fpsDen } = m.info.video;
     const video = { width, height, fpsNum, fpsDen, duration: m.info.duration, deep: isDeep(m) };
-    const file = await wc.lightCopy.make(path, video);
+    const file = await ob.lightCopy.make(path, video);
     if (m.path !== path) return; // it was pointed to another file meanwhile
     m.light = file && lightCopies.on ? { file } : null;
     if (m.light) lightCopyReady(m);
@@ -50,11 +50,11 @@ function lightCopyReady(m) {
   if (src.m === m && !activeMode().playing()) resizeSource();
 }
 
-wc.lightCopy.onProgress((path, made) => {
+ob.lightCopy.onProgress((path, made) => {
   const m = lightCopies.making;
   if (!m || m.path !== path) return;
   if (!media.includes(m)) {
-    wc.lightCopy.stop(); // removed, or another project was opened
+    ob.lightCopy.stop(); // removed, or another project was opened
     return;
   }
   m.light = { made };
@@ -64,7 +64,7 @@ wc.lightCopy.onProgress((path, made) => {
 function useLightCopies(on) {
   lightCopies.on = on;
   localStorage.setItem(LIGHT_KEY, on ? 'on' : 'off');
-  if (!on) wc.lightCopy.stop();
+  if (!on) ob.lightCopy.stop();
   for (const m of media) m.light = null;
   renderBin();
   useQuality();
@@ -73,7 +73,7 @@ function useLightCopies(on) {
 
 async function deleteLightCopies() {
   useLightCopies(false);
-  await wc.lightCopy.delete();
+  await ob.lightCopy.delete();
   await countLightBytes();
   setStatusHint('Lighter copies deleted. Your own files are untouched.');
 }

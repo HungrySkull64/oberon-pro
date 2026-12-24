@@ -6,7 +6,7 @@
 // middle: { x, y }.
 const onLinkedPicture = (page) =>
   page.evaluate(() => {
-    for (const c of window.__wavecut.tl.clips.filter((x) => x.link && x.track.startsWith('V'))) {
+    for (const c of window.__oberon.tl.clips.filter((x) => x.link && x.track.startsWith('V'))) {
       const el = document.querySelector(`.tl-clip[data-id="${c.id}"]`);
       el.scrollIntoView({ block: 'center' });
       const r = el.getBoundingClientRect();
@@ -28,7 +28,7 @@ module.exports = [
         const left = document.getElementById('tl-content').getBoundingClientRect().left;
         const dataTransfer = new DataTransfer();
         dataTransfer.items.add(new File([''], 'clip.mp4', { type: 'video/mp4' }));
-        const at = { clientX: left + 40 * window.__wavecut.tl.zoom, clientY: r.top + 5, bubbles: true, dataTransfer };
+        const at = { clientX: left + 40 * window.__oberon.tl.zoom, clientY: r.top + 5, bubbles: true, dataTransfer };
         lane.dispatchEvent(new DragEvent('dragover', at));
         const ghosts = [...document.querySelectorAll('.tl-ghost')].map((g) => [g.textContent, g.className]);
         const lit = [...lanes.querySelectorAll('.drop')].map((l) => l.dataset.track);

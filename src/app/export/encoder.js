@@ -28,13 +28,13 @@ async function unlessStopped(work, job, limit = Infinity) {
   }
 }
 
-// `o`: what wc.createExporter takes.
+// `o`: what ob.createExporter takes.
 async function chooseEncoder(o, wanted, job) {
   if (wanted !== 'card' || cardGaveUp || !EXPORT_FORMATS[o.format].card) return 'processor';
   const key = [o.format, o.deep, o.quality, o.width, o.height, o.fpsNum, o.fpsDen].join();
   if (!cardTrials.has(key)) {
     job.progress(0, 'Checking your graphics card');
-    cardTrials.set(key, await unlessStopped(wc.pickEncoder(o), job));
+    cardTrials.set(key, await unlessStopped(ob.pickEncoder(o), job));
   }
   return cardTrials.get(key);
 }
@@ -49,7 +49,7 @@ function giveUpOnCard(job) {
 // The engine's exporter, with trouble on a card told apart from other trouble.
 function openExporter(o, job) {
   const card = o.encoder !== 'processor';
-  const x = wc.createExporter(o);
+  const x = ob.createExporter(o);
   const guard = async (work, limit) => {
     try {
       return await unlessStopped(work, job, limit);
@@ -63,7 +63,7 @@ function openExporter(o, job) {
     async finish(seconds) {
       await guard(x.finish());
       if (!card) return;
-      const made = await guard(wc.probe(o.output));
+      const made = await guard(ob.probe(o.output));
       if (!made.video || !(Math.abs(made.duration - seconds) < 0.5))
         throw new CardFailed('The video came out incomplete');
     },

@@ -20,7 +20,7 @@ const mouse = [
     async ({ key, page, drag }) => {
       await key('s');
       const end = await page.evaluate(() => {
-        const c = window.__wavecut.tl.clips.at(-1);
+        const c = window.__oberon.tl.clips.at(-1);
         return [c.track, c.start + c.out - c.in - 0.04];
       });
       await drag(end, [end[0], end[1] - 1.1]);

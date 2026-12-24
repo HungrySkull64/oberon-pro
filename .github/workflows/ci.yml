@@ -52,8 +52,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: ./.github/actions/build
         with:
-          artifact: WaveCut-Pro-win-x64
-          folder: WaveCut Pro-win32-x64
+          artifact: Oberon-Pro-win-x64
+          folder: Oberon Pro-win32-x64
 
   build:
     needs: ffmpeg
@@ -62,11 +62,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            artifact: WaveCut-Pro-linux-x64
-            folder: WaveCut Pro-linux-x64
+            artifact: Oberon-Pro-linux-x64
+            folder: Oberon Pro-linux-x64
           - os: macos-latest
-            artifact: WaveCut-Pro-mac-arm64-unsigned
-            folder: WaveCut Pro-darwin-arm64
+            artifact: Oberon-Pro-mac-arm64-unsigned
+            folder: Oberon Pro-darwin-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -128,11 +128,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: WaveCut-Pro-*
+          pattern: Oberon-Pro-*
           path: zips
           merge-multiple: true
       - name: Need the Windows build
-        run: ls zips/WaveCut-Pro-*-win-x64.zip zips/WaveCut-Pro-Setup-*.exe
+        run: ls zips/Oberon-Pro-*-win-x64.zip zips/Oberon-Pro-Setup-*.exe
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: |
@@ -148,7 +148,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | startswith("WaveCut Pro "))))'
+          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | test("^(Oberon|WaveCut) Pro "))))'
         run: |
           # Runs can finish out of order: never replace a newer build with an older one.
           old=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[$DRAFTS][0].target_commitish // empty")
@@ -162,10 +162,10 @@ jobs:
           notes="src/docs/releases/$version.md"
           tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/v$version" --jq '.[].ref')
           if [ -f "$notes" ] && ! grep -qx "refs/tags/v$version" <<< "$tags"; then
-            tag="v$version"; title="WaveCut Pro $version"
+            tag="v$version"; title="Oberon Pro $version"
           else
             tag=latest-build; title="Latest build"; notes=notes.md
-            echo "Version $version, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: run WaveCut-Pro-Setup, or unzip the zip and double-click WaveCut Pro.exe." > "$notes"
+            echo "Version $version, built from ${GITHUB_SHA::7} on $(date -u +%Y-%m-%d). Windows: run Oberon-Pro-Setup, or unzip the zip and double-click Oberon Pro.exe." > "$notes"
           fi
           gh release create "$tag" --draft --title "$title" --notes-file "$notes" \
             --target "$GITHUB_SHA" zips/*.exe zips/*.zip zips/*.tar.gz
@@ -181,7 +181,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: WaveCut-Pro-*
+          pattern: Oberon-Pro-*
           path: zips
           merge-multiple: true
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -197,7 +197,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | startswith("WaveCut Pro "))))'
+          DRAFTS: '.[] | select(.draft and (.name == "Latest build" or (.name | test("^(Oberon|WaveCut) Pro "))))'
         run: |
           draft=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "[$DRAFTS][0]")
           if [ "$(echo "$draft" | jq -r .target_commitish)" != "$GITHUB_SHA" ]; then

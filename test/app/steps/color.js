@@ -29,7 +29,7 @@ module.exports = [
     'tint the shadows with a color wheel',
     async ({ page, click }) => {
       await page.evaluate(() => {
-        const { tl, addClip, media, showPanel } = window.__wavecut;
+        const { tl, addClip, media, showPanel } = window.__oberon;
         const end = Math.ceil(Math.max(0, ...tl.clips.map((c) => c.start + c.out - c.in)));
         const pick = (name) => media.find((m) => m.name === name);
         const first = addClip(pick('one.mp4'), 'V1', end);
@@ -95,7 +95,7 @@ module.exports = [
     async ({ page, key, click }) => {
       await key('Home');
       await page.evaluate(() => {
-        const { tl } = window.__wavecut;
+        const { tl } = window.__oberon;
         // Where the clip with the wheels is.
         const c = tl.clips.find((x) => x.effects.some((e) => e.type === 'wheels'));
         tl.playhead = c.start;

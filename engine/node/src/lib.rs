@@ -1,18 +1,18 @@
-//! Node/Electron bindings for the WaveCut Pro engine. Keep this file thin:
-//! the real work lives in `wavecut-core`.
+//! Node/Electron bindings for the Oberon Pro engine. Keep this file thin:
+//! the real work lives in `oberon-core`.
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
+use oberon_core::beats::{self, Beats};
+use oberon_core::encoders::Encoder;
+use oberon_core::exact::{self, Stop};
+use oberon_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality, Stopper};
+use oberon_core::player::{self, PlayerConfig};
+use oberon_core::probe::{self, MediaInfo};
+use oberon_core::strip::{self, StripConfig};
+use oberon_core::time::{Rate, TICKS_PER_SECOND};
+use oberon_core::trial;
 use std::sync::{Arc, Mutex};
-use wavecut_core::beats::{self, Beats};
-use wavecut_core::encoders::Encoder;
-use wavecut_core::exact::{self, Stop};
-use wavecut_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality, Stopper};
-use wavecut_core::player::{self, PlayerConfig};
-use wavecut_core::probe::{self, MediaInfo};
-use wavecut_core::strip::{self, StripConfig};
-use wavecut_core::time::{Rate, TICKS_PER_SECOND};
-use wavecut_core::trial;
 
 fn err(e: impl std::fmt::Display) -> Error {
     Error::from_reason(e.to_string())
@@ -30,8 +30,8 @@ pub struct EngineInfo {
 #[napi]
 pub fn engine_info() -> EngineInfo {
     EngineInfo {
-        name: "wavecut-engine".into(),
-        version: wavecut_core::VERSION.into(),
+        name: "oberon-engine".into(),
+        version: oberon_core::VERSION.into(),
         ticks_per_second: TICKS_PER_SECOND,
         audio_rate: player::AUDIO_RATE,
     }
@@ -40,7 +40,7 @@ pub fn engine_info() -> EngineInfo {
 /// The kinds of file FFmpeg may open, for the parts of the app that run it themselves.
 #[napi]
 pub fn media_formats() -> String {
-    wavecut_core::ffmpeg::FORMATS.into()
+    oberon_core::ffmpeg::FORMATS.into()
 }
 
 fn rate(num: i64, den: i64) -> Result<Rate> {
@@ -346,7 +346,7 @@ impl Task for PeaksTask {
     type JsValue = Float32Array;
 
     fn compute(&mut self) -> Result<Vec<f32>> {
-        wavecut_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err)
+        oberon_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err)
     }
 
     fn resolve(&mut self, _env: Env, peaks: Vec<f32>) -> Result<Float32Array> {

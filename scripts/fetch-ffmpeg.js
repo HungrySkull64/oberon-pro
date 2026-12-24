@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Puts the FFmpeg that WaveCut Pro uses into build/ffmpeg/, with its licence. Windows and
+ * Puts the FFmpeg that Oberon Pro uses into build/ffmpeg/, with its licence. Windows and
  * Linux take the one build-ffmpeg.js made, which is the one that ships. Without it, they
  * download one that is only for trying the app on your own computer: package.js refuses it.
  * The Mac's is downloaded. Downloads are checked against their published SHA-256. Also writes SOURCE.txt saying exactly
@@ -143,7 +143,7 @@ function sourceLines({ commit, release }) {
 function sourceText({ target, name, sha, url, version, scripts }) {
   const label = version.build || version.release;
   return [
-    `FFmpeg (${EXE}) included with WaveCut Pro (${target})`,
+    `FFmpeg (${EXE}) included with Oberon Pro (${target})`,
     '',
     `Build: ${name}${label ? ` (FFmpeg ${label})` : ''}`,
     `SHA-256 of the downloaded archive: ${sha}`,
@@ -151,8 +151,8 @@ function sourceText({ target, name, sha, url, version, scripts }) {
     '',
     ...originLines(url, scripts),
     ...sourceLines(version),
-    'Copies are also attached to each WaveCut Pro release on GitHub:',
-    'https://github.com/HungrySkull64/wavecut-pro/releases',
+    'Copies are also attached to each Oberon Pro release on GitHub:',
+    'https://github.com/HungrySkull64/oberon-pro/releases',
     '',
   ].join('\n');
 }

@@ -15,7 +15,7 @@ async function renderExportPlace() {
   const wanted = wantedFile();
   $('ex-ext').textContent = `.${wanted.ext}`;
   const asked = ++exportTo.asked;
-  const place = await wc.exportPlace(wanted);
+  const place = await ob.exportPlace(wanted);
   if (asked !== exportTo.asked) return; // typed on since
   exportTo.folder = place.folder; // the Videos folder, if the picked one is gone
   $('ex-folder').textContent = place.folder;
@@ -25,7 +25,7 @@ async function renderExportPlace() {
 }
 
 async function pickExportFolder() {
-  const folder = await wc.askExportFolder(exportTo.folder);
+  const folder = await ob.askExportFolder(exportTo.folder);
   if (!folder) return;
   exportTo.folder = folder;
   localStorage.setItem(FOLDER_KEY, folder);

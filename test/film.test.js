@@ -119,7 +119,7 @@ function picturesIn(file) {
 }
 
 test('a film cut short by a crash can still be finished', async () => {
-  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-film-')), 'new');
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-film-')), 'new');
   const files = newFilm(dir, 'Camera');
   const pictures = [
     '-f',

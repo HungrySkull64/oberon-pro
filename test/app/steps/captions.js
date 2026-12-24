@@ -7,7 +7,7 @@ const WORDS = 'So here is the plan. We start small, and then we grow it.'.split(
 
 const captions = (page) =>
   page.evaluate(() =>
-    window.__wavecut.tl.clips
+    window.__oberon.tl.clips
       .filter((c) => c.caption)
       .sort((a, b) => a.start - b.start)
       .map((c) => c.effects[0].params.words),
@@ -19,7 +19,7 @@ module.exports = [
     'make captions of what is said',
     async ({ page, click, key, wait }) => {
       await page.evaluate((words) => {
-        const { addClip, media, tl, wordsKnown } = window.__wavecut;
+        const { addClip, media, tl, wordsKnown } = window.__oberon;
         const talk = media.find((m) => m.name === 'talk.mp4');
         const said = words.map((text, i) => ({ text, from: 1 + i * 0.4, to: 1.3 + i * 0.4 }));
         wordsKnown.set(talk.path, said);
@@ -27,7 +27,7 @@ module.exports = [
       }, WORDS);
       await key('Shift+Digit9');
       await click('#cap-make');
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.caption));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.caption));
       assert.strictEqual((await captions(page)).join(' '), WORDS.join(' '));
     },
   ],
@@ -50,8 +50,8 @@ module.exports = [
   [
     'captions on a locked track keep their look',
     async ({ page, choose, click }) => {
-      const looks = () => page.evaluate(() => window.__wavecut.tl.clips.filter((c) => c.caption).map((c) => c.effects));
-      const track = await page.evaluate(() => window.__wavecut.tl.clips.find((c) => c.caption).track);
+      const looks = () => page.evaluate(() => window.__oberon.tl.clips.filter((c) => c.caption).map((c) => c.effects));
+      const track = await page.evaluate(() => window.__oberon.tl.clips.find((c) => c.caption).track);
       const lock = `.tl-head[data-head="${track}"] .tl-switch:text-is("L")`;
       const before = await looks();
       await page.locator(lock).scrollIntoViewIfNeeded();

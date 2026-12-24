@@ -1,6 +1,6 @@
 # Code guide
 
-How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
+How Oberon Pro's code is laid out and how to keep it easy to read. `npm run lint` and CI enforce the parts a computer can check.
 
 ## The rules
 
@@ -39,7 +39,7 @@ How WaveCut Pro's code is laid out and how to keep it easy to read. `npm run lin
 | `src/app/reframe/` | Turning a wide edit into a vertical one. `track.js` is where a clip's subject is, seen a few times a second, `camera.js` works out from that what the frame shows, `watching.js` has the subjects found in the background, one clip after another, and `refit.js` makes the clips of the other version. `menu.js` is the Reframe button. The effect is `fx/effects/reframe.js`. The subjects come from `src/main/subject/watcher.js`, with `guess.js` to tell what a shot is about and `cuts.js` to notice where another one starts |
 | `src/app/social/` | The social media clip: a sequence that starts with a rough cut of a few clips. `styles.js` holds the looks (to add one, add an entry), `moves.js` how pictures and words move in them. `moments.js` scores what is seen in a clip and finds the best parts, `cut.js` makes the list of shots, on the beat or by what is said, and `lay-out.js` puts it all on the tracks of a new sequence. Those five work without page elements. `glimpses.js` looks through the clips, `preview.js` plays the result in the window, `choices.js` remembers what was chosen and `window.js` is the window |
 | `src/app/media/` | The media bin. `light-copies.js` has lighter copies of heavy videos made (by `src/main/light-copy-maker.js`), which the preview reads instead: `pictureFile()` says which file to use, and exports always get the original |
-| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what a `.wavecut` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
+| `src/app/project/` | Saving, opening and new projects. `project-file.js` says what an `.oberon` file holds, `settings.js` works out the project's size, frame rate and sound, `load.js` puts a project in the window, `save.js` keeps track of unsaved work, `collect-window.js` copies a project with its media into one folder |
 | `src/app/link/` | Working with the Driftwave player: `driftwave-words.js` what the button says, `driftwave.js` handing clips over. The connection is `src/main/driftwave-link.js` |
 | `src/app/export/` | The Export window and rendering to a file |
 | `src/app/keys.js`, `src/app/start.js` | Every shortcut in one list, and what runs last |
@@ -59,8 +59,9 @@ The window's scripts are classic scripts sharing one scope, loaded in the order 
 
 ## Project files
 
-People keep their `.wavecut` files for years, so what is in them must keep its meaning:
+People keep their project files for years, so what is in them must keep its meaning:
 
+- Projects end in `.oberon`. Up to 1.0.1 the app was called WaveCut Pro and they ended in `.wavecut`: those must always open.
 - Clips, tracks and effects are saved as they are, so a new field on them is saved by itself. Keep them plain data: no page elements, players or functions.
 - Never rename an effect, a control or a field that has shipped. When a new field is missing (an older file), use a sensible default.
 - Anything new that belongs to a project but isn't on a clip, track or effect must be added to `project-file.js`, both ways, with a test.
@@ -101,11 +102,12 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 
 ## The Windows install wizard
 
-`npm run installer`, after `npm run package`, makes `dist/WaveCut-Pro-Setup-<version>.exe`. CI does it with every build, then uses the wizard with the mouse on a drive of its own (`test/app/install-wizard.js`): on a bare drive, in folders with spaces and accents, in Program Files, over an older version, with the app open, and removing it.
+`npm run installer`, after `npm run package`, makes `dist/Oberon-Pro-Setup-<version>.exe`. CI does it with every build, then uses the wizard with the mouse on a drive of its own (`test/app/install-wizard.js`): on a bare drive, in folders with spaces and accents, in Program Files, over an older version, with the app open, and removing it.
 
 - Any folder on any drive must work. One that Windows protects is installed for everyone, after Windows has asked for permission.
 - Removing or updating deletes only the app's own files, never its whole folder: people save things there.
 - An update keeps what the person chose: the folder, the desktop icon, and whether projects open with a double-click.
+- It replaces WaveCut Pro, the app's name up to 1.0.1, like any older version (`old-name.nsh`).
 - `UNINSTALL_KEY` in `wizard.nsi` never changes, or a new version won't find the old one.
 
 ## Other people's software
@@ -116,7 +118,7 @@ The FFmpeg in the Windows and Linux apps is our own build (`scripts/build-ffmpeg
 
 ## Version numbers
 
-Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the names of the zips and the install wizard (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
+Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the names of the zips and the install wizard (`Oberon-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.
 
 - Before handing over a build with new features, raise the middle number: `npm version minor --no-git-tag-version` (0.7.0 → 0.8.0).
 - For a build that only fixes things, raise the last: `npm version patch --no-git-tag-version` (0.8.0 → 0.8.1).

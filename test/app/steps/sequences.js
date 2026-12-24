@@ -6,8 +6,8 @@ const path = require('node:path');
 const { row } = require('./places');
 
 const tab = (name) => `.seq-tab:has-text("${name}")`;
-const isOn = (wait, name) => wait((n) => window.__wavecut.stage.now.name === n, name);
-const names = (page) => page.evaluate(() => window.__wavecut.sequences.map((s) => s.name));
+const isOn = (wait, name) => wait((n) => window.__oberon.stage.now.name === n, name);
+const names = (page) => page.evaluate(() => window.__oberon.sequences.map((s) => s.name));
 
 const lit = (page) =>
   page.waitForFunction(() => {
@@ -92,9 +92,9 @@ const using = [
   [
     'play it across the cut inside',
     async ({ page, key, wait }) => {
-      await page.evaluate(() => window.__wavecut.view.modes.timeline.seek(2.6));
+      await page.evaluate(() => window.__oberon.view.modes.timeline.seek(2.6));
       await key('Space');
-      await wait(() => window.__wavecut.tl.playhead > 3.4);
+      await wait(() => window.__oberon.tl.playhead > 3.4);
       await lit(page);
       await key('Space');
       await key('Home');
@@ -103,7 +103,7 @@ const using = [
   [
     'export it with the sequence inside',
     async ({ page, dir, key, click, choose, wait }) => {
-      const seek = (t) => page.evaluate((to) => window.__wavecut.view.modes.timeline.seek(to), t);
+      const seek = (t) => page.evaluate((to) => window.__oberon.view.modes.timeline.seek(to), t);
       await seek(2.5); // the cut inside is at 3 s, and the photo starts at 5 s
       await key('i');
       await seek(5.5);
@@ -136,7 +136,7 @@ const using = [
     async ({ page, key, wait }) => {
       await key('Control+a');
       await key('Shift+n');
-      await wait(() => window.__wavecut.sequences.length === 4);
+      await wait(() => window.__oberon.sequences.length === 4);
       await key('Home');
       assert.strictEqual(await page.locator('.tl-clip').count(), 2);
     },
@@ -151,7 +151,7 @@ const keeping = [
       await click(row('Sequence 4'), { button: 'right' });
       await answer({ button: 0 });
       await click('.menu-item:has-text("Delete")');
-      await page.waitForFunction(() => window.__wavecut.sequences.length === 3);
+      await page.waitForFunction(() => window.__oberon.sequences.length === 3);
       await click(row('Intro'), { button: 'right' });
       await click('.menu-item:has-text("Delete")'); // placed in Sequence 3, so it stays
       assert.strictEqual((await names(page)).length, 3);
@@ -169,7 +169,7 @@ const keeping = [
     async ({ page, dir, key, answer, wait }) => {
       const edit = () =>
         page.evaluate(() => {
-          const { sequences, stage, tl } = window.__wavecut;
+          const { sequences, stage, tl } = window.__oberon;
           const clips = (s) => (s === stage.now ? tl.clips : s.work.clips);
           const plain = ({ m, effects, ...c }) => ({ ...c, m: m.name, effects: effects.length });
           return JSON.stringify([
@@ -178,17 +178,17 @@ const keeping = [
           ]);
         });
       const before = await edit();
-      const file = path.join(dir, 'Several.wavecut');
+      const file = path.join(dir, 'Several.oberon');
       await answer({ save: file });
       await key('Control+Shift+s');
-      const saved = () => window.__wavecut.work.name === 'Several' && !window.__wavecut.work.changed;
+      const saved = () => window.__oberon.work.name === 'Several' && !window.__oberon.work.changed;
       await wait(saved);
       await key('Control+Alt+n');
-      await wait(() => window.__wavecut.sequences.length === 1 && !window.__wavecut.work.busy);
+      await wait(() => window.__oberon.sequences.length === 1 && !window.__oberon.work.busy);
       assert.ok(await page.locator('#seq-tabs').isHidden());
-      await page.evaluate((f) => window.__wavecut.openProject(f), file);
+      await page.evaluate((f) => window.__oberon.openProject(f), file);
       await wait(saved);
-      await wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+      await wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
       assert.strictEqual(await edit(), before);
       await key('Home');
     },

@@ -56,15 +56,15 @@ module.exports = [
   [
     'the window writes no files but its own',
     async ({ page, dir }) => {
-      const file = path.join(dir, 'not-asked-for.wavecut');
+      const file = path.join(dir, 'not-asked-for.oberon');
       const refused = await page.evaluate(async (f) => {
-        const { wavecut } = window;
+        const { oberon } = window;
         const options = { output: f, format: 'wav', quality: 'high', width: 2, height: 2, fpsNum: 1, fpsDen: 1 };
         const tries = [
-          () => wavecut.createSoundFile(f),
-          () => wavecut.createExporter({ ...options, audio: f, audioRate: 48000 }),
-          () => wavecut.project.write(f, { media: [] }),
-          () => wavecut.collect.start(f, 'copy', { media: [] }),
+          () => oberon.createSoundFile(f),
+          () => oberon.createExporter({ ...options, audio: f, audioRate: 48000 }),
+          () => oberon.project.write(f, { media: [] }),
+          () => oberon.collect.start(f, 'copy', { media: [] }),
         ];
         const said = [];
         for (const t of tries) {
@@ -85,7 +85,7 @@ module.exports = [
     'damaged or oversized packed data gives nothing',
     async ({ page }) => {
       const sizes = await page.evaluate(() => {
-        const { squeeze, unsqueeze } = window.wavecut;
+        const { squeeze, unsqueeze } = window.oberon;
         const big = squeeze(new Uint8Array(1e6));
         return [unsqueeze(big, 1e6), unsqueeze(big, 1000), unsqueeze('not packed', 1000)].map((b) => b.length);
       });

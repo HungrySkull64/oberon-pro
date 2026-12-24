@@ -9,7 +9,7 @@ const { planCollect, collectInto } = require('../src/main/collect-files');
 const { readProject } = require('../src/main/project-files');
 
 function setUp(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-collect-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-collect-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const put = (file, text) => {
     const full = path.join(dir, file);
@@ -29,7 +29,7 @@ test('everything is copied once, and names never collide', async (t) => {
   const gone = { path: path.join(dir, 'gone.mp4'), name: 'gone.mp4' };
   const seen = [];
   const made = await collectInto(out, 'Trip', { media: [a, b, a, gone], clips: [] }, { progress: (p) => seen.push(p) });
-  assert.deepStrictEqual(fs.readdirSync(made.folder).sort(), ['Media', 'Trip.wavecut']);
+  assert.deepStrictEqual(fs.readdirSync(made.folder).sort(), ['Media', 'Trip.oberon']);
   assert.deepStrictEqual(fs.readdirSync(path.join(made.folder, 'Media')).sort(), ['CLIP 2.mp4', 'clip.mp4']);
   assert.deepStrictEqual([made.bytes, made.missing, seen.at(-1)], [7, ['gone.mp4'], 1]);
   assert.strictEqual(fs.readFileSync(a.path, 'utf8'), 'one', 'the original stays');
@@ -38,7 +38,7 @@ test('everything is copied once, and names never collide', async (t) => {
   const moved = path.join(dir, 'other computer');
   fs.renameSync(made.folder, moved);
   fs.rmSync(path.join(dir, 'phone'), { recursive: true });
-  const { media } = readProject(path.join(moved, 'Trip.wavecut'));
+  const { media } = readProject(path.join(moved, 'Trip.oberon'));
   assert.deepStrictEqual(media.map((m) => [path.relative(moved, m.path), m.missing]).slice(0, 3), [
     [path.join('Media', 'clip.mp4'), false],
     [path.join('Media', 'CLIP 2.mp4'), false],

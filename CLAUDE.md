@@ -1,4 +1,4 @@
-# WaveCut Pro
+# Oberon Pro
 
 A desktop video editor: Electron and plain JavaScript, with a Rust engine.
 

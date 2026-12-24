@@ -15,11 +15,16 @@ RequestExecutionLevel user
 ; system drive first (/SOLID), so a full C: would stop an install on D:.
 SetCompressor zlib
 
-!define NAME "WaveCut Pro"
+!define NAME "Oberon Pro"
 !define COMPANY "HungrySkullMedia"
 !define EXE "${NAME}.exe"
 !define REMOVER "Uninstall ${NAME}.exe"
-; Never change these two: new versions find the installed one by them.
+; What the app was called up to 1.0.1. Setup replaces that version like any other.
+!define OLD_NAME "WaveCut Pro"
+!define OLD_EXE "${OLD_NAME}.exe"
+!define OLD_REMOVER "Uninstall ${OLD_NAME}.exe"
+; Never change these two: new versions find the installed one by them,
+; also one with the old name.
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WaveCutPro"
 !define SETUP_MUTEX "WaveCutProSetup"
 
@@ -55,6 +60,7 @@ Var Mutex
 !include "shortcuts.nsh"
 !include "remove.nsh"
 !include "folder.nsh"
+!include "old-name.nsh"
 
 !define MUI_ICON "${ROOT}\build\icon.ico"
 !define MUI_UNICON "${ROOT}\build\icon.ico"
@@ -124,6 +130,7 @@ Function .onInit
     ${If} $INSTDIR == ""
       StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${NAME}"
     ${EndIf}
+    Call folderWithNewName
   ${EndIf}
 FunctionEnd
 
@@ -148,9 +155,10 @@ Section "Install"
     ${EndIf}
   ${EndIf}
 
-  !insertmacro waitForAppToClose "$INSTDIR"
+  !insertmacro waitForAppToClose "$INSTDIR\${EXE}"
   ${If} $OldFolder != ""
-    !insertmacro waitForAppToClose "$OldFolder"
+    !insertmacro waitForAppToClose "$OldFolder\${EXE}"
+    !insertmacro waitForAppToClose "$OldFolder\${OLD_EXE}"
     !insertmacro removeOldVersion "/update"
   ${EndIf}
 
@@ -159,6 +167,7 @@ Section "Install"
   WriteUninstaller "$INSTDIR\${REMOVER}"
   Call addShortcuts
   Call openProjectsByDoubleClick
+  Call forgetOldName
   Call listInWindows
 SectionEnd
 
@@ -171,7 +180,7 @@ Function listInWindows
   WriteRegStr SHCTX "${UNINSTALL_KEY}" InstallLocation "$INSTDIR"
   WriteRegStr SHCTX "${UNINSTALL_KEY}" UninstallString '"$INSTDIR\${REMOVER}"'
   WriteRegStr SHCTX "${UNINSTALL_KEY}" QuietUninstallString '"$INSTDIR\${REMOVER}" /S'
-  WriteRegStr SHCTX "${UNINSTALL_KEY}" URLInfoAbout "https://github.com/HungrySkull64/wavecut-pro"
+  WriteRegStr SHCTX "${UNINSTALL_KEY}" URLInfoAbout "https://github.com/HungrySkull64/oberon-pro"
   WriteRegDWORD SHCTX "${UNINSTALL_KEY}" NoModify 1
   WriteRegDWORD SHCTX "${UNINSTALL_KEY}" NoRepair 1
   SectionGetSize 0 $0

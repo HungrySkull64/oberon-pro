@@ -68,7 +68,7 @@ async function openFiles() {
     }
     if (inputs.mic.open) {
       const last = files.films.at(-1);
-      if (!last) files.file = await wc.newVoiceFile(AUDIO_RATE);
+      if (!last) files.file = await ob.newVoiceFile(AUDIO_RATE);
       const to = last ? last.film.file.sound(AUDIO_RATE) : files.file;
       files.sound = soundTake((s) => to.write(s));
     }

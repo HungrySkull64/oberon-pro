@@ -40,14 +40,14 @@ function watchWork() {
   const b = work.backup;
   if (work.changed && b.of !== now && performance.now() - b.at > BACKUP_EVERY) {
     work.backup = { of: now, at: performance.now() };
-    wc.project.backup({ file: work.file, name: work.name, data }).catch(() => {});
+    ob.project.backup({ file: work.file, name: work.name, data }).catch(() => {});
   } else if (!work.changed) dropBackup();
 }
 
 function dropBackup() {
   if (!work.backup.of) return;
   work.backup = { of: '', at: 0 };
-  wc.project.backup(null).catch(() => {});
+  ob.project.backup(null).catch(() => {});
 }
 
 // ---------- Saving ----------
@@ -60,7 +60,7 @@ async function withWork(title, job) {
     return await job();
   } catch (e) {
     // Electron puts its own words in front of errors from the app process.
-    await wc.project.problem(title, errorText(e));
+    await ob.project.problem(title, errorText(e));
     return false;
   } finally {
     work.busy = false;
@@ -71,10 +71,10 @@ async function withWork(title, job) {
 // Returns false if the user backed out.
 async function writeWork(elsewhere) {
   document.activeElement?.blur(); // a value still being typed counts
-  const file = work.file && !elsewhere ? work.file : await wc.project.askSave(work.file, work.name);
+  const file = work.file && !elsewhere ? work.file : await ob.project.askSave(work.file, work.name);
   if (!file) return false;
   const data = packWork();
-  const { name } = await wc.project.write(file, data);
+  const { name } = await ob.project.write(file, data);
   setWork(file, name, projectWork(data));
   if (!work.changed) dropBackup();
   setStatusHint(`Saved ${name}`);
@@ -87,7 +87,7 @@ const saveProject = (elsewhere = false) => withWork("Couldn't save the project",
 async function mayLeave() {
   checkWork();
   if (work.changed) {
-    const answer = await wc.project.askUnsaved(work.name);
+    const answer = await ob.project.askUnsaved(work.name);
     if (answer === 'cancel') return false;
     if (answer === 'save' && !(await writeWork(false))) return false;
   }
@@ -109,9 +109,9 @@ function newProject() {
 function openProject(file) {
   if (!$('export').hidden || !$('collect').hidden) return false; // not while exporting or copying this one
   return withWork("Couldn't open the project", async () => {
-    const path = file || (await wc.project.askOpen());
+    const path = file || (await ob.project.askOpen());
     if (!path) return;
-    const found = await wc.project.read(path);
+    const found = await ob.project.read(path);
     if (!found) return; // it needs a computer the user doesn't know
     const { name, data } = found;
     unpackProject(data, KNOWN_PARTS); // a file that can't be opened shouldn't cost a question first
@@ -132,18 +132,18 @@ async function startWork() {
   work.blank = packWork();
   setWork(null, UNTITLED, projectWork(work.blank));
   await withWork("Couldn't bring back your work", async () => {
-    const lost = await wc.project.recover();
+    const lost = await ob.project.recover();
     if (!lost) return;
     loadWork(lost.data);
     setWork(lost.file, lost.name, '');
     setStatusHint('Your unsaved work is back. Save it to keep it.');
   });
-  const file = await wc.project.startFile();
+  const file = await ob.project.startFile();
   if (file && !work.changed) await openProject(file);
   setInterval(watchWork, 1000);
 }
 
-wc.project.onOpen(openProject);
-wc.project.onClosing(async () => {
-  if (await withWork("Couldn't save the project", mayLeave)) wc.project.leave();
+ob.project.onOpen(openProject);
+ob.project.onClosing(async () => {
+  if (await withWork("Couldn't save the project", mayLeave)) ob.project.leave();
 });

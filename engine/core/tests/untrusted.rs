@@ -1,18 +1,18 @@
 //! Files that aren't what their name says. Skipped when FFmpeg isn't installed.
 
+use oberon_core::probe::probe;
+use oberon_core::waveform::peaks;
 use std::fs;
 use std::process::Command;
-use wavecut_core::probe::probe;
-use wavecut_core::waveform::peaks;
 
 #[test]
 fn a_file_cannot_make_the_engine_open_another() {
-    let ff = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ff = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if !Command::new(&ff).arg("-version").output().is_ok_and(|o| o.status.success()) {
         eprintln!("FFmpeg not found, skipping");
         return;
     }
-    let dir = std::env::temp_dir().join(format!("wavecut-test-untrusted-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oberon-test-untrusted-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let at = |name: &str| dir.join(name).to_str().unwrap().to_string();
     let made = Command::new(&ff)

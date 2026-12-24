@@ -28,7 +28,7 @@ async function saveLookFile(c, n) {
   }
   try {
     const name = `${clipName(c).replace(/\.[^.]+$/, '')} grade`;
-    const saved = await wc.saveLook(cubeText(name, n, bakeSteps(steps, n, adjustTime(c))), name);
+    const saved = await ob.saveLook(cubeText(name, n, bakeSteps(steps, n, adjustTime(c))), name);
     if (!saved) return;
     const out = left.length ? `. Left out, as a look file can’t hold it: ${left.join(', ')}` : '';
     setStatusHint(`Saved ${saved}${out}`);

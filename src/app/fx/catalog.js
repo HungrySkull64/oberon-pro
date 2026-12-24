@@ -1,5 +1,5 @@
 'use strict';
-// Every effect WaveCut Pro has, gathered from effects/. To add one, describe it
+// Every effect Oberon Pro has, gathered from effects/. To add one, describe it
 // in the file for its group: its name, its controls, and either `passes`
 // (shaders, see glsl.js) or `run` (sound, see sound.js). The library, the
 // controls, keyframes, the preview and the export all follow from that.

@@ -1,24 +1,24 @@
 //! Writes real files through FFmpeg and reads them back. Skipped when FFmpeg isn't installed.
 
+use oberon_core::encoders::Encoder;
+use oberon_core::exact::{exact_frame, Stop};
+use oberon_core::export::{ExportConfig, Exporter, Format, Quality};
+use oberon_core::player::PlayerConfig;
+use oberon_core::probe::probe;
+use oberon_core::time::Rate;
 use std::process::Command;
-use wavecut_core::encoders::Encoder;
-use wavecut_core::exact::{exact_frame, Stop};
-use wavecut_core::export::{ExportConfig, Exporter, Format, Quality};
-use wavecut_core::player::PlayerConfig;
-use wavecut_core::probe::probe;
-use wavecut_core::time::Rate;
 
 const W: u32 = 320;
 const H: u32 = 180;
 
 #[test]
 fn every_format_reads_back() {
-    let ff = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ff = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if !Command::new(&ff).arg("-version").output().is_ok_and(|o| o.status.success()) {
         eprintln!("FFmpeg not found, skipping");
         return;
     }
-    let dir = std::env::temp_dir().join(format!("wavecut-export-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oberon-export-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mix = dir.join("mix.f32");
     let tone: Vec<u8> =

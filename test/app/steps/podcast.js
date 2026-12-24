@@ -20,7 +20,7 @@ function makeMicrophone(file, own, other, from) {
 const pieces = (page, track) =>
   page.evaluate(
     (on) =>
-      window.__wavecut.tl.clips
+      window.__oberon.tl.clips
         .filter((c) => c.track === on)
         .sort((a, b) => a.start - b.start)
         .map((c) => ({ start: c.start, in: c.in, out: c.out, effects: c.effects.map((e) => e.type).sort() })),
@@ -35,10 +35,10 @@ module.exports = [
       makeMicrophone(files[0], ANN, BEN, 0);
       makeMicrophone(files[1], BEN, ANN, LATE);
       await key('Control+n');
-      await page.evaluate((list) => window.__wavecut.addMedia(list), files);
-      await wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+      await page.evaluate((list) => window.__oberon.addMedia(list), files);
+      await wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
       await page.evaluate((list) => {
-        const { addClip, media, wordsKnown } = window.__wavecut;
+        const { addClip, media, wordsKnown } = window.__oberon;
         const said = [
           [2, 3, 4, 5, 14.5, 15.5, 17, 19],
           [6.5, 7.5, 8.5],

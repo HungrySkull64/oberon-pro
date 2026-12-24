@@ -29,7 +29,7 @@ const pictureShown = (wait) =>
 // Which clips lie on the track of this name, and until when.
 const onTrack = (page, name) =>
   page.evaluate((n) => {
-    const { TRACKS, tl } = window.__wavecut;
+    const { TRACKS, tl } = window.__oberon;
     const clips = tl.clips.filter((c) => c.track === TRACKS.find((t) => t.name === n)?.id);
     return { clips: clips.length, end: Math.max(...clips.map((c) => c.start + c.out - c.in)) };
   }, name);
@@ -40,8 +40,8 @@ module.exports = [
     async ({ page, dir, wait }) => {
       const files = Object.keys(CLIPS).map((name) => path.join(dir, name));
       files.forEach((file) => makeClip(file, CLIPS[path.basename(file)]));
-      await page.evaluate((f) => window.__wavecut.addMedia(f), files);
-      await wait(() => window.__wavecut.media.filter((m) => /^(tall|wide)/.test(m.name) && m.thumb).length === 2);
+      await page.evaluate((f) => window.__oberon.addMedia(f), files);
+      await wait(() => window.__oberon.media.filter((m) => /^(tall|wide)/.test(m.name) && m.thumb).length === 2);
     },
   ],
   [
@@ -62,7 +62,7 @@ module.exports = [
     'make one, look at it and delete it',
     async (user) => {
       const { page, click, choose, key, wait, answer } = user;
-      const before = await page.evaluate(() => window.__wavecut.stage.now.name);
+      const before = await page.evaluate(() => window.__oberon.stage.now.name);
       await click('#bin-sequence-more');
       assert.deepStrictEqual(await namelessControls(page), []);
       await click('.menu-item:has-text("New social media clip")');
@@ -71,25 +71,25 @@ module.exports = [
       await click('[data-style=clean]');
       await ready(wait);
       await click('#so-go');
-      await wait(() => window.__wavecut.stage.now.name === 'Social media clip');
+      await wait(() => window.__oberon.stage.now.name === 'Social media clip');
       const shots = await onTrack(page, 'Clips');
       const words = await onTrack(page, 'Words');
       assert.ok(shots.clips >= 2 && shots.end > 4 && shots.end <= 6.1, JSON.stringify(shots));
       assert.strictEqual(words.clips, 2);
-      await wait(() => !window.__wavecut.watching.list.length);
+      await wait(() => !window.__oberon.watching.list.length);
       await click(`.seq-tab:has-text("${before}") .seq-name`);
-      await wait((n) => window.__wavecut.stage.now.name === n, before);
+      await wait((n) => window.__oberon.stage.now.name === n, before);
       await answer({ button: 0 });
       await click(row('Social media clip'), { button: 'right' });
       await click('.menu-item:has-text("Delete")');
-      await wait(() => window.__wavecut.sequences.every((s) => s.name !== 'Social media clip'));
+      await wait(() => window.__oberon.sequences.every((s) => s.name !== 'Social media clip'));
       for (const name of Object.keys(CLIPS)) {
         await click(row(name));
         await key('Delete');
       }
       await key('Escape');
       await key('Home');
-      assert.ok(await page.evaluate(() => window.__wavecut.media.every((m) => !/^(tall|wide)/.test(m.name))));
+      assert.ok(await page.evaluate(() => window.__oberon.media.every((m) => !/^(tall|wide)/.test(m.name))));
     },
   ],
 ];

@@ -1,6 +1,6 @@
 //! Finds the beats in made-up drum patterns.
 
-use wavecut_core::beats::find_beats;
+use oberon_core::beats::find_beats;
 
 const RATE: f64 = 12_000.0;
 

@@ -70,7 +70,7 @@ async function removeFolder(dir, tries = 15) {
 // `again`: what an earlier openApp gave, to start the app once more as the same user.
 // `answers`: for dialogs that open as the app starts (see answerDialogs).
 async function openApp({ root = ROOT, again, answers } = {}) {
-  const dir = again ? again.dir : fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-app-'));
+  const dir = again ? again.dir : fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-app-'));
   const files = again ? again.files : makeMedia(dir);
   const app = await _electron.launch({
     executablePath: require(path.join(ROOT, 'node_modules', 'electron')),
@@ -93,7 +93,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
   const page = await app.firstWindow();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.waitForFunction(() => window.__wavecut);
+  await page.waitForFunction(() => window.__oberon);
   await page.evaluate(noteStreams);
   const kill = async () => {
     // Not app.close(): after a failure the app may be busy, or asking a question.
@@ -113,7 +113,7 @@ async function openApp({ root = ROOT, again, answers } = {}) {
 // What the editor holds right now, as plain data that can be compared.
 function readState(page) {
   return page.evaluate(() => {
-    const { tl, TRACKS, media, binFolders, view, project, sequences, stage } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, view, project, sequences, stage } = window.__oberon;
     const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
     // Effect ids depend on how long the library's thumbnails moved: leave them out.
     const plainEffect = ({ type, on, params, keys }) => ({ type, on, params, ...(keys && { keys }) });
@@ -162,7 +162,7 @@ function placeOn(page, track, seconds) {
     ([id, t]) => {
       const lane = document.querySelector(`[data-track="${id}"]`).getBoundingClientRect();
       const left = document.getElementById('tl-content').getBoundingClientRect().left;
-      return { x: left + t * window.__wavecut.tl.zoom, y: lane.top + lane.height / 2 };
+      return { x: left + t * window.__oberon.tl.zoom, y: lane.top + lane.height / 2 };
     },
     [track, seconds],
   );

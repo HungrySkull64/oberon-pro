@@ -65,7 +65,7 @@ async function deleteSequence(s) {
   const [user] = usesOf(s);
   if (sequences.length < 2) setStatusHint('Keep at least one sequence');
   else if (user) setStatusHint(`${s.name} is placed in ${user.name}. Take it out there first`);
-  else if (!clipsOf(s).length || (await wc.project.askDelete(s.name))) {
+  else if (!clipsOf(s).length || (await ob.project.askDelete(s.name))) {
     if (s === stage.now) showSequence(openSequences().find((x) => x !== s) || sequences.find((x) => x !== s));
     sequences.splice(sequences.indexOf(s), 1);
     renderSequences();

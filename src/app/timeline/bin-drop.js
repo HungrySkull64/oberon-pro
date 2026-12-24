@@ -1,7 +1,7 @@
 'use strict';
 // Dropping clips from the media bin onto the timeline, with a ghost that shows
 // where they would land.
-const MEDIA_DRAG = 'application/x-wavecut-media';
+const MEDIA_DRAG = 'application/x-oberon-media';
 const BUTT_PX = 48; // a drop this close after a track's last clip joins onto it
 
 // A drop target can't read the dragged data until the drop itself, so note

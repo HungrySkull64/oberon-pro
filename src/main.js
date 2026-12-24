@@ -1,5 +1,5 @@
 'use strict';
-// WaveCut Pro: the app process. It starts the app and connects the window's
+// Oberon Pro: the app process. It starts the app and connects the window's
 // requests to the modules in src/main/:
 //   window.js   the editor window
 //   guard.js    what that window may never do
@@ -21,8 +21,9 @@ const { app, ipcMain } = require('electron');
 const path = require('path');
 
 // Settings, layouts, recent projects and safety copies stay in the folder they
-// had before the app's name became one word ("Wave Cut Pro" up to 0.8.0),
-// unless a folder is given with --user-data-dir (the app tests do that).
+// had under the app's first name, "Wave Cut Pro", so nobody loses them. The names
+// settings have in the window start with "wavecut." for the same reason. A folder
+// given with --user-data-dir goes first (the app tests do that).
 if (!app.commandLine.hasSwitch('user-data-dir')) {
   app.setPath('userData', path.join(app.getPath('appData'), 'Wave Cut Pro'));
 }

@@ -41,7 +41,7 @@ function renderRoom() {
 function readFinePeaks(m) {
   if (m.finePeaks !== undefined || m.missing || isSequence(m)) return;
   m.finePeaks = null;
-  wc.peaks(m.path, FINE_PER_SECOND).then(
+  ob.peaks(m.path, FINE_PER_SECOND).then(
     (p) => {
       m.finePeaks = p;
       renderRoom();

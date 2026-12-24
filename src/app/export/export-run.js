@@ -25,7 +25,7 @@ function exportProgress(p, what, canvas) {
   $('ex-fill').style.width = `${p * 100}%`;
   $('ex-what').textContent = `${what} · ${Math.floor(p * 100)}%`;
   $('ex-left').textContent = timeLeft((now - job.started) / 1000, p);
-  wc.exportProgress(p);
+  ob.exportProgress(p);
   const pic = $('ex-picture');
   if (canvas) pic.getContext('2d').drawImage(canvas, 0, 0, pic.width, pic.height);
 }
@@ -40,7 +40,7 @@ async function startExport() {
   let begun = false;
   try {
     if (!exportTo.folder) await renderExportPlace(); // clicked before it was known
-    const paths = await wc.beginExport(wantedFile(), filesUsed(tl.clips));
+    const paths = await ob.beginExport(wantedFile(), filesUsed(tl.clips));
     begun = true;
     job.began = job.started = performance.now();
     const size = exportSize(project.w, project.h, exp.set.size);
@@ -61,7 +61,7 @@ async function startExport() {
       job,
     );
     begun = false;
-    const done = await wc.endExport(true);
+    const done = await ob.endExport(true);
     const took = madeText((performance.now() - job.began) / 1000, job.encoder);
     $('ex-result').textContent =
       `${done.name} · ${fileSize(done.bytes)}\n${took}${job.gaveUp ? ', after the graphics card gave up' : ''}`;
@@ -70,7 +70,7 @@ async function startExport() {
     exportStage('done');
     $('ex-show').focus();
   } catch (e) {
-    if (begun) await wc.endExport(false).catch(() => {});
+    if (begun) await ob.endExport(false).catch(() => {});
     exp.job = null;
     if (e instanceof ExportStopped) {
       exportStage('setup');
@@ -85,6 +85,6 @@ async function startExport() {
 
 $('ex-go').addEventListener('click', startExport);
 $('ex-stop').addEventListener('click', stopExport);
-$('ex-show').addEventListener('click', () => wc.showExport());
-$('ex-play').addEventListener('click', () => wc.playExport());
-wc.onExportStop(stopExport);
+$('ex-show').addEventListener('click', () => ob.showExport());
+$('ex-play').addEventListener('click', () => ob.playExport());
+ob.onExportStop(stopExport);

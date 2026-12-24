@@ -253,7 +253,7 @@ function foldBox(id, name, used, rows) {
 
 // ---------- Changing the order ----------
 
-const CARD_DRAG = 'application/x-wavecut-card';
+const CARD_DRAG = 'application/x-oberon-card';
 
 function dragToReorder(card, head, c, e) {
   head.draggable = true;

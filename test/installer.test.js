@@ -32,8 +32,9 @@ test('removing the app names its files one by one, never its whole folder', () =
 
 test('the wizard and the app agree on how projects are opened', () => {
   const script = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'installer', 'shortcuts.nsh'), 'utf8');
-  const defined = (name) => new RegExp(`^!define ${name} "(.*)"$`, 'm').exec(script)[1];
+  const defined = (name) => new RegExp(`^!define ${name} "([^"]*)"`, 'm').exec(script)[1];
   const key = defined('PROJECT_KEY').replace('${PROJECT_TYPE}', defined('PROJECT_TYPE'));
   assert.strictEqual(`HKCU\\${key}\\shell\\open\\command`, fileType.COMMAND_KEY);
-  assert.strictEqual(`HKCU\\${defined('PROJECT_ENDING')}`, fileType.ENDING);
+  const endings = ['PROJECT_ENDING', 'OLD_ENDING'].map((name) => `HKCU\\${defined(name)}`);
+  assert.deepStrictEqual(endings, fileType.ENDINGS);
 });

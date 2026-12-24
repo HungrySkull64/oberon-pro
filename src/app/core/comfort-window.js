@@ -3,7 +3,7 @@
 // counts at once, so it can be judged by looking at the app.
 
 function useComfort() {
-  wc.setTextSize(comfort.size);
+  ob.setTextSize(comfort.size);
   document.documentElement.classList.toggle('calm', calmMotion());
   for (const b of $('cf-sizes').children) showPressed(b, +b.dataset.size === comfort.size);
   $('cf-calm').checked = calmMotion();

@@ -43,7 +43,7 @@ public class Win {
   // Dialogs of the setup and the uninstaller, the newest on top first
   public static List<IntPtr> Dialogs() {
     var found = new List<IntPtr>();
-    EnumWindows((h, p) => { if (IsWindowVisible(h) && Class(h) == "#32770" && Text(h).StartsWith("WaveCut Pro")) found.Add(h); return true; }, IntPtr.Zero);
+    EnumWindows((h, p) => { if (IsWindowVisible(h) && Class(h) == "#32770" && Text(h).StartsWith("Oberon Pro")) found.Add(h); return true; }, IntPtr.Zero);
     return found;
   }
   public static List<IntPtr> Parts(IntPtr d) {

@@ -12,13 +12,13 @@ test('a project opened while the app is starting waits until the window is ready
   const sent = [];
   const win = { webContents: { send: (name, file) => sent.push([name, file]) } };
   registerProject(ipcMain, () => win);
-  const open = (name) => openFromOutside(win, ['WaveCut Pro.exe', name], __dirname);
+  const open = (name) => openFromOutside(win, ['Oberon Pro.exe', name], __dirname);
 
-  open('early.wavecut');
+  open('early.oberon');
   assert.deepStrictEqual(sent, [], 'the window would not hear it yet');
-  assert.strictEqual(answers['project:start-file'](), path.join(__dirname, 'early.wavecut'));
+  assert.strictEqual(answers['project:start-file'](), path.join(__dirname, 'early.oberon'));
 
-  open('late.wavecut');
-  openFromOutside(win, ['WaveCut Pro.exe'], __dirname);
-  assert.deepStrictEqual(sent, [['project:open', path.join(__dirname, 'late.wavecut')]]);
+  open('late.oberon');
+  openFromOutside(win, ['Oberon Pro.exe'], __dirname);
+  assert.deepStrictEqual(sent, [['project:open', path.join(__dirname, 'late.oberon')]]);
 });

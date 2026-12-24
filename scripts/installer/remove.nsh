@@ -6,9 +6,14 @@
 
 ; Runs the uninstaller of the version in $OldFolder and waits for it.
 !macro removeOldVersion HOW
-  ${If} ${FileExists} "$OldFolder\${REMOVER}"
+  !insertmacro removeWith "${REMOVER}" ${HOW}
+  !insertmacro removeWith "${OLD_REMOVER}" ${HOW}
+!macroend
+
+!macro removeWith PROGRAM HOW
+  ${If} ${FileExists} "$OldFolder\${PROGRAM}"
     ClearErrors
-    ExecWait '"$OldFolder\${REMOVER}" /S ${HOW} _?=$OldFolder' $0
+    ExecWait '"$OldFolder\${PROGRAM}" /S ${HOW} _?=$OldFolder' $0
     ${If} ${Errors}
     ${OrIf} $0 <> 0
       MessageBox MB_OK|MB_ICONSTOP "The ${NAME} that is here now could not be removed:$\r$\n$OldFolder$\r$\n$\r$\nRestart your computer and run this setup again." /SD IDOK
@@ -16,7 +21,7 @@
       Quit
     ${EndIf}
     ; It can't remove itself while it runs.
-    Delete "$OldFolder\${REMOVER}"
+    Delete "$OldFolder\${PROGRAM}"
     RMDir "$OldFolder"
   ${EndIf}
 !macroend
@@ -54,7 +59,7 @@ Function un.onInit
 FunctionEnd
 
 Section "Uninstall"
-  !insertmacro waitForAppToClose "$INSTDIR"
+  !insertmacro waitForAppToClose "$INSTDIR\${EXE}"
   SetOutPath "$TEMP" ; or the folder would be in use
   !insertmacro removeAppFiles
   Delete "$INSTDIR\${REMOVER}"
@@ -70,19 +75,26 @@ Section "Uninstall"
       SetShellVarContext current
       RMDir /r "$LOCALAPPDATA\${NAME}\Light copies"
       RMDir "$LOCALAPPDATA\${NAME}"
+      RMDir /r "$LOCALAPPDATA\${OLD_NAME}\Light copies" ; if the app hasn't moved them yet
+      RMDir "$LOCALAPPDATA\${OLD_NAME}"
     ${EndIf}
   ${EndIf}
 SectionEnd
+
+!macro forgetEnding ENDING
+  ReadRegStr $0 SHCTX "${ENDING}" ""
+  ${If} $0 == "${PROJECT_TYPE}"
+    DeleteRegKey SHCTX "${ENDING}"
+  ${EndIf}
+!macroend
 
 ; Unless projects are opened by another copy of the app by now.
 Function un.forgetProjectType
   ReadRegStr $0 SHCTX "${PROJECT_KEY}\shell\open\command" ""
   ${If} $0 == '"$INSTDIR\${EXE}" "%1"'
     DeleteRegKey SHCTX "${PROJECT_KEY}"
-    ReadRegStr $0 SHCTX "${PROJECT_ENDING}" ""
-    ${If} $0 == "${PROJECT_TYPE}"
-      DeleteRegKey SHCTX "${PROJECT_ENDING}"
-    ${EndIf}
+    !insertmacro forgetEnding "${PROJECT_ENDING}"
+    !insertmacro forgetEnding "${OLD_ENDING}"
   ${EndIf}
   !insertmacro refreshIcons
 FunctionEnd

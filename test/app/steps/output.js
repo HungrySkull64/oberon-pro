@@ -12,7 +12,7 @@ const playing = [
     async ({ key, wait }) => {
       await key('Home');
       await key('Space');
-      await wait(() => window.__wavecut.tl.playhead > 0.7);
+      await wait(() => window.__oberon.tl.playhead > 0.7);
       await key('Space');
       await key('Home');
     },
@@ -22,7 +22,7 @@ const playing = [
     async ({ click, key, wait }) => {
       await click(row('one.mp4'));
       await key('Space');
-      await wait(() => window.__wavecut.src.time > 0.5);
+      await wait(() => window.__oberon.src.time > 0.5);
       await key('Space');
       await key('Home');
     },
@@ -33,7 +33,7 @@ const playing = [
 async function exportWhole(user) {
   const out = await exportTo('whole', { format: 'wav' }, 'all')(user);
   const seconds = await user.page.evaluate(() => {
-    const ends = window.__wavecut.tl.clips.map((c) => c.start + c.out - c.in);
+    const ends = window.__oberon.tl.clips.map((c) => c.start + c.out - c.in);
     return Math.max(...ends);
   });
   const bytes = fs.statSync(out).size - seconds * 48000 * 6; // 24-bit stereo

@@ -4,9 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const PROJECT_EXT = 'wavecut';
+const PROJECT_EXT = 'oberon';
+// The second is from when the app was called WaveCut Pro (up to 1.0.1).
+const PROJECT_EXTS = [PROJECT_EXT, 'wavecut'];
 
-const projectName = (file) => path.basename(file).replace(/\.wavecut$/i, '');
+const isProject = (file) => PROJECT_EXTS.some((ext) => file.toLowerCase().endsWith(`.${ext}`));
+const projectName = (file) => (isProject(file) ? path.parse(file).name : path.basename(file));
 
 // Writes beside the old file first and then takes its place, so a crash or a
 // full disk halfway never costs the last good save.
@@ -74,12 +77,14 @@ function namesIn(dir, names) {
 
 // The project among a command line's words, for "Open with" and files dropped on the app.
 function projectIn(words, cwd) {
-  const word = words.find((w) => w.toLowerCase().endsWith(`.${PROJECT_EXT}`));
+  const word = words.find(isProject);
   return word ? path.resolve(cwd, word) : null;
 }
 
 module.exports = {
   PROJECT_EXT,
+  PROJECT_EXTS,
+  isProject,
   projectName,
   writeSafely,
   writeProject,

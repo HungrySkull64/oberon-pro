@@ -2,7 +2,7 @@
 // The Project settings window.
 const assert = require('node:assert');
 
-const settings = (page) => page.evaluate(() => ({ ...window.__wavecut.project }));
+const settings = (page) => page.evaluate(() => ({ ...window.__oberon.project }));
 const open = async ({ click }) => {
   await click('#project-btn');
   await click('.menu-item:has-text("Project settings")');

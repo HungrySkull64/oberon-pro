@@ -5,7 +5,7 @@ function showWork() {
   $('project-name').textContent = work.name;
   $('project-btn').classList.toggle('changed', work.changed);
   $('project-btn').title = work.changed ? 'Not saved yet (Ctrl+S saves)' : work.file || 'New, open and save projects';
-  document.title = `${work.changed ? '• ' : ''}${work.name} · WaveCut Pro`;
+  document.title = `${work.changed ? '• ' : ''}${work.name} · Oberon Pro`;
 }
 
 // Windows only: whether double-clicking a project in a folder opens it here.
@@ -13,13 +13,13 @@ function doubleClickItem(on) {
   return {
     label: 'Open projects by double-click',
     checked: on,
-    title: 'Tells Windows to open .wavecut files with this app. Click again to undo that.',
+    title: 'Tells Windows to open project files with this app. Click again to undo that.',
     action: async () => {
       try {
-        await wc.setOpensByDoubleClick(!on);
+        await ob.setOpensByDoubleClick(!on);
         setStatusHint(on ? 'Windows no longer opens projects here' : 'Double-click a project in any folder to open it');
       } catch (e) {
-        await wc.project.problem("Couldn't change how Windows opens projects", errorText(e));
+        await ob.project.problem("Couldn't change how Windows opens projects", errorText(e));
       }
     },
   };
@@ -27,7 +27,7 @@ function doubleClickItem(on) {
 
 async function projectMenu() {
   $('project-btn').blur(); // so the keys go back to editing
-  const recent = (await wc.project.recent()).filter((r) => r.file !== work.file);
+  const recent = (await ob.project.recent()).filter((r) => r.file !== work.file);
   const items = [
     { label: 'New project', keys: 'Ctrl+Alt+N', action: newProject },
     { label: 'Open…', keys: 'Ctrl+O', action: () => openProject() },
@@ -44,7 +44,7 @@ async function projectMenu() {
     { label: 'Accessibility…', title: 'Text size and calmer animations', action: openComfort },
     driftwaveSwitch(),
   ];
-  const doubleClick = await wc.opensByDoubleClick();
+  const doubleClick = await ob.opensByDoubleClick();
   if (doubleClick !== null) items.push(doubleClickItem(doubleClick));
   if (recent.length) items.push({ line: true }, { heading: 'Recent' });
   for (const r of recent) items.push({ label: r.name, title: r.file, action: () => openProject(r.file) });

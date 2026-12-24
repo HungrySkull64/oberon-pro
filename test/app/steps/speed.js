@@ -4,9 +4,9 @@ const assert = require('node:assert');
 
 const clips = (page) =>
   page.evaluate(() =>
-    window.__wavecut.tl.clips.map((c) => ({
+    window.__oberon.tl.clips.map((c) => ({
       ...{ id: c.id, track: c.track, start: c.start, speed: c.speed, link: c.link },
-      ...{ ramp: c.ramp, back: c.back, len: window.__wavecut.clipLen(c) },
+      ...{ ramp: c.ramp, back: c.back, len: window.__oberon.clipLen(c) },
     })),
   );
 // A video put at the end of the edit with another after it, and its sound.
@@ -21,7 +21,7 @@ module.exports = [
     'play a clip at half speed',
     async ({ page, click, key }) => {
       await page.evaluate((start) => {
-        const { media, addClip } = window.__wavecut;
+        const { media, addClip } = window.__oberon;
         const m = media.find((x) => x.name === 'one.mp4');
         for (const at of [start, start + 4]) addClip(m, 'V1', at);
       }, START);
@@ -61,7 +61,7 @@ module.exports = [
     'slow down around a moment, and drag a point of the ramp',
     async ({ page, click, key }) => {
       await page.evaluate((start) => {
-        const { media, addClip } = window.__wavecut;
+        const { media, addClip } = window.__oberon;
         addClip(
           media.find((x) => x.name === 'one.mp4'),
           'V1',
@@ -102,9 +102,9 @@ module.exports = [
       const [picture, sound] = await pair(page);
       assert.deepStrictEqual([picture.back, sound.back], [true, true]);
       assert.ok(Math.abs(picture.len - len) < 1e-6, 'it lasts as long as before');
-      await page.evaluate((start) => window.__wavecut.view.modes.timeline.seek(start + 1), START);
+      await page.evaluate((start) => window.__oberon.view.modes.timeline.seek(start + 1), START);
       await key('Space');
-      await wait((t) => window.__wavecut.tl.playhead > t, START + 1.5);
+      await wait((t) => window.__oberon.tl.playhead > t, START + 1.5);
       await key('Space');
       for (let i = 0; i < 3; i++) await key('Control+z');
       assert.strictEqual((await pair(page))[0], undefined);

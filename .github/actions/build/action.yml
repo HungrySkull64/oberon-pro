@@ -1,8 +1,8 @@
 name: Build and zip the app
-description: Checks, tests and packages WaveCut Pro on one system, and uploads the zip and, on Windows, the install wizard.
+description: Checks, tests and packages Oberon Pro on one system, and uploads the zip and, on Windows, the install wizard.
 inputs:
   artifact:
-    description: Name of the zip, before the version is added (WaveCut-Pro-win-x64)
+    description: Name of the zip, before the version is added (Oberon-Pro-win-x64)
     required: true
   folder:
     description: The packaged app's folder in dist/
@@ -45,16 +45,16 @@ runs:
       shell: pwsh
     - name: Open projects with a double-click (Windows)
       if: runner.os == 'Windows'
-      run: node test/app/double-click.js "dist/${{ inputs.folder }}/WaveCut Pro.exe"
+      run: node test/app/double-click.js "dist/${{ inputs.folder }}/Oberon Pro.exe"
       shell: pwsh
     - name: Zip the app
       shell: bash
       working-directory: dist
-      # The version from package.json goes in the name: WaveCut-Pro-0.7.0-win-x64.zip
+      # The version from package.json goes in the name: Oberon-Pro-0.7.0-win-x64.zip
       run: |
         version=$(node -p "require('../package.json').version")
         artifact="${{ inputs.artifact }}"
-        zipfile="../${artifact/WaveCut-Pro-/WaveCut-Pro-$version-}.zip"
+        zipfile="../${artifact/Oberon-Pro-/Oberon-Pro-$version-}.zip"
         case "$RUNNER_OS" in
           Windows) 7z a -tzip -mx=7 "$zipfile" "${{ inputs.folder }}" > /dev/null ;;
           macOS) ditto -c -k --keepParent "${{ inputs.folder }}" "$zipfile" ;;
@@ -65,17 +65,17 @@ runs:
       run: |
         choco install nsis --version 3.13.0 -y --no-progress
         npm run installer
-        Copy-Item dist/WaveCut-Pro-Setup-*.exe .
+        Copy-Item dist/Oberon-Pro-Setup-*.exe .
       shell: pwsh
     - name: Install the app in all sorts of folders, and remove it (Windows)
       if: runner.os == 'Windows'
-      run: node test/app/install-wizard.js (Get-Item dist/WaveCut-Pro-Setup-*.exe)
+      run: node test/app/install-wizard.js (Get-Item dist/Oberon-Pro-Setup-*.exe)
       shell: pwsh
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: ${{ inputs.artifact }}
         path: |
-          WaveCut-Pro-*.zip
-          WaveCut-Pro-Setup-*.exe
+          Oberon-Pro-*.zip
+          Oberon-Pro-Setup-*.exe
         compression-level: 0
         retention-days: 30

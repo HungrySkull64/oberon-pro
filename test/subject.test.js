@@ -83,7 +83,7 @@ test('a core is left for the window', () => {
 });
 
 test('a ball is found with a click and followed, ahead and back', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-subject-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-subject-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'ball.mp4');
   makeBallVideo(file);

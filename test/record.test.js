@@ -72,7 +72,7 @@ test('it goes on a free track, or a new one', () => {
 });
 
 test('its file is complete after every piece', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-voice-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-voice-'));
   const file = newVoiceFile(path.join(dir, 'new'));
   assert.strictEqual(path.basename(file), 'Voice 1.wav');
   const out = openVoiceFile(file, RATE);

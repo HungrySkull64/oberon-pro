@@ -7,8 +7,8 @@ const PARTS_READY = 6; // unpacked parts kept: enough for a few clips on screen 
 const partsReady = new Map(); // "id part" -> outlines by frame, the latest used last
 
 const reelTools = {
-  squeeze: (bytes) => wc.squeeze(bytes),
-  unsqueeze: (text) => wc.unsqueeze(text, REEL_PART * OUTLINE_BYTES),
+  squeeze: (bytes) => ob.squeeze(bytes),
+  unsqueeze: (text) => ob.unsqueeze(text, REEL_PART * OUTLINE_BYTES),
 };
 
 function shelveReel(reel) {

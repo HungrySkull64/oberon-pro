@@ -5,12 +5,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { row } = require('./places');
 
-const FILE = 'My film.wavecut';
+const FILE = 'My film.oberon';
 
 // The whole edit as text, to see that nothing is lost on the way to disk.
 const edit = (page) =>
   page.evaluate(() => {
-    const { tl, TRACKS, media, binFolders, project } = window.__wavecut;
+    const { tl, TRACKS, media, binFolders, project } = window.__oberon;
     const { clips, markers, markIn, markOut, playhead, zoom } = tl;
     const plain = clips.map(({ m, effects, ...c }) => ({
       ...c,
@@ -20,10 +20,10 @@ const edit = (page) =>
     const bin = media.map((m) => [m.name, m.kind, m.folder, m.markIn ?? null, m.markOut ?? null]);
     return JSON.stringify([plain, TRACKS, markers, markIn, markOut, playhead, zoom, bin, binFolders, project]);
   });
-const settled = (wait) => wait(() => !window.__wavecut.work.busy);
+const settled = (wait) => wait(() => !window.__oberon.work.busy);
 const isOpen = (wait, name) =>
-  wait((n) => !window.__wavecut.work.busy && window.__wavecut.work.name === n && !window.__wavecut.work.changed, name);
-const ready = (wait) => wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+  wait((n) => !window.__oberon.work.busy && window.__oberon.work.name === n && !window.__oberon.work.changed, name);
+const ready = (wait) => wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
 
 let before;
 
@@ -65,12 +65,29 @@ module.exports = [
       await answer({ open: path.join(dir, FILE), button: 2 });
       await key('Control+o');
       await settled(wait);
-      assert.ok(await page.evaluate(() => window.__wavecut.work.changed), 'Cancel keeps the changes');
+      assert.ok(await page.evaluate(() => window.__oberon.work.changed), 'Cancel keeps the changes');
       await answer({ open: path.join(dir, FILE), button: 1 });
       await key('Control+o');
       await isOpen(wait, 'My film');
       await ready(wait);
       assert.strictEqual(await edit(page), before);
+    },
+  ],
+  [
+    'open a project from when the app was called WaveCut Pro',
+    async ({ page, dir, answer, key, wait }) => {
+      const older = path.join(dir, 'Older.wavecut');
+      const data = JSON.parse(fs.readFileSync(path.join(dir, FILE), 'utf8'));
+      fs.writeFileSync(older, JSON.stringify({ ...data, app: 'WaveCut Pro' }));
+      const open = async (file, name) => {
+        await answer({ open: file });
+        await key('Control+o');
+        await isOpen(wait, name);
+        await ready(wait);
+        assert.strictEqual(await edit(page), before);
+      };
+      await open(older, 'Older');
+      await open(path.join(dir, FILE), 'My film');
     },
   ],
   [
@@ -88,7 +105,7 @@ module.exports = [
       const copy = path.join(out, 'My film', FILE);
       const { media } = JSON.parse(fs.readFileSync(copy, 'utf8'));
       assert.ok(media.length && media.every((m) => fs.existsSync(m.path) && m.near.startsWith('Media/')));
-      const file = await page.evaluate(() => window.__wavecut.work.file);
+      const file = await page.evaluate(() => window.__oberon.work.file);
       assert.strictEqual(file, path.join(dir, FILE), 'the project that was open still is');
     },
   ],
@@ -98,7 +115,7 @@ module.exports = [
       const moved = path.join(dir, 'moved');
       fs.mkdirSync(moved);
       for (const f of ['one.mp4', 'song.wav']) fs.renameSync(path.join(dir, f), path.join(moved, f));
-      await page.evaluate((f) => window.__wavecut.openProject(f), path.join(dir, FILE));
+      await page.evaluate((f) => window.__oberon.openProject(f), path.join(dir, FILE));
       await isOpen(wait, 'My film');
       assert.strictEqual(await page.textContent('#bin-missing'), '2 files missing · Find…');
       await click(row('one.mp4')); // nothing to show, and nothing breaks
@@ -106,7 +123,7 @@ module.exports = [
       await page.waitForTimeout(500);
       await page.keyboard.press('Space');
       await page.waitForTimeout(1500); // as long as playing waits for a file
-      assert.ok(!(await page.evaluate(() => window.__wavecut.view.modes.timeline.playing())), 'it stayed stopped');
+      assert.ok(!(await page.evaluate(() => window.__oberon.view.modes.timeline.playing())), 'it stayed stopped');
       await page.keyboard.press('Home');
     },
   ],
@@ -116,7 +133,7 @@ module.exports = [
       const moved = path.join(dir, 'moved');
       await answer({ open: path.join(moved, 'one.mp4') });
       await click('#bin-missing');
-      await wait(() => window.__wavecut.media.every((m) => !m.missing && !m.error));
+      await wait(() => window.__oberon.media.every((m) => !m.missing && !m.error));
       await ready(wait);
     },
   ],

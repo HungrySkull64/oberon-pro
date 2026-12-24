@@ -13,13 +13,13 @@ module.exports = [
     'change the volume and mute a track while playing',
     async ({ page, key, click, wait }) => {
       const heard = await page.evaluate(() =>
-        window.__wavecut.TRACKS.find((t) => t.kind === 'audio' && trackHeard(t.id)),
+        window.__oberon.TRACKS.find((t) => t.kind === 'audio' && trackHeard(t.id)),
       );
-      const undone = await page.evaluate(() => window.__wavecut.tl.undo.length);
+      const undone = await page.evaluate(() => window.__oberon.tl.undo.length);
       const onHead = (label) => `.tl-head[data-head="${heard.id}"] .tl-switch:text-is("${label}")`;
       if (heard.lock) await click(onHead('L'));
       await page.evaluate((track) => {
-        const { tl, media, addClip } = window.__wavecut;
+        const { tl, media, addClip } = window.__oberon;
         const c = addClip(
           media.find((m) => m.name === 'slow.wav'),
           track,
@@ -43,7 +43,7 @@ module.exports = [
       await click(onHead('M'));
       await caughtUp(wait, before);
       await key('Space');
-      while ((await page.evaluate(() => window.__wavecut.tl.undo.length)) > undone) await key('Control+z');
+      while ((await page.evaluate(() => window.__oberon.tl.undo.length)) > undone) await key('Control+z');
       await key('Home');
     },
   ],

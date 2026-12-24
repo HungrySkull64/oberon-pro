@@ -76,7 +76,7 @@ module.exports = [
     'the same for a clip from Media',
     async ({ page, key, click, wait }) => {
       await page.evaluate(() => {
-        const { media } = window.__wavecut;
+        const { media } = window.__oberon;
         openSource(media.find((m) => m.name === 'one.mp4'));
       });
       await click('#fast');

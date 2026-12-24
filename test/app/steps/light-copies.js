@@ -16,9 +16,9 @@ module.exports = [
       const file = path.join(dir, 'heavy.mp4');
       const picture = 'color=red:s=2560x1440:r=60:d=1';
       execFileSync(ffmpegPath(), ['-v', 'error', '-f', 'lavfi', '-i', picture, '-preset', 'ultrafast', file]);
-      await page.evaluate((f) => window.__wavecut.addMedia([f]), file);
-      const heavy = () => window.__wavecut.media.find((m) => m.name === 'heavy.mp4');
-      await wait(() => window.__wavecut.media.find((m) => m.name === 'heavy.mp4').light?.file);
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      const heavy = () => window.__oberon.media.find((m) => m.name === 'heavy.mp4');
+      await wait(() => window.__oberon.media.find((m) => m.name === 'heavy.mp4').light?.file);
       copy = (await page.evaluate(heavy)).light.file;
       assert.ok(fs.statSync(copy).size > 0);
       await doubleClick(row('heavy.mp4'));
@@ -35,7 +35,7 @@ module.exports = [
     async ({ page, click, wait }) => {
       await click('#v-quality');
       await click('.menu-item:has-text("Delete lighter copies")');
-      await wait(() => window.__wavecut.media.every((m) => !m.light));
+      await wait(() => window.__oberon.media.every((m) => !m.light));
       for (let i = 0; i < 50 && fs.existsSync(copy); i++) await page.waitForTimeout(100);
       assert.ok(!fs.existsSync(copy));
     },

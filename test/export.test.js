@@ -85,7 +85,7 @@ test('time left', () => {
 
 test('unfinished files keep their type and names never collide', () => {
   assert.strictEqual(partPath(path.join('a', 'My edit.mp4')), path.join('a', 'My edit.exporting.mp4'));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-names-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-names-'));
   assert.strictEqual(freeName(dir, 'My edit', 'mp4'), path.join(dir, 'My edit.mp4'));
   fs.writeFileSync(path.join(dir, 'My edit.mp4'), '');
   assert.strictEqual(freeName(dir, 'My edit', 'mp4'), path.join(dir, 'My edit 2.mp4'));
@@ -100,7 +100,7 @@ test('typed names become names Windows allows', () => {
 });
 
 test('an export goes to the picked folder and never over another file', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-place-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-place-'));
   const place = (name, folder = dir) => exportPlace({ folder, name, ext: 'mp4' }, dir);
   assert.deepStrictEqual(place('Trip'), { folder: dir, file: 'Trip.mp4', taken: false });
   assert.strictEqual(place('Trip.MP4').file, 'Trip.mp4');

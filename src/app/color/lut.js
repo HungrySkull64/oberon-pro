@@ -32,7 +32,7 @@ function readCube(text, name) {
 }
 
 function checkCube(found) {
-  if (found[1] && found[3]) throw new Error("This look has two tables in one file, which WaveCut Pro can't read yet.");
+  if (found[1] && found[3]) throw new Error("This look has two tables in one file, which Oberon Pro can't read yet.");
   const kind = found[3] ? 3 : 1;
   const n = found[kind];
   if (!Number.isInteger(n) || n < 2 || n > LUT_MOST[kind]) throw new Error("This isn't a .cube look file.");

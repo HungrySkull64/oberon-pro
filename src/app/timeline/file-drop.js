@@ -36,7 +36,7 @@ window.addEventListener('drop', (e) => {
   if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
   hideGhost();
   if (e.target.closest && e.target.closest('#bin')) return; // just filing it away
-  const paths = [...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean);
+  const paths = [...e.dataTransfer.files].map((f) => ob.pathForFile(f)).filter(Boolean);
   const onTrack = lanesEl.contains(e.target) ? { x: e.clientX, y: e.clientY } : null;
   // The bin adds the files after this; then wait for each to be opened.
   setTimeout(() => placeDropped(paths, onTrack));

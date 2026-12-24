@@ -9,7 +9,7 @@ module.exports = [
     async ({ page, key }) => {
       for (let i = 0; i < 6; i++) await key('-');
       const off = await page.evaluate(() => {
-        const { tl } = window.__wavecut;
+        const { tl } = window.__oberon;
         return [...document.querySelectorAll('.tl-clip')]
           .map((el) => {
             const c = tl.clips.find((x) => x.id === +el.dataset.id);

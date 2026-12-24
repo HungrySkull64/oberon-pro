@@ -4,12 +4,12 @@ const menu = (label) => `.menu-item:has-text("${label}")`;
 // The first linked picture clip on the timeline, as a selector.
 const linkedPicture = (page) =>
   page.evaluate(() => {
-    const c = window.__wavecut.tl.clips.find((x) => x.link && x.track.startsWith('V'));
+    const c = window.__oberon.tl.clips.find((x) => x.link && x.track.startsWith('V'));
     return `.tl-clip[data-id="${c.id}"]`;
   });
 const halves = (page, sel) =>
   page.evaluate((s) => {
-    const { tl } = window.__wavecut;
+    const { tl } = window.__oberon;
     const id = +document.querySelector(s).dataset.id;
     const c = tl.clips.find((x) => x.id === id);
     return [id, tl.clips.find((x) => x !== c && x.m === c.m && x.start === c.start && x.track.startsWith('A')).id];

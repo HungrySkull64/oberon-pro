@@ -1,5 +1,5 @@
 ONNX Runtime, by Microsoft: https://github.com/microsoft/onnxruntime
-Used twice in WaveCut Pro: by Isolate, and by the speech model.
+Used twice in Oberon Pro: by Isolate, and by the speech model.
 
 ==============================================================================
 License

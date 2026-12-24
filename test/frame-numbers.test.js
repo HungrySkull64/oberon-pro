@@ -31,7 +31,7 @@ function graysFrom(file, first, count) {
 }
 
 test('a frame number is the same picture wherever reading starts', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-uneven-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-uneven-'));
   try {
     const file = path.join(dir, 'uneven.mp4');
     makeUnevenVideo(file);

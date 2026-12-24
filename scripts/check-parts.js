@@ -1,5 +1,5 @@
 'use strict';
-// Checks the parts WaveCut Pro is built on for known security problems, and that
+// Checks the parts Oberon Pro is built on for known security problems, and that
 // Electron, which has the most of them, isn't out of date. CI runs it for every build.
 // A problem in something that ships with the app fails; one in a tool that only
 // builds or tests it is just mentioned.
@@ -97,7 +97,7 @@ async function checkEngine() {
     console.log("The engine's parts are checked on Linux only (CI does)");
     return true;
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-audit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-audit-'));
   try {
     const audit = await fetchAudit(dir);
     const lock = path.join(ROOT, 'engine', 'Cargo.lock');

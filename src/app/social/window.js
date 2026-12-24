@@ -170,7 +170,7 @@ function makeSocial() {
 
 // Brings files into Media and settles with them once they have been read.
 async function mediaFromFiles() {
-  const paths = await wc.pickMedia();
+  const paths = await ob.pickMedia();
   addMedia(paths, importFolder());
   const added = paths.map((p) => media.find((m) => m.path === p)).filter(Boolean);
   while (added.some((m) => !m.info && !m.error)) await pause(50);

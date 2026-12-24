@@ -4,7 +4,7 @@
 // scripts, loaded in the order index.html lists them, sharing one global scope.
 const $ = (id) => document.getElementById(id);
 
-const wc = window.wavecut;
+const ob = window.oberon;
 
 // A new page element.
 const make = (tag, cls, text) => {
@@ -138,7 +138,7 @@ function putPixels(g, frame) {
 function makePlayer(m, size, opts = {}) {
   if (isSequence(m)) return sequencePlayer(m, size, opts);
   const v = m.info && m.info.video;
-  return wc.createPlayer({
+  return ob.createPlayer({
     // A lighter copy has no sound.
     path: opts.audio === false ? pictureFile(m, opts.fine) : m.path,
     width: size.w,

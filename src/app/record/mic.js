@@ -15,7 +15,7 @@ let micModule = null; // loads once, and again if that failed
 // Opens a microphone ('' for the usual one). onSound gets each piece: { at, s }, `at`
 // being when it was said, in AudioContext time. onLost: it was unplugged.
 async function openMic(id, onSound, onLost) {
-  if (!(await wc.micAllowed())) throw new DOMException('', 'NotAllowedError');
+  if (!(await ob.micAllowed())) throw new DOMException('', 'NotAllowedError');
   const ctx = await audioOut();
   micModule ||= ctx.audioWorklet.addModule('worklets/mic.js').catch((e) => {
     micModule = null;

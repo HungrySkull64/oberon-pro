@@ -66,8 +66,8 @@ module.exports = [
     async ({ page, dir, click, doubleClick, key, wait }) => {
       const file = path.join(dir, 'ball.mp4');
       makeBallVideo(file);
-      await page.evaluate((f) => window.__wavecut.addMedia([f]), file);
-      await wait(() => window.__wavecut.media.some((m) => m.name === 'ball.mp4' && m.info && m.thumb));
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      await wait(() => window.__oberon.media.some((m) => m.name === 'ball.mp4' && m.info && m.thumb));
       await doubleClick(row('ball.mp4'));
       await click('.tl-clip:has-text("ball.mp4")');
       await click('#t-isolate');
@@ -191,7 +191,7 @@ module.exports = [
       await key('Escape');
       await key('Home');
       const left = await page.evaluate(() => {
-        const { media, tl } = window.__wavecut;
+        const { media, tl } = window.__oberon;
         return [...media, ...tl.clips.map((c) => c.m)].filter((m) => m.name === 'ball.mp4').length;
       });
       assert.strictEqual(left, 0);

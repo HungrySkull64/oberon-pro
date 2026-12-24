@@ -7,10 +7,10 @@ const { namelessControls } = require('./names');
 const { row } = require('./places');
 
 const tab = (name) => `.seq-tab:has-text("${name}")`;
-const isOn = (wait, name) => wait((n) => window.__wavecut.stage.now.name === n, name);
+const isOn = (wait, name) => wait((n) => window.__oberon.stage.now.name === n, name);
 const foundAll = (wait) =>
   wait(() => {
-    const { watching, tl } = window.__wavecut;
+    const { watching, tl } = window.__oberon;
     return !watching.list.length && tl.clips.some((c) => c.effects.some((e) => e.params.track));
   });
 
@@ -45,8 +45,8 @@ const making = [
       const file = path.join(dir, 'ball.mp4');
       makeBallVideo(file);
       await click('#bin-sequence');
-      await page.evaluate((f) => window.__wavecut.addMedia([f]), file);
-      await wait(() => window.__wavecut.media.some((m) => m.name === 'ball.mp4' && m.info && m.thumb));
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      await wait(() => window.__oberon.media.some((m) => m.name === 'ball.mp4' && m.info && m.thumb));
       await doubleClick(row('ball.mp4'));
       await choose('#preset', '16:9');
     },
@@ -55,7 +55,7 @@ const making = [
     'a vertical version of it, that keeps the ball in view',
     async (user) => {
       const { page, click, key, wait } = user;
-      const wide = await page.evaluate(() => window.__wavecut.stage.now.name);
+      const wide = await page.evaluate(() => window.__oberon.stage.now.name);
       await key('Shift+v');
       assert.deepStrictEqual(await namelessControls(page), []);
       await click('.menu >> text=Vertical 9:16');
@@ -80,7 +80,7 @@ const making = [
         return !go.hidden && !go.disabled;
       });
       await click('#su-go');
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.effects.some((e) => e.params.track?.picked.length)));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.effects.some((e) => e.params.track?.picked.length)));
       await foundAll(wait);
       await staysInView(user);
     },
@@ -91,10 +91,10 @@ const leaving = [
   [
     'the wide one is as it was',
     async ({ page, click, wait }) => {
-      const wide = await page.evaluate(() => window.__wavecut.stage.now.name.replace(' vertical', ''));
+      const wide = await page.evaluate(() => window.__oberon.stage.now.name.replace(' vertical', ''));
       await click(`${tab(wide)} .seq-name`);
       await isOn(wait, wide);
-      const effects = await page.evaluate(() => window.__wavecut.tl.clips.map((c) => c.effects.length));
+      const effects = await page.evaluate(() => window.__oberon.tl.clips.map((c) => c.effects.length));
       assert.deepStrictEqual(effects, [0]);
       assert.ok(Math.abs((await ballAcross(page)) - 0.25) < 0.02);
     },
@@ -103,18 +103,18 @@ const leaving = [
     'delete both, and the ball',
     async ({ page, click, answer, key, wait }) => {
       await answer({ button: 0 });
-      const wide = await page.evaluate(() => window.__wavecut.stage.now.name);
+      const wide = await page.evaluate(() => window.__oberon.stage.now.name);
       for (const name of [`${wide} vertical`, wide]) {
-        const before = await page.evaluate(() => window.__wavecut.sequences.length);
+        const before = await page.evaluate(() => window.__oberon.sequences.length);
         await click(row(name), { button: 'right' });
         await click('.menu-item:has-text("Delete")');
-        await wait((n) => window.__wavecut.sequences.length < n, before);
+        await wait((n) => window.__oberon.sequences.length < n, before);
       }
       await click(row('ball.mp4'));
       await key('Delete');
       await key('Escape');
       await key('Home');
-      assert.ok(await page.evaluate(() => window.__wavecut.media.every((m) => m.name !== 'ball.mp4')));
+      assert.ok(await page.evaluate(() => window.__oberon.media.every((m) => m.name !== 'ball.mp4')));
     },
   ],
 ];

@@ -2,7 +2,7 @@
 // The Effects panel: every effect and transition, with a live picture of what
 // it does. Drag one onto a clip, or double-click it for the selected clips.
 
-const FX_DRAG = 'application/x-wavecut-effect';
+const FX_DRAG = 'application/x-oberon-effect';
 const LIBRARY_TABS = [
   ['video', 'Video'],
   ['audio', 'Sound'],

@@ -42,7 +42,7 @@ async function openRecorder() {
 
 // Recordings a crash cut short go to Media.
 async function rescueFilms() {
-  const files = await wc.film.rescue().catch(() => []);
+  const files = await ob.film.rescue().catch(() => []);
   if (!files.length) return;
   addMedia(files, recordingsFolder());
   const names = media.filter((m) => files.includes(m.path)).map((m) => m.name);

@@ -6,9 +6,9 @@ const importing = [
   [
     'import clips',
     async ({ page, files, wait }) => {
-      await page.evaluate((f) => window.__wavecut.addMedia(f), files);
+      await page.evaluate((f) => window.__oberon.addMedia(f), files);
       await wait(() =>
-        window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks) && (m.kind === 'audio' || m.thumb)),
+        window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks) && (m.kind === 'audio' || m.thumb)),
       );
     },
   ],

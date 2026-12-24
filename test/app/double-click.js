@@ -3,7 +3,7 @@
 // Windows only, on the build machines: starts the packaged app, turns on "Open
 // projects by double-click" in its menu, and opens projects the way Explorer
 // does, first with the app closed and then with it running.
-//   node test/app/double-click.js "dist/WaveCut Pro-win32-x64/WaveCut Pro.exe"
+//   node test/app/double-click.js "dist/Oberon Pro-win32-x64/Oberon Pro.exe"
 const assert = require('node:assert');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -21,11 +21,11 @@ const exe = path.resolve(process.argv[2]);
 const recent = path.join(process.env.APPDATA, 'Wave Cut Pro', 'recent-projects.json');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function makeProject(name) {
+function makeProject(name, ending = 'oberon') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'my films '));
-  const file = path.join(fs.realpathSync.native(dir), `${name}.wavecut`);
+  const file = path.join(fs.realpathSync.native(dir), `${name}.${ending}`);
   const tracks = [{ id: 'V1', kind: 'video' }];
-  fs.writeFileSync(file, JSON.stringify({ app: 'WaveCut Pro', format: 1, media: [], folders: [], tracks, clips: [] }));
+  fs.writeFileSync(file, JSON.stringify({ app: 'Oberon Pro', format: 1, media: [], folders: [], tracks, clips: [] }));
   return file;
 }
 
@@ -42,10 +42,10 @@ async function opensByDoubleClick(file) {
 async function turnOnInMenu() {
   const app = await _electron.launch({ executablePath: exe });
   const page = await app.firstWindow();
-  await page.waitForFunction(() => window.__wavecut && !window.__wavecut.work.busy);
+  await page.waitForFunction(() => window.__oberon && !window.__oberon.work.busy);
   await page.click('#project-btn');
   await page.click('.menu-item:has-text("Open projects by double-click")');
-  for (let i = 0; i < 50 && (await fileType.readKey(fileType.ENDING)) === null; i++) await wait(200);
+  for (let i = 0; i < 50 && (await fileType.readKey(fileType.ENDINGS[0])) === null; i++) await wait(200);
   assert.strictEqual(await fileType.readKey(fileType.COMMAND_KEY), `"${exe}" "%1"`);
   await app.close();
 }
@@ -70,6 +70,7 @@ setTimeout(() => {
     await turnOnInMenu();
     await opensByDoubleClick(makeProject('First film'));
     await opensByDoubleClick(makeProject('Second film'));
+    await opensByDoubleClick(makeProject('Older film', 'wavecut'));
     console.log('✓ projects open with a double-click, with the app closed and running');
   } finally {
     stopApp();

@@ -1,5 +1,5 @@
 'use strict';
-// What a project file (.wavecut) holds: turning the edit into plain data and
+// What a project file (.oberon) holds: turning the edit into plain data and
 // back. No page elements here (test/project-file.test.js). The file is JSON:
 // { app, format, media, folders, luts, reels } and the sequence:
 // { name, shape, tracks, clips, markers, marks, view }. A project with more of them
@@ -73,7 +73,7 @@ function packProject({ sequences, now, media, folders, luts = new Map(), reels =
   const items = [...new Set([...media, ...clips.map((c) => c.m).filter((m) => m !== MADE_MEDIA && !isSequence(m))])];
   const packed = sequences.map((s) => packSequence(s, items));
   return {
-    app: 'WaveCut Pro',
+    app: 'Oberon Pro',
     format: formatFor(sequences),
     media: items.map((m) => ({
       path: m.path,
@@ -111,18 +111,18 @@ function projectWork(data) {
 
 // ---------- Opening ----------
 
-// The app's name as projects store it: now, and before it was one word (0.8.0
-// and earlier), so older projects still open.
-const PROJECT_APPS = ['WaveCut Pro', 'Wave Cut Pro'];
+// The app's name as projects store it: now, and the two it had before (up to
+// 1.0.1 and up to 0.8.0), so older projects still open.
+const PROJECT_APPS = ['Oberon Pro', 'WaveCut Pro', 'Wave Cut Pro'];
 
 // Checks a file's data and gives it back ready to use. Parts that make no sense
 // are left out, so one bad entry doesn't lose the whole edit; `lost` counts the
 // clips that went. `known` says which effects and transitions this app has.
 function unpackProject(data, known) {
   if (!isThing(data) || !PROJECT_APPS.includes(data.app) || !isNumber(data.format))
-    throw new Error("This isn't a WaveCut Pro project.");
+    throw new Error("This isn't an Oberon Pro project.");
   if (data.format > PROJECT_FORMAT)
-    throw new Error('This project was made with a newer version of WaveCut Pro. Update the app to open it.');
+    throw new Error('This project was made with a newer version of Oberon Pro. Update the app to open it.');
   const folders = readFolders(thingsIn(data.folders));
   // Places in this list matter to the clips, so nothing is dropped from it yet.
   const media = (isList(data.media) ? data.media : []).map((m) => readMediaItem(m, folders));

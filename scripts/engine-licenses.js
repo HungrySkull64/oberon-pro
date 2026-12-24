@@ -44,7 +44,7 @@ function engineLicenses() {
   const line = '='.repeat(78);
   const one = (p) =>
     [line, `${p.name} ${p.version} (${p.license})`, p.repository || '', line, '', ...textsOf(p)].join('\n');
-  return ["The Rust parts built into WaveCut Pro's engine, and their licenses.", ...parts.map(one), ''].join('\n\n');
+  return ["The Rust parts built into Oberon Pro's engine, and their licenses.", ...parts.map(one), ''].join('\n\n');
 }
 
 module.exports = { engineLicenses, partsOf, licenseFiles };

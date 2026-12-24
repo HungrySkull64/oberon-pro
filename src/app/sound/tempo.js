@@ -11,7 +11,7 @@ const steadyBeat = (m) => (m.beat && (m.beat.mine || m.beat.sure >= SURE_BEAT) ?
 function findTempo(m) {
   if (m.beat || !m.info?.audio || m.missing || isSequence(m)) return Promise.resolve();
   if (!tempoAsked.has(m)) {
-    const asked = wc.beats(m.path).then(
+    const asked = ob.beats(m.path).then(
       (found) => {
         m.beat ||= found || { bpm: 0, first: 0, sure: 0 };
         renderClips();

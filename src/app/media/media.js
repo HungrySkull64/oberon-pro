@@ -19,7 +19,7 @@ const binItems = () => (sequences.length > 1 ? [...sequences, ...media] : media)
 
 function addMedia(paths, folder = null) {
   for (const p of paths) {
-    const kind = wc.kindOf(p);
+    const kind = ob.kindOf(p);
     if (!kind || media.some((m) => m.path === p)) continue;
     const m = { path: p, name: p.split(/[\\/]/).pop(), kind, info: null, error: null, folder };
     media.push(m);
@@ -30,7 +30,7 @@ function addMedia(paths, folder = null) {
 
 // Reads what's in a file, then makes its small picture and waveform.
 function readMedia(m) {
-  wc.probe(m.path).then(
+  ob.probe(m.path).then(
     (info) => {
       m.info = info;
       renderBin();
@@ -38,7 +38,7 @@ function readMedia(m) {
       makeLightCopies();
       // Waveform for anything with sound; the timeline redraws when it arrives.
       if (info.audio)
-        wc.peaks(m.path, WAVE_PER_SECOND).then(
+        ob.peaks(m.path, WAVE_PER_SECOND).then(
           (peaks) => {
             m.peaks = peaks;
             measureSequences();
@@ -62,7 +62,7 @@ function importFolder() {
 
 async function importMedia() {
   const folder = importFolder();
-  addMedia(await wc.pickMedia(), folder);
+  addMedia(await ob.pickMedia(), folder);
 }
 
 // Files and folders dropped from the computer. A dropped folder becomes a bin
@@ -76,7 +76,7 @@ async function dropIntoBin(paths, target) {
   };
   const files = [];
   for (const p of paths) {
-    const dir = await wc.listFolder(p);
+    const dir = await ob.listFolder(p);
     if (!dir) files.push(p);
     else if (dir.files.length || dir.folders.length) add(dir, into);
     else setStatusHint(`No video, photos or audio in "${dir.name}"`);

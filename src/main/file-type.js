@@ -1,5 +1,6 @@
 'use strict';
-// Opening .wavecut files with a double-click in Windows. The install wizard
+// Opening projects with a double-click in Windows: .oberon files, and .wavecut ones
+// from when the app was called WaveCut Pro. The install wizard
 // turns this on (scripts/installer/shortcuts.nsh). For the app from the zip it is
 // off until the user turns it on in the project menu. It writes a few entries in
 // the registry for this Windows user only (no administrator needed), and turning
@@ -8,10 +9,12 @@ const { execFile } = require('child_process');
 const path = require('path');
 
 const CLASSES = 'HKCU\\Software\\Classes';
-const ENDING = `${CLASSES}\\.wavecut`;
-const TYPE = 'WaveCutPro.Project';
+const ENDINGS = ['.oberon', '.wavecut'].map((ending) => `${CLASSES}\\${ending}`);
+const TYPE = 'OberonPro.Project';
 const TYPE_KEY = `${CLASSES}\\${TYPE}`;
 const COMMAND_KEY = `${TYPE_KEY}\\shell\\open\\command`;
+const OLD_TYPE_KEY = `${CLASSES}\\WaveCutPro.Project`;
+const OLD_COMMAND_KEY = `${OLD_TYPE_KEY}\\shell\\open\\command`;
 // There when the wizard installed the app for everyone, which one user can't undo.
 const EVERYONE_KEY = COMMAND_KEY.replace('HKCU', 'HKLM');
 
@@ -45,22 +48,27 @@ const isOnForEveryone = async () => (await readKey(EVERYONE_KEY)) !== null;
 const isOn = async () => (await readKey(COMMAND_KEY)) !== null;
 
 async function turnOn(exe) {
-  await writeKey(TYPE_KEY, 'WaveCut Pro project');
+  await writeKey(TYPE_KEY, 'Oberon Pro project');
   await writeKey(`${TYPE_KEY}\\DefaultIcon`, `"${exe}",0`);
   await writeKey(COMMAND_KEY, commandFor(exe));
-  await writeKey(ENDING, TYPE);
+  for (const ending of ENDINGS) await writeKey(ending, TYPE);
 }
 
 // Another app may have taken the ending since; then that part stays.
 async function turnOff() {
-  if ((await readKey(ENDING)) === TYPE) await reg('delete', ENDING, '/f');
+  for (const ending of ENDINGS) if ((await readKey(ending)) === TYPE) await reg('delete', ending, '/f');
   if (await isOn()) await reg('delete', TYPE_KEY, '/f');
 }
 
 // Every new version is a new folder, so if this is on, files follow the copy of
-// the app that was started last.
+// the app that was started last. That goes for WaveCut Pro too.
 async function followApp(exe) {
   const command = await readKey(COMMAND_KEY);
+  if (command === null && (await readKey(OLD_COMMAND_KEY)) !== null) {
+    await turnOn(exe);
+    await reg('delete', OLD_TYPE_KEY, '/f');
+    return;
+  }
   if (command !== null && command !== commandFor(exe)) await turnOn(exe);
 }
 
@@ -76,4 +84,4 @@ function registerFileType(ipcMain, app) {
   });
 }
 
-module.exports = { registerFileType, isOn, turnOn, turnOff, followApp, readKey, COMMAND_KEY, ENDING };
+module.exports = { registerFileType, isOn, turnOn, turnOff, followApp, readKey, COMMAND_KEY, OLD_COMMAND_KEY, ENDINGS };

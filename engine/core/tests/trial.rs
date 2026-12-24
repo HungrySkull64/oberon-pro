@@ -2,21 +2,21 @@
 //! there (fake-card.sh plays the card). Skipped when FFmpeg isn't installed.
 #![cfg(target_os = "linux")]
 
+use oberon_core::encoders::Encoder;
+use oberon_core::export::{ExportConfig, Format, Quality};
+use oberon_core::time::Rate;
+use oberon_core::trial::pick_encoder;
 use std::process::Command;
 use std::time::{Duration, Instant};
-use wavecut_core::encoders::Encoder;
-use wavecut_core::export::{ExportConfig, Format, Quality};
-use wavecut_core::time::Rate;
-use wavecut_core::trial::pick_encoder;
 
 #[test]
 fn a_card_is_used_only_when_it_passes() {
-    let ff = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ff = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if !Command::new(&ff).arg("-version").output().is_ok_and(|o| o.status.success()) {
         eprintln!("FFmpeg not found, skipping");
         return;
     }
-    let scratch = std::env::temp_dir().join(format!("wavecut-trial-{}.mp4", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("oberon-trial-{}.mp4", std::process::id()));
     let mut cfg = ExportConfig {
         ffmpeg: concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fake-card.sh").into(),
         output: "never-written.mp4".into(),

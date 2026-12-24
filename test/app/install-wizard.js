@@ -3,7 +3,7 @@
 // Windows only, on the build machines: goes through the install wizard with a
 // small stand-in for the app, into all sorts of folders on a drive of its own,
 // then installs the real app and opens it.
-//   node test/app/install-wizard.js dist/WaveCut-Pro-Setup-1.0.0.exe [folder for pictures]
+//   node test/app/install-wizard.js dist/Oberon-Pro-Setup-1.0.0.exe [folder for pictures]
 // With - for the setup, only the stand-in is used.
 const assert = require('node:assert');
 const { execFileSync, spawn } = require('node:child_process');
@@ -47,12 +47,12 @@ const tests = {
   },
 
   async 'a newer version, into another folder with spaces and accents'({ newer, drive }) {
-    const mine = `${drive}\\${NAME}\\My film.wavecut`;
+    const mine = `${drive}\\${NAME}\\My film.oberon`;
     fs.writeFileSync(mine, 'mine');
     const parent = `${drive}\\My apps\\Vidéo 映像 $1`;
     await m.wizard(newer, [LICENSE, into(`${parent}\\`), lastPage({ untick: [open, icon] })]);
     m.isInstalled(`${parent}\\${NAME}`, '1.0.0');
-    assert.deepStrictEqual(fs.readdirSync(path.dirname(mine)), ['My film.wavecut'], 'only their own file stays');
+    assert.deepStrictEqual(fs.readdirSync(path.dirname(mine)), ['My film.oberon'], 'only their own file stays');
     assert.ok(!exists(links.desktop), 'no desktop icon');
     assert.strictEqual(m.linkTarget(links.start), `${parent}\\${NAME}\\${NAME}.exe`);
   },
@@ -70,7 +70,7 @@ const tests = {
   },
 
   async 'while the app is open'({ newer, drive }) {
-    const running = spawn(`${drive}\\My apps\\Vidéo 映像 $1\\${NAME}\\${NAME}.exe`, ['WaveCutTest', '/t', '300']);
+    const running = spawn(`${drive}\\My apps\\Vidéo 映像 $1\\${NAME}\\${NAME}.exe`, ['OberonTest', '/t', '300']);
     const closed = new Promise((r) => running.on('close', r));
     const stop = { see: 'is still open', picture: picture('4-still-open') };
     await m.wizard(newer, [LICENSE, { see: 'Destination Folder', press: 'Install' }, stop], { stay: true });
@@ -106,6 +106,21 @@ const tests = {
     assert.ok(!exists(copies), 'no lighter copies left');
   },
 
+  async 'over WaveCut Pro, as the app was called'({ newer, drive }) {
+    const before = `${drive}\\Mine\\${m.OLD_NAME}`;
+    await m.installOldName(before);
+    const seen = await m.wizard(newer, [LICENSE, { see: 'Destination Folder', press: 'Install' }, lastPage()]);
+    assert.match(seen, new RegExp(`'${icon}' was ticked`), 'there was a desktop icon, so it stays');
+    const home = `${drive}\\Mine\\${NAME}`;
+    m.isInstalled(home, '1.0.0');
+    assert.ok(!exists(before), 'the old app is gone');
+    for (const link of Object.values(m.oldLinks)) assert.ok(!exists(link), link);
+    assert.strictEqual(m.linkTarget(links.desktop), `${home}\\${NAME}.exe`);
+    assert.strictEqual(m.opensProjects('HKCU'), `"${home}\\${NAME}.exe" "%1"`);
+    execFileSync(`${home}\\Uninstall ${NAME}.exe`, ['/S', `_?=${home}`], { windowsVerbatimArguments: true });
+    m.isGone();
+  },
+
   async 'Program Files, for someone who has to ask Windows first'({ newer, drive }) {
     m.addPerson();
     const before = `${drive}\\Mine\\${NAME}`;
@@ -131,7 +146,8 @@ const tests = {
     await m.wizard(setupOfApp, [LICENSE, into(parent), { see: `${NAME} is ready`, tick: [open], press: 'Finish' }]);
     const exe = `${parent}\\${NAME}\\${NAME}.exe`;
     await m.until(() => m.windowTitle(exe).includes(NAME), 'the app opens', 90);
-    await m.opensProject(`${drive}\\First film.wavecut`);
+    await m.opensProject(`${drive}\\First film.oberon`);
+    await m.opensProject(`${drive}\\Older film.wavecut`);
     m.stopApp();
     await m.engineWorks(exe);
     execFileSync(`${parent}\\${NAME}\\Uninstall ${NAME}.exe`, ['/S', `_?=${parent}\\${NAME}`], {
@@ -143,10 +159,10 @@ const tests = {
 
 // A window that never opens shouldn't hold up the build.
 setTimeout(() => {
-  console.error('Gave up after 10 minutes');
+  console.error('Gave up after 15 minutes');
   m.stopApp();
   process.exit(1);
-}, 600000);
+}, 900000);
 
 (async () => {
   const setting = { ...m.standIns(), drive: m.addDrive() };

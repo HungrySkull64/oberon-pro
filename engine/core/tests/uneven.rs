@@ -1,18 +1,18 @@
 //! A clip with uneven gaps between its frames, as phones and screen recorders make: every
 //! way of reading it must give the same picture for a number. Skipped without FFmpeg.
 
+use oberon_core::exact::{exact_frame, Stop};
+use oberon_core::player::{Player, PlayerConfig};
+use oberon_core::time::Rate;
 use std::process::Command;
 use std::time::{Duration, Instant};
-use wavecut_core::exact::{exact_frame, Stop};
-use wavecut_core::player::{Player, PlayerConfig};
-use wavecut_core::time::Rate;
 
 const SIZE: u32 = 32;
 
 /// 4 s at about 50 fps. In part of it, every other frame is missing. Each is one gray,
 /// lighter than the one before.
 fn uneven_clip(ffmpeg: &str) -> std::path::PathBuf {
-    let path = std::env::temp_dir().join(format!("wavecut-test-uneven-{}.mp4", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oberon-test-uneven-{}.mp4", std::process::id()));
     let source =
         format!("color=c=black:s={SIZE}x{SIZE}:r=60:d=4,format=gray,geq=lum=N,select='not(lt(mod(n,37),9)*mod(n,2))'");
     let ok = Command::new(ffmpeg)
@@ -28,7 +28,7 @@ fn uneven_clip(ffmpeg: &str) -> std::path::PathBuf {
 
 #[test]
 fn a_number_is_the_same_picture_however_it_is_read() {
-    let ffmpeg = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ffmpeg = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if Command::new(&ffmpeg).arg("-version").output().is_err() {
         eprintln!("FFmpeg not found, skipping");
         return;

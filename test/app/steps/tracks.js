@@ -71,11 +71,11 @@ module.exports = [
         ([f]) => {
           const lane = document.querySelector('[data-track="A3"]').getBoundingClientRect();
           const left = document.getElementById('tl-content').getBoundingClientRect().left;
-          window.__wavecut.placeDropped([f], { x: left + 30 * window.__wavecut.tl.zoom, y: lane.top + 5 });
+          window.__oberon.placeDropped([f], { x: left + 30 * window.__oberon.tl.zoom, y: lane.top + 5 });
         },
         [song],
       );
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.track === 'A3'));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.track === 'A3'));
     },
   ],
   [
@@ -87,7 +87,7 @@ module.exports = [
       const slide = async (handle, seconds) => {
         const box = await page.locator(handle).boundingBox();
         const x = await page.evaluate(
-          (t) => document.getElementById('tl-content').getBoundingClientRect().left + t * window.__wavecut.tl.zoom,
+          (t) => document.getElementById('tl-content').getBoundingClientRect().left + t * window.__oberon.tl.zoom,
           seconds,
         );
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

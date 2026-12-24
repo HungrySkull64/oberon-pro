@@ -109,41 +109,43 @@ test('damaged parts are left out, and the rest opens', () => {
 });
 
 test('other files and newer projects say why they do not open', () => {
-  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't a WaveCut Pro project/);
+  assert.throws(() => unpackProject({ hello: 1 }, known), /isn't an Oberon Pro project/);
   assert.throws(() => unpackProject({ ...packed(), format: PROJECT_FORMAT + 1 }, known), /newer version/);
   assert.throws(() => unpackProject({ ...packed(), tracks: [] }, known), /damaged/);
 });
 
 test('a project folder can move with its media, and lost files are marked', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-project-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-project-'));
   const old = path.join(dir, 'old');
   fs.mkdirSync(path.join(old, 'clips'), { recursive: true });
   const clip = path.join(old, 'clips', 'a.mp4');
   fs.writeFileSync(clip, '');
-  const file = path.join(old, 'Film.wavecut');
+  const file = path.join(old, 'Film.oberon');
   disk.writeProject(file, {
     media: [{ path: clip }, { path: path.join(old, 'gone.mp4') }, { path: 'http://x/y.mp4' }],
   });
-  assert.deepStrictEqual(fs.readdirSync(old).sort(), ['Film.wavecut', 'clips'], 'no half-written file is left');
+  assert.deepStrictEqual(fs.readdirSync(old).sort(), ['Film.oberon', 'clips'], 'no half-written file is left');
   fs.renameSync(old, path.join(dir, 'new'));
-  const { media } = disk.readProject(path.join(dir, 'new', 'Film.wavecut'));
+  const { media } = disk.readProject(path.join(dir, 'new', 'Film.oberon'));
   assert.deepStrictEqual(media[0], { path: path.join(dir, 'new', 'clips', 'a.mp4'), missing: false });
   assert.deepStrictEqual(
     media.slice(1).map((m) => m.missing),
     [true, true],
   );
   assert.throws(() => disk.readProject(file), /no longer there/);
-  const moved = path.join(dir, 'new', 'Film.wavecut');
+  const moved = path.join(dir, 'new', 'Film.oberon');
   fs.writeFileSync(moved, '{ half');
   assert.throws(() => disk.readProject(moved), /damaged/);
   fs.rmSync(dir, { recursive: true });
 });
 
 test('names and command lines', () => {
-  assert.strictEqual(disk.projectName(path.join('a', 'My film.WAVECUT')), 'My film');
+  assert.strictEqual(disk.projectName(path.join('a', 'My film.OBERON')), 'My film');
+  assert.strictEqual(disk.projectName(path.join('a', 'My film.wavecut')), 'My film', 'the ending up to 1.0.1');
+  assert.strictEqual(disk.projectIn(['app.exe', 'Old.wavecut'], path.resolve('/x')), path.resolve('/x/Old.wavecut'));
   assert.strictEqual(
-    disk.projectIn(['app.exe', '--flag', 'b.wavecut'], path.resolve('/x')),
-    path.resolve('/x/b.wavecut'),
+    disk.projectIn(['app.exe', '--flag', 'b.oberon'], path.resolve('/x')),
+    path.resolve('/x/b.oberon'),
   );
   assert.strictEqual(disk.projectIn(['app.exe'], '/x'), null);
 });
@@ -209,8 +211,7 @@ test("a caption's word times are saved, and ones that make no sense are left out
   assert.deepStrictEqual(opened(), { said: [] });
 });
 
-test('projects saved before the name became one word still open', () => {
-  const data = packed();
-  data.app = 'Wave Cut Pro';
-  assert.doesNotThrow(() => unpackProject(data, known));
+test("projects saved under the app's earlier names still open", () => {
+  for (const app of ['WaveCut Pro', 'Wave Cut Pro'])
+    assert.doesNotThrow(() => unpackProject({ ...packed(), app }, known));
 });

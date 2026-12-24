@@ -6,12 +6,12 @@ const missingMedia = () => media.filter((m) => m.missing);
 // Asks where a missing file is now, then looks in the same folder for the rest.
 async function findMissing(m) {
   const others = missingMedia().filter((x) => x !== m);
-  const found = await wc.project.findMedia(
+  const found = await ob.project.findMedia(
     m.name,
     others.map((x) => x.name),
   );
   if (!found) return;
-  if (wc.kindOf(found.file) !== m.kind) {
+  if (ob.kindOf(found.file) !== m.kind) {
     setStatusHint(
       `${m.name} is ${{ video: 'a video', audio: 'sound', image: 'a picture' }[m.kind]}, so pick the same kind`,
     );

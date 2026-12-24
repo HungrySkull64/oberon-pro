@@ -76,7 +76,7 @@ const fillNear = newestWins(async () => {
     const size = stripSize;
     const first = next.part * STRIP_PART;
     const began = performance.now();
-    const pictures = await wc.strip(stripOptions(next.m, stripRate(next.m)), first, STRIP_PART).catch(() => []);
+    const pictures = await ob.strip(stripOptions(next.m, stripRate(next.m)), first, STRIP_PART).catch(() => []);
     partTook = (performance.now() - began) / 1000;
     if (size === stripSize) strips.set(next.key, { pictures, bytes: pictures.reduce((n, p) => n + p.byteLength, 0) });
   }
@@ -96,7 +96,7 @@ const fillOverview = newestWins(async () => {
     const size = stripSize;
     const options = stripOptions(next.m, { fpsNum: 1, fpsDen: overviewStep(next.m) });
     const began = performance.now();
-    const pictures = await wc.overview(options, next.at, next.run).catch(() => []);
+    const pictures = await ob.overview(options, next.at, next.run).catch(() => []);
     if (size !== stripSize) continue;
     const count = next.at.length * next.run;
     overviewPace.set(next.m.path, nextPace(paceOf(next.m), next.run, count, performance.now() - began));

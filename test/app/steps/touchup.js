@@ -21,7 +21,7 @@ function makeTalk(file) {
 
 const pieces = (page) =>
   page.evaluate(() =>
-    window.__wavecut.tl.clips
+    window.__oberon.tl.clips
       .filter((c) => c.m.name === 'talk.mp4')
       .map((c) => ({ track: c.track, in: c.in, out: c.out, tout: c.tout, effects: c.effects.map((e) => e.type) }))
       .sort((a, b) => a.in - b.in),
@@ -33,9 +33,9 @@ module.exports = [
     async ({ page, dir, click, key, wait }) => {
       const file = path.join(dir, 'talk.mp4');
       makeTalk(file);
-      await page.evaluate((f) => window.__wavecut.addMedia([f]), file);
-      await wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
-      await page.evaluate(() => window.__wavecut.showPanel('media'));
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      await wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+      await page.evaluate(() => window.__oberon.showPanel('media'));
       await key('Control+Shift+a');
       await click('#bin-list li:has-text("talk.mp4")');
       await click('#t-touchup');

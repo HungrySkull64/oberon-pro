@@ -92,7 +92,7 @@ test('a copy has the same frames, also when it was stopped halfway', async (t) =
     t.skip('FFmpeg not found');
     return;
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-light-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-light-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'film.mp4');
   // 41 s, each frame another shade.
@@ -139,7 +139,7 @@ test('the copy of a 10-bit video has 10 bits', async (t) => {
     t.skip('FFmpeg not found');
     return;
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-light-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-light-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'film.mov');
   const picture = 'color=gray:s=320x180:r=10:d=1,format=yuv422p10le';

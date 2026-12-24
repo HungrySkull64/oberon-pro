@@ -1,18 +1,18 @@
 //! Makes the small pictures for scrubbing from a generated clip. Skipped when
 //! FFmpeg isn't installed.
 
+use oberon_core::strip::{overview, strip, StripConfig};
+use oberon_core::time::Rate;
 use std::process::Command;
-use wavecut_core::strip::{overview, strip, StripConfig};
-use wavecut_core::time::Rate;
 
 #[test]
 fn pictures_start_at_the_frame_asked_for() {
-    let ff = std::env::var("WAVECUT_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
+    let ff = std::env::var("OBERON_FFMPEG").unwrap_or_else(|_| "ffmpeg".into());
     if !Command::new(&ff).arg("-version").output().is_ok_and(|o| o.status.success()) {
         eprintln!("FFmpeg not found, skipping");
         return;
     }
-    let path = std::env::temp_dir().join(format!("wavecut-test-strip-{}.mkv", std::process::id()));
+    let path = std::env::temp_dir().join(format!("oberon-test-strip-{}.mkv", std::process::id()));
     // 2 s at 25 fps, each frame a shade brighter than the last.
     let made = Command::new(&ff)
         .args([

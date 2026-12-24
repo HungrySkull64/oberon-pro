@@ -44,7 +44,7 @@ fn try_encoder(cfg: &ExportConfig) -> io::Result<bool> {
     let (done, finished) = channel();
     let half = cfg.width as usize / 2;
     let (width, height, deep) = (cfg.width as usize, cfg.height as usize, cfg.deep);
-    thread::Builder::new().name("wavecut-trial".into()).spawn(move || {
+    thread::Builder::new().name("oberon-trial".into()).spawn(move || {
         let mut make = || {
             for n in 0..FRAMES {
                 let pixel = |c: [u8; 4]| if deep { deep::window_pixel(c).to_vec() } else { c.to_vec() };

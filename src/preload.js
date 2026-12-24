@@ -56,7 +56,7 @@ async function startFilm(kind, size) {
   };
 }
 
-contextBridge.exposeInMainWorld('wavecut', {
+contextBridge.exposeInMainWorld('oberon', {
   // The app's version (package.json), shown in the title and status bar.
   appVersion: require('../package.json').version,
   // Everything in the window, `times` as big as normal.

@@ -46,7 +46,7 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
     let (tx, frames) = sync_channel(frames_ahead(size));
     let (spare, spares) = channel::<Vec<u8>>();
     let mut reader = Reader { cfg: cfg.clone(), proc: proc.clone(), spares, size, hardware: true };
-    thread::Builder::new().name("wavecut-back".into()).spawn(move || {
+    thread::Builder::new().name("oberon-back".into()).spawn(move || {
         let mut now = Some((newest, out));
         while let Some((stretch, out)) = now {
             let Some(mut pictures) = reader.read(stretch, out) else { return };

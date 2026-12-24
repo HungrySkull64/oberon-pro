@@ -21,7 +21,7 @@ binList.addEventListener('dragstart', (e) => {
   bin.dragging = bin.picked.has(x) ? [...bin.picked] : [x];
   // The timeline takes the clip under the pointer.
   if (!isFolder(x)) e.dataTransfer.setData(MEDIA_DRAG, String(binItems().indexOf(x)));
-  else e.dataTransfer.setData('application/x-wavecut-folder', String(x.id));
+  else e.dataTransfer.setData('application/x-oberon-folder', String(x.id));
   e.dataTransfer.effectAllowed = 'copyMove';
 });
 
@@ -80,8 +80,8 @@ window.addEventListener('drop', (e) => {
   dragDepth = 0;
   $('bin').classList.remove('dragging');
   showPanel('media');
-  const paths = [...e.dataTransfer.files].map((f) => wc.pathForFile(f)).filter(Boolean);
-  const dropped = paths.find((p) => /\.wavecut$/i.test(p));
+  const paths = [...e.dataTransfer.files].map((f) => ob.pathForFile(f)).filter(Boolean);
+  const dropped = paths.find((p) => /\.(oberon|wavecut)$/i.test(p));
   if (dropped) openProject(dropped);
   else dropIntoBin(paths, e.target);
 });

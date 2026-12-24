@@ -66,7 +66,7 @@ test('a few looks a second, at any frame rate', () => {
 });
 
 test('the ball is found by itself and followed, and so is one that is picked', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-watch-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-watch-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'ball.mp4');
   makeBallVideo(file);

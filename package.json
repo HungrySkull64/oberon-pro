@@ -1,11 +1,11 @@
 {
-  "name": "wavecut-pro",
-  "productName": "WaveCut Pro",
-  "version": "1.0.1",
+  "name": "oberon-pro",
+  "productName": "Oberon Pro",
+  "version": "1.1.0",
   "description": "A free, fast desktop video editor that shares its engine with Driftwave",
   "main": "src/main.js",
   "license": "PolyForm-Noncommercial-1.0.0",
-  "repository": "github:HungrySkull64/wavecut-pro",
+  "repository": "github:HungrySkull64/oberon-pro",
   "private": true,
   "scripts": {
     "ffmpeg": "node scripts/fetch-ffmpeg.js",

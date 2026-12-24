@@ -9,7 +9,7 @@ const control = (name, row) => `.fx-card:has(.fx-name:text-is("${name}")) .fx-ro
 // The values of the text or shape selected.
 const values = (page) =>
   page.evaluate(() => {
-    const { tl } = window.__wavecut;
+    const { tl } = window.__oberon;
     const c = tl.clips.find((x) => tl.selected.has(x.id));
     return c.effects.find((e) => ['text', 'shape'].includes(e.type)).params;
   });

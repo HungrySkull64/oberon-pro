@@ -1,6 +1,6 @@
 # Third-party notices
 
-WaveCut Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the PolyForm Noncommercial License 1.0.0, with an additional permission for your own videos (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
+Oberon Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the PolyForm Noncommercial License 1.0.0, with an additional permission for your own videos (see [LICENSE](LICENSE)). That license does not apply to the third-party software below, which the Software is built on or bundles. Each component remains the property of its respective authors and is used under its own license.
 
 | Component | Used for | License |
 | --- | --- | --- |
@@ -18,6 +18,6 @@ WaveCut Pro is Copyright (c) 2026 HungrySkullMedia and is licensed under the Pol
 | [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) (Windows only, comes with ONNX Runtime) | The same | University of Illinois/NCSA |
 | [NSIS](https://nsis.sourceforge.io) (Windows install wizard only) | Installing and removing the app | zlib/libpng |
 
-Full license texts ship with the app in its folder: `WaveCut-Pro-LICENSE.txt` (WaveCut Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `Subject-model-LICENSE.txt` (the subject model), `LICENSE` (Electron), `LICENSES.chromium.html` (Chromium and Electron's FFmpeg libraries), and the `licenses` folder (everything else). The small JavaScript packages in `resources/app/node_modules/` carry their own.
+Full license texts ship with the app in its folder: `Oberon-Pro-LICENSE.txt` (Oberon Pro itself), `FFmpeg-LICENSE.txt` and `FFmpeg-SOURCE.txt` (FFmpeg), `Speech-model-LICENSE.txt` (the speech model), `Subject-model-LICENSE.txt` (the subject model), `LICENSE` (Electron), `LICENSES.chromium.html` (Chromium and Electron's FFmpeg libraries), and the `licenses` folder (everything else). The small JavaScript packages in `resources/app/node_modules/` carry their own.
 
-Each of those licenses applies only to its own component, not to WaveCut Pro. The other way round, WaveCut Pro's noncommercial license takes away none of the rights those licenses give you: you may, for example, use, change and share the included FFmpeg program under the GPL, for any purpose.
+Each of those licenses applies only to its own component, not to Oberon Pro. The other way round, Oberon Pro's noncommercial license takes away none of the rights those licenses give you: you may, for example, use, change and share the included FFmpeg program under the GPL, for any purpose.

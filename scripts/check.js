@@ -6,7 +6,7 @@
  *     global scope) never use, while loading, something a LATER file defines.
  *     That mistake only shows up as a blank or half-working window at runtime.
  *  3. no two window scripts declare the same top-level name, and none reuses a
- *     name the preload puts on window (e.g. `wavecut`): either one stops the
+ *     name the preload puts on window (e.g. `oberon`): either one stops the
  *     whole script from loading, and the editor freezes or goes blank.
  */
 'use strict';

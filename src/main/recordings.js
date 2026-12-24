@@ -7,7 +7,7 @@ const { ffmpegPath } = require('./ffmpeg');
 const { newFilm, unfinishedFilms, finishFilm, dropFilm } = require('./film-file');
 const { newVoiceFile } = require('./voice-file');
 
-const folder = () => path.join(app.getPath('documents'), 'WaveCut Pro Recordings');
+const folder = () => path.join(app.getPath('documents'), 'Oberon Pro Recordings');
 
 // Windows asks by itself, or has it in its settings.
 const allowed = (what) => (process.platform === 'darwin' ? systemPreferences.askForMediaAccess(what) : true);

@@ -45,7 +45,7 @@ async function videoGlimpses(m, going) {
   if (length <= GLIMPSES.quickFrom) {
     const count = Math.ceil(length * GLIMPSES.perSecond);
     const rate = { fpsNum: GLIMPSES.perSecond, fpsDen: 1 };
-    const pictures = await wc.strip({ ...options, ...rate }, 0, count).catch(() => []);
+    const pictures = await ob.strip({ ...options, ...rate }, 0, count).catch(() => []);
     return { rate: GLIMPSES.perSecond, pictures };
   }
   const step = Math.max(1, Math.ceil(length / GLIMPSES.most)); // whole seconds
@@ -55,7 +55,7 @@ async function videoGlimpses(m, going) {
   while (pictures.length < count) {
     if (!going()) return null;
     const at = Array.from({ length: runs }, (_, i) => pictures.length + i * run).filter((n) => n < count);
-    const made = await wc.overview({ ...options, fpsNum: 1, fpsDen: step }, at, run).catch(() => []);
+    const made = await ob.overview({ ...options, fpsNum: 1, fpsDen: step }, at, run).catch(() => []);
     for (let i = 0; i < at.length * run; i++) pictures.push(made[i]);
   }
   return { rate: 1 / step, pictures: pictures.slice(0, count) };

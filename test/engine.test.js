@@ -8,7 +8,7 @@ const { engine, loadError } = require('../src/main/engine');
 test('engine loads', () => {
   assert.ifError(loadError);
   const info = engine.engineInfo();
-  assert.strictEqual(info.name, 'wavecut-engine');
+  assert.strictEqual(info.name, 'oberon-engine');
   assert.match(info.version, /^\d+\.\d+\.\d+$/);
   assert.strictEqual(info.ticksPerSecond, 705600000);
 });

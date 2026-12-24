@@ -77,7 +77,7 @@ test('names next to each other stay different', () => {
 });
 
 test('reading a dropped folder', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-'));
   try {
     fs.mkdirSync(path.join(dir, 'music'));
     fs.mkdirSync(path.join(dir, 'empty'));

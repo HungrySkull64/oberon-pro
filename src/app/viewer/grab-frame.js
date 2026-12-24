@@ -59,12 +59,12 @@ async function grabFrame(give) {
 
 const saveFrame = () =>
   grabFrame(async (png, name) => {
-    const file = await wc.savePicture(png, name);
+    const file = await ob.savePicture(png, name);
     return file && `Saved ${file}`;
   });
 
 const copyFrame = () =>
   grabFrame(async (png) => {
-    await wc.copyPicture(png);
+    await ob.copyPicture(png);
     return 'Picture copied';
   });

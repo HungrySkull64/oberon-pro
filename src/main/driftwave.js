@@ -25,7 +25,7 @@ function registerDriftwave(ipcMain, getWin) {
   ipcMain.handle('driftwave:play', async (e, file, at) => {
     await link.ask('open', { path: String(file), at: Number(at) || 0 });
   });
-  // What is playing and where. Driftwave stops there, as WaveCut Pro takes over.
+  // What is playing and where. Driftwave stops there, as Oberon Pro takes over.
   ipcMain.handle('driftwave:take', async () => {
     const state = readPlayerState(await link.ask('state'));
     if (state.path) await link.ask('pause');

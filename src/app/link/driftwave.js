@@ -14,7 +14,7 @@ function showDriftwave(status) {
 
 async function turnDriftwave(on) {
   localStorage.setItem(DRIFTWAVE_KEY, on ? 'on' : 'off');
-  showDriftwave(await wc.driftwave.turn(on));
+  showDriftwave(await ob.driftwave.turn(on));
 }
 
 const driftwaveSwitch = () => ({
@@ -30,7 +30,7 @@ const driftwaveSwitch = () => ({
 async function playInDriftwave(m, t) {
   activeMode().pause();
   try {
-    await wc.driftwave.play(m.path, t);
+    await ob.driftwave.play(m.path, t);
     setStatusHint(`Playing ${m.name} in Driftwave`);
   } catch (e) {
     setStatusHint(`Driftwave couldn't play it: ${errorText(e)}`);
@@ -44,13 +44,13 @@ const driftwaveItems = (m, t = 0) =>
 // Puts what Driftwave is playing in Media and opens it at the same moment.
 async function bringFromDriftwave() {
   try {
-    const { path, name, time } = await wc.driftwave.take();
+    const { path, name, time } = await ob.driftwave.take();
     if (!path) {
       setStatusHint('Driftwave has no file open now');
       return;
     }
-    if (!wc.kindOf(path)) {
-      setStatusHint(`WaveCut Pro can't open ${name}`);
+    if (!ob.kindOf(path)) {
+      setStatusHint(`Oberon Pro can't open ${name}`);
       return;
     }
     addMedia([path], importFolder());
@@ -82,5 +82,5 @@ $('driftwave-btn').addEventListener('click', () => {
   ]);
 });
 
-wc.driftwave.onStatus(showDriftwave);
+ob.driftwave.onStatus(showDriftwave);
 if (localStorage.getItem(DRIFTWAVE_KEY) === 'on') turnDriftwave(true);

@@ -7,7 +7,7 @@
 
 const TRANSITION_GROUPS = [
   ['Fades and light', FADE_TRANSITIONS],
-  ['WaveCut Originals', ORIGINAL_TRANSITIONS],
+  ['Oberon Originals', ORIGINAL_TRANSITIONS],
   ['Moves', [...CAMERA_TRANSITIONS, ...LOOSE_TRANSITIONS]],
   ['Shapes and wipes', WIPE_TRANSITIONS],
   ['Patterns', PATTERN_TRANSITIONS],

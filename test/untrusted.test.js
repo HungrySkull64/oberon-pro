@@ -18,7 +18,7 @@ const ffmpeg = ffmpegPath();
 const noFfmpeg = spawnSync(ffmpeg, ['-version']).status !== 0;
 
 function folder(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavecut-untrusted-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-untrusted-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return (name) => path.join(dir, name);
 }
@@ -101,9 +101,9 @@ test('the other computers in a project, but not the one it is on', () => {
       { path: 3 },
     ],
   };
-  assert.deepStrictEqual(computersIn(data, 'C:\\films\\x.wavecut', 'win32'), ['nas', 'evil']);
-  assert.deepStrictEqual(computersIn(data, '\\\\NAS\\films\\x.wavecut', 'win32'), ['evil']);
-  assert.deepStrictEqual(computersIn(null, 'C:\\x.wavecut', 'win32'), []);
+  assert.deepStrictEqual(computersIn(data, 'C:\\films\\x.oberon', 'win32'), ['nas', 'evil']);
+  assert.deepStrictEqual(computersIn(data, '\\\\NAS\\films\\x.oberon', 'win32'), ['evil']);
+  assert.deepStrictEqual(computersIn(null, 'C:\\x.oberon', 'win32'), []);
 });
 
 test('a description of a file that makes no sense is not trusted', () => {

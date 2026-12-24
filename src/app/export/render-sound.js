@@ -31,7 +31,7 @@ async function readMix(from, frames, job, use) {
 }
 
 async function renderSound(from, samples, file, job) {
-  const out = wc.createSoundFile(file);
+  const out = ob.createSoundFile(file);
   try {
     await readMix(from, samples, job, (s) => out.write(s.map((x) => Math.max(-1, Math.min(1, x)))));
   } finally {

@@ -12,7 +12,7 @@ const files = require('./project-files');
 
 const RECENT_MAX = 8;
 const HEARD_WITHIN = 8000; // ms the window gets to answer before it is taken to be stuck
-const FILTERS = [{ name: 'WaveCut Pro project', extensions: [files.PROJECT_EXT] }];
+const filters = (extensions) => [{ name: 'Oberon Pro project', extensions }];
 
 const inAppData = (name) => path.join(app.getPath('userData'), name);
 const recentFile = () => inAppData('recent-projects.json');
@@ -58,16 +58,18 @@ async function askOpen(win) {
     title: 'Open project',
     defaultPath: projectsFolder(),
     properties: ['openFile'],
-    filters: FILTERS,
+    filters: filters(files.PROJECT_EXTS),
   });
   return res.canceled ? null : res.filePaths[0] || null;
 }
 
+// Always with the ending of now, also for a project that has the older one.
 async function askSave(win, file, name) {
+  const folder = file ? path.dirname(file) : projectsFolder();
   const res = await dialog.showSaveDialog(win, {
     title: 'Save project',
-    defaultPath: file || path.join(projectsFolder(), `${name}.${files.PROJECT_EXT}`),
-    filters: FILTERS,
+    defaultPath: path.join(folder, `${file ? files.projectName(file) : name}.${files.PROJECT_EXT}`),
+    filters: filters([files.PROJECT_EXT]),
   });
   if (res.canceled || !res.filePath) return null;
   const ending = `.${files.PROJECT_EXT}`;
@@ -197,7 +199,7 @@ async function recover(win) {
     defaultId: 0,
     cancelId: 0,
     noLink: true,
-    message: `WaveCut Pro closed before "${copy.name}" was saved.`,
+    message: `Oberon Pro closed before "${copy.name}" was saved.`,
     detail: 'Bring your work back?',
   });
   if (response === 0) {

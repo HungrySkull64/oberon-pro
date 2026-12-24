@@ -26,7 +26,7 @@ function plannedFollowing() {
 }
 
 const followNews = { take: null }; // who wants to hear how it goes
-wc.subject.onFollowed((news) => followNews.take?.(news));
+ob.subject.onFollowed((news) => followNews.take?.(news));
 
 // Follows one way, adding to picking.reel. progress(frames) is told how many more are done.
 async function followWay({ frame, end, things }, progress) {
@@ -49,7 +49,7 @@ async function followWay({ frame, end, things }, progress) {
   };
   try {
     const from = things || [{ points: [], base: outlineOf(picking.reel, frame) }];
-    await wc.subject.follow({ frame, end, things: from });
+    await ob.subject.follow({ frame, end, things: from });
     if (picking.on) keep();
   } finally {
     followNews.take = null;
@@ -97,7 +97,7 @@ function finishFollowing() {
 
 function stopFollowing() {
   picking.stopping = true;
-  wc.subject.stop();
+  ob.subject.stop();
 }
 
 // Is there anything to follow, or is it done?

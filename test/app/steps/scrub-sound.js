@@ -9,7 +9,7 @@ async function dragAndListen({ page, placeOn }, heard, moves) {
     const body = document.getElementById('tl-body');
     body.scrollTop = 0; // the ruler in view
     body.dispatchEvent(new Event('scroll')); // and pinned there now, not a frame later
-    const { tl } = window.__wavecut;
+    const { tl } = window.__oberon;
     const c = tl.clips.find((x) => hasSound(x) && x.out - x.in > 1);
     document.getElementById('tl-scroll').scrollLeft = c.start * tl.zoom - 200;
     return { track: c.track, from: c.start, to: c.start + Math.min(2, c.out - c.in) };

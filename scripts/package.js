@@ -1,7 +1,7 @@
 'use strict';
-// Builds a ready-to-run WaveCut Pro for this computer's system into dist/:
+// Builds a ready-to-run Oberon Pro for this computer's system into dist/:
 // takes FFmpeg (build-ffmpeg.js makes it) and the speech model, builds the Rust engine, packages the app, and adds the
-// license files. On Windows the result has "WaveCut Pro.exe" to double-click.
+// license files. On Windows the result has "Oberon Pro.exe" to double-click.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -27,8 +27,8 @@ const { packager } = require('@electron/packager');
 (async () => {
   const [out] = await packager({
     dir: root,
-    name: 'WaveCut Pro',
-    executableName: process.platform === 'linux' ? 'wavecut-pro' : 'WaveCut Pro',
+    name: 'Oberon Pro',
+    executableName: process.platform === 'linux' ? 'oberon-pro' : 'Oberon Pro',
     out: path.join(root, 'dist'),
     overwrite: true,
     prune: true,
@@ -54,15 +54,15 @@ const { packager } = require('@electron/packager');
       path.join(root, 'build', 'ffmpeg'),
       path.join(root, 'build', 'speech'),
       path.join(root, 'models', 'subject'),
-      path.join(root, 'engine', 'wavecut_engine.node'),
+      path.join(root, 'engine', 'oberon_engine.node'),
     ],
     appCopyright: 'Copyright (c) 2026 HungrySkullMedia',
-    win32metadata: { CompanyName: 'HungrySkullMedia', ProductName: 'WaveCut Pro', FileDescription: 'WaveCut Pro' },
-    appBundleId: 'io.github.blurp64.wavecut',
+    win32metadata: { CompanyName: 'HungrySkullMedia', ProductName: 'Oberon Pro', FileDescription: 'Oberon Pro' },
+    appBundleId: 'io.github.hungryskull64.oberon-pro',
   });
   // On a Mac the app is a bundle; license files sit beside it.
   for (const [from, to] of [
-    ['LICENSE', 'WaveCut-Pro-LICENSE.txt'],
+    ['LICENSE', 'Oberon-Pro-LICENSE.txt'],
     ['DISCLAIMER.md', 'DISCLAIMER.md'],
     ['THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.md'],
     ['build/ffmpeg/LICENSE.txt', 'FFmpeg-LICENSE.txt'],

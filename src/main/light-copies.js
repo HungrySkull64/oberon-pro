@@ -14,7 +14,22 @@ const inUse = new Set(); // names of those this window was given
 // Not with the settings on Windows, which may be copied between computers.
 function copiesFolder() {
   const local = process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir') && process.env.LOCALAPPDATA;
-  return path.join(local ? path.join(local, 'WaveCut Pro') : app.getPath('userData'), 'Light copies');
+  return path.join(local ? path.join(local, 'Oberon Pro') : app.getPath('userData'), 'Light copies');
+}
+
+// Up to 1.0.1 they were in a folder with the app's old name. They are big, so they
+// move along instead of being made again.
+function bringOldCopies() {
+  const now = copiesFolder();
+  const before = path.join(path.dirname(now), '..', 'WaveCut Pro', 'Light copies');
+  if (path.basename(path.dirname(now)) !== 'Oberon Pro' || !fs.existsSync(before) || fs.existsSync(now)) return;
+  try {
+    fs.mkdirSync(path.dirname(now), { recursive: true });
+    fs.renameSync(before, now);
+    fs.rmdirSync(path.dirname(before));
+  } catch {
+    // In use by the old app: new ones are made here when needed.
+  }
 }
 
 function stopCopy() {
@@ -58,6 +73,7 @@ function deleteCopies() {
 }
 
 function registerLightCopies(ipcMain) {
+  bringOldCopies();
   ipcMain.handle('light-copy:make', (e, file, video) =>
     copyOf(file, video, (p) => {
       if (!e.sender.isDestroyed()) e.sender.send('light-copy:progress', file, p);

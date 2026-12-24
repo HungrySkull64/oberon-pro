@@ -10,9 +10,11 @@ const path = require('node:path');
 const { _electron } = require('playwright-core');
 const { buildInstaller } = require('../../scripts/installer');
 
-const NAME = 'WaveCut Pro';
+const NAME = 'Oberon Pro';
 const UNINSTALL_KEY = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WaveCutPro';
-const PROJECT_KEY = 'Software\\Classes\\WaveCutPro.Project';
+const PROJECT_KEY = 'Software\\Classes\\OberonPro.Project';
+const OLD_NAME = 'WaveCut Pro'; // up to 1.0.1
+const OLD_PROJECT_KEY = 'Software\\Classes\\WaveCutPro.Project';
 const { APPDATA = '', ProgramData = '', PUBLIC = '', SystemRoot = '', USERPROFILE = '' } = process.env;
 const startMenu = 'Microsoft\\Windows\\Start Menu\\Programs';
 const links = {
@@ -20,6 +22,11 @@ const links = {
   desktop: path.join(USERPROFILE, 'Desktop', `${NAME}.lnk`),
   startForAll: path.join(ProgramData, startMenu, `${NAME}.lnk`),
   desktopForAll: path.join(PUBLIC, 'Desktop', `${NAME}.lnk`),
+};
+
+const oldLinks = {
+  start: path.join(APPDATA, startMenu, `${OLD_NAME}.lnk`),
+  desktop: path.join(USERPROFILE, 'Desktop', `${OLD_NAME}.lnk`),
 };
 
 const temp = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'install-'));
@@ -71,6 +78,18 @@ function standIns() {
     return out;
   };
   return { older: make('0.9.0'), newer: make('1.0.0') };
+}
+
+// The published setup with the app's old name, installed as people have it, with a
+// desktop icon.
+async function installOldName(folder) {
+  const url = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v1.0.0/WaveCut-Pro-Setup-1.0.0.exe`;
+  const old = path.join(temp, 'old-name.exe');
+  const args = ['--fail', '--silent', '--show-error', '--location', '--retry', '3', '--output', old, url];
+  execFileSync(path.join(SystemRoot, 'System32', 'curl.exe'), args, { stdio: 'inherit' });
+  execFileSync(old, ['/S', `/D=${folder}`], { windowsVerbatimArguments: true });
+  assert.ok(exists(path.join(folder, `${OLD_NAME}.exe`)) && exists(oldLinks.start));
+  fs.copyFileSync(oldLinks.start, oldLinks.desktop);
 }
 
 // Programs started here have an administrator's rights from the start. Another
@@ -145,7 +164,7 @@ function isInstalled(home, version, hive = 'HKCU') {
 
 function isGone() {
   for (const root of ['HKEY_LOCAL_MACHINE', 'HKEY_CURRENT_USER'])
-    for (const key of [UNINSTALL_KEY, PROJECT_KEY]) {
+    for (const key of [UNINSTALL_KEY, PROJECT_KEY, OLD_PROJECT_KEY]) {
       const found = powershell(`Test-Path -LiteralPath ${inQuotes(`Registry::${root}\\${key}`)}`);
       assert.strictEqual(found, 'False', `${root}\\${key}`);
     }
@@ -180,17 +199,20 @@ async function opensProject(file) {
 async function engineWorks(exe) {
   const app = await _electron.launch({ executablePath: exe });
   const page = await app.firstWindow();
-  await page.waitForFunction(() => window.__wavecut && !window.__wavecut.work.busy);
+  await page.waitForFunction(() => window.__oberon && !window.__oberon.work.busy);
   await app.close();
 }
 
 module.exports = {
   NAME,
+  OLD_NAME,
   links,
+  oldLinks,
   exists,
   until,
   addDrive,
   standIns,
+  installOldName,
   addPerson,
   wizard,
   isInstalled,

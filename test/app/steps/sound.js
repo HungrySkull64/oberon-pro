@@ -37,7 +37,7 @@ function writeClicks(file, bpm, seconds) {
 const placeInSound = (page, t) =>
   page.evaluate((at) => {
     const r = document.getElementById('snd-view').getBoundingClientRect();
-    return { x: r.left + window.__wavecut.roomX(at), y: r.top + r.height * 0.7 };
+    return { x: r.left + window.__oberon.roomX(at), y: r.top + r.height * 0.7 };
   }, t);
 
 async function pickPart(page, from, to) {
@@ -52,7 +52,7 @@ async function pickPart(page, from, to) {
 const clipsOf = (page, name) =>
   page.evaluate(
     (n) =>
-      window.__wavecut.tl.clips
+      window.__oberon.tl.clips
         .filter((c) => c.m.name === n)
         .map((c) => ({
           id: c.id,
@@ -76,19 +76,19 @@ module.exports = [
         writeClicks(path.join(dir, name), bpm, 24);
         return path.join(dir, name);
       });
-      await page.evaluate((f) => window.__wavecut.addMedia(f), files);
-      await wait(() => window.__wavecut.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+      await page.evaluate((f) => window.__oberon.addMedia(f), files);
+      await wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
       await page.evaluate(() => {
-        const { media, tl, addClip, openSoundPanel } = window.__wavecut;
+        const { media, tl, addClip, openSoundPanel } = window.__oberon;
         const [slow, fast] = ['slow.wav', 'fast.wav'].map((n) => media.find((m) => m.name === n));
         const end = Math.ceil(Math.max(...tl.clips.map((c) => c.start + c.out - c.in)));
         const first = addClip(slow, 'A1', end);
         addClip(fast, 'A1', end + 24);
         openSoundPanel(first);
       });
-      await wait(() => window.__wavecut.media.filter((m) => /slow|fast/.test(m.name)).every((m) => m.beat));
+      await wait(() => window.__oberon.media.filter((m) => /slow|fast/.test(m.name)).every((m) => m.beat));
       const found = await page.evaluate(() =>
-        window.__wavecut.media.filter((m) => /slow|fast/.test(m.name)).map((m) => Math.round(m.beat.bpm)),
+        window.__oberon.media.filter((m) => /slow|fast/.test(m.name)).map((m) => Math.round(m.beat.bpm)),
       );
       assert.deepStrictEqual(found, [100, 120], 'both tempos are found');
     },
@@ -111,7 +111,7 @@ module.exports = [
       await pickPart(page, start + 1, start + 2);
       await click('#snd-silence');
       const quiet = await page.evaluate(() =>
-        window.__wavecut.tl.clips.some((c) => c.effects[0]?.keys?.level?.some((k) => k.v === -60)),
+        window.__oberon.tl.clips.some((c) => c.effects[0]?.keys?.level?.some((k) => k.v === -60)),
       );
       assert.ok(quiet, 'the volume line goes down');
       await key('Escape');
@@ -133,13 +133,13 @@ module.exports = [
       const at = await placeInSound(page, last.start + 1);
       await page.mouse.click(at.x, at.y);
       await click('#snd-blend');
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.tinKind === 'beat'));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.tinKind === 'beat'));
       const [fast] = await clipsOf(page, 'fast.wav');
       assert.ok(fast.tin > 4 && fast.start < last.end, 'they overlap');
       assert.strictEqual(fast.mix, 'filter', 'mixed the way that suits these tempos');
       // Playing goes straight through it.
       await key('Space');
-      await wait((t) => window.__wavecut.tl.playhead > t, fast.start - fast.tin / 2 + 0.5);
+      await wait((t) => window.__oberon.tl.playhead > t, fast.start - fast.tin / 2 + 0.5);
       // The meter beside the timeline shows it, and says how loud it is.
       await wait(() => document.getElementById('meter').dataset.word);
       const peak = await page.evaluate(() =>
@@ -159,11 +159,11 @@ module.exports = [
       await page.locator('.lib-tile', { hasText: 'Echo Out' }).dragTo(page.locator(`.tl-clip[data-id="${fast.id}"]`), {
         targetPosition: { x: 4, y: 12 },
       });
-      await wait(() => window.__wavecut.tl.clips.some((c) => c.tinMix === 'echo'));
+      await wait(() => window.__oberon.tl.clips.some((c) => c.tinMix === 'echo'));
       await click('.lib-tabs button:has-text("Video")');
       await key('Control+z');
       await key('Home');
-      await page.evaluate(() => window.__wavecut.showPanel('viewer'));
+      await page.evaluate(() => window.__oberon.showPanel('viewer'));
     },
   ],
 ];

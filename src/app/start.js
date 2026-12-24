@@ -38,18 +38,18 @@ renderTimeline();
 renderEffects();
 view.modes.timeline.enter();
 
-const info = wc.engineInfo();
-document.title = `WaveCut Pro ${wc.appVersion}`;
+const info = ob.engineInfo();
+document.title = `Oberon Pro ${ob.appVersion}`;
 setStatus(
   info.error
     ? `Engine not loaded: run "npm run engine" (${info.error})`
-    : `WaveCut Pro ${wc.appVersion} · Engine ${info.version}`,
+    : `Oberon Pro ${ob.appVersion} · Engine ${info.version}`,
 );
 
 startWork();
 
 // For the walkthrough (test/app/), which can't see the scripts' own names.
-window.__wavecut = {
+window.__oberon = {
   work,
   openProject,
   addMedia,

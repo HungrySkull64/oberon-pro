@@ -4,7 +4,7 @@
 const assert = require('node:assert');
 
 const lock = (id) => `.tl-head[data-head="${id}"] .tl-switch:text-is("L")`;
-const clips = (page) => page.evaluate(() => JSON.stringify(window.__wavecut.tl.clips.map(({ m, ...c }) => c)));
+const clips = (page) => page.evaluate(() => JSON.stringify(window.__oberon.tl.clips.map(({ m, ...c }) => c)));
 
 module.exports = [
   [
@@ -12,7 +12,7 @@ module.exports = [
     async ({ page, key, click, doubleClick }) => {
       await key('Control+a');
       await key('Control+c');
-      for (const id of await page.evaluate(() => window.__wavecut.TRACKS.map((t) => t.id))) {
+      for (const id of await page.evaluate(() => window.__oberon.TRACKS.map((t) => t.id))) {
         await page.locator(lock(id)).scrollIntoViewIfNeeded();
         await click(lock(id));
       }
@@ -29,11 +29,11 @@ module.exports = [
     'a track that cannot be deleted leaves Redo alone',
     async ({ page, key, click }) => {
       await key('Control+z');
-      const left = await page.evaluate(() => window.__wavecut.tl.redo.length);
-      const head = await page.evaluate(() => window.__wavecut.tl.clips[0].track);
+      const left = await page.evaluate(() => window.__oberon.tl.redo.length);
+      const head = await page.evaluate(() => window.__oberon.tl.clips[0].track);
       await click(`.tl-head[data-head="${head}"]`, { button: 'right' });
       await click('.menu-item:has-text("Delete")');
-      assert.strictEqual(await page.evaluate(() => window.__wavecut.tl.redo.length), left);
+      assert.strictEqual(await page.evaluate(() => window.__oberon.tl.redo.length), left);
     },
   ],
 ];

@@ -69,7 +69,7 @@ function pickSubject(c, id, { owner = c, reel = effectOf(owner, id).params.reel,
   $('subject').hidden = false;
   startPickTools();
   selectionChanged();
-  wc.subject.open(subjectVideo(c.m)).catch(pickingFailed);
+  ob.subject.open(subjectVideo(c.m)).catch(pickingFailed);
   loadPickFrame();
 }
 
@@ -77,7 +77,7 @@ function closePicking() {
   if (!picking.on) return;
   Object.assign(picking, { on: false, following: false });
   $('subject').hidden = true;
-  wc.subject.close();
+  ob.subject.close();
   renderEffects();
   redrawProgram();
 }
@@ -120,7 +120,7 @@ function drawPicking() {
 // changed by then.
 async function findThings(things) {
   const { frame, clip } = picking;
-  const outlines = await wc.subject.pick(frame, things);
+  const outlines = await ob.subject.pick(frame, things);
   return picking.on && picking.frame === frame && picking.clip === clip ? outlines : null;
 }
 
