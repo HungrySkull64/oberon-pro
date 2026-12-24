@@ -4,3 +4,4 @@ engine/target/
 engine/*.node
 build/ffmpeg/
 build/speech/
+build/ffmpeg-*/

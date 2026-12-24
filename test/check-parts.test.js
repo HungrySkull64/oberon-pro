@@ -2,7 +2,7 @@
 // What counts as a problem in the parts the app is built on (scripts/check-parts.js).
 const test = require('node:test');
 const assert = require('node:assert');
-const { sortProblems, electronTrouble } = require('../scripts/check-parts');
+const { sortProblems, electronTrouble, ffmpegTrouble } = require('../scripts/check-parts');
 
 test('problems are sorted by whether the part ships with the app', () => {
   const problem = (name) => ({ name, title: 'bad', url: 'https://example.org' });
@@ -35,4 +35,9 @@ test('Electron may be a little behind, but not for long, and never too old', () 
   assert.strictEqual(electronTrouble('45.8.1', times, now), null, 'the newer ones are only days old');
   assert.match(electronTrouble('45.8.1', times, now + 30 * 24 * 3600e3), /update to 45\.10\.0/);
   assert.match(electronTrouble('42.9.0', times, now), /no longer gets security fixes/);
+});
+
+test('FFmpeg may not get old', () => {
+  assert.strictEqual(ffmpegTrouble('2026-12-23', Date.parse('2027-03-01')), null);
+  assert.match(ffmpegTrouble('2026-12-23', Date.parse('2027-04-01')), /move to a newer one/);
 });

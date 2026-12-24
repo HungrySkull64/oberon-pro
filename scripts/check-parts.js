@@ -6,15 +6,17 @@
 //
 //   node scripts/check-parts.js
 //
-// FFmpeg isn't here: every build takes the newest one (fetch-ffmpeg.js).
+// FFmpeg is our own build (ffmpeg-recipe.js), so its age is checked too.
 const { execFileSync, spawnSync } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { FFMPEG } = require('./ffmpeg-recipe');
 
 const ROOT = path.join(__dirname, '..');
 const LATE_AFTER = 14; // days a newer Electron may be out before the build stops
+const FFMPEG_LATE_AFTER = 90; // days since the FFmpeg we build was the newest
 const DAY = 24 * 3600 * 1000;
 
 // The Rust project's own checker, as they built it.
@@ -58,6 +60,12 @@ function electronTrouble(mine, times, now) {
   const best = later.reduce((a, b) => (newer(b, a) ? b : a), mine);
   return late ? `Electron ${mine} is behind: update to ${best}` : null;
 }
+
+// What is wrong with an FFmpeg from this date, or null.
+const ffmpegTrouble = (date, now) =>
+  now - Date.parse(date) > FFMPEG_LATE_AFTER * DAY
+    ? `FFmpeg is from ${date}: move to a newer one in scripts/ffmpeg-recipe.js`
+    : null;
 
 // ---------- Asking ----------
 
@@ -105,13 +113,13 @@ async function main() {
   const { version } = lock.packages['node_modules/electron'];
   const old = electronTrouble(version, askNpm('view', 'electron', 'time'), Date.now());
   for (const t of tools) console.log(`Only in a tool, not in the app: ${t}`);
-  const wrong = [...shipped, ...(old ? [old] : [])];
+  const wrong = [...shipped, old, ffmpegTrouble(FFMPEG.date, Date.now())].filter(Boolean);
   if (!(await checkEngine())) wrong.push('The engine has a part with a known problem (above)');
   if (wrong.length) throw new Error(`Known problems in what ships with the app:\n  ${wrong.join('\n  ')}`);
   console.log(`✓ no known problems in what ships with the app (Electron ${version})`);
 }
 
-module.exports = { sortProblems, electronTrouble };
+module.exports = { sortProblems, electronTrouble, ffmpegTrouble };
 
 if (require.main === module) {
   main().catch((e) => {

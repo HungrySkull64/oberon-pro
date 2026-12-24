@@ -1,17 +1,21 @@
 'use strict';
 // Builds a ready-to-run WaveCut Pro for this computer's system into dist/:
-// fetches FFmpeg and the speech model, builds the Rust engine, packages the app, and adds the
+// takes FFmpeg (build-ffmpeg.js makes it) and the speech model, builds the Rust engine, packages the app, and adds the
 // license files. On Windows the result has "WaveCut Pro.exe" to double-click.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { engineLicenses } = require('./engine-licenses');
+const { forbidden } = require('./ffmpeg-recipe');
 
 const root = path.join(__dirname, '..');
 const run = (cmd, args) =>
   execFileSync(cmd, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
 
 run('node', ['scripts/fetch-ffmpeg.js']);
+const program = path.join(root, 'build', 'ffmpeg', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
+const trouble = forbidden(fs.readFileSync(program));
+if (trouble) throw new Error(`This FFmpeg may not ship: ${trouble}. See scripts/build-ffmpeg.js`);
 run('node', ['scripts/fetch-speech.js']);
 run('node', ['scripts/build-engine.js']);
 

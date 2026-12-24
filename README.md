@@ -21,7 +21,7 @@ It is free for noncommercial use, and you may earn money from the videos you mak
 | App process | Electron, plain JavaScript (same as Driftwave) | `src/main.js`, `src/main/` |
 | Editor window | Classic scripts loaded in order, sharing one scope | `src/index.html`, `src/app/` |
 | Engine core | Rust, no Node or UI ties, shareable with Driftwave: probing, decoding ahead, exact frames, writing the finished video | `engine/core/` |
-| Media I/O | The FFmpeg program (the same build Driftwave ships), driven through pipes | `engine/core/src/ffmpeg.rs` |
+| Media I/O | The FFmpeg program (built from its unchanged source, without the DVD parts), driven through pipes | `engine/core/src/ffmpeg.rs` |
 | Engine bindings | Rust to Node via napi-rs, loaded as `wavecut_engine.node` | `engine/node/` |
 
 The [code guide](docs/code-guide.md) has the map of the folders, the rules the code follows, and how to check that everything still works.
@@ -32,7 +32,7 @@ You need [Node.js 22](https://nodejs.org) and [Rust](https://rustup.rs). On Wind
 
 ```
 npm install
-npm run ffmpeg    # downloads FFmpeg into build/ffmpeg (or put ffmpeg on your PATH)
+npm run ffmpeg    # downloads an FFmpeg to try the app with (or put ffmpeg on your PATH)
 npm run speech    # downloads the speech model into build/speech (Touch up uses it)
 npm run engine    # builds the Rust engine (npm run engine:debug for a faster build)
 npm start         # opens WaveCut Pro

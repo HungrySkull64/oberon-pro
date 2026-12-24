@@ -111,6 +111,8 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 
 Everything that ships with the app needs a row in `THIRD_PARTY_NOTICES.md` and its license text in the app's folder. `npm run package` collects the texts of the engine's Rust parts itself (`scripts/engine-licenses.js`). For anything else that comes without its text, add it to `licenses/`, and bring it up to date when that part gets a new version.
 
+The FFmpeg in the Windows and Linux apps is our own build (`scripts/build-ffmpeg.js`, which needs Docker; CI runs it). `scripts/ffmpeg-recipe.js` says what is in it. Ready-made ones often can't ship: many can unlock copy-protected DVDs, and some have a license that forbids sharing them. `npm run package` stops at either. Never link FFmpeg's libraries into the engine: its GPL would then cover the whole app.
+
 ## Version numbers
 
 Builds are numbered MAJOR.MINOR.PATCH ([semantic versioning](https://semver.org)), set in one place: `version` in `package.json`. The app shows it in its title and status bar, and CI puts it in the names of the zips and the install wizard (`WaveCut-Pro-0.7.0-win-x64.zip`) and the "Latest build" notes.

@@ -21,9 +21,32 @@ jobs:
           node-version: 22
       - run: npm run check:parts
 
+  # The FFmpeg that ships in the Windows and Linux apps, without the DVD unlocking code
+  # that ready-made ones have. Kept between runs until its recipe changes.
+  ffmpeg:
+    strategy:
+      matrix:
+        system: [win32, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: kept
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: build/ffmpeg-${{ matrix.system }}
+          key: ffmpeg-${{ matrix.system }}-${{ hashFiles('scripts/build-ffmpeg.js', 'scripts/ffmpeg-recipe.js') }}
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: node scripts/build-ffmpeg.js ${{ matrix.system }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ffmpeg-${{ matrix.system }}
+          path: build/ffmpeg-${{ matrix.system }}
+          retention-days: 7
+
   # Windows on its own, so its zip and install wizard can go out without waiting for the others
   # (GitHub's Mac machines are sometimes slow to free up).
   build-windows:
+    needs: ffmpeg
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -33,6 +56,7 @@ jobs:
           folder: WaveCut Pro-win32-x64
 
   build:
+    needs: ffmpeg
     strategy:
       fail-fast: false
       matrix:
@@ -54,6 +78,7 @@ jobs:
   # Uses the real app with mouse and keys, and compares every step with the
   # recording in test/app/walkthrough.json.
   walkthrough:
+    needs: ffmpeg
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -75,6 +100,10 @@ jobs:
           cargo fmt --all --check --manifest-path engine/Cargo.toml
       - name: Engine lint
         run: npm run lint:engine
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ffmpeg-linux
+          path: build/ffmpeg-linux
       - name: Fetch Electron, FFmpeg and the speech model, build the engine
         run: |
           node node_modules/electron/install.js
@@ -99,6 +128,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
+          pattern: WaveCut-Pro-*
           path: zips
           merge-multiple: true
       - name: Need the Windows build
@@ -151,6 +181,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
+          pattern: WaveCut-Pro-*
           path: zips
           merge-multiple: true
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

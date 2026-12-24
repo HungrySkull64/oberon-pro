@@ -1,8 +1,9 @@
 'use strict';
 /*
- * Downloads the FFmpeg build that ships inside WaveCut Pro (Windows, Linux or Mac),
- * checks it against the published SHA-256 checksum, and unpacks ffmpeg(.exe)
- * plus its licence into build/ffmpeg/. Also writes SOURCE.txt saying exactly
+ * Puts the FFmpeg that WaveCut Pro uses into build/ffmpeg/, with its licence. Windows and
+ * Linux take the one build-ffmpeg.js made, which is the one that ships. Without it, they
+ * download one that is only for trying the app on your own computer: package.js refuses it.
+ * The Mac's is downloaded. Downloads are checked against their published SHA-256. Also writes SOURCE.txt saying exactly
  * which FFmpeg source it was built from (FFmpeg is GPL: its source must stay
  * available to anyone who gets the binary).
  *
@@ -20,8 +21,8 @@ const argOf = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').s
 const PLATFORM = argOf('platform') || process.platform;
 const ARCH = argOf('arch') || process.arch;
 const EXE = PLATFORM === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
-// Windows and Linux: yt-dlp's FFmpeg builds (GPL). Mac: Martin Riedl's signed
-// release builds (GPL), as yt-dlp doesn't make Mac builds.
+// Windows and Linux, to try the app: yt-dlp's FFmpeg builds (GPL). Mac: Martin Riedl's
+// signed release builds (GPL). His Linux ones are nonfree: they may not be shared.
 const SCRIPTS = 'https://github.com/yt-dlp/FFmpeg-Builds';
 const YTDLP = `${SCRIPTS}/releases/download/latest/`;
 const NAME =
@@ -165,8 +166,20 @@ function scriptsCommit() {
   return commit;
 }
 
+// The one build-ffmpeg.js made, if it is there.
+function useOurs(target) {
+  const ours = path.join(__dirname, '..', 'build', `ffmpeg-${PLATFORM}`);
+  if (ARCH !== 'x64' || !fs.existsSync(path.join(ours, EXE))) return false;
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.cpSync(ours, OUT, { recursive: true });
+  fs.chmodSync(path.join(OUT, EXE), 0o755);
+  console.log(`FFmpeg ready in build/ffmpeg (${target}, our own build)`);
+  return true;
+}
+
 async function main() {
   const target = `${PLATFORM}-${ARCH}`;
+  if (useOurs(target)) return;
   if (!process.argv.includes('--force') && alreadyHere(target)) {
     console.log('FFmpeg already in build/ffmpeg (use --force to refresh)');
     return;
