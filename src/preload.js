@@ -108,6 +108,7 @@ contextBridge.exposeInMainWorld('oberon', {
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
   // Sound effects, and what is wrong with a recording (engine/core/src/sound/).
   openEffects: () => soundEngine(need()).openEffects(),
+  openMixer: (keep) => soundEngine(need(), ffmpeg).openMixer(keep),
   openEars: (withPeak) => soundEngine(need()).openEars(withPeak),
   pitchPowers: (s) => need().pitchPowers(s),
   checkSound: (pieces) => need().checkSound(pieces),

@@ -1,11 +1,12 @@
 'use strict';
 // The export's sound: the whole mix (mixer/desk.js), in order, to a temporary file.
-const RENDER_SOUND_CHUNK = AUDIO_RATE / 2; // sample frames mixed at a time
+const RENDER_SOUND_CHUNK = AUDIO_RATE / 2; // sample frames read at a time, at most
+const RENDER_AHEAD = 16; // pieces of the mix that are made while the window does something else
 
 // Reads `frames` of the edit's sound from timeline time `from`, waiting for every file,
 // and hands it to `use` piece by piece.
 async function readMix(from, frames, job, use) {
-  const edit = mixedEdit(from);
+  const edit = mixedEdit(from, { ahead: RENDER_AHEAD });
   const file = {
     get name() {
       return edit.waitingFor?.name || 'A file';

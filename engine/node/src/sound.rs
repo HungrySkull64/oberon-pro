@@ -52,20 +52,6 @@ pub struct EffectChain {
     chain: Chain,
 }
 
-/// A chain as it was at some moment.
-#[napi(custom_finalize)]
-pub struct EffectMark {
-    chain: Chain,
-    /// What JavaScript was told that it takes.
-    weight: i64,
-}
-
-impl ObjectFinalize for EffectMark {
-    fn finalize(self, env: Env) -> Result<()> {
-        env.adjust_external_memory(-self.weight).map(|_| ())
-    }
-}
-
 #[napi]
 impl EffectChain {
     #[napi(constructor)]
@@ -84,19 +70,6 @@ impl EffectChain {
             }
         }
         Ok(s.into())
-    }
-
-    #[napi]
-    pub fn mark(&self, env: Env) -> Result<EffectMark> {
-        let weight = self.chain.weight() as i64;
-        env.adjust_external_memory(weight)?;
-        Ok(EffectMark { chain: self.chain.clone(), weight })
-    }
-
-    /// Goes back to a mark, as often as wanted.
-    #[napi]
-    pub fn back(&mut self, mark: &EffectMark) {
-        self.chain = mark.chain.clone();
     }
 }
 

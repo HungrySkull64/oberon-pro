@@ -98,10 +98,6 @@ impl Effect for Whirlpool {
             }
         }
     }
-
-    fn weight(&self) -> usize {
-        self.line.weight()
-    }
 }
 
 #[derive(Clone)]

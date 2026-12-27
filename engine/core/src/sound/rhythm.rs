@@ -108,10 +108,6 @@ impl Effect for Stutter {
             }
         }
     }
-
-    fn weight(&self) -> usize {
-        size_of_val(&self.slice[..])
-    }
 }
 
 #[derive(Clone)]
@@ -140,10 +136,6 @@ impl Effect for Backwards {
             }
             self.line.step();
         }
-    }
-
-    fn weight(&self) -> usize {
-        self.line.weight()
     }
 }
 
@@ -181,9 +173,5 @@ impl Effect for TapeStop {
             *frame = [0, 1].map(|ch| (self.line.read(ch, self.behind) * self.loud) as f32);
             self.line.step();
         }
-    }
-
-    fn weight(&self) -> usize {
-        self.line.weight()
     }
 }

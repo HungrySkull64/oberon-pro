@@ -22,7 +22,7 @@ const K_WEIGHTING: [Shape; 2] = [
 ];
 
 /// Listens to interleaved stereo sound, a piece at a time.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Loudness {
     filters: [Filter; 2],
     sum: f64,

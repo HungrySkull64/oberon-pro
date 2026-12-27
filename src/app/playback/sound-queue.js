@@ -16,12 +16,13 @@ const safeUntil = () => timeTakenIn(audioCtx.currentTime + AHEAD_SETTLING);
 
 // Opens the edit's sound (mixer/desk.js) from timeline time t.
 function startSound(t) {
-  const edit = mixedEdit(t, stripMeters);
+  // Marks go back as far as what is queued, and stretching it for another speed holds some more.
+  const edit = mixedEdit(t, { meters: stripMeters, back: AUDIO_AHEAD * pace.speed + 1 });
   stripMeters.begin();
   prog.sound = {
     ...{ edit, player: atPace(edit), next: t },
     ...{ queued: [], out: null, old: null, head: null, mark: null },
-    ...{ changed: -Infinity, wait: 0 },
+    changed: -Infinity,
   };
 }
 
@@ -33,9 +34,8 @@ function progPump(t, from = t) {
   followSettings(a);
   const settling = performance.now() - a.changed < SETTLING;
   // About to run out: a file that isn't decoded in time mustn't hold up the others.
-  a.edit.hurry = a.next < timeTakenIn(audioCtx.currentTime + NEARLY_OUT);
+  a.edit.hurry(a.next < timeTakenIn(audioCtx.currentTime + NEARLY_OUT));
   queueSound(a, settling ? safeUntil() : t + AUDIO_AHEAD * pace.speed);
-  a.edit.hurry = false;
 }
 
 // The next piece of a's sound with the way back to before it, or null if there is none yet.
@@ -106,14 +106,12 @@ function fadeAway({ out, sources }, when) {
 
 // ---------- A setting changed ----------
 
-// Makes a's queued sound again if a setting is another now. Effects that take long to
-// work out are not made again at every step of a slider, or the window would stutter.
+// Makes a's queued sound again if a setting is another now. While that is being made nothing
+// is changed again, or at every step of a slider it would start over and never be heard.
 function followSettings(a) {
-  const now = performance.now();
-  if (now < a.wait || !a.edit.follow()) return;
-  a.changed = now;
+  if (a.old || !a.edit.follow()) return;
+  a.changed = performance.now();
   makeAgain(a);
-  a.wait = now + 2 * (performance.now() - now);
 }
 
 // Goes back to the piece that is heard next, and makes enough from there to be safe.

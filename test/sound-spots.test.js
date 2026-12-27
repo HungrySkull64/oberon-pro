@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { load, plain } = require('./window-script');
+const { soundOf, tone, openWindow, hear } = require('./edit-sound');
 const files = require('./effect-files');
 
 const RATE = 48000;
@@ -76,15 +77,13 @@ test('damaged spots in a project are left out', () => {
   assert.deepStrictEqual(plain(fx.readSpots([[2, 1, 0, 9], ['a', 2, 3, 4], 5, [1, 2, 3, 4]])), [[1, 2, 3, 4]]);
 });
 
-test('a box follows its recording when the clip plays at another speed or backwards', () => {
-  const effects = [fx.makeEffect('spots', { spots: [[4, 5, 1500, 2500, 60]] })];
+test('a box follows its recording when the clip plays at another speed or backwards', async () => {
+  const w = openWindow();
   // Backwards from 6 on at double speed: heard from 0.5 to 1.
-  const s = tones([[2000, 0.2]]);
-  const late = 2048;
-  const all = new Float32Array(s.length + 2 * late);
-  all.set(s);
-  fx.applySoundEffects(effects, all, all.length / 2, 0, {}, (seconds) => 6 - 2 * seconds);
-  const out = all.subarray(2 * late);
+  const c = { id: 1, m: soundOf(6, tone(2000, 0.2)), track: 'A1', start: 0, in: 0, out: 6, tin: 0, tout: 0 };
+  const effects = [w.makeEffect('spots', { spots: [[4, 5, 1500, 2500, 60]] })];
+  w.tl.clips = [{ ...c, effects, speed: 2, back: true }];
+  const out = await hear(w.mixedEdit(0), 3);
   assert.ok(strength(out, 2000, 0.6, 0.9) < 0.002);
   near(strength(out, 2000, 0.1, 0.4), 0.2, 0.002);
   near(strength(out, 2000, 1.1, 2.8), 0.2, 0.002);

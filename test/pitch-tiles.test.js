@@ -25,7 +25,7 @@ const makePlayer = () => {
   };
 };
 const p = load(
-  [...files, 'project/settings.js', 'mixer/voices.js', 'sound/pitch-tiles.js'],
+  [...files, 'project/settings.js', 'sound/stretch.js', 'sound/pitch-tiles.js'],
   ['heightOfPitch', 'pitchAtHeight', 'stepForZoom', 'brightRows', 'soundReader', 'columnPower', 'PITCH_COLORS'],
   { AUDIO_RATE: RATE, project: {}, makePlayer, pause: () => Promise.resolve() },
 );

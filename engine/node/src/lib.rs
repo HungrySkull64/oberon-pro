@@ -3,6 +3,7 @@
 
 pub mod line_up;
 pub mod loudness;
+pub mod mixer;
 pub mod sound;
 pub mod stretch;
 

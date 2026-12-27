@@ -14,11 +14,6 @@ impl Line {
         Line { s: vec![0.0; 2 * frames], i: 0 }
     }
 
-    /// Bytes it takes.
-    pub fn weight(&self) -> usize {
-        size_of_val(&self.s[..])
-    }
-
     /// Writes at the line's head. `step` moves on by one.
     pub fn write(&mut self, l: f64, r: f64) {
         self.s[2 * self.i] = l as f32;

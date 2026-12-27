@@ -23,6 +23,7 @@ pub mod exact;
 pub mod export;
 pub mod ffmpeg;
 pub mod line_up;
+pub mod mix;
 pub mod motion;
 pub mod player;
 pub mod probe;

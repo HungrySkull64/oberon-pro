@@ -52,11 +52,6 @@ pub const RATE: f64 = 48000.0;
 pub trait Effect {
     /// Changes `s`, stereo sound with left and right by turns.
     fn run(&mut self, s: &mut [f32], p: &Params, at: &At);
-    /// Bytes it remembers, for those with seconds of sound: JavaScript has to know when
-    /// much memory waits to be let go.
-    fn weight(&self) -> usize {
-        0
-    }
 }
 
 /// The effect called `kind` in the app's list, if the engine has it.

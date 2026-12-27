@@ -42,22 +42,7 @@ function scrubVoices() {
 }
 
 // Clip c by itself, with what its track and the whole mix do to it.
-function throughStrips(c, from) {
-  const t = trackById(c.track);
-  const player = soundThrough(
-    mixedSound(c, from),
-    () => soundsOn([...stripEffects(t.id), ...stripEffects(MIX)]),
-    (n) => ({ t: from + n / AUDIO_RATE }),
-  );
-  const readAudio = (most) => {
-    const s = player.readAudio(most);
-    const gains = stripGains(t).map((g) => g * dbGain(project.volume));
-    addStrip(new Float32Array(s.length), s, gains);
-    if (project.mono) toMono(s, s.length / 2);
-    return s;
-  };
-  return { ...player, readAudio };
-}
+const throughStrips = (c, from) => mixedEdit(from, { only: c, ahead: Math.ceil((PIECE * AUDIO_RATE) / MIX_PAGE) });
 
 // ---------- Reading ahead ----------
 

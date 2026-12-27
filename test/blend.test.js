@@ -3,25 +3,10 @@
 // that nothing changes outside the blend, and that stretching keeps time.
 const test = require('node:test');
 const assert = require('node:assert');
-const { load } = require('./window-script');
+const { RATE, soundOf, openWindow, hear } = require('./edit-sound');
 
-const RATE = 48000;
-const files = [
-  'timeline/tracks.js',
-  'timeline/timeline.js',
-  'timeline/edits.js',
-  'timeline/links.js',
-  'fx/clip-effects.js',
-  'fx/transition-span.js',
-  'sound/song-shape.js',
-  'sound/blend-math.js',
-  'sound/mixes.js',
-  'sound/stretch.js',
-  'playback/recall.js',
-];
-const names = ['tl', 'beatBlend', 'bentParts', 'soundTime', 'planBlend', 'musicSpan', 'countBeatsBy', 'openSound'];
-const page = (makePlayer) =>
-  load(files, names, { project: { fps: 30 }, AUDIO_RATE: RATE, EFFECT_BY_TYPE: new Map(), makePlayer });
+const names = ['tl', 'beatBlend', 'bentParts', 'soundTime', 'planBlend', 'musicSpan', 'countBeatsBy', 'transitionMix'];
+const page = () => openWindow(names);
 
 const song = (bpm, first, seconds = 60) => ({
   kind: 'audio',
@@ -124,41 +109,16 @@ test('finds where the music starts and stops', () => {
   assert.deepStrictEqual([...t.musicSpan(peaks, 10)], [0.3, 0.7]);
 });
 
-// An engine player for made-up sound: value(n) is media sample n.
-const fakePlayer = (value, seconds) => () => {
-  let n = 0;
-  let over = false;
-  return {
-    start: (t) => {
-      n = Math.round(t * RATE);
-    },
-    stop() {},
-    ended: () => over,
-    readAudio(most) {
-      const frames = Math.min(most / 2, seconds * RATE - n);
-      if (frames <= 0) {
-        over = true;
-        return new Float32Array(0);
-      }
-      const s = Float32Array.from({ length: frames * 2 }, (_, i) => value(n + (i >> 1)));
-      n += frames;
-      return s;
-    },
-  };
-};
-
-function readAll(t, c, from, to) {
-  const sound = t.openSound(c, from);
-  const out = [];
-  while (out.length < (to - from) * RATE) {
-    const s = sound.readAudio(RATE / 2);
-    if (!s.length) break;
-    for (let i = 0; i < s.length; i += 2) out.push(s[i]);
-  }
-  return out;
+// Clip c alone from one time to another, at its full volume all through its blend. Its media
+// is value(n), as long as it says or `seconds`.
+async function readAll(t, c, from, to, value, seconds = c.m.info.duration) {
+  c.m.path = soundOf(seconds, value).path;
+  const s = await hear(t.mixedEdit(from, { only: c }), to - from);
+  const volume = (i) => t.transitionMix(c, from + (i - (i % 256)) / RATE);
+  return Array.from({ length: s.length / 2 }, (_, i) => s[2 * i] / Math.max(volume(i), 1e-3));
 }
 
-test('stretching keeps the pitch and the timing', () => {
+test('stretching keeps the pitch and the timing', async () => {
   // A steady tone with a short louder burst on every beat.
   const bpm = 100;
   const beat = (60 / bpm) * RATE;
@@ -166,9 +126,9 @@ test('stretching keeps the pitch and the timing', () => {
     const since = (((n - 0.31 * RATE) % beat) + beat) % beat;
     return Math.sin((2 * Math.PI * 330 * n) / RATE) * (since < 0.03 * RATE ? 0.9 : 0.2);
   };
-  const t = page(fakePlayer(value, 60));
+  const t = page();
   const [a] = pair(t, bpm, 120);
-  const out = readAll(t, a, 24, 34);
+  const out = await readAll(t, a, 24, 34, value);
   assert.ok(out.length >= 10 * RATE);
   // Untouched before the blend.
   for (let i = 0; i < 1.9 * RATE; i += 997) assert.ok(Math.abs(out[i] - value(26 * RATE + i)) < 1e-6);
@@ -189,9 +149,10 @@ test('stretching keeps the pitch and the timing', () => {
   assert.ok(bursts >= 17 && bursts <= 19, `${bursts} beats`);
 });
 
-test('a song that runs out ends instead of waiting for ever', () => {
-  const t = page(fakePlayer(() => 0.5, 33));
+test('a song that runs out is silent from there on', async () => {
+  const t = page();
   const [a] = pair(t, 100, 120);
-  const out = readAll(t, a, 24, 40);
-  assert.ok(out.length > 6 * RATE && out.length < 9 * RATE);
+  const out = await readAll(t, a, 24, 34, () => 0.5, 33);
+  const over = out.findLastIndex((x) => x !== 0);
+  assert.ok(over > 6 * RATE && over < 9 * RATE);
 });

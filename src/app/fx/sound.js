@@ -1,9 +1,8 @@
 'use strict';
-// Putting effects on sound. The engine runs them (engine/core/src/sound/), a block of
-// interleaved stereo samples at a time, for the preview and the export alike. What they
-// remember between blocks stays in the engine, in a chain kept in the `state` they are
-// given, so blocks must arrive in order. Here too: filters and delay lines for what the
-// window still does itself (sound/mixes.js).
+// Putting effects on sound. The engine runs them (engine/core/src/sound/): on the edit in its
+// mixer (mixer/plan.js), and here on a piece of sound by itself, to be listened to or drawn. What
+// they remember between blocks stays in the engine, in a chain kept in the `state` they are
+// given, so blocks must arrive in order. Here too: the filter that the curves are drawn by.
 
 const FX_RATE = 48000;
 const KEYED_BLOCK = 64; // samples a keyframed control holds still for
@@ -59,70 +58,28 @@ function biquad(kind, freq, q, db = 0) {
   return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
 }
 
-// Runs a filter over both channels. mem holds four numbers of history.
-function runBiquad(s, from, to, f, mem) {
-  for (let ch = 0; ch < 2; ch++) {
-    let z1 = mem[2 * ch];
-    let z2 = mem[2 * ch + 1];
-    for (let i = from * 2 + ch; i < to * 2; i += 2) {
-      const x = s[i];
-      const y = f.b0 * x + z1;
-      z1 = f.b1 * x - f.a1 * y + z2;
-      z2 = f.b2 * x - f.a2 * y;
-      s[i] = y;
-    }
-    mem[2 * ch] = z1;
-    mem[2 * ch + 1] = z2;
-  }
-}
-
-// A delay line per channel.
-const makeLine = (n) => ({ l: new Float32Array(n), r: new Float32Array(n), i: 0, n });
-
-// Writes at the line's head, reads any distance back (in samples, between them
-// too), then moves on by one.
-function writeLine(d, l, r) {
-  d.l[d.i] = l;
-  d.r[d.i] = r;
-}
-function readLine(d, ch, back) {
-  const b = ch ? d.r : d.l;
-  const whole = Math.floor(back);
-  const near = b[(d.i - whole + d.n) % d.n];
-  return near + (b[(d.i - whole - 1 + d.n) % d.n] - near) * (back - whole);
-}
-function stepLine(d) {
-  d.i = (d.i + 1) % d.n;
-}
-
 // How many samples late the sound comes out of these effects.
 const soundDelay = (effects) => effects.reduce((sum, e) => sum + (EFFECT_BY_TYPE.get(e.type).delay || 0), 0);
 
-// Runs a clip's sound effects, in order, over one block. `t` is where the block
-// starts in the clip's media, so rolling effects carry on across a cut. `keyTime` says
-// where in the media it is so many seconds on, if the clip doesn't play at its usual
-// speed: keyframes go by it, and effects that belong to a place in the recording. The
-// sound comes out soundDelay(effects) late; playback/heard-sound.js makes up for it.
-function applySoundEffects(effects, s, frames, t, state, keyTime = (seconds) => t + seconds) {
-  if (!effects.length) return;
+// What the engine needs to put effects, in order, on `frames` of sound that start at `t` in the
+// clip's media, so rolling effects carry on across a cut. `keyTime` says where in the media it
+// is so many seconds on, if the clip doesn't play at its usual speed: keyframes go by it, and
+// effects that belong to a place in the recording.
+function engineSteps(effects, frames, t, keyTime = (seconds) => t + seconds) {
   let late = 0;
-  const steps = effects.map((e) => {
+  return effects.map((e) => {
     const step = engineStep(e, { frames, t, late, keyTime });
     late += (EFFECT_BY_TYPE.get(e.type).delay || 0) / FX_RATE; // the next one gets sound from earlier
     return step;
   });
-  state.chain ||= ob.openEffects();
-  s.set(state.chain.run(s.slice(0, 2 * frames), steps));
 }
 
-// Gives the way back to what the effects remember now.
-function markEffects(state) {
-  const { chain } = state;
-  const back = chain?.mark();
-  return () => {
-    state.chain = chain;
-    back?.();
-  };
+// Runs sound effects over one block, `frames` of it. The sound comes out soundDelay(effects)
+// late.
+function applySoundEffects(effects, s, frames, t, state) {
+  if (!effects.length) return;
+  state.chain ||= ob.openEffects();
+  s.set(state.chain.run(s.slice(0, 2 * frames), engineSteps(effects, frames, t)));
 }
 
 // A whole piece of sound with effects on it, in step with the piece given.

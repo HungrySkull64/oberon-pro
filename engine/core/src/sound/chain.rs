@@ -61,11 +61,6 @@ impl Chain {
         true
     }
 
-    /// Bytes its effects remember, about.
-    pub fn weight(&self) -> usize {
-        self.links.iter().map(|l| l.effect.weight()).sum()
-    }
-
     /// The effect a step is about: the one from the piece before, or a new one.
     fn effect(&mut self, step: &Step) -> Option<&mut Box<dyn Copied>> {
         let known = self.links.iter().position(|l| l.id == step.id && l.kind == step.kind);

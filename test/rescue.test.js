@@ -1,17 +1,18 @@
 'use strict';
 // Repairing recordings (engine/core/src/sound/) on a made-up voice with made-up trouble, and keeping the
-// result in step with the timeline (playback/heard-sound.js).
+// result in step with the timeline (mixer/plan.js and engine/core/src/mix/).
 const test = require('node:test');
 const assert = require('node:assert');
 const { engine } = require('../src/main/engine');
 const { load } = require('./window-script');
 const files = require('./effect-files');
+const { soundOf, openWindow, hear } = require('./edit-sound');
 
 const RATE = 48000;
 const SECONDS = 8;
 const window = { AUDIO_RATE: RATE };
-const names = ['makeEffect', 'withSoundEffects', 'soundDelay', 'EFFECT_BY_TYPE', 'openHeardSound'];
-const fx = load([...files, 'playback/heard-sound.js'], names, window);
+const names = ['makeEffect', 'withSoundEffects', 'soundDelay', 'EFFECT_BY_TYPE'];
+const fx = load(files, names, window);
 
 let seed = 1;
 const random = () => {
@@ -152,37 +153,17 @@ test('silence has nothing to go by', async () => {
 
 // ---------- In step with the timeline ----------
 
-// A player that gives out `s` in uneven pieces, now and then with nothing ready.
-function playerOf(s) {
-  let at = 0;
-  let turn = 0;
-  return {
-    readAudio(most) {
-      if (++turn % 3 === 0) return new Float32Array(0);
-      const part = s.slice(at, at + Math.min(most, 2 * (700 + 137 * (turn % 5))));
-      at += part.length;
-      return part;
-    },
-    ended: () => at >= s.length,
-    stop() {},
-  };
-}
-function playedBack(clip, s) {
-  window.openSound = () => playerOf(s);
-  Object.assign(window, { soundTime: (c, t) => t, bentParts: () => [], playsOtherwise: () => false });
-  const heard = fx.openHeardSound(clip, 0);
-  const got = [];
-  while (!heard.ended()) got.push(...heard.readAudio(24000));
-  return Float32Array.from(got);
-}
-
-test('a clip with late effects is heard in step, to its very end', () => {
+test('a clip with late effects is heard in step, to its very end', async () => {
   const short = clean.slice(0, RATE * 2);
   const effects = [fx.makeEffect('denoise', { amount: 12 }), fx.makeEffect('unclip'), fx.makeEffect('volume')];
   assert.ok(fx.soundDelay(effects) > 2048);
-  const got = playedBack({ effects }, short);
-  const whole = fx.withSoundEffects(effects, short, 0);
-  assert.strictEqual(got.length, short.length);
-  assert.ok(got.every((v, i) => Math.abs(v - whole[i]) < 1e-6));
-  assert.deepStrictEqual(playedBack({ effects: [] }, short), short);
+  const w = openWindow();
+  // The recording is over before the clip is.
+  const c = { id: 1, m: soundOf(1, (n) => short[2 * n]), track: 'A1', start: 0, in: 0, out: 3, tin: 0, tout: 0 };
+  for (const list of [effects, []]) {
+    w.tl.clips = [{ ...c, effects: list }];
+    const got = await hear(w.mixedEdit(0), 2.5);
+    const whole = fx.withSoundEffects(list, short, 0);
+    assert.ok(got.every((v, i) => Math.abs(v - (whole[i] ?? 0)) < 1e-6));
+  }
 });

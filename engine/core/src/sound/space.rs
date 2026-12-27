@@ -34,10 +34,6 @@ impl Effect for Echo {
             }
         }
     }
-
-    fn weight(&self) -> usize {
-        self.line.weight()
-    }
 }
 
 #[derive(Clone)]
@@ -72,10 +68,6 @@ impl Effect for Bounce {
                 add(x, wet * mix);
             }
         }
-    }
-
-    fn weight(&self) -> usize {
-        self.line.weight()
     }
 }
 

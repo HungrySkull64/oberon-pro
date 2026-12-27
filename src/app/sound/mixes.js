@@ -15,8 +15,7 @@
 const BLEND_MIXES = ['smooth', 'bass', 'filter', 'echo'];
 const NO_BASS = 220; // Hz: a song without its bass has nothing much under this
 const ALL_BASS = 5; // Hz: a filter this low takes nothing away
-const MIX_STEP = 64; // samples a moving filter holds still for
-const ECHO_FEED = 0.62; // how loud each echo is beside the one before
+const MIX_STEP = 64; // samples a moving filter holds still for, as in the engine's blend.rs
 const MOST_MATCHING = 8; // dB two songs are brought together in loudness by, at most
 
 const blendMixOf = (c) => (c.tinKind === 'beat' && BLEND_MIXES.includes(c.tinMix) ? c.tinMix : null);
@@ -95,65 +94,46 @@ function mixFilter({ mix, side }, p, beat) {
   return ['lowpass', glide(260, 19000, between(p, 0.05, 0.85))];
 }
 
-// Runs the filters and echoes of a clip's blends over a block of its sound that
-// starts at timeline time t. Volume comes after (transitionMix).
-function applyBlendMix(c, s, frames, t, state) {
+// What a clip's blends do to `frames` of its sound from timeline time t on, for the engine
+// (engine/core/src/mix/blend.rs): { sweeps, echo }. Volume comes after (transitionMix).
+function blendWork(c, t, frames) {
+  const work = { sweeps: [], echo: undefined };
   for (const blend of blendsOf(c)) {
     const { from, to } = transitionSpan(blend.holder);
     // An echo has to have heard the beat before it.
     const early = blend.mix === 'echo' ? 2 * beatSeconds(c) : 0;
     if (t + frames / AUDIO_RATE <= from - early || t >= to) continue;
-    const mem = ((state.blends ||= {})[blend.side] ||= {});
     if (blend.mix === 'echo') {
-      if (blend.side === 'leaving') echoOut(blend, c, s, frames, t, mem);
-    } else if (blend.mix !== 'smooth') sweepFilter(blend, c, s, frames, t, mem);
+      if (blend.side === 'leaving') work.echo = echoOut(blend, c, t);
+    } else if (blend.mix !== 'smooth') work.sweeps.push(sweptFilter(blend, c, t, frames));
   }
+  return work;
 }
 
-function sweepFilter(blend, c, s, frames, t, mem) {
+// The filter that moves as the blend goes on, a place for every MIX_STEP sample frames.
+function sweptFilter(blend, c, t, frames) {
   const { from, to } = transitionSpan(blend.holder);
   const beat = Math.min(0.5, beatSeconds(c) / (to - from));
-  mem.a ||= new Float64Array(4);
-  mem.b ||= new Float64Array(4);
-  // Steps are counted along the timeline, so that they fall alike in any block.
+  // Steps are counted along the timeline, so that they fall alike in any piece of sound.
   const first = Math.round(t * AUDIO_RATE);
-  for (let i = 0, n; i < frames; i += n) {
-    const into = (first + i) % MIX_STEP;
-    n = Math.min(MIX_STEP - into, frames - i);
-    const at = (first + i - into) / AUDIO_RATE;
+  const into = first % MIX_STEP;
+  const steps = Math.ceil((into + frames) / MIX_STEP);
+  const [hz, much] = [new Float64Array(steps), new Float64Array(steps)]; // 0 Hz: none
+  let kind = 'highpass';
+  for (let i = 0; i < steps; i++) {
+    const at = (first - into + i * MIX_STEP) / AUDIO_RATE;
     if (at < from || at >= to) continue;
-    const part = s.subarray(2 * i, 2 * (i + n));
-    const dry = part.slice();
-    const [kind, hz] = mixFilter(blend, transitionProgress(blend.holder, at), beat);
-    const f = biquad(kind, hz, 0.71);
-    runBiquad(part, 0, n, f, mem.a);
-    runBiquad(part, 0, n, f, mem.b);
+    [kind, hz[i]] = mixFilter(blend, transitionProgress(blend.holder, at), beat);
     // Eased in and out over a moment, so that nothing clicks where it begins and ends.
-    const k = Math.min(1, (at - from) / 0.05, (to - at) / 0.2);
-    if (k < 1) for (let j = 0; j < 2 * n; j++) part[j] = dry[j] + (part[j] - dry[j]) * k;
+    much[i] = Math.min(1, (at - from) / 0.05, (to - at) / 0.2);
   }
+  return { side: blend.side === 'leaving' ? 1 : 0, isHighPass: kind === 'highpass', into, hz, much };
 }
 
 const beatSeconds = (c) => (c.m.beat?.bpm > 0 ? 60 / c.m.beat.bpm / speedOf(c) : 0.5);
 
-// Lets the song through until the cut, then only its last beat, over and over,
-// quieter and duller each time.
-function echoOut(blend, c, s, frames, t, mem) {
-  const cut = cutTime(blend.holder);
-  const back = Math.round(beatSeconds(c) * AUDIO_RATE);
-  mem.line ||= makeLine(back + 2);
-  mem.low ||= [0, 0];
-  for (let i = 0; i < frames; i++) {
-    const at = t + i / AUDIO_RATE;
-    const open = between(at, cut + 0.004, cut);
-    const out = [0, 1].map((ch) => {
-      const x = s[2 * i + ch] * open;
-      const echo = readLine(mem.line, ch, back) * (1 - open);
-      mem.low[ch] += 0.45 * (echo - mem.low[ch]);
-      s[2 * i + ch] = x + mem.low[ch] * ECHO_FEED;
-      return s[2 * i + ch];
-    });
-    writeLine(mem.line, ...out);
-    stepLine(mem.line);
-  }
-}
+// The song is heard until the cut, then only its last beat, over and over.
+const echoOut = (blend, c, t) => ({
+  cut: (cutTime(blend.holder) - t) * AUDIO_RATE,
+  back: Math.round(beatSeconds(c) * AUDIO_RATE),
+});

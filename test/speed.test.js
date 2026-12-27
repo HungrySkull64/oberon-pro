@@ -3,33 +3,13 @@
 // sound and blends keep to it.
 const test = require('node:test');
 const assert = require('node:assert');
-const { load } = require('./window-script');
+const { soundOf, tone, openWindow, hear } = require('./edit-sound');
 
-const RATE = 48000;
-const files = [
-  ...['tracks', 'timeline', 'links', 'ramp', 'speed', 'edits'].map((f) => `timeline/${f}.js`),
-  ...['clip-effects', 'transition-span'].map((f) => `fx/${f}.js`),
-  ...['song-shape', 'blend-math', 'mixes', 'stretch'].map((f) => `sound/${f}.js`),
-  'playback/clips.js',
-  'playback/recall.js',
-];
 const names = [
   ...['tl', 'changeSpeed', 'clipLen', 'clipEnd', 'mediaTime', 'timeOfMedia', 'splitClip', 'clearRange'],
-  ...['speedAlong', 'speedAt', 'openSound', 'soundTime', 'srcTime'],
+  ...['speedAlong', 'speedAt', 'soundTime', 'srcTime'],
 ];
-const nothing = () => {};
-const page = (makePlayer) =>
-  load(files, names, {
-    project: { fps: 30 },
-    AUDIO_RATE: RATE,
-    EFFECT_BY_TYPE: new Map(),
-    mediaFps: () => 30,
-    renderTimeline: nothing,
-    renderEffects: nothing,
-    programEdited: nothing,
-    checkPlaced: nothing,
-    makePlayer,
-  });
+const page = () => openWindow(names);
 
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) < off, `${a} should be ${b}`);
 const film = (seconds = 20) => ({ kind: 'video', info: { audio: {}, video: {}, duration: seconds } });
@@ -104,41 +84,16 @@ test('the slider spreads the speeds evenly', () => {
   for (const speed of [0.1, 0.5, 2, 10]) near(t.speedAt(t.speedAlong(speed)), speed);
 });
 
-// An engine player for a steady tone of `hz`.
-const tonePlayer = (hz, seconds) => () => {
-  let n = 0;
-  let over = false;
-  return {
-    start: (at) => (n = Math.round(at * RATE)),
-    stop: nothing,
-    ended: () => over,
-    readAudio(most) {
-      const frames = Math.min(most / 2, seconds * RATE - n);
-      over = frames <= 0;
-      const s = new Float32Array(Math.max(0, frames) * 2);
-      for (let i = 0; i < s.length; i++) s[i] = Math.sin((2 * Math.PI * hz * (n + (i >> 1))) / RATE);
-      n += Math.max(0, frames);
-      return s;
-    },
-  };
-};
-
-test('sound keeps its pitch at any speed', () => {
+test('sound keeps its pitch at any speed', async () => {
+  const m = soundOf(20, tone(300));
   for (const speed of [0.5, 0.75, 1.5, 3]) {
-    const t = page(tonePlayer(300, 20));
-    const c = clip(1, 'A1', 0, 0, 18, { speed });
-    t.tl.clips = [c];
-    const sound = t.openSound(c, 1);
-    let [last, up, made, loud] = [0, 0, 0, 0];
-    while (made < 4 * RATE) {
-      const s = sound.readAudio(RATE / 2);
-      for (let i = 0; i < s.length; i += 2, made++) {
-        if (last < 0 && s[i] >= 0) up++;
-        last = s[i];
-        loud = Math.max(loud, Math.abs(s[i]));
-      }
-    }
-    near((up / made) * RATE, 300, 4);
+    const t = page();
+    t.tl.clips = [{ ...clip(1, 'A1', 0, 0, 18, { speed }), m }];
+    const s = await hear(t.mixedEdit(1), 4);
+    const left = s.filter((x, i) => i % 2 === 0);
+    const up = left.filter((x, i) => i && left[i - 1] < 0 && x >= 0).length;
+    near(up / 4, 300, 4);
+    const loud = left.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
     assert.ok(loud > 0.95 && loud < 1.05, `${speed}: ${loud}`);
   }
 });

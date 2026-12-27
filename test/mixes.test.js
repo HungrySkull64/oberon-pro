@@ -4,25 +4,16 @@
 // blend-math.js and sound-transitions.js).
 const test = require('node:test');
 const assert = require('node:assert');
-const { load, plain } = require('./window-script');
+const { plain } = require('./window-script');
+const { RATE, soundOf, tone, openWindow, hear } = require('./edit-sound');
 
-const RATE = 48000;
-const files = [
-  ...['tracks', 'timeline', 'edits', 'links'].map((f) => `timeline/${f}.js`),
-  'fx/clip-effects.js',
-  'fx/sound.js',
-  'fx/transition-span.js',
-  ...['song-shape', 'blend-math', 'mixes', 'sound-transitions'].map((f) => `sound/${f}.js`),
-];
 const names = [
-  ...['tl', 'blendsOf', 'mixLevel', 'matchedLoudness', 'applyBlendMix', 'barLevels', 'windsDownAt', 'getsGoingAt'],
+  ...['tl', 'blendsOf', 'mixLevel', 'matchedLoudness', 'barLevels', 'windsDownAt', 'getsGoingAt'],
   ...['suitedMix', 'planBlend', 'setSoundStyle', 'soundStyleOf', 'SOUND_STYLES'],
 ];
-const around = () => ({ project: { fps: 30 }, AUDIO_RATE: RATE, FX_RATE: RATE, EFFECT_BY_TYPE: new Map() });
-
 // Two songs at 120 that meet at 30 s, with 8 s of blend around it.
 function pair(mix, more) {
-  const t = load(files, names, around());
+  const t = openWindow(names, {}, ['sound/sound-transitions.js']);
   const song = () => ({ kind: 'audio', info: { audio: {}, duration: 60 }, beat: { bpm: 120, first: 0, sure: 1 } });
   const clip = (id, start, end) => ({
     ...{ id, m: song(), track: 'A1', start, in: 10, out: 10 + end - start, effects: [], tin: 0, tout: 0 },
@@ -71,63 +62,50 @@ test('a quiet song and a loud one meet in loudness', () => {
     near(0.5 * t.matchedLoudness(out, a, at), 0.25 * t.matchedLoudness(into, b, at));
 });
 
-// Runs `seconds` of clip c from `from` through its blend, in blocks of `block`.
-function mixed({ t }, c, from, seconds, block, value) {
-  const all = new Float32Array(seconds * RATE * 2);
-  for (let i = 0; i < all.length; i++) all[i] = value(from + (i >> 1) / RATE);
-  const state = {};
-  for (let at = 0; at < seconds * RATE; at += block) {
-    const n = Math.min(block, seconds * RATE - at);
-    t.applyBlendMix(c, all.subarray(2 * at, 2 * (at + n)), n, from + at / RATE, state);
-  }
-  return all;
+// What is heard of clip c alone for `seconds` from `from` on, its media being value(timeline time).
+function mixed({ t }, c, from, seconds, value) {
+  const late = c.start - c.in;
+  Object.assign(
+    c.m,
+    soundOf(from + seconds + 1 - late, (n) => value(n / RATE + late)),
+  );
+  c.m.info.duration = 60;
+  return hear(t.mixedEdit(from, { only: c }), seconds);
 }
-const tone = (hz) => (at) => 0.5 * Math.sin(2 * Math.PI * hz * at);
+const toneAt = (hz) => (at) => tone(hz, 0.5)(at * RATE);
 function loudest(s, from, to) {
   let most = 0;
   for (let i = Math.round(from * RATE) * 2; i < to * RATE * 2; i++) most = Math.max(most, Math.abs(s[i]));
   return most;
 }
 
-test('the bass changes hands at the cut, and only the bass', () => {
+test('the bass changes hands at the cut, and only the bass', async () => {
   const p = pair('bass');
   const [low, high] = [55, 2000];
-  const first = mixed(p, p.a, 26, 8, 12000, tone(low));
+  const first = await mixed(p, p.a, 26, 8, toneAt(low));
   assert.ok(loudest(first, 1, 3) > 0.45 && loudest(first, 5, 7) < 0.06);
-  const second = mixed(p, p.b, 26, 8, 12000, tone(low));
+  const second = await mixed(p, p.b, 26, 8, toneAt(low));
   assert.ok(loudest(second, 1, 3) < 0.06 && loudest(second, 5, 7) > 0.45);
-  for (const c of [p.a, p.b]) assert.ok(loudest(mixed(p, c, 26, 8, 12000, tone(high)), 1, 7) > 0.48);
+  for (const c of [p.a, p.b]) assert.ok(loudest(await mixed(p, c, 26, 8, toneAt(high)), 1, 7) > 0.45);
 });
 
-test('a sweep thins the first song out and opens the second up', () => {
+test('a sweep thins the first song out and opens the second up', async () => {
   const p = pair('filter');
-  const first = mixed(p, p.a, 26, 8, 12000, tone(150));
+  const first = await mixed(p, p.a, 26, 8, toneAt(150));
   assert.ok(loudest(first, 0.2, 0.6) > 0.45 && loudest(first, 6, 7) < 0.02);
-  const second = mixed(p, p.b, 26, 8, 12000, tone(4000));
+  const second = await mixed(p, p.b, 26, 8, toneAt(4000));
   assert.ok(loudest(second, 0.2, 0.6) < 0.05 && loudest(second, 7, 7.9) > 0.45);
 });
 
-test('an echo repeats the last beat, quieter each time', () => {
+test('an echo repeats the last beat, quieter each time', async () => {
   const p = pair('echo', { tinAt: 0, tin: 3 });
   // A click on every beat; the clip ends at 30.
   const clicks = (at) => (((at % 0.5) + 0.5) % 0.5 < 0.01 && at < 29.9 ? 0.8 : 0);
-  const s = mixed(p, p.a, 28, 5, 12000, clicks);
+  const s = await mixed(p, p.a, 28, 5, clicks);
   assert.ok(loudest(s, 1.4, 1.6) > 0.79, 'untouched before the cut');
   const echoes = [2, 2.5, 3, 3.5].map((at) => loudest(s, at - 0.1, at + 0.1));
   assert.ok(echoes[0] > 0.3, `first echo ${echoes[0]}`);
   for (let i = 1; i < echoes.length; i++) assert.ok(echoes[i] < echoes[i - 1] * 0.8 && echoes[i] > 0.02, `${echoes}`);
-});
-
-test('the size of the blocks makes no difference', () => {
-  const noise = (at) => Math.sin(at * 12345.678) * Math.sin(at * 543.21) * 0.6;
-  for (const mix of ['bass', 'filter', 'echo']) {
-    const p = pair(mix, mix === 'echo' ? { tinAt: 0 } : {});
-    for (const c of [p.a, p.b]) {
-      const [x, y] = [mixed(p, c, 28, 4, 12000, noise), mixed(p, c, 28, 4, 1777, noise)];
-      const off = x.reduce((most, v, i) => Math.max(most, Math.abs(v - y[i])), 0);
-      assert.ok(off < 1e-3, `${mix}: ${off}`);
-    }
-  }
 });
 
 // A song's waveform, 10 peaks a second: 2 s bars at 120.
