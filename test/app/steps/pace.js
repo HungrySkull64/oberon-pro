@@ -61,9 +61,9 @@ module.exports = [
       await key('l');
       await key('l');
       await key('l');
-      await wait(() => prog.playing);
       assert.deepStrictEqual(await buttons(page), ['◀◀', '2×']);
-      await page.waitForTimeout(700);
+      // Far enough on to have room to go back: a slow computer takes a while to start.
+      await wait(() => prog.playing && activeMode().time() > 1);
       await key('j');
       assert.deepStrictEqual(await buttons(page), ['1×', '▶▶']);
       near(await measured(page), -1);
