@@ -88,29 +88,42 @@ function checkHistory(repo) {
 
 const isArchive = (file) => /\.zip$|(?:^|[\\/])[^\\/]*-Setup-[^\\/]*\.exe$/.test(file);
 
+// Every file and link in a folder. It goes through the folders itself, as Node's own
+// recursive listing follows links, also out of the folder.
 function filesIn(at) {
-  if (!fs.statSync(at).isDirectory()) return [at];
-  return fs
-    .readdirSync(at, { recursive: true, withFileTypes: true })
-    .filter((e) => e.isFile())
-    .map((e) => path.join(e.parentPath, e.name));
+  if (!fs.lstatSync(at).isDirectory()) return [at];
+  return fs.readdirSync(at).flatMap((name) => filesIn(path.join(at, name)));
 }
+
+// A link isn't followed: what it points to is checked by itself. Where it points is read,
+// as that can be a personal folder.
+const contentsOf = (file) =>
+  fs.lstatSync(file).isSymbolicLink() ? Buffer.from(fs.readlinkSync(file)) : fs.readFileSync(file);
 
 function checkFolder(at, shown) {
   const files = filesIn(at);
   if (!files.length) throw new Error(`Nothing to check in ${shown}`);
   const trouble = files.flatMap((f) => {
     const name = path.join(shown, path.relative(at, f)).split(path.sep).join('/');
-    return troubleIn(name, fs.readFileSync(f));
+    return troubleIn(name, contentsOf(f));
   });
   return { count: files.length, trouble };
+}
+
+// 7-Zip opens the install wizard too, but not the Mac app: it refuses a link that leads
+// through another link, and that app's frameworks are made of those.
+function openArchive(file, dir) {
+  const from = path.resolve(file);
+  const [tool, args] = /\.zip$/i.test(file)
+    ? ['unzip', ['-q', from, '-d', dir]]
+    : ['7z', ['x', '-y', `-o${dir}`, from]];
+  execFileSync(tool, args, { stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
 function checkArchive(file) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oberon-private-'));
   try {
-    // 7-Zip opens the install wizard too.
-    execFileSync('7z', ['x', '-y', `-o${dir}`, path.resolve(file)], { stdio: ['ignore', 'ignore', 'inherit'] });
+    openArchive(file, dir);
     return checkFolder(dir, path.basename(file));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
