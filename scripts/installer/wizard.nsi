@@ -60,6 +60,7 @@ Var Mutex
 !include "shortcuts.nsh"
 !include "remove.nsh"
 !include "folder.nsh"
+!include "lock.nsh"
 !include "old-name.nsh"
 
 !define MUI_ICON "${ROOT}\build\icon.ico"
@@ -159,8 +160,13 @@ Section "Install"
   ${If} $OldFolder != ""
     !insertmacro waitForAppToClose "$OldFolder\${EXE}"
     !insertmacro waitForAppToClose "$OldFolder\${OLD_EXE}"
-    !insertmacro removeOldVersion "/update"
   ${EndIf}
+  Call lockForEveryone ; before anything is removed, as it can fail
+  ${If} $OldFolder != ""
+    !insertmacro removeOldVersion "/update"
+    Call lockForEveryone ; again, as the folder may have gone with the old version
+  ${EndIf}
+  Call clearFolder
 
   SetOutPath "$INSTDIR"
   !insertmacro installAppFiles

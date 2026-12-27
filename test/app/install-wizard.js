@@ -140,6 +140,37 @@ const tests = {
     await m.until(() => !exists(before), 'the copy for one person is gone');
     await m.until(() => exists(links.desktopForAll), 'the desktop icon');
     assert.ok(exists(links.startForAll));
+  },
+
+  async 'from there to a drive: only administrators can change it'({ newer, drive }) {
+    const home = `${drive}\\${NAME}`;
+    // Somebody was there first.
+    fs.mkdirSync(home, { recursive: true });
+    for (const file of ['profapi.dll', `${NAME}.exe`, 'My film.oberon']) fs.writeFileSync(`${home}\\${file}`, 'theirs');
+    m.letEveryoneChange(home);
+    const shared = {
+      see: 'others could swap its files',
+      greyed: 'Install',
+      picture: picture('8-shared'),
+      press: 'Back',
+    };
+    const permission = { see: 'Only an administrator can install here', press: 'Continue' };
+    await m.wizard(newer, [LICENSE, into(`${drive}\\Shared`), shared, into(`${drive}\\`), permission, lastPage()], {
+      asPerson: true,
+    });
+    m.isInstalled(home, '1.0.0', 'HKLM');
+    assert.ok(!exists(path.join(process.env.ProgramFiles, NAME)), 'it has moved');
+    for (const place of ['', `\\${NAME}.exe`, `\\Uninstall ${NAME}.exe`, '\\resources\\deep\\part.txt'])
+      assert.deepStrictEqual(m.whoCanChange(home + place), m.ADMINISTRATORS, place || 'the folder');
+    assert.ok(!exists(`${home}\\profapi.dll`) && exists(`${home}\\profapi.dll.old`), 'nothing of theirs is loaded');
+    assert.strictEqual(fs.readFileSync(`${home}\\My film.oberon`, 'utf8'), 'theirs');
+  },
+
+  async 'the same again there, and removing it'({ newer, drive }) {
+    const home = `${drive}\\${NAME}`;
+    execFileSync(newer, ['/S']);
+    m.isInstalled(home, '1.0.0', 'HKLM');
+    assert.deepStrictEqual(m.whoCanChange(home), m.ADMINISTRATORS);
     execFileSync(`${home}\\Uninstall ${NAME}.exe`, ['/S', `_?=${home}`], { windowsVerbatimArguments: true });
     m.isGone();
   },

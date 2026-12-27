@@ -171,6 +171,26 @@ function isGone() {
   for (const link of Object.values(links)) assert.ok(!exists(link), link);
 }
 
+// By number, as names differ per language: administrators, and Windows itself.
+const ADMINISTRATORS = ['S-1-5-18', 'S-1-5-32-544'];
+const EVERYONE = '*S-1-1-0';
+const letEveryoneChange = (folder) =>
+  execFileSync('icacls.exe', [folder, '/grant', `${EVERYONE}:(OI)(CI)F`, '/T'], { stdio: 'ignore' });
+
+// Who owns a file or folder, or may change or remove it.
+function whoCanChange(file) {
+  const kind = fs.statSync(file).isDirectory() ? 'DirectoryInfo' : 'FileInfo';
+  const found = powershell(`
+    $acl = [IO.${kind}]::new(${inQuotes(file)}).GetAccessControl()
+    $id = [Security.Principal.SecurityIdentifier]
+    $acl.GetOwner($id).Value
+    $change = [Security.AccessControl.FileSystemRights]'Write, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    $acl.GetAccessRules($true, $true, $id) |
+      Where-Object { $_.AccessControlType -eq 'Allow' -and ($_.FileSystemRights -band $change) } |
+      ForEach-Object { $_.IdentityReference.Value }`);
+  return [...new Set(found.split(/\s+/))].sort();
+}
+
 // Get-Process fails when the app isn't running yet: that is an empty title, not an error.
 const windowTitle = (exe) =>
   powershell(
@@ -217,6 +237,9 @@ module.exports = {
   wizard,
   isInstalled,
   isGone,
+  ADMINISTRATORS,
+  letEveryoneChange,
+  whoCanChange,
   opensProjects,
   forgetProjects,
   linkTarget,

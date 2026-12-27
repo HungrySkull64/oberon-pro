@@ -124,6 +124,7 @@ The recording is made on Linux with a 1600×1000 screen: `xvfb-run -a -s "-scree
 `npm run installer`, after `npm run package`, makes `dist/Oberon-Pro-Setup-<version>.exe`. CI does it with every build, then uses the wizard with the mouse on a drive of its own (`test/app/install-wizard.js`): on a bare drive, in folders with spaces and accents, in Program Files, over an older version, with the app open, and removing it.
 
 - Any folder on any drive must work. One that Windows protects is installed for everyone, after Windows has asked for permission.
+- Installed for everyone outside Program Files, the app's folder is locked (`lock.nsh`): only administrators can change it. It then has to lie right on a drive, because whoever can change the folder around it could swap it.
 - Removing or updating deletes only the app's own files, never its whole folder: people save things there.
 - An update keeps what the person chose: the folder, the desktop icon, and whether projects open with a double-click.
 - It replaces WaveCut Pro, the app's name up to 1.0.1, like any older version (`old-name.nsh`).
