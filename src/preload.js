@@ -105,6 +105,11 @@ contextBridge.exposeInMainWorld('oberon', {
   // How far recordings of the same moment are out of step (engine/core/src/line_up.rs).
   lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
+  // Hears how loud 48 kHz stereo sound is, a piece at a time (engine/core/src/sound/loudness.rs).
+  openEars: (withPeak) => {
+    const ears = new (need().Ears)(withPeak);
+    return { hear: (s) => ears.hear(s), waiting: () => ears.waiting(), peak: () => ears.peak() };
+  },
   // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),

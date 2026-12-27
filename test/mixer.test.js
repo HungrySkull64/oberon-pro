@@ -2,6 +2,7 @@
 // The mixer (src/app/mixer/): tracks with a fader, sides and effects, added up.
 const test = require('node:test');
 const assert = require('node:assert');
+const { engine } = require('../src/main/engine');
 const { load } = require('./window-script');
 const files = require('./effect-files');
 const { mixerFiles } = require('./mixer-files');
@@ -46,6 +47,7 @@ function open(slow = () => false) {
         project: { fps: 30, volume: 0, mono: false, effects: [] },
       },
       ...{ structuredClone, makePlayer },
+      window: { oberon: { openEars: (withPeak) => new engine.Ears(withPeak) } },
     },
   );
   let id = 1;

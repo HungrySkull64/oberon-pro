@@ -6,20 +6,18 @@
 // same(): whether the edit still is what was measured (strip-levels.js).
 // `job`: { stopped, progress(0..1) }.
 async function measureMix(job) {
-  const ears = newLoudness();
-  const top = newPeak();
+  const ears = window.oberon.openEars(true);
   const powers = [];
   const same = sameEdit();
   await readMix(0, Math.ceil(tlDuration() * AUDIO_RATE), job, (s) => {
-    hearLoudness(ears, s, (p) => powers.push(p));
-    hearPeak(top, s);
+    powers.push(...ears.hear(s));
   });
   return {
     same,
     powers,
     whole: wholeLoudness(powers),
     range: loudnessRange(powers),
-    peak: 20 * Math.log10(top.most + 1e-9),
+    peak: 20 * Math.log10(ears.peak() + 1e-9),
   };
 }
 

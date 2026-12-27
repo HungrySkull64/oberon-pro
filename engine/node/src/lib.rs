@@ -2,6 +2,8 @@
 //! the real work lives in `oberon-core`.
 
 pub mod line_up;
+pub mod loudness;
+pub mod sound;
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;

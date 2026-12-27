@@ -1,37 +1,16 @@
 'use strict';
 // How loud something sounds to people, the way broadcasters and streaming services
-// measure it: ITU-R BS.1770-4, in LUFS. Also the true peak, which counts what the wave
-// does between two samples. No page elements here (test/loudness.test.js).
+// measure it: ITU-R BS.1770-4, in LUFS. The engine listens (window.oberon.openEars) and
+// gives the power of each LOUD_STEP; this is what is made of those numbers. No page
+// elements here (test/loudness.test.js).
 
-const LOUD_STEP = 0.1; // seconds a number is noted for
+const LOUD_STEP = 0.1; // seconds the engine gives a number for (loudness.rs)
 const LOUD_STEPS = 4; // of those in one measurement: 400 ms
 const SHORT_STEPS = 30; // and in the "short" one: 3 s
 const LOUD_GATE = -70; // LUFS: below this is silence
 const LOUD_BELOW = -10; // LU: this far under the rest is a pause, and doesn't count
 
-// The two filters that stand for how the head and the ears change a sound, at 48 kHz.
-const K_WEIGHTING = [
-  { b0: 1.53512485958697, b1: -2.69169618940638, b2: 1.19839281085285, a1: -1.69065929318241, a2: 0.73248077421585 },
-  { b0: 1, b1: -2, b2: 1, a1: -1.99004745483398, a2: 0.99007225036621 },
-];
-
 const lufs = (power) => (power > 0 ? -0.691 + 10 * Math.log10(power) : -Infinity);
-
-const newLoudness = () => ({ mem: K_WEIGHTING.map(() => new Float64Array(4)), sum: 0, frames: 0 });
-
-// Listens to a piece of interleaved stereo sound. Calls note(power) for each LOUD_STEP
-// that is complete: the left and right power added up.
-function hearLoudness(st, s, note) {
-  const weighted = s.slice();
-  K_WEIGHTING.forEach((f, n) => runBiquad(weighted, 0, s.length / 2, f, st.mem[n]));
-  const step = Math.round(LOUD_STEP * AUDIO_RATE);
-  for (let i = 0; i < weighted.length; i += 2) {
-    st.sum += weighted[i] * weighted[i] + weighted[i + 1] * weighted[i + 1];
-    if (++st.frames < step) continue;
-    note(st.sum / step);
-    st.sum = st.frames = 0;
-  }
-}
 
 // The mean of the `count` numbers up to and including number i. What isn't there yet
 // counts as silence.
@@ -63,41 +42,6 @@ function loudnessRange(powers) {
     .sort((a, b) => a - b);
   const at = (share) => loud[Math.round((loud.length - 1) * share)];
   return loud.length ? at(0.95) - at(0.1) : 0;
-}
-
-// ---------- True peak ----------
-
-const PEAK_REACH = 12; // samples on each side that say what happens in between
-
-// Weights for the points a quarter, a half and three quarters of the way to the next sample.
-const BETWEEN = [0.25, 0.5, 0.75].map((x) =>
-  Float64Array.from({ length: 2 * PEAK_REACH }, (_, i) => {
-    const d = i - PEAK_REACH + 1 - x;
-    const window = Math.cos((Math.PI * d) / (2 * PEAK_REACH + 1)) ** 2;
-    return (Math.sin(Math.PI * d) / (Math.PI * d)) * window;
-  }),
-);
-
-const newPeak = () => ({ most: 0, tail: new Float32Array(4 * PEAK_REACH) });
-
-// Follows the highest point of the wave in st.most, between the samples too.
-function hearPeak(st, s) {
-  const all = new Float32Array(st.tail.length + s.length);
-  all.set(st.tail);
-  all.set(s, st.tail.length);
-  // Only near a high sample can it go higher still.
-  const near = st.most * 0.6;
-  for (let i = 2 * (PEAK_REACH - 1); i < all.length - 2 * PEAK_REACH; i++) {
-    const here = Math.abs(all[i]);
-    if (here > st.most) st.most = here;
-    if (here < near && Math.abs(all[i + 2]) < near) continue;
-    for (const weights of BETWEEN) {
-      let v = 0;
-      for (let k = 0; k < weights.length; k++) v += weights[k] * all[i + 2 * (k - PEAK_REACH + 1)];
-      if (Math.abs(v) > st.most) st.most = Math.abs(v);
-    }
-  }
-  st.tail = all.slice(all.length - st.tail.length);
 }
 
 // ---------- What to aim for ----------
