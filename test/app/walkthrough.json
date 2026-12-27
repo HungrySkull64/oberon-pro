@@ -35482,6 +35482,2203 @@
   ],
   "frames": 105
  },
+ "the option to keep editing comes with a warning": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.13333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "shape",
+    "toutDir": "up",
+    "toutSet": {
+     "shape": "heart",
+     "points": 5,
+     "deep": 55,
+     "turn": 0,
+     "spin": 0,
+     "many": 3,
+     "cx": 50,
+     "cy": 50,
+     "soft": 0.5,
+     "rough": 0,
+     "line": 4,
+     "tone": "#ffffff",
+     "flip": "forward"
+    }
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.13333,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.73333,
+    "in": 0,
+    "out": 2.73333,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 3,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.96667,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.96667,
+    "in": 2.73333,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.96667,
+    "in": 3.83333,
+    "out": 4.9,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.56667,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.13333,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "cube",
+    "tinAt": 40,
+    "tinPace": "soft"
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0.66667,
+  "markers": [
+   0.46667
+  ],
+  "marks": [
+   0.16667,
+   0.66667
+  ],
+  "steps": [
+   71,
+   0
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 105.61798,
+  "viewer": "timeline",
+  "shape": "16:9",
+  "time": "00:00:00:20",
+  "hint": "Saved frame.png",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
+ },
+ "edit while it exports": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.13333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "shape",
+    "toutDir": "up",
+    "toutSet": {
+     "shape": "heart",
+     "points": 5,
+     "deep": 55,
+     "turn": 0,
+     "spin": 0,
+     "many": 3,
+     "cx": 50,
+     "cy": 50,
+     "soft": 0.5,
+     "rough": 0,
+     "line": 4,
+     "tone": "#ffffff",
+     "flip": "forward"
+    }
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.13333,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.73333,
+    "in": 0,
+    "out": 2.73333,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 3,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.96667,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.96667,
+    "in": 2.73333,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.96667,
+    "in": 3.83333,
+    "out": 4.9,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.56667,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.13333,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "cube",
+    "tinAt": 40,
+    "tinPace": "soft"
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0.66667,
+  "markers": [
+   0.46667
+  ],
+  "marks": [
+   0.16667,
+   0.66667
+  ],
+  "steps": [
+   71,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 105.61798,
+  "viewer": "timeline",
+  "shape": "16:9",
+  "time": "00:00:00:20",
+  "hint": "Your video is ready. Press Video ready to see it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ],
+  "frames": 12
+ },
+ "stop an export in the background": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.13333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "shape",
+    "toutDir": "up",
+    "toutSet": {
+     "shape": "heart",
+     "points": 5,
+     "deep": 55,
+     "turn": 0,
+     "spin": 0,
+     "many": 3,
+     "cx": 50,
+     "cy": 50,
+     "soft": 0.5,
+     "rough": 0,
+     "line": 4,
+     "tone": "#ffffff",
+     "flip": "forward"
+    }
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.13333,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.73333,
+    "in": 0,
+    "out": 2.73333,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 3,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.96667,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.96667,
+    "in": 2.73333,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.96667,
+    "in": 3.83333,
+    "out": 4.9,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.56667,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.13333,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "cube",
+    "tinAt": 40,
+    "tinPace": "soft"
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0.66667,
+  "markers": [
+   0.46667
+  ],
+  "marks": [
+   0.16667,
+   0.66667
+  ],
+  "steps": [
+   71,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 105.61798,
+  "viewer": "timeline",
+  "shape": "16:9",
+  "time": "00:00:00:20",
+  "hint": "Exporting. Keep editing: changes you make now won't be in that video",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
+ },
+ "the hidden window breaking down does no harm": {
+  "clips": [
+   {
+    "file": "two.mp4",
+    "id": 3,
+    "track": "V1",
+    "start": 3.13333,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      },
+      "keys": {
+       "radius": [
+        {
+         "ease": "linear",
+         "t": 0,
+         "v": 40
+        },
+        {
+         "t": 0.2999999999999997,
+         "v": 200,
+         "ease": "linear"
+        }
+       ]
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "shape",
+    "toutDir": "up",
+    "toutSet": {
+     "shape": "heart",
+     "points": 5,
+     "deep": 55,
+     "turn": 0,
+     "spin": 0,
+     "many": 3,
+     "cx": 50,
+     "cy": 50,
+     "soft": 0.5,
+     "rough": 0,
+     "line": 4,
+     "tone": "#ffffff",
+     "flip": "forward"
+    }
+   },
+   {
+    "file": "two.mp4",
+    "id": 4,
+    "track": "A1",
+    "start": 7.13333,
+    "in": 2.5,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.5,
+    "disabled": false,
+    "use": "audio",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 5,
+    "track": "A2",
+    "start": 0.73333,
+    "in": 0,
+    "out": 2.73333,
+    "effects": [],
+    "tin": 1,
+    "tout": 0,
+    "disabled": false,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 8,
+    "track": "V1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "blur",
+      "on": false,
+      "params": {
+       "radius": 100,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     },
+     {
+      "type": "glow",
+      "on": true,
+      "params": {
+       "amount": 60,
+       "radius": 50,
+       "from": 55,
+       "tone": "#ffffff",
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 9,
+    "track": "A1",
+    "start": 0.16667,
+    "in": 1,
+    "out": 1.16667,
+    "effects": [
+     {
+      "type": "echo",
+      "on": true,
+      "params": {
+       "time": 95,
+       "repeat": 10,
+       "mix": 40
+      }
+     },
+     {
+      "type": "volume",
+      "on": true,
+      "params": {
+       "level": 0
+      }
+     },
+     {
+      "type": "room",
+      "on": true,
+      "params": {
+       "size": 100,
+       "damp": 25,
+       "mix": 55
+      }
+     },
+     {
+      "type": "equalizer",
+      "on": true,
+      "params": {
+       "g1": 0,
+       "f1": 90,
+       "w1": 50,
+       "g2": 14,
+       "f2": 498,
+       "w2": 50,
+       "g3": 0,
+       "f3": 1000,
+       "w3": 50,
+       "g4": 0,
+       "f4": 3500,
+       "w4": 50,
+       "g5": 0,
+       "f5": 9000,
+       "w5": 50
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 3,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 13,
+    "track": "V1",
+    "start": 0.66667,
+    "in": 1.53333,
+    "out": 3,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0.16667,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "dissolve"
+   },
+   {
+    "file": "two.mp4",
+    "id": 14,
+    "track": "V1",
+    "start": 4.96667,
+    "in": 0.33333,
+    "out": 3,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null
+   },
+   {
+    "file": "song.wav",
+    "id": 15,
+    "track": "A2",
+    "start": 4.96667,
+    "in": 2.73333,
+    "out": 6,
+    "effects": [],
+    "tin": 0,
+    "tout": 1,
+    "disabled": false,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "song.wav",
+    "id": 16,
+    "track": "A1",
+    "start": 4.96667,
+    "in": 3.83333,
+    "out": 4.9,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "two.mp4",
+    "id": 17,
+    "track": "V1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 18,
+    "track": "A1",
+    "start": 0.33333,
+    "in": 1.16667,
+    "out": 1.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 5
+   },
+   {
+    "file": "two.mp4",
+    "id": 19,
+    "track": "V1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 20,
+    "track": "A1",
+    "start": 0.5,
+    "in": 1.5,
+    "out": 1.66667,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "audio",
+    "link": 6
+   },
+   {
+    "file": "two.mp4",
+    "id": 22,
+    "track": "V1",
+    "start": 8.56667,
+    "in": 0,
+    "out": 0.33333,
+    "effects": [],
+    "tin": 0,
+    "tout": 0.33333,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "toutKind": "dissolve"
+   },
+   {
+    "file": "one.mp4",
+    "id": 23,
+    "track": "V1",
+    "start": 2.13333,
+    "in": 3,
+    "out": 4,
+    "effects": [
+     {
+      "type": "twirl",
+      "on": true,
+      "params": {
+       "angle": 90,
+       "radius": 70,
+       "x": 0,
+       "y": 0,
+       "mix": 100,
+       "area": "all",
+       "areaX": 50,
+       "areaY": 50,
+       "areaW": 40,
+       "areaH": 55,
+       "areaTurn": 0,
+       "areaSoft": 30,
+       "areaFlip": "in"
+      }
+     }
+    ],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false,
+    "use": "video",
+    "link": null,
+    "tinKind": "cube",
+    "tinAt": 40,
+    "tinPace": "soft"
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0.66667,
+  "markers": [
+   0.46667
+  ],
+  "marks": [
+   0.16667,
+   0.66667
+  ],
+  "steps": [
+   71,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 105.61798,
+  "viewer": "timeline",
+  "shape": "16:9",
+  "time": "00:00:00:20",
+  "hint": "The export failed. Press Export failed to see why",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "media",
+   "timeline"
+  ]
+ },
  "add tracks": {
   "clips": [
    {
@@ -36000,7 +38197,7 @@
   "viewer": "timeline",
   "shape": "16:9",
   "time": "00:00:00:20",
-  "hint": "Saved frame.png",
+  "hint": "The export failed. Press Export failed to see why",
   "bin": [
    [
     "one.mp4",
@@ -36579,7 +38776,7 @@
   "viewer": "timeline",
   "shape": "16:9",
   "time": "00:00:00:20",
-  "hint": "Saved frame.png",
+  "hint": "The export failed. Press Export failed to see why",
   "bin": [
    [
     "one.mp4",
@@ -37158,7 +39355,7 @@
   "viewer": "timeline",
   "shape": "16:9",
   "time": "00:00:00:20",
-  "hint": "Saved frame.png",
+  "hint": "The export failed. Press Export failed to see why",
   "bin": [
    [
     "one.mp4",
@@ -37737,7 +39934,7 @@
   "viewer": "timeline",
   "shape": "16:9",
   "time": "00:00:00:20",
-  "hint": "Saved frame.png",
+  "hint": "The export failed. Press Export failed to see why",
   "bin": [
    [
     "one.mp4",

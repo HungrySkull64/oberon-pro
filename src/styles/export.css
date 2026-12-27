@@ -202,6 +202,32 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.ex-tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.ex-tick input {
+  accent-color: var(--accent);
+}
+.ex-warning {
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(139, 124, 255, 0.12);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* The Export button while a video is made in the background: it fills up. */
+#do-export.behind {
+  --done: 0%;
+  background: linear-gradient(90deg, rgba(139, 124, 255, 0.45) var(--done), var(--panel-2) var(--done));
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 #ex-result,
 #ex-error,
 .ex-text {

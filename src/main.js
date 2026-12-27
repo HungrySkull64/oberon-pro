@@ -9,6 +9,7 @@
 //   collect.js  copying a project with its media into one folder
 //   file-type.js  opening projects with a double-click in Windows
 //   export.js   saving a finished video: Save dialog, unfinished files
+//   export-helper.js  exporting in a hidden window while the person edits
 //   picture.js  saving or copying one picture from the preview
 //   recordings.js  recording a voice, a camera or the screen
 //   words.js    speech recognition, for Touch up
@@ -34,6 +35,7 @@ const { createWindow, getWin, focusWindow } = require('./main/window');
 const { isFirstTime } = require('./main/first-time');
 const { pickMedia } = require('./main/media');
 const { registerExport } = require('./main/export');
+const { registerExportHelper } = require('./main/export-helper');
 const { registerCaptions } = require('./main/captions');
 const { registerCollect } = require('./main/collect');
 const { registerFileType } = require('./main/file-type');
@@ -50,6 +52,7 @@ const { registerProject, noteStartFile, openFromOutside } = require('./main/proj
 
 ipcMain.handle('media:pick', () => pickMedia(getWin()));
 registerExport(ipcMain, getWin);
+registerExportHelper(ipcMain, getWin);
 registerCollect(ipcMain, getWin);
 registerPicture(ipcMain, getWin);
 registerLookFile(ipcMain, getWin);

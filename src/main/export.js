@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { partPath, exportPlace } = require('./export-files');
 
-let job = null; // { wanted, part, sound, awake }
+let job = null; // { wanted, part, sound, awake, by }, `by` the page that makes it
 let last = null; // the newest finished export
 let quitting = false;
 
@@ -24,8 +24,8 @@ async function askFolder(win, current) {
 }
 
 // Starts writing to `wanted`, a { folder, name, ext }. `sources` are the files
-// the edit uses.
-function beginExport(win, wanted, sources) {
+// the edit uses. `by`: the page that asks.
+function beginExport(by, wanted, sources) {
   if (job) throw new Error('An export is already running');
   // Never quietly somewhere else than the window said.
   if (!fs.existsSync(wanted.folder)) throw new Error(`${wanted.folder} can't be found. Pick another folder.`);
@@ -36,6 +36,7 @@ function beginExport(win, wanted, sources) {
     part: partPath(path.join(wanted.folder, placeFor(wanted).file)),
     sound: path.join(app.getPath('temp'), `oberon-export-${process.pid}.f32`),
     awake: powerSaveBlocker.start('prevent-app-suspension'),
+    by,
   };
   return { part: job.part, sound: job.sound };
 }
@@ -46,7 +47,8 @@ function endExport(win, ok) {
   let file = null;
   job = null;
   powerSaveBlocker.stop(j.awake);
-  win.setProgressBar(-1);
+  const open = !!win && !win.isDestroyed();
+  if (open) win.setProgressBar(-1);
   try {
     fs.rmSync(j.sound, { force: true });
     if (ok) {
@@ -56,12 +58,22 @@ function endExport(win, ok) {
     } else fs.rmSync(j.part, { force: true, maxRetries: 5 });
   } finally {
     // Closing again, not destroying, so unsaved work is still asked about.
-    if (quitting) setImmediate(() => win.close());
+    if (quitting && open) setImmediate(() => win.close());
     quitting = false;
   }
   if (!ok) return null;
   last = file;
   return { file, name: path.basename(file), bytes: fs.statSync(file).size };
+}
+
+// The page making an export is gone: what it left goes too.
+function dropExport(by, win) {
+  if (job?.by !== by) return;
+  try {
+    endExport(win, false);
+  } catch {
+    // Still being let go of: the unfinished file stays, under its own name.
+  }
 }
 
 // Closing the window halfway: ask, then let the export stop cleanly first.
@@ -83,7 +95,7 @@ function guardClose(win) {
       return;
     } // it finished while we asked
     quitting = true;
-    win.webContents.send('export:stop');
+    if (!job.by.isDestroyed()) job.by.send('export:stop');
     setTimeout(() => {
       if (job && !win.isDestroyed()) win.destroy();
     }, 5000);
@@ -93,7 +105,7 @@ function guardClose(win) {
 function registerExport(ipcMain, getWin) {
   ipcMain.handle('export:place', (e, wanted) => placeFor(wanted));
   ipcMain.handle('export:ask-folder', (e, current) => askFolder(getWin(), current));
-  ipcMain.handle('export:begin', (e, wanted, sources) => beginExport(getWin(), wanted, sources));
+  ipcMain.handle('export:begin', (e, wanted, sources) => beginExport(e.sender, wanted, sources));
   ipcMain.handle('export:end', (e, ok) => endExport(getWin(), ok));
   ipcMain.on('export:progress', (e, p) => {
     if (job && getWin()) getWin().setProgressBar(p);
@@ -106,4 +118,4 @@ function registerExport(ipcMain, getWin) {
   });
 }
 
-module.exports = { registerExport, guardClose };
+module.exports = { registerExport, guardClose, dropExport };

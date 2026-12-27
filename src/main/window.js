@@ -3,6 +3,7 @@
 const { BrowserWindow, session } = require('electron');
 const path = require('path');
 const { guardClose } = require('./export');
+const { closeHelper } = require('./export-helper');
 const { guardWindow } = require('./guard');
 const { guardUnsaved } = require('./project');
 
@@ -40,6 +41,7 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', 'index.html'));
   win.on('closed', () => {
+    closeHelper(); // it would keep the app running, unseen
     win = null;
   });
   return win;

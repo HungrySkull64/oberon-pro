@@ -9,12 +9,6 @@ function frameLoop() {
   activeMode().tick();
 }
 
-requestAnimationFrame(frameLoop);
-
-setInterval(() => {
-  if (document.hidden) activeMode().tick();
-}, 50);
-
 // Hooked up here because the window can change size while the scripts are still
 // loading, and these need all of them.
 window.addEventListener('resize', () => {
@@ -30,23 +24,34 @@ window.addEventListener('resize', () => {
 });
 new ResizeObserver(showOnPicture).observe($('frame'));
 
-buildSheet();
-buildLooks();
-measureSequences();
-renderSequences();
-renderTimeline();
-renderEffects();
-view.modes.timeline.enter();
+function startEditor() {
+  requestAnimationFrame(frameLoop);
+  setInterval(() => {
+    if (document.hidden) activeMode().tick();
+  }, 50);
 
-const info = ob.engineInfo();
-document.title = `Oberon Pro ${ob.appVersion}`;
-setStatus(
-  info.error
-    ? `Engine not loaded: run "npm run engine" (${info.error})`
-    : `Oberon Pro ${ob.appVersion} · Engine ${info.version}`,
-);
+  buildSheet();
+  buildLooks();
+  measureSequences();
+  renderSequences();
+  renderTimeline();
+  renderEffects();
+  view.modes.timeline.enter();
 
-startWork();
+  const info = ob.engineInfo();
+  document.title = `Oberon Pro ${ob.appVersion}`;
+  setStatus(
+    info.error
+      ? `Engine not loaded: run "npm run engine" (${info.error})`
+      : `Oberon Pro ${ob.appVersion} · Engine ${info.version}`,
+  );
+
+  startWork();
+}
+
+// The same page also runs hidden, to export while the person keeps editing.
+if (ob.background.isHelper) runHelper();
+else startEditor();
 
 // For the walkthrough (test/app/), which can't see the scripts' own names.
 window.__oberon = {

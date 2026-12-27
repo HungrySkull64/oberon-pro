@@ -163,6 +163,7 @@ Press `?` in the app to see every shortcut.
 - MP4 (H.264, HEVC or HEVC 10-bit), ProRes, or only the sound as MP3 or WAV. 720p up to 4K, from 23.976 to 60 frames a second.
 - The whole timeline, or only the part between your In and Out marks.
 - Uses your graphics card when it passes a quick check, and your processor when it doesn't.
+- **Keep editing while it exports**, if your computer can handle it: tick the box in the Export window. The Export button then shows how far it is.
 - Never replaces a file that is already there.
 
 ### Make it yours

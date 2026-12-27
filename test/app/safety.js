@@ -1,4 +1,5 @@
 'use strict';
+/* global exportTo, background */
 // Checks that no work is lost when the app closes or crashes. It starts the real
 // app several times, as the same user.
 const assert = require('node:assert');
@@ -16,6 +17,39 @@ const gone = (opened) =>
   new Promise((resolve) => {
     opened.app.process().once('exit', resolve);
   });
+
+// Closing while a video is made in the background: it stops, and leaves nothing behind.
+async function closingHalfway() {
+  const opened = await openApp();
+  const { app, page, dir } = opened;
+  try {
+    await addMedia(opened);
+    await page.evaluate((folder) => {
+      const { addClip, media } = window.__oberon;
+      for (let i = 0; i < 5; i++) addClip(media[0], 'V1', i * 4);
+      exportTo.folder = folder;
+    }, dir);
+    await page.keyboard.press('Control+m');
+    await page.click('#ex-background');
+    await page.click('#ex-go');
+    await page.waitForFunction(() => background.news?.p > 0.1);
+    assert.ok(fs.readdirSync(dir).some((name) => name.includes('.exporting')));
+    await answerDialogs(app, { button: 1 });
+    await app.evaluate(({ dialog }) => {
+      dialog.showMessageBoxSync = () => 1;
+    });
+    const closed = gone(opened);
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()
+        .find((w) => w.isVisible())
+        .close();
+    });
+    await closed;
+    assert.ok(!fs.readdirSync(dir).some((name) => name.includes('.exporting') || name.startsWith('My edit')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  }
+}
 
 // Closing with unsaved work: Cancel stays, Save saves and closes.
 async function closing(first) {
@@ -51,6 +85,7 @@ module.exports = async function checkSafety() {
   try {
     await closing(first);
     last = await crashing(first);
+    await closingHalfway();
     console.log('✓ closing and crashing lose no work');
   } finally {
     await last.close();
