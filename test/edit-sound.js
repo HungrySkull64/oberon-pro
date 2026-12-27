@@ -23,7 +23,15 @@ const scripts = [
 ];
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'edit-sound-'));
-process.on('exit', () => fs.rmSync(folder, { recursive: true, force: true }));
+process.on('exit', () => {
+  try {
+    fs.rmSync(folder, { recursive: true, force: true });
+  } catch (e) {
+    // Windows keeps a file that the engine is still reading ahead in. It is only a made-up
+    // sound in the folder for temporary files.
+    if (process.platform !== 'win32') throw e;
+  }
+});
 
 // Writes a sound file: value(n) is sample frame n, both sides alike. Gives its path.
 let files = 0;
