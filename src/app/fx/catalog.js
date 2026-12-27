@@ -1,7 +1,7 @@
 'use strict';
 // Every effect Oberon Pro has, gathered from effects/. To add one, describe it
 // in the file for its group: its name, its controls, and either `passes`
-// (shaders, see glsl.js) or `run` (sound, see sound.js). The library, the
+// (shaders, see glsl.js) or, for sound, code in the engine (see engine-steps.js). The library, the
 // controls, keyframes, the preview and the export all follow from that.
 //
 //   kind     'video' or 'audio'; 'layer' for what a clip made in the app is (shapes/made.js)
@@ -24,7 +24,9 @@
 //   follow   does the following instead, given `picking`, and closes it with closePicking()
 //   words    more words to find it by
 //   delay    for sound: how many samples late it comes out, if it has to hear ahead
-//   tune     for sound: control values for a clip, from what checkSound() heard in it
+//   places   for sound the engine runs: it goes by where in the recording the sound is from
+//   lists    for the same: controls that hold a list, as Float64Arrays by name
+//   tune     for sound: control values for a clip, from what was heard in it (tune.js)
 //            (sound effects get their group and order from sound-groups.js)
 //   face     what its main controls are drawn as: 'wheels', 'curves' or 'picked' (see color/),
 //            'subject', 'stick', 'steady' or 'reframe'; controls marked onFace have no row of their own

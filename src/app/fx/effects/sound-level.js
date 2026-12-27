@@ -49,23 +49,6 @@ const SOUND_LEVEL_EFFECTS = [
       num('release', 'Release', 160, [10, 1000], 'ms'),
       num('gain', 'Boost', 4, [0, 24], 'dB'),
     ],
-    run(s, frames, p, st) {
-      const up = Math.exp(-1 / ((p.attack / 1000) * FX_RATE));
-      const down = Math.exp(-1 / ((p.release / 1000) * FX_RATE));
-      const slope = 1 - 1 / p.ratio;
-      const makeup = dbGain(p.gain);
-      let env = st.env || 0; // how many dB it is holding back right now
-      for (let i = 0; i < frames; i++) {
-        const peak = Math.max(Math.abs(s[2 * i]), Math.abs(s[2 * i + 1]));
-        const over = peak > 1e-6 ? Math.max(0, 20 * Math.log10(peak) - p.threshold) * slope : 0;
-        const k = over > env ? up : down;
-        env = over + (env - over) * k;
-        const g = dbGain(-env) * makeup;
-        s[2 * i] *= g;
-        s[2 * i + 1] *= g;
-      }
-      st.env = env;
-    },
   },
 
   {
@@ -80,32 +63,6 @@ const SOUND_LEVEL_EFFECTS = [
       num('top', 'Never above', -1, [-24, 0], 'dB'),
       num('release', 'Release', 120, [10, 1000], 'ms'),
     ],
-    run(s, frames, p, st) {
-      // The sound waits 2 ms, so the level is already down when a peak arrives.
-      const wait = 96;
-      const line = (st.line ||= makeLine(256));
-      const boost = dbGain(p.boost);
-      const top = dbGain(p.top);
-      const fall = glideOver(0.5);
-      const rise = glideOver(p.release);
-      let g = st.g ?? 1;
-      let want = st.want ?? 1;
-      let hold = st.hold || 0;
-      for (let i = 0; i < frames; i++) {
-        const l = s[2 * i] * boost;
-        const r = s[2 * i + 1] * boost;
-        writeLine(line, l, r);
-        const need = Math.min(1, top / Math.max(1e-9, Math.abs(l), Math.abs(r)));
-        if (need <= want || hold <= 0) {
-          want = need;
-          hold = wait;
-        } else hold--;
-        g += (want - g) * (want < g ? fall : rise);
-        for (let ch = 0; ch < 2; ch++) s[2 * i + ch] = Math.max(-top, Math.min(top, readLine(line, ch, wait) * g));
-        stepLine(line);
-      }
-      Object.assign(st, { g, want, hold });
-    },
   },
 
   {

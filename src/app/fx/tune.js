@@ -1,12 +1,13 @@
 'use strict';
 // Setting a sound effect up for a clip by listening to it: when it is added, and
-// from the button on its card. What is heard is worked out in sound-check.js.
+// from the button on its card. The engine works out what is heard
+// (engine/core/src/sound/check.rs).
 
 const CHECK_SECONDS = 40; // of a longer clip, this much in all is listened to
 const CHECK_PIECE = 4;
 
 // Listens to clip c (or timeline seconds a to b of it) as effects before `upTo` leave
-// it. See checkSound for the answer; null if there is nothing to hear.
+// it. See check.rs for the answer; null if there is nothing to hear.
 async function checkClipSound(c, { a = c.start, b = clipEnd(c), upTo } = {}) {
   const from = Math.max(a, c.start);
   const len = Math.min(b, clipEnd(c)) - from;
@@ -20,7 +21,7 @@ async function checkClipSound(c, { a = c.start, b = clipEnd(c), upTo } = {}) {
     const s = await readClipSound(c, t, Math.min(CHECK_PIECE, from + len - t));
     if (s) pieces.push(withSoundEffects(before, s, mediaTime(c, t)));
   }
-  return checkSound(pieces);
+  return ob.checkSound(pieces);
 }
 
 // A new effect of this type, set up for clip c.

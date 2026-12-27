@@ -187,22 +187,6 @@ const SOUND_VOICE_EFFECTS = [
       num('from', 'Starts at', -32, [-60, 0], 'dB'),
       num('freq', 'Above', 5500, [2000, 12000], 'Hz', { step: 10 }),
     ],
-    run(s, frames, p, st) {
-      const top = s.slice(0, frames * 2);
-      runBiquad(top, 0, frames, biquad('highpass', p.freq, 0.707), memory(st, 0));
-      const from = dbGain(p.from);
-      const up = glideOver(1);
-      const down = glideOver(60);
-      let env = st.env || 0;
-      for (let i = 0; i < frames; i++) {
-        const now = Math.max(Math.abs(top[2 * i]), Math.abs(top[2 * i + 1]));
-        env += (now - env) * (now > env ? up : down);
-        const cut = env > from ? (1 - from / env) * (p.amount / 100) : 0;
-        s[2 * i] -= top[2 * i] * cut;
-        s[2 * i + 1] -= top[2 * i + 1] * cut;
-      }
-      st.env = env;
-    },
   },
 
   {

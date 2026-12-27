@@ -1,21 +1,18 @@
 'use strict';
 // Sound effects that mend a bad recording. Each does one thing; `rescue`, in
-// sound-rescue.js, does most of it at once. `tune` sets one up for a clip from what
-// checkSound() heard in it. How these are written: catalog.js and sound.js.
+// sound-rescue.js, does most of it at once. They run in the engine
+// (engine/core/src/sound/repair.rs). `tune` sets one up for a clip from what was heard in
+// it (tune.js). How these are written: catalog.js and engine-steps.js.
 
 const hearParam = (rest) =>
   pick('hear', 'Hear', 'clean', [
     ['clean', 'The result'],
     ['taken', rest],
   ]);
-// A state of its own for each step inside one effect.
-const stepOf = (st, name) => ((st.steps ||= {})[name] ||= {});
+// What the noise sounds like, if the clip was listened to.
+const profileList = ({ profile }) => (Array.isArray(profile) ? { profile: Float64Array.from(profile) } : {});
 
 const HUM_TIMES = 16; // the most multiples of the hum that are taken out
-function runHum(st, s, frames, { base, times, depth, width }) {
-  for (let n = 1; n <= Math.min(times, HUM_TIMES); n++)
-    runBiquad(s, 0, frames, biquad('peak', base * n, (base * n) / width, -depth / Math.sqrt(n)), memory(st, n));
-}
 
 const SOUND_REPAIR_EFFECTS = [
   {
@@ -39,11 +36,7 @@ const SOUND_REPAIR_EFFECTS = [
       const { profile, take } = noiseToTake(noise, voice - quiet);
       return { profile, amount: take };
     },
-    run(s, frames, p, st) {
-      const { extra, smooth, low, mid, high } = p;
-      const want = { noise: p.amount, profile: p.profile, extra, smooth, low, mid, high, flip: p.hear === 'taken' };
-      cleanSpectrum(st, s, frames, want);
-    },
+    lists: profileList,
   },
 
   {
@@ -61,12 +54,6 @@ const SOUND_REPAIR_EFFECTS = [
       hearParam('Only the wind'),
     ],
     tune: ({ wind }) => ({ amount: Math.max(30, wind) }),
-    run(s, frames, p, st) {
-      const flip = p.hear === 'taken';
-      cleanSpectrum(st, s, frames, { wind: p.amount, reach: p.reach, flip });
-      if (flip) return;
-      for (const n of [0, 1]) runBiquad(s, 0, frames, biquad('highpass', p.cut, 0.7), memory(st, n));
-    },
   },
 
   {
@@ -82,9 +69,6 @@ const SOUND_REPAIR_EFFECTS = [
       num('tail', 'Room rings for', 0.6, [0.15, 3], 's', { step: 0.01 }),
       hearParam('Only the echo'),
     ],
-    run(s, frames, p, st) {
-      cleanSpectrum(st, s, frames, { echo: p.amount, tail: p.tail, flip: p.hear === 'taken' });
-    },
   },
 
   {
@@ -101,9 +85,6 @@ const SOUND_REPAIR_EFFECTS = [
       num('width', 'Width', 3, [0.5, 40], 'Hz', { step: 0.1, log: false }),
     ],
     tune: ({ hum }) => (hum ? { base: hum } : {}),
-    run(s, frames, p, st) {
-      runHum(st, s, frames, p);
-    },
   },
 
   {
@@ -118,11 +99,6 @@ const SOUND_REPAIR_EFFECTS = [
       num('longest', 'Longest click', 2, [0.2, 4], 'ms', { step: 0.1, log: false }),
       hearParam('Only the clicks'),
     ],
-    run(s, frames, p, st) {
-      const times = 60 * Math.pow(0.06, p.amount / 100);
-      const find = p.amount > 0 ? (x) => findClicks(x, times, (p.longest / 1000) * FX_RATE + 5) : () => [];
-      mendRun(st, s, frames, { find, flip: p.hear === 'taken' });
-    },
   },
 
   {
@@ -138,18 +114,6 @@ const SOUND_REPAIR_EFFECTS = [
       num('level', 'Volume after', -4, [-18, 0], 'dB', { step: 0.5 }),
     ],
     tune: ({ top }) => (top ? { top: Math.round(200 * Math.log10(top)) / 10 } : {}),
-    run(s, frames, p, st) {
-      const top = dbGain(p.top) * 0.999;
-      // A rebuilt peak lies above where it was cut, never below, nor absurdly high.
-      // The longer the gap, the less the guess is worth.
-      const check = (was, y, length) => {
-        const over = Math.max(0, Math.min(top * 1.5, Math.abs(y) - Math.abs(was))) * Math.min(1, 40 / length);
-        return Math.sign(was) * (Math.abs(was) + (y * was > 0 ? over : 0));
-      };
-      mendRun(st, s, frames, { find: (x) => findTops(x, top), check });
-      const g = dbGain(p.level);
-      for (let i = 0; i < frames * 2; i++) s[i] *= g;
-    },
   },
 
   {
@@ -162,15 +126,13 @@ const SOUND_REPAIR_EFFECTS = [
     delay: SPECTRUM,
     single: true,
     face: 'spots',
+    places: true,
+    lists: ({ spots }) => ({ spots: spotNumbers(spots) }),
     params: [
       { key: 'spots', label: 'Spots', type: 'list', v: [], keep: true, onFace: true },
       num('strength', 'Strength', 100, [0, 100], '%'),
       hearParam('Only what is taken out'),
     ],
-    run(s, frames, p, st, t, placeAt) {
-      const { spots, strength } = p;
-      repairSpots(st, s, frames, { spots, strength: strength / 100, flip: p.hear === 'taken' }, placeAt);
-    },
   },
 ];
 

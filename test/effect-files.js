@@ -11,11 +11,8 @@ const files = [
     'glsl',
     'sound',
     'sound-parts',
-    'spectrum',
-    'spectrum-clean',
+    'engine-steps',
     'sound-spots',
-    'mend',
-    'sound-check',
     ...[
       'frame',
       'shape',

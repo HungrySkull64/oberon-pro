@@ -5,9 +5,11 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { engine } = require('../src/main/engine');
 
 function load(files, names, around = {}) {
   const read = (file) => fs.readFileSync(path.join(__dirname, '..', 'src', 'app', file), 'utf8');
+  around.ob ||= engine; // the preload hands these functions on as they are
   const code = [files].flat().map(read).join('\n');
   return vm.runInNewContext(`${code}\n;({ ${names.join(', ')} })`, around);
 }

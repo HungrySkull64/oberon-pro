@@ -105,6 +105,10 @@ contextBridge.exposeInMainWorld('oberon', {
   // How far recordings of the same moment are out of step (engine/core/src/line_up.rs).
   lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
+  // Sound effects, and what is wrong with a recording (engine/core/src/sound/).
+  soundEffects: (s, steps) => need().soundEffects(s, steps),
+  pitchPowers: (s) => need().pitchPowers(s),
+  checkSound: (pieces) => need().checkSound(pieces),
   // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),

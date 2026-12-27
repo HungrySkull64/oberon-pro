@@ -1,11 +1,17 @@
 'use strict';
 // Sound effects: each one changes blocks of interleaved stereo samples in
-// place. The preview and the export run the same code. Anything an effect must
+// place. Most run in the engine (engine-steps.js), the others here. The preview and the
+// export run the same code. Anything an effect must
 // remember between blocks lives in the state object it is given, one per effect
 // per run, so blocks must arrive in order.
 
 const FX_RATE = 48000;
 const KEYED_BLOCK = 64; // samples a keyframed control holds still for
+// Samples in a piece of sound that is taken apart into its pitches, and in one that is mended
+// with what is around it. Effects made with these hold sound back by as much. The engine has
+// the same numbers (spectrum.rs and mend.rs in engine/core/src/sound/).
+const SPECTRUM = 2048;
+const MEND_DELAY = 1408;
 const dbGain = (db) => Math.pow(10, db / 20);
 
 // One standard two-pole filter (RBJ audio cookbook), remembering both channels.
@@ -110,28 +116,35 @@ const soundDelay = (effects) => effects.reduce((sum, e) => sum + (EFFECT_BY_TYPE
 function applySoundEffects(effects, s, frames, t, state, keyTime = (seconds) => t + seconds) {
   let late = 0;
   const mems = (state.effects ||= new Map());
+  let steps = []; // for the engine: neighbours go there together
+  const runSteps = () => {
+    runEngineSteps(steps, s, frames, mems);
+    steps = [];
+  };
   for (const e of effects) {
-    if (!mems.has(e.id)) mems.set(e.id, {});
     const def = EFFECT_BY_TYPE.get(e.type);
-    const before = late;
-    const place = (into) => (seconds) => keyTime(into - before + seconds);
-    if (!e.keys) def.run(s, frames, e.params, mems.get(e.id), t - late, place(0));
-    else {
-      // Keyframed: worked out again every few samples, too often to hear steps.
-      for (let i = 0; i < frames; i += KEYED_BLOCK) {
-        const n = Math.min(KEYED_BLOCK, frames - i);
-        const into = i / FX_RATE - late;
-        def.run(
-          s.subarray(2 * i, 2 * (i + n)),
-          n,
-          paramsAt(e, keyTime(into)),
-          mems.get(e.id),
-          t + into,
-          place(i / FX_RATE),
-        );
-      }
-    }
+    if (def.run) {
+      runSteps();
+      if (!mems.has(e.id)) mems.set(e.id, {});
+      runHere(e, s, frames, { t, late, keyTime, mem: mems.get(e.id) });
+    } else steps.push({ id: e.id, step: engineStep(e, { frames, t, late, keyTime, kept: mems.get(e.id) }) });
     late += (def.delay || 0) / FX_RATE; // the next one gets sound from earlier
+  }
+  runSteps();
+}
+
+// An effect with a run() of its own.
+function runHere(e, s, frames, { t, late, keyTime, mem }) {
+  const def = EFFECT_BY_TYPE.get(e.type);
+  if (!e.keys) {
+    def.run(s, frames, e.params, mem, t - late);
+    return;
+  }
+  // Keyframed: worked out again every few samples, too often to hear steps.
+  for (let i = 0; i < frames; i += KEYED_BLOCK) {
+    const n = Math.min(KEYED_BLOCK, frames - i);
+    const into = i / FX_RATE - late;
+    def.run(s.subarray(2 * i, 2 * (i + n)), n, paramsAt(e, keyTime(into)), mem, t + into);
   }
 }
 

@@ -63,21 +63,12 @@ const PIECES_HEARD = 3; // for a column that stands for more than one piece
 // How strong every pitch is in the `step` samples from `from` on.
 async function columnPower(reader, from, step) {
   const pieces = Math.min(PIECES_HEARD, Math.ceil(step / SPECTRUM));
-  const all = new Float64Array(HALF + 1);
-  const power = new Float64Array(HALF + 1);
-  const [re, im] = [new Float64Array(SPECTRUM), new Float64Array(SPECTRUM)];
+  const all = new Float32Array(2 * SPECTRUM * pieces);
   for (let n = 0; n < pieces; n++) {
     const middle = from + Math.round((step * (n + 0.5)) / pieces);
-    const s = await reader.read(middle - HALF, SPECTRUM);
-    for (let i = 0; i < SPECTRUM; i++) {
-      re[i] = s[2 * i] * spectrumWindow[i];
-      im[i] = s[2 * i + 1] * spectrumWindow[i];
-    }
-    fourier(re, im, 1);
-    spectrumPowers(re, im, power);
-    for (let k = 0; k <= HALF; k++) all[k] = Math.max(all[k], power[k]);
+    all.set(await reader.read(middle - SPECTRUM / 2, SPECTRUM), 2 * SPECTRUM * n);
   }
-  return all;
+  return ob.pitchPowers(all);
 }
 
 // Reads any stretch of a sound; going forward carries on with the same player.
