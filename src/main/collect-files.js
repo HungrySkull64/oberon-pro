@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { pipeline } = require('stream/promises');
 const { Transform } = require('stream');
-const { wipePlace } = require('./filmed-at');
+const { engine } = require('./engine');
 const { kindOf } = require('./media-kinds');
 const { PROJECT_EXT, writeProject } = require('./project-files');
 
@@ -81,16 +81,17 @@ async function copyFile(from, to, signal, copied) {
       signal,
     },
   );
-  const wiped = placeWiped(to);
+  const wiped = await placeWiped(to);
   const { atime, mtime } = fs.statSync(from);
   fs.utimesSync(to, atime, mtime);
   return wiped;
 }
 
-// Takes where it was filmed out of a copy. False if that can't be done.
-function placeWiped(copy) {
+// Takes where it was filmed out of a copy (engine/core/src/filmed_at/). False if that can't
+// be done.
+async function placeWiped(copy) {
   try {
-    return wipePlace(copy);
+    return await engine.wipePlace(copy);
   } catch {
     return false; // a damaged file, most likely: it is copied as it is
   }

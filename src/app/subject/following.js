@@ -9,7 +9,7 @@ const outlineOf = (reel, frame) => reelPart(reel, reelPartOf(frame)).get(frame);
 // The reel with more outlines in it.
 function moreReel(reel, outlines, picked) {
   const { rate, shape } = subjectVideo(picking.clip.m);
-  return reelWith(reel, outlines, { rate, shape, picked }, { ...reelTools, id: crypto.randomUUID() });
+  return reelWith(reel, outlines, { id: crypto.randomUUID(), rate, shape, picked });
 }
 
 // What there is to do: { ways, reel }, with the picks made in this frame in the reel.

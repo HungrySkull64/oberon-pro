@@ -2,7 +2,7 @@
 // Looks at the clips that Touch up is to work on together: makes them the layers of a
 // stack, and finds out how far they are out of step and what each one is.
 //
-// A stack is { layers, base, seconds, peaks, podcast, pictures, shots }. A layer is what
+// A stack is { layers, base, seconds, peaks, heard, podcast, pictures, shots }. A layer is what
 // stack.js says, with its clips (`picture`, `sound`, and `clip`, the one it goes by), its
 // `track`, `by`: the seconds it has to move to be in step, `sure` of that, and the
 // `frame` and `voice` effects it can get. Its words are first kept in seconds of its media.
@@ -82,29 +82,14 @@ function peaksOnTime(c, seconds, heard) {
 
 // What each layer is, who talks when, and with whose picture.
 function readStack(stack) {
-  const { layers, seconds } = stack;
-  sortLayers(layers, WAVE_PER_SECOND, seconds);
-  findTurns(layers, WAVE_PER_SECOND, seconds);
-  stack.podcast = isPodcast(layers);
-  stack.peaks = loudestOf(
-    layers.filter((l) => l.role !== 'music'),
-    seconds,
-  );
+  const { layers } = stack;
+  const { loudest, heard } = readLayers(layers, WAVE_PER_SECOND);
+  Object.assign(stack, { peaks: loudest, heard, podcast: isPodcast(layers) });
   stack.pictures = layers
     .filter((l) => l.pictured)
     .sort((a, b) => trackNumber(b.picture.track) - trackNumber(a.picture.track));
   const cameras = stack.pictures.filter((l) => l.role === 'talk');
   stack.shots = cameras.length > 1 && !stack.pictures.some((l) => l.placed) ? cameraShots(cameras) : [];
-}
-
-// How loud it is over all layers, each next to its own voice.
-function loudestOf(layers, seconds) {
-  const out = new Float32Array(Math.ceil(seconds * WAVE_PER_SECOND));
-  for (const l of layers) {
-    const { loud } = voiceOf(l, WAVE_PER_SECOND);
-    l.peaks.forEach((p, i) => (out[i] = Math.max(out[i], Math.min(1, p / Math.max(0.01, loud)))));
-  }
-  return out;
 }
 
 // ---------- Lining up ----------
@@ -120,7 +105,7 @@ async function findSteps(stack) {
   const steps = await ob.lineUp(
     heard.map((l) => ({
       peaks: l.peaks,
-      loud: voiceOf(l, WAVE_PER_SECOND).loud,
+      loud: l.loud,
       from: l.from,
       to: l.to,
       track: l.track,

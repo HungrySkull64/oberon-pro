@@ -50,7 +50,7 @@ function say(text, at = 0) {
 }
 // How loud those words are, a hundred times a second, over a quiet room.
 function peaksOf(words, seconds) {
-  return Array.from({ length: seconds * 100 }, (_, i) =>
+  return Float32Array.from({ length: seconds * 100 }, (_, i) =>
     words.some((w) => i / 100 >= w.from - 0.03 && i / 100 < w.to + 0.03) ? 0.2 : 0.002,
   );
 }
@@ -96,7 +96,7 @@ test('loose ends and long pauses go, with a little left', () => {
 
 test('a clip that is silent, or all talk, is left whole', () => {
   const how = { ends: true, pause: 1.5, slips: true };
-  const silent = Array(500).fill(0);
+  const silent = new Float32Array(500);
   assert.strictEqual(page().planCuts({ peaks: silent, perSecond: 100, words: [], range: [0, 5], how }).length, 0);
 });
 

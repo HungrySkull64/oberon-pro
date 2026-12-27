@@ -78,7 +78,7 @@ async function setUpVoices(stack) {
   showTouchSums();
 }
 
-const planStack = (how) => planTogether(touch.stack.layers, WAVE_PER_SECOND, how);
+const planStack = (how) => planTogether(touch.stack.layers, touch.stack.heard, WAVE_PER_SECOND, how);
 
 function doStack(cuts) {
   const { stack, how, look } = touch;

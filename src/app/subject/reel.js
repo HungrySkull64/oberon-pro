@@ -8,14 +8,13 @@
 //
 // A reel is { id, first, count, rate: [num, den], shape: [w, h], picked, parts }. Its frames
 // are numbered as the video's are; `picked` are those where the subject was picked by hand.
-// parts[k] holds frames k * REEL_PART and on, each as what changed since the one before,
-// squeezed and in base64. A reel is never changed: new outlines make a new one, so Undo
-// can go back.
+// parts[k] holds frames k * REEL_PART and on as text, packed by the engine
+// (engine/core/src/outlines/). A reel is never changed: new outlines make a new one, so
+// Undo can go back.
 
 const OUTLINE_SIDE = 256;
-const OUTLINE_MOST = 15;
 const REEL_PART = 32; // frames
-const OUTLINE_BYTES = OUTLINE_SIDE ** 2 / 2; // two numbers to a byte
+const OUTLINE_LEVELS = OUTLINE_SIDE ** 2;
 
 const isReel = (r) =>
   !!r &&
@@ -23,6 +22,7 @@ const isReel = (r) =>
   Number.isInteger(r.first) &&
   Number.isInteger(r.count) &&
   r.count > 0 &&
+  r.count <= Object.keys(r.parts || {}).length * REEL_PART &&
   [r.rate, r.shape].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every((v) => v > 0)) &&
   Array.isArray(r.picked) &&
   !!r.parts &&
@@ -38,61 +38,46 @@ function reelFrame(reel, t) {
   return Math.max(reel.first, Math.min(reelEnd(reel) - 1, frame));
 }
 
-function packOutline(outline, into, at) {
-  for (let i = 0; i < OUTLINE_BYTES; i++) into[at + i] = (outline[2 * i] << 4) | outline[2 * i + 1];
-}
-
-function unpackOutline(from, at) {
-  const outline = new Uint8Array(2 * OUTLINE_BYTES);
-  for (let i = 0; i < OUTLINE_BYTES; i++) {
-    outline[2 * i] = from[at + i] >> 4;
-    outline[2 * i + 1] = from[at + i] & 15;
-  }
-  return outline;
-}
-
-// The outlines of part k by frame number, given unsqueeze(text) -> bytes.
-function readPart(reel, k, unsqueeze) {
+// The outlines of part k by frame number. A damaged part has none.
+function readPart(reel, k) {
   const found = new Map();
-  if (!reel.parts[k]) return found;
-  const bytes = unsqueeze(reel.parts[k]);
-  if (bytes.length !== REEL_PART * OUTLINE_BYTES) return found; // damaged
+  const levels = reel.parts[k] ? ob.outlines.read(reel.parts[k]) : null;
+  if (!levels) return found;
   for (let i = 0; i < REEL_PART; i++) {
-    const at = i * OUTLINE_BYTES;
-    if (i) for (let j = at; j < at + OUTLINE_BYTES; j++) bytes[j] ^= bytes[j - OUTLINE_BYTES];
     const frame = k * REEL_PART + i;
-    if (frame >= reel.first && frame < reelEnd(reel)) found.set(frame, unpackOutline(bytes, at));
+    if (frame >= reel.first && frame < reelEnd(reel))
+      found.set(frame, levels.slice(i * OUTLINE_LEVELS, (i + 1) * OUTLINE_LEVELS));
   }
   return found;
 }
 
-// `outlines` is by frame number; squeeze(bytes) -> text.
-function writePart(outlines, k, squeeze) {
-  const plain = new Uint8Array(REEL_PART * OUTLINE_BYTES);
-  for (let i = 0; i < REEL_PART; i++) {
-    const outline = outlines.get(k * REEL_PART + i);
-    if (outline) packOutline(outline, plain, i * OUTLINE_BYTES);
-    // Frames a reel doesn't have repeat the one before, which takes no room.
-    else if (i) plain.copyWithin(i * OUTLINE_BYTES, (i - 1) * OUTLINE_BYTES, i * OUTLINE_BYTES);
-  }
-  const changes = plain.slice();
-  for (let j = OUTLINE_BYTES; j < plain.length; j++) changes[j] ^= plain[j - OUTLINE_BYTES];
-  return squeeze(changes);
+// Part k with `outlines` (by frame number) put in place of what `reel` had there, if any.
+function writePart(reel, k, outlines) {
+  const start = k * REEL_PART;
+  const places = [];
+  for (let i = 0; i < REEL_PART; i++) if (outlines.has(start + i)) places.push(i);
+  const levels = new Uint8Array(places.length * OUTLINE_LEVELS);
+  places.forEach((i, n) => levels.set(outlines.get(start + i), n * OUTLINE_LEVELS));
+  const within = (frame) => Math.max(0, Math.min(REEL_PART, frame - start));
+  const old = { part: reel?.parts[k], from: reel ? within(reel.first) : 0, to: reel ? within(reelEnd(reel)) : 0 };
+  return ob.outlines.write(old, places, levels);
 }
 
 // A reel with `outlines` (by frame number, without gaps) put in place of what `reel` had
 // there. `reel` is null, or an earlier one of the same video that they overlap or join.
-// `how` is { id, squeeze, unsqueeze }.
-function reelWith(reel, outlines, { rate, shape, picked }, how) {
+function reelWith(reel, outlines, { id, rate, shape, picked }) {
   const frames = [...outlines.keys()].sort((a, b) => a - b);
   const [from, to] = [frames[0], frames[frames.length - 1] + 1];
   const first = reel ? Math.min(reel.first, from) : from;
   const end = reel ? Math.max(reelEnd(reel), to) : to;
   const parts = { ...reel?.parts };
-  for (let k = reelPartOf(from); k <= reelPartOf(to - 1); k++) {
-    const all = reel ? readPart(reel, k, how.unsqueeze) : new Map();
-    for (let f = k * REEL_PART; f < (k + 1) * REEL_PART; f++) if (outlines.has(f)) all.set(f, outlines.get(f));
-    parts[k] = writePart(all, k, how.squeeze);
-  }
-  return { id: how.id, first, count: end - first, rate, shape, picked, parts };
+  for (let k = reelPartOf(from); k <= reelPartOf(to - 1); k++) parts[k] = writePart(reel, k, outlines);
+  return { id, first, count: end - first, rate, shape, picked, parts };
+}
+
+// Where the subject is in each frame of the reel (path.js).
+function reelPath(reel) {
+  const parts = [];
+  for (let k = reelPartOf(reel.first); k <= reelPartOf(reelEnd(reel) - 1); k++) parts.push(reel.parts[k]);
+  return pathFrom(ob.outlines.path(parts, reel.first - reelPartOf(reel.first) * REEL_PART, reel.count));
 }

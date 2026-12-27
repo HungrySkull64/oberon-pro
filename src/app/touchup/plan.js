@@ -10,33 +10,13 @@ const MIN_CUT = 0.12; // seconds; anything shorter isn't worth a cut
 const NOISE_MOST = 1.5; // seconds; a longer sound without words is left alone
 const NOISE_SURE = 0.9; // seconds; past this it may well be a laugh
 
-// Below this (0..1) the sound counts as quiet. It lies between the room's own
-// noise and the voice, so recordings with a hiss work too.
-function quietLevel(peaks, perSecond, a, b) {
-  const part = Array.from(peaks.slice(Math.floor(a * perSecond), Math.ceil(b * perSecond)));
-  if (!part.length) return 0;
-  part.sort((x, y) => x - y);
-  const db = (share) => 20 * Math.log10(Math.max(1e-5, part[Math.floor(share * (part.length - 1))]));
-  const [room, voice] = [db(0.1), db(0.9)];
-  const level = Math.max(room + Math.min(10, 0.35 * (voice - room)), voice - 35);
-  return Math.pow(10, Math.min(level, voice - 12) / 20);
-}
+// The engine's runs, told as from, to, from, to…, as [[from, to], …].
+const runsOf = (told) => Array.from({ length: told.length / 2 }, (_, i) => [told[2 * i], told[2 * i + 1]]);
 
-// Stretches of [a, b) with sound in them, as [from, to]. Gaps shorter than `join`
-// don't split one, and clicks shorter than `least` don't count.
-function loudRuns(peaks, perSecond, a, b, { join = 0.25, least = 0.08 } = {}) {
-  const quiet = quietLevel(peaks, perSecond, a, b);
-  const runs = [];
-  const end = Math.min(peaks.length, Math.floor(b * perSecond));
-  for (let i = Math.max(0, Math.ceil(a * perSecond)); i < end; i++) {
-    if (peaks[i] <= quiet) continue;
-    const t = i / perSecond;
-    const last = runs[runs.length - 1];
-    if (last && t - last[1] < join) last[1] = t + 1 / perSecond;
-    else runs.push([t, t + 1 / perSecond]);
-  }
-  return runs.filter(([x, y]) => y - x >= least);
-}
+const PAUSE_LEAST = 0.25; // seconds; a shorter gap doesn't split what is said in two
+
+// Stretches of [a, b) with sound in them, as [from, to] (engine/core/src/talk/runs.rs).
+const loudRuns = (peaks, perSecond, a, b) => runsOf(ob.loudRuns(peaks, perSecond, a, b, PAUSE_LEAST));
 
 // The quietest moment between word k and the one before it: where to cut.
 function edgeBefore(words, k, peaks, perSecond, [a, b]) {

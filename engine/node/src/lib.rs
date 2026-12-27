@@ -1,11 +1,15 @@
 //! Node/Electron bindings for the Oberon Pro engine. Keep this file thin:
 //! the real work lives in `oberon-core`.
 
+pub mod filmed_at;
 pub mod line_up;
+pub mod look;
 pub mod loudness;
 pub mod mixer;
+pub mod outlines;
 pub mod sound;
 pub mod stretch;
+pub mod talk;
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;

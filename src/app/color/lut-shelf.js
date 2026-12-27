@@ -71,6 +71,8 @@ function pickLutFiles(folder) {
   });
 }
 
+const LUT_FILE_MOST = 256e6; // bytes; the largest looks take some 60 million
+
 async function shelveFiles(files) {
   let first = null;
   const looks = files.filter((f) => /\.cube$/i.test(f.name));
@@ -78,7 +80,8 @@ async function shelveFiles(files) {
   for (const file of looks) {
     try {
       const folder = file.webkitRelativePath.split('/').at(-2);
-      const lut = readCube(await file.text(), file.name.replace(/\.cube$/i, ''));
+      if (file.size > LUT_FILE_MOST) throw new Error('This file is too large for a look.');
+      const lut = await readCube(new Uint8Array(await file.arrayBuffer()), file.name.replace(/\.cube$/i, ''));
       if (folder) lut.folder = folder;
       shelveLut(lut, true);
       first ||= lut;

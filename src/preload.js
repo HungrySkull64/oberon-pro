@@ -4,12 +4,12 @@
 // the app process. Only what is listed here is reachable from the page.
 const fs = require('fs');
 const os = require('os');
-const zlib = require('zlib');
 const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
 const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
 const { kindOf } = require('./main/media-kinds');
+const { packedEngine } = require('./main/packed-engine');
 const { openPictures } = require('./main/film-file');
 const { soundEngine } = require('./main/sound-engine');
 const { openVoiceFile } = require('./main/voice-file');
@@ -106,6 +106,9 @@ contextBridge.exposeInMainWorld('oberon', {
   // How far recordings of the same moment are out of step (engine/core/src/line_up.rs).
   lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
+  // Who is talking when (engine/core/src/talk/).
+  readTalk: (layers, perSecond) => need().readTalk(layers, perSecond),
+  loudRuns: (peaks, perSecond, from, to, join) => need().loudRuns(peaks, perSecond, from, to, join),
   // Sound effects, and what is wrong with a recording (engine/core/src/sound/).
   openEffects: () => soundEngine(need()).openEffects(),
   openMixer: (keep) => soundEngine(need(), ffmpeg).openMixer(keep),
@@ -118,16 +121,8 @@ contextBridge.exposeInMainWorld('oberon', {
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),
   onWordsProgress: (fn) => ipcRenderer.on('words:progress', (e, seconds) => fn(seconds)),
-  // Bytes as short text for a project file, and back. A small text can stand for a huge
-  // number of bytes, so a project's own can't be trusted: over `most`, or damaged, gives none.
-  squeeze: (bytes) => zlib.deflateSync(bytes).toString('base64'),
-  unsqueeze: (text, most) => {
-    try {
-      return new Uint8Array(zlib.inflateSync(Buffer.from(text, 'base64'), { maxOutputLength: most }));
-    } catch {
-      return new Uint8Array(0);
-    }
-  },
+  // What projects have packed: outlines of a followed subject, and looks.
+  ...packedEngine(engine),
   // Finding a subject in a video and following it, on this computer (main/subject/).
   subject: {
     open: (video) => ipcRenderer.invoke('subject:open', video),

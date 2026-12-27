@@ -100,9 +100,9 @@ test('what a look file can’t hold is named', () => {
   assert.deepStrictEqual([types(steps), plain(left)], [['wheels'], ['Curves']]);
 });
 
-test('a look file written is read back the same', () => {
+test('a look file written is read back the same', async () => {
   const colors = g.everyColor(5).map((v, i) => (i % 4 === 0 ? 1 - v : v));
-  const look = g.readCube(g.cubeText('My "look"', 5, colors), 'x');
+  const look = await g.readCube(Buffer.from(g.cubeText('My "look"', 5, colors)), 'x');
   assert.deepStrictEqual(plain(look.size), [5, 5, 5]);
   const back = g.lutTable(look).data();
   colors.forEach((v, i) => assert.ok(Math.abs(back[i] - v) < 1e-4, `at ${i}`));

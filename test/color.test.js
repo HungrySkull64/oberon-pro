@@ -94,36 +94,32 @@ const cube = (n, top = '', at = (v) => v) => {
   return `TITLE "Swap"\r\n# made up\r\n${top}\nLUT_3D_SIZE ${n}\n${rows.join('\n')}\n`;
 };
 
-test('a .cube file is read, red first', () => {
-  const lut = color.readCube(cube(3), 'Swap');
+const readCube = (text, name) => color.readCube(Buffer.from(text), name);
+
+test('a .cube file is read, red first', async () => {
+  const lut = await readCube(cube(3), 'Swap');
   assert.ok(color.isLut(lut));
   const { size, data } = color.lutTable(lut);
   assert.deepStrictEqual(plain(size), [3, 3, 3]);
   assert.deepStrictEqual([...data().slice(8, 12)], [0, 0, 1, 1], 'full red became blue');
-  assert.strictEqual(color.readCube(cube(3), 'Again').id, lut.id, 'the same look is known by its colors');
+  assert.strictEqual((await readCube(cube(3), 'Again')).id, lut.id, 'the same look is known by its colors');
 });
 
-test('a look made for another range, and one per channel', () => {
-  const wide = color
-    .lutTable(
-      color.readCube(
-        cube(5, 'DOMAIN_MIN 0 0 0\nDOMAIN_MAX 2 2 2', (v) => v * 2),
-        'Wide',
-      ),
-    )
-    .data();
+test('a look made for another range, and one per channel', async () => {
+  const twice = cube(5, 'DOMAIN_MIN 0 0 0\nDOMAIN_MAX 2 2 2', (v) => v * 2);
+  const wide = color.lutTable(await readCube(twice, 'Wide')).data();
   // Input 1 is halfway along its range, where it gives 1: the same as a plain swap.
   close(wide[4 * 4 + 2], 1, 1e-4);
   close(wide[2 * 4 + 2], 0.5, 1e-4);
-  const one = color.lutTable(color.readCube('LUT_1D_SIZE 3\n0 0 0\n.2 .5 .9\n1 1 1', 'One'));
+  const one = color.lutTable(await readCube('LUT_1D_SIZE 3\n0 0 0\n.2 .5 .9\n1 1 1', 'One'));
   assert.deepStrictEqual(plain(one.size), [3, 1, 1]);
   close(one.data()[6], 0.9, 1e-4);
 });
 
-test('files that are no look, or damaged, are refused in plain words', () => {
-  assert.throws(() => color.readCube('hello', 'x'), /isn't a \.cube/);
-  assert.throws(() => color.readCube(cube(3).split('\n').slice(0, -4).join('\n'), 'x'), /missing/);
-  assert.throws(() => color.readCube('LUT_1D_SIZE 2\n0 0 0\n1 x 1', 'x'), /no sense/);
+test('files that are no look, or damaged, are refused in plain words', async () => {
+  await assert.rejects(readCube('hello', 'x'), /isn't a \.cube/);
+  await assert.rejects(readCube(cube(3).split('\n').slice(0, -4).join('\n'), 'x'), /missing/);
+  await assert.rejects(readCube('LUT_1D_SIZE 2\n0 0 0\n1 x 1', 'x'), /no sense/);
   for (const bad of [null, {}, { id: 'a', name: 'b', text: '', size: [2, 2, 2] }]) assert.ok(!color.isLut(bad));
 });
 

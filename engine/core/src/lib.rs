@@ -10,10 +10,14 @@
 //! - `export`: writing the finished video
 //! - `encoders`, `trial`: the graphics card's encoder, and checking that it works
 //! - `beats`: a song's tempo and where its beats fall
+//! - `filmed_at`: taking where it was filmed out of copies of videos and photos
 //! - `motion`: how the camera moved, for steadying shaky footage
 //! - `line_up`: how far recordings of the same moment are out of step
+//! - `outlines`: the packed outlines of a followed subject, and where it is in each frame
+//! - `look`: reading looks from other software (.cube files)
 //! - `sound`: sound effects, playing at another speed, and hearing what is wrong with a recording
 //! - `strip`: small pictures of a clip, to follow a moving playhead
+//! - `talk`: who is talking when, in recordings of the same moment
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
 pub mod beats;
@@ -22,13 +26,17 @@ pub mod encoders;
 pub mod exact;
 pub mod export;
 pub mod ffmpeg;
+pub mod filmed_at;
 pub mod line_up;
+pub mod look;
 pub mod mix;
 pub mod motion;
+pub mod outlines;
 pub mod player;
 pub mod probe;
 pub mod sound;
 pub mod strip;
+pub mod talk;
 pub mod time;
 pub mod trial;
 pub mod waveform;

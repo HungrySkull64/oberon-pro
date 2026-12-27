@@ -24,7 +24,7 @@ function say(text, at = 0) {
   return words;
 }
 const peaksOf = (words, seconds) =>
-  Array.from({ length: seconds * 100 }, (_, i) =>
+  Float32Array.from({ length: seconds * 100 }, (_, i) =>
     words.some((w) => i / 100 >= w.from - 0.03 && i / 100 < w.to + 0.03) ? 0.2 : 0.002,
   );
 

@@ -34,8 +34,8 @@ const page = () =>
       ...['touchup/shots.js', 'touchup/stack-apply.js'],
     ],
     [
-      ...['tl', 'addClip', 'clipEnd', 'makeEffect', 'sortLayers', 'findTurns', 'isPodcast', 'planTogether'],
-      ...['quietTimes', 'voiceOf', 'cameraShots', 'shownTimes', 'touchUpStack'],
+      ...['tl', 'addClip', 'clipEnd', 'makeEffect', 'readLayers', 'isPodcast', 'planTogether'],
+      ...['quietTimes', 'cameraShots', 'shownTimes', 'touchUpStack'],
     ],
     {
       ...{ project: { fps: 30 }, STILL_SECONDS: 5, EFFECT_BY_TYPE },
@@ -91,8 +91,7 @@ const music = () => {
   return { peaks, words: [], from: 0, to: SECONDS + 10, track: 'A9' };
 };
 const sorted = (w, layers) => {
-  w.sortLayers(layers, RATE, SECONDS + 10);
-  w.findTurns(layers, RATE, SECONDS + 10);
+  w.readLayers(layers, RATE);
   return layers;
 };
 const HOW = { ends: true, slips: true, pause: 1.5 };
@@ -127,7 +126,9 @@ test('everyone talks when they do, not when their microphone hears another', () 
 
 test('a pause is only one when nobody talks', () => {
   const w = page();
-  const cuts = plain(w.planTogether(sorted(w, [layer(0), layer(1), layer(2)]), RATE, HOW));
+  const layers = [layer(0), layer(1), layer(2)];
+  const { heard } = w.readLayers(layers, RATE);
+  const cuts = plain(w.planTogether(layers, heard, RATE, HOW));
   assert.deepStrictEqual(
     cuts.map((c) => c.kind),
     ['start', 'pause', 'end'],
@@ -136,11 +137,7 @@ test('a pause is only one when nobody talks', () => {
 });
 
 // What the window asks the engine (stack-scan.js).
-const stepsFor = (layers) => {
-  const { voiceOf } = page();
-  const heard = layers.map((l) => ({ ...l, loud: voiceOf(l, RATE).loud }));
-  return engine.lineUp(heard, RATE);
-};
+const stepsFor = (layers) => engine.lineUp(sorted(page(), layers), RATE);
 
 test('recordings that started at different times are lined up', async () => {
   const steps = await stepsFor([layer(0), layer(1, { late: 1.24 }), layer(2, { late: 4 })]);

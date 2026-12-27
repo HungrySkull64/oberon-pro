@@ -4,6 +4,9 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const zlib = require('node:zlib');
+
+const OUTLINES = 32 * 256 * 256; // levels in a part (engine/core/src/outlines/)
 
 // A web server on this computer that counts who comes by.
 async function startServer() {
@@ -85,12 +88,15 @@ module.exports = [
   [
     'damaged or oversized packed data gives nothing',
     async ({ page }) => {
-      const sizes = await page.evaluate(() => {
-        const { squeeze, unsqueeze } = window.oberon;
-        const big = squeeze(new Uint8Array(1e6));
-        return [unsqueeze(big, 1e6), unsqueeze(big, 1000), unsqueeze('not packed', 1000)].map((b) => b.length);
-      });
-      assert.deepStrictEqual(sizes, [1e6, 0, 0]);
+      const sizes = await page.evaluate(
+        (huge) => {
+          const { read, write } = window.oberon.outlines;
+          const good = write({ part: null, from: 0, to: 0 }, [], new Uint8Array(0));
+          return [good, huge, 'not packed'].map((part) => read(part)?.length ?? 0);
+        },
+        zlib.deflateSync(Buffer.alloc(5e7)).toString('base64'),
+      );
+      assert.deepStrictEqual(sizes, [OUTLINES, 0, 0]);
     },
   ],
 ];

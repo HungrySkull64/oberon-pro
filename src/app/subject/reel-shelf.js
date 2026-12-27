@@ -6,11 +6,6 @@ const reelShelf = new Map(); // id -> reel
 const PARTS_READY = 6; // unpacked parts kept: enough for a few clips on screen at once
 const partsReady = new Map(); // "id part" -> outlines by frame, the latest used last
 
-const reelTools = {
-  squeeze: (bytes) => ob.squeeze(bytes),
-  unsqueeze: (text) => ob.unsqueeze(text, REEL_PART * OUTLINE_BYTES),
-};
-
 function shelveReel(reel) {
   reelShelf.set(reel.id, reel);
 }
@@ -22,7 +17,7 @@ function clearReels() {
 
 function reelPart(reel, k) {
   const key = `${reel.id} ${k}`;
-  const part = partsReady.get(key) || readPart(reel, k, reelTools.unsqueeze);
+  const part = partsReady.get(key) || readPart(reel, k);
   partsReady.delete(key);
   partsReady.set(key, part);
   if (partsReady.size > PARTS_READY) partsReady.delete(partsReady.keys().next().value);
@@ -33,15 +28,7 @@ const reelPaths = new WeakMap(); // reel -> its path (path.js), as working it ou
 
 // Where the subject of a reel is in each of its frames.
 function subjectPath(reel) {
-  if (!reelPaths.has(reel)) {
-    const places = [];
-    for (let k = reelPartOf(reel.first); k <= reelPartOf(reelEnd(reel) - 1); k++) {
-      const part = readPart(reel, k, reelTools.unsqueeze);
-      const [from, to] = [Math.max(reel.first, k * REEL_PART), Math.min(reelEnd(reel), (k + 1) * REEL_PART)];
-      for (let f = from; f < to; f++) places.push(part.has(f) ? placeOf(part.get(f)) : null);
-    }
-    reelPaths.set(reel, filledPath(places));
-  }
+  if (!reelPaths.has(reel)) reelPaths.set(reel, reelPath(reel));
   return reelPaths.get(reel);
 }
 
