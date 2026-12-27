@@ -54,6 +54,12 @@ function showCheckResults() {
 
 async function startSpeedCheck() {
   if (speedCheck.job) return;
+  if (isExportingBehind()) {
+    $('sc-error').textContent =
+      'A video is still exporting, which would slow the check down. Try again when it is done.';
+    checkStage('failed');
+    return;
+  }
   checkStage('busy');
   $('sc-stop').focus();
   const job = { stopped: false, progress: showCheckProgress };

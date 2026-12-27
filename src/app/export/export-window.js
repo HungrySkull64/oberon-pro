@@ -75,6 +75,7 @@ function renderExport() {
   }
   renderExportRange();
   renderExportPlace();
+  renderBackgroundOption();
   const { from, to } = exportRange();
   const empty = !(to > from);
   const social = $('ex-presets').querySelector('[data-id="social"]').classList.contains('on');
@@ -104,23 +105,31 @@ function exportStage(stage) {
 // The project's name, and the sequence's if there are more.
 const exportName = () => (work.file ? work.name : 'My edit') + (sequences.length > 1 ? ` - ${stage.now.name}` : '');
 
+// What Enter presses when the window opens on an export that ran in the background.
+const FIRST_BUTTON = { busy: 'ex-keep', done: 'ex-show', failed: 'ex-back' };
+
 // name: what to call the file, instead of the project's name.
 function openExport(name = null) {
   if (exp.job || !$('export').hidden) return;
   activeMode().pause();
   $('ex-name').value = name || exportName();
   exp.range = hasMarks() ? 'marks' : 'all';
-  exportStage('setup');
-  renderExport();
+  if (background.news) renderNews();
+  else {
+    exportStage('setup');
+    renderExport();
+  }
   $('export').hidden = false;
   blockBehind($('export'), true);
-  $('ex-go').focus();
+  $(background.news ? FIRST_BUTTON[background.news.stage] : 'ex-go').focus();
 }
 
 function closeExport() {
   if (exp.job) return;
+  document.activeElement?.blur(); // or the next key could still land in here
   $('export').hidden = true;
   blockBehind($('export'), false);
+  forgetNews();
 }
 
 // ---------- Controls ----------
@@ -149,6 +158,7 @@ $('ex-ranges').addEventListener('change', (e) => {
 });
 $('do-export').addEventListener('click', () => openExport());
 $('ex-back').addEventListener('click', () => {
+  forgetNews();
   exportStage('setup');
   renderExport();
 });

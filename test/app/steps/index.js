@@ -8,6 +8,7 @@ module.exports = [
   ...require('./effects'),
   ...require('./window'),
   ...require('./output'),
+  ...require('./background'),
   ...require('./tracks'),
   ...require('./clip-menu'),
   ...require('./drop-and-cut'),

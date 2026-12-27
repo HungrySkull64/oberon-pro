@@ -46,6 +46,7 @@ const mayPrepare = () =>
   !progOn() &&
   !activeMode().playing() &&
   !exp.job &&
+  !isExportingBehind() &&
   !speedCheck.job &&
   !isRecording() &&
   !exactProg.busy &&
@@ -237,4 +238,4 @@ function renderReady() {
   }
 }
 
-ob.prepared.deleteAll(); // left by a crash
+if (!ob.background.isHelper) ob.prepared.deleteAll(); // left by a crash

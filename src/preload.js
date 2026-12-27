@@ -3,6 +3,7 @@
 // the window's own process, so frames reach the screen without a trip through
 // the app process. Only what is listed here is reachable from the page.
 const fs = require('fs');
+const os = require('os');
 const zlib = require('zlib');
 const { contextBridge, ipcRenderer, webFrame, webUtils } = require('electron');
 const { engine, loadError } = require('./main/engine');
@@ -11,6 +12,17 @@ const { listFolder } = require('./main/folders');
 const { kindOf } = require('./main/media-kinds');
 const { openPictures } = require('./main/film-file');
 const { openVoiceFile } = require('./main/voice-file');
+
+// Is this the hidden window that exports while the person edits (main/export-helper.js)?
+const isHelper = process.argv.includes('--export-helper');
+if (isHelper) {
+  // The editor goes first. The FFmpegs started here follow along.
+  try {
+    os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL);
+  } catch {
+    // Not allowed on this computer: they share it evenly.
+  }
+}
 
 const ffmpeg = ffmpegPath();
 const need = () => {
@@ -217,6 +229,16 @@ contextBridge.exposeInMainWorld('oberon', {
     return exportFiles;
   },
   endExport: (ok) => ipcRenderer.invoke('export:end', ok),
+  // Exporting in a hidden window (main/export-helper.js). The editor starts and stops it and
+  // hears how it goes; the hidden window takes the order and tells.
+  background: {
+    isHelper,
+    start: (order) => ipcRenderer.invoke('background:start', order),
+    stop: () => ipcRenderer.send('background:stop'),
+    onNews: (fn) => ipcRenderer.on('background:news', (e, news) => fn(news)),
+    order: () => ipcRenderer.invoke('background:order'),
+    tell: (news) => ipcRenderer.send('background:tell', news),
+  },
   // Timing the app (src/main/speed-check.js): test videos, and a file to export to.
   speedCheck: {
     begin: async () => {

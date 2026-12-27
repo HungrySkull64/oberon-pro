@@ -12,26 +12,31 @@ const KNOWN_PARTS = {
   transition: (type) => TRANSITION_BY_TYPE.has(type) || type === 'beat',
 };
 
-// Shows a project. Throws, with nothing changed, if the data isn't one.
-function loadWork(data) {
-  const p = unpackProject(data, KNOWN_PARTS);
+// Puts an unpacked project in place, without showing it.
+function placeWork(p) {
   // New ids, so they can't clash with effects made later.
   const withEffects = p.sequences.flatMap((s) => [...s.work.clips, ...s.tracks, s.settings]);
   for (const x of withEffects) if (x.effects) x.effects = x.effects.map((e) => ({ ...e, id: nextEffectId++ }));
   for (const s of p.sequences) s.tracks = wholeTracks(s.tracks);
   for (const lut of p.luts) shelveLut(lut);
-  renderLooks();
   clearReels();
   for (const reel of p.reels) shelveReel(reel);
-  activeMode().pause();
-  closeSource();
-  clipboard = [];
   media.splice(0, media.length, ...p.media);
   binFolders.splice(0, binFolders.length, ...p.folders);
-  Object.assign(bin, { picked: new Set(), last: null, renaming: null });
   sequences.splice(0, sequences.length, ...p.sequences);
   bringOn(p.now);
   measureSequences();
+}
+
+// Shows a project. Throws, with nothing changed, if the data isn't one.
+function loadWork(data) {
+  const p = unpackProject(data, KNOWN_PARTS);
+  activeMode().pause();
+  closeSource();
+  clipboard = [];
+  Object.assign(bin, { picked: new Set(), last: null, renaming: null });
+  placeWork(p);
+  renderLooks();
   showStage();
   for (const m of media) if (!m.missing) readMedia(m);
   return p;
