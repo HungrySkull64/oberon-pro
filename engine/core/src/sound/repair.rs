@@ -2,7 +2,6 @@
 
 use super::clean::{Cleaner, Want};
 use super::filter::{shape, Filter, Kind};
-use super::keep::{Keep, Kept};
 use super::mend::{find_clicks, find_tops, Mender};
 use super::{db_gain, At, Effect, Params, RATE};
 
@@ -27,7 +26,7 @@ pub fn noise_wanted<'a>(p: &Params<'a>, noise: f64) -> Want<'a> {
 }
 
 /// Lets nothing through below a pitch: steep, as two filters.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct LowCut([Filter; 2]);
 
 impl LowCut {
@@ -37,28 +36,18 @@ impl LowCut {
     }
 }
 
-impl Kept for LowCut {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
-}
-
 /// Takes out steady noise.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Denoise(Cleaner);
 
 impl Effect for Denoise {
     fn run(&mut self, s: &mut [f32], p: &Params, _: &At) {
         self.0.run(s, &noise_wanted(p, p.num("amount")));
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
 }
 
 /// Takes out wind, bumps and rumble.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Wind {
     cleaner: Cleaner,
     cut: LowCut,
@@ -72,15 +61,10 @@ impl Effect for Wind {
             self.cut.run(s, p.num("cut"));
         }
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.cleaner);
-        k.one(&mut self.cut);
-    }
 }
 
 /// Dries up an echoey room.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Dry(Cleaner);
 
 impl Effect for Dry {
@@ -88,17 +72,13 @@ impl Effect for Dry {
         let want = Want { echo: p.num("amount"), tail: p.num("tail"), flip: is_flipped(p), ..Want::default() };
         self.0.run(s, &want);
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
 }
 
 /// The most multiples of the hum that are taken out (HUM_TIMES in sound-repair.js).
 const HUM_TIMES: usize = 16;
 
 /// Takes out electric hum.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Hum([Filter; HUM_TIMES]);
 
 impl Hum {
@@ -113,24 +93,14 @@ impl Hum {
     }
 }
 
-impl Kept for Hum {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
-}
-
 impl Effect for Hum {
     fn run(&mut self, s: &mut [f32], p: &Params, _: &At) {
         self.take_out(s, p.num("base"), p.num("times"), p.num("depth"), p.num("width"));
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(self);
-    }
 }
 
 /// Mends clicks, ticks and crackle.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Clicks(Mender);
 
 impl Effect for Clicks {
@@ -141,14 +111,10 @@ impl Effect for Clicks {
         let find = |x: &[f64]| if amount > 0.0 { find_clicks(x, times, longest) } else { Vec::new() };
         self.0.run(s, find, |_, now, _| now, is_flipped(p));
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
 }
 
 /// Rebuilds peaks that were recorded too loud and cut off.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Unclip(Mender);
 
 impl Effect for Unclip {
@@ -163,9 +129,5 @@ impl Effect for Unclip {
         self.0.run(s, |x| find_tops(x, top), check, false);
         let g = db_gain(p.num("level"));
         s.iter_mut().for_each(|v| *v = (*v as f64 * g) as f32);
-    }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
     }
 }

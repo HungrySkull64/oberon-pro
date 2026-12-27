@@ -38,6 +38,11 @@ impl<'a> Params<'a> {
         self.maybe(name).unwrap_or(0.0)
     }
 
+    /// A control that goes to 100, as a share: 0 to 1.
+    pub fn share(&self, name: &str) -> f64 {
+        self.num(name) / 100.0
+    }
+
     /// Which choice was made, as the app names it, or nothing.
     pub fn word(&self, name: &str) -> &'a str {
         let v = self.values;

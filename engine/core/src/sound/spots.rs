@@ -1,13 +1,13 @@
 //! Spot Repair: single noises, each a box of time and pitch, taken out of a sound or blended with
 //! what is around them.
 
-use super::keep::Keep;
 use super::repair::is_flipped;
 use super::spectrum::{Curve, SpectrumRun, HALF, SPECTRUM};
 use super::{db_gain, At, Effect, Params, RATE};
 
 const SOFT: f64 = 0.012; // seconds a spot takes to come and go
 
+#[derive(Clone)]
 struct Spot {
     /// Seconds of the media.
     from: f64,
@@ -20,7 +20,7 @@ struct Spot {
     less: Option<f64>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Spots(SpectrumRun);
 
 impl Effect for Spots {
@@ -43,10 +43,6 @@ impl Effect for Spots {
                 gain.iter_mut().for_each(|g| *g = 1.0 - *g);
             }
         });
-    }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
     }
 }
 

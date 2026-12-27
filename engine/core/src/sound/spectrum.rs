@@ -1,7 +1,6 @@
 //! Sound taken apart into its pitches, changed, and put together again. Pieces of `SPECTRUM`
 //! samples overlap by three quarters, so what comes out is exactly that many samples late.
 
-use super::keep::{Keep, Kept};
 use super::{frames, frames_mut, RATE};
 use std::f64::consts::PI;
 use std::sync::OnceLock;
@@ -21,6 +20,7 @@ pub fn pitch_of(k: usize) -> f64 {
 }
 
 /// What every transform needs, worked out once.
+#[derive(Clone)]
 struct Plan {
     /// Rises and falls smoothly; used both ways, the overlapping pieces add up to 2.
     window: [f64; SPECTRUM],
@@ -49,6 +49,7 @@ fn plan() -> &'static Plan {
 
 /// One piece of sound or its pitches: left and right go through one transform, as its real
 /// and imaginary halves.
+#[derive(Clone)]
 pub struct Piece {
     pub re: [f64; SPECTRUM],
     pub im: [f64; SPECTRUM],
@@ -141,7 +142,7 @@ pub fn strongest(s: &[f32]) -> Vec<f64> {
 }
 
 /// Runs sound through changing gains.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct SpectrumRun {
     heard: Vec<f32>, // the last SPECTRUM sample frames, going round
     out: Vec<f64>,   // what comes out next, going round with them
@@ -191,15 +192,6 @@ impl SpectrumRun {
             q[0] += piece.re[j] * w;
             q[1] += piece.im[j] * w;
         }
-    }
-}
-
-impl Kept for SpectrumRun {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.heard);
-        k.one(&mut self.out);
-        k.one(&mut self.at);
-        k.one(&mut self.fresh);
     }
 }
 

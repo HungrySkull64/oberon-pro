@@ -2,6 +2,7 @@
 //! the real work lives in `oberon-core`.
 
 pub mod line_up;
+pub mod loudness;
 pub mod sound;
 pub mod stretch;
 

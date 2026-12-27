@@ -1,18 +1,18 @@
 //! Effects that change how loud a sound is, moment by moment. Others use them as a step.
 
 use super::filter::{shape, Filter, Kind, Shape};
-use super::keep::{Keep, Kept};
 use super::line::Line;
 use super::{db_gain, frames, frames_mut, glide_over, peak_of, At, Effect, Params, RATE};
 
 // ---------- Leveler ----------
 
 /// Evens out loud and quiet.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Leveler {
     env: f64, // how many dB it is holding back right now
 }
 
+#[derive(Clone)]
 pub struct Leveling {
     pub threshold: f64,
     pub ratio: f64,
@@ -43,10 +43,6 @@ impl Effect for Leveler {
             ["threshold", "ratio", "attack", "release", "gain"].map(|name| p.num(name));
         self.level(s, &Leveling { threshold, ratio, attack, release, gain });
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.env);
-    }
 }
 
 // ---------- Limiter ----------
@@ -56,6 +52,7 @@ impl Effect for Leveler {
 pub const LIMITER_WAIT: usize = 96;
 
 /// As loud as you like without ever clipping.
+#[derive(Clone)]
 pub struct Limiter {
     line: Line,
     g: f64,
@@ -93,29 +90,16 @@ impl Limiter {
     }
 }
 
-impl Kept for Limiter {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.line);
-        k.one(&mut self.g);
-        k.one(&mut self.want);
-        k.one(&mut self.hold);
-    }
-}
-
 impl Effect for Limiter {
     fn run(&mut self, s: &mut [f32], p: &Params, _: &At) {
         self.limit(s, p.num("boost"), p.num("top"), p.num("release"));
-    }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(self);
     }
 }
 
 // ---------- Soft S ----------
 
 /// Tames sharp s and t sounds.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct SoftS {
     high: Filter,
     env: f64,
@@ -140,19 +124,8 @@ impl SoftS {
     }
 }
 
-impl Kept for SoftS {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.high);
-        k.one(&mut self.env);
-    }
-}
-
 impl Effect for SoftS {
     fn run(&mut self, s: &mut [f32], p: &Params, _: &At) {
         self.soften(s, p.num("amount"), p.num("from"), p.num("freq"));
-    }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(self);
     }
 }

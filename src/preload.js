@@ -11,6 +11,7 @@ const { ffmpegPath } = require('./main/ffmpeg');
 const { listFolder } = require('./main/folders');
 const { kindOf } = require('./main/media-kinds');
 const { openPictures } = require('./main/film-file');
+const { soundEngine } = require('./main/sound-engine');
 const { openVoiceFile } = require('./main/voice-file');
 
 // Is this the hidden window that exports while the person edits (main/export-helper.js)?
@@ -106,7 +107,8 @@ contextBridge.exposeInMainWorld('oberon', {
   lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
   // Sound effects, and what is wrong with a recording (engine/core/src/sound/).
-  soundEffects: (s, steps) => need().soundEffects(s, steps),
+  openEffects: () => soundEngine(need()).openEffects(),
+  openEars: (withPeak) => soundEngine(need()).openEars(withPeak),
   pitchPowers: (s) => need().pitchPowers(s),
   checkSound: (pieces) => need().checkSound(pieces),
   // Sound at another speed with its own pitch (engine/core/src/sound/stretch.rs).

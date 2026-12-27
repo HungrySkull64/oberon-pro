@@ -25,7 +25,7 @@ function openHeardSound(c, from) {
 // Reads `player` through the effects that effects() lists. timesAt(n): { t, keyTime } at
 // sample frame n, as applySoundEffects wants them.
 function soundThrough(player, effects, timesAt) {
-  let state = {}; // what the effects remember
+  const state = {}; // what the effects remember
   let taken = 0; // sample frames read
   let delay = 0; // of the effects, last time
   let skip = 0; // frames still to leave out
@@ -65,10 +65,10 @@ function soundThrough(player, effects, timesAt) {
     stop: () => player.stop(),
     mark() {
       const back = player.mark();
-      const [before, ...was] = [structuredClone(state), taken, delay, skip, rest];
+      const [effectsBack, ...was] = [markEffects(state), taken, delay, skip, rest];
       return () => {
         back();
-        state = before;
+        effectsBack();
         [taken, delay, skip, rest] = was;
       };
     },

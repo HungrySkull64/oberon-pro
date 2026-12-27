@@ -2,12 +2,11 @@
 //! room's echo, and turns that part down.
 
 use super::db_gain;
-use super::keep::{Keep, Kept};
 use super::spectrum::{from_bands, pitch_of, Curve, SpectrumRun, BANDS, HALF, HOP, PITCHES};
 use super::RATE;
 
 /// What to take out. Nothing, unless it is told.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Want<'a> {
     /// How many dB to take off steady noise, and what that noise sounds like (`to_bands`).
     pub noise: f64,
@@ -32,14 +31,14 @@ pub struct Want<'a> {
 const HOP_SECONDS: f64 = HOP as f64 / RATE;
 const ECHO_LATE: usize = 4; // pieces after a sound when its echo starts to count
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Cleaner {
     run: SpectrumRun,
     seen: Seen,
 }
 
 /// What it remembers of the pieces before. A list is empty until it is needed.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Seen {
     near: Vec<f64>,  // how strong each pitch is lately, for guessing the noise
     least: Vec<f64>, // and the quietest it has been
@@ -55,7 +54,7 @@ struct Seen {
 }
 
 /// A value for each pitch, worked out again only when what it is made from has changed.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Settled {
     of: Vec<f64>,
     curve: Vec<f64>,
@@ -198,15 +197,4 @@ fn wind_shape(reach: f64) -> Curve {
     let base = pitch_of(2);
     let steep = 3.0 / (reach / base).max(1.5).log10();
     std::array::from_fn(|k| (pitch_of(k).max(base) / base).powf(-steep))
-}
-
-impl Kept for Cleaner {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.run);
-        let seen = &mut self.seen;
-        for list in [&mut seen.near, &mut seen.least, &mut seen.clean, &mut seen.wind, &mut seen.echo, &mut seen.past] {
-            k.one(list);
-        }
-        k.one(&mut seen.turn);
-    }
 }

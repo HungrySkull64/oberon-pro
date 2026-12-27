@@ -16,7 +16,7 @@ function sameEdit() {
 const stripMeters = {
   peaks: new Map(), // strip id -> left and right by turns, going round
   powers: [], // of the whole mix, for its loudness: one for each LOUD_STEP of the edit
-  ears: newLoudness(),
+  ears: null, // the engine's, listening to the whole mix
   next: null, // the time that the piece heard next should start at
 
   edit: null, // which edit `powers` were heard of
@@ -52,9 +52,9 @@ const stripMeters = {
 
   // The filters need sound without gaps: they start over where it jumps.
   hear(s, t) {
-    if (this.next === null || Math.abs(this.next - t) > 1e-4) this.ears = newLoudness();
-    let at = Math.round((t - this.ears.frames / AUDIO_RATE) / LOUD_STEP);
-    hearLoudness(this.ears, s, (power) => (this.powers[at++] = power));
+    if (this.next === null || Math.abs(this.next - t) > 1e-4) this.ears = ob.openEars(false);
+    let at = Math.round((t - this.ears.waiting() / AUDIO_RATE) / LOUD_STEP);
+    for (const power of this.ears.hear(s)) this.powers[at++] = power;
     this.next = t + s.length / 2 / AUDIO_RATE;
   },
 

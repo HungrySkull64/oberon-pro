@@ -2,7 +2,6 @@
 //! working out what the sound around them would have gone on to do.
 
 use super::frames_mut;
-use super::keep::{Keep, Kept};
 
 const BODY: usize = 1024; // samples mended at a time
 const SIDE: usize = 384; // more of the sound on either side, to go by
@@ -17,7 +16,7 @@ pub type Stretch = (usize, usize);
 
 /// What it remembers, for each ear. What comes out is `BODY + SIDE` samples late, which the app
 /// knows as MEND_DELAY (src/app/fx/sound.js).
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Mender {
     x: [Vec<f64>; 2],
     out: [Vec<f64>; 2],
@@ -55,14 +54,6 @@ impl Mender {
                 x.copy_within(BODY.., 0);
             }
         }
-    }
-}
-
-impl Kept for Mender {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.x);
-        k.one(&mut self.out);
-        k.one(&mut self.n);
     }
 }
 

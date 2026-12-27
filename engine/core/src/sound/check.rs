@@ -6,6 +6,7 @@ use std::f64::consts::PI;
 
 const QUIET_SHARE: f64 = 0.12; // this part of a recording, its quietest, is taken to be noise only
 
+#[derive(Clone)]
 pub struct Heard {
     /// What the noise sounds like (`to_bands`).
     pub noise: Vec<f64>,
@@ -21,6 +22,7 @@ pub struct Heard {
 }
 
 /// The powers of every pitch in a moment, and how loud it was above the rumble.
+#[derive(Clone)]
 struct Moment {
     power: Box<Curve>,
     db: f64,

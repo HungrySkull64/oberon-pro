@@ -1,6 +1,5 @@
 //! One standard two-pole filter (RBJ audio cookbook), and running sound through it.
 
-use super::keep::{Keep, Kept};
 use super::{frames_mut, RATE};
 use std::f64::consts::PI;
 
@@ -65,11 +64,5 @@ impl Filter {
             *q = y.map(|y| y as f32);
         }
         self.0 = [z1, z2];
-    }
-}
-
-impl Kept for Filter {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
     }
 }

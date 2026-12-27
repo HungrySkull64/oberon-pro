@@ -1,3 +1,4 @@
+use super::chain::{Chain, Step};
 use super::*;
 
 /// Every effect the engine has, with values that make it do something. A lasting tone stands in
@@ -35,7 +36,7 @@ fn step(kind: &str) -> Step {
         lists: vec![("spots".into(), vec![0.2, 0.4, 300.0, 2000.0, f64::NAN])],
         ..Values::default()
     };
-    Step { kind: kind.into(), kept: Vec::new(), values, t: 0.0, block: 0, places: Vec::new() }
+    Step { id: 1, kind: kind.into(), values, t: 0.0, block: 0, places: Vec::new() }
 }
 
 const KINDS: [&str; 13] = [
@@ -53,8 +54,9 @@ fn tone(frames: usize) -> Vec<f32> {
 fn in_pieces(s: &[f32], kind: &str, size: usize) -> Vec<f32> {
     let mut s = s.to_vec();
     let mut step = step(kind);
+    let mut chain = Chain::default();
     for part in s.chunks_mut(2 * size) {
-        step.kept = run_step(part, &step).unwrap();
+        assert!(chain.run(part, &step));
         step.t += size as f64 / RATE;
     }
     s
@@ -74,18 +76,34 @@ fn effects_sound_the_same_however_the_sound_is_cut_up() {
 }
 
 #[test]
-fn going_back_gives_the_same_sound_again() {
+fn a_copy_goes_on_from_where_it_was_made() {
     let s = tone(12000);
     for kind in KINDS {
-        let mut step = step(kind);
-        step.kept = run_step(&mut s.clone(), &step).unwrap();
-        let again = || {
-            let mut next = s.clone();
-            run_step(&mut next, &step).unwrap();
-            next
+        let next = |chain: &mut Chain| {
+            let mut s = s.clone();
+            assert!(chain.run(&mut s, &step(kind)));
+            s
         };
-        assert_eq!(again(), again(), "{kind}");
+        let mut chain = Chain::default();
+        next(&mut chain);
+        let mut copy = chain.clone();
+        let second = next(&mut chain);
+        next(&mut chain);
+        assert_eq!(next(&mut copy), second, "{kind}");
     }
+}
+
+#[test]
+fn two_of_the_same_effect_do_not_mix_up() {
+    let (first, second) = (step("limiter"), Step { id: 2, ..step("limiter") });
+    let mut chain = Chain::default();
+    let mut s = tone(5000);
+    chain.run(&mut s, &first);
+    chain.run(&mut s, &second);
+    let mut apart = tone(5000);
+    Chain::default().run(&mut apart, &first);
+    Chain::default().run(&mut apart, &second);
+    assert_eq!(s, apart);
 }
 
 #[test]
@@ -94,7 +112,7 @@ fn a_control_that_moves_has_a_value_for_each_block() {
     let mut step = step("limiter");
     step.block = 64;
     step.values.numbers = [0.0, 6.0, 12.0].iter().flat_map(|boost| [*boost, -1.0, 120.0]).collect();
-    run_step(&mut s, &step).unwrap();
+    assert!(Chain::default().run(&mut s, &step));
     // It holds sound back by 96: the first block comes out in the second, and so on.
     assert!((s[2 * 100] - 0.1).abs() < 1e-6);
     assert!((s[2 * 180] - 0.1 * db_gain(6.0) as f32).abs() < 1e-6);
@@ -103,11 +121,11 @@ fn a_control_that_moves_has_a_value_for_each_block() {
 #[test]
 fn what_is_not_known_or_damaged_does_no_harm() {
     let mut s = tone(5000);
-    assert!(run_step(&mut s, &step("nothing")).is_none());
+    assert!(!Chain::default().run(&mut s, &step("nothing")));
     assert_eq!(s, tone(5000));
     let mut empty = step("rescue");
     empty.values = Values { lists: vec![("profile".into(), vec![1.0; 3])], ..Values::default() };
-    run_step(&mut s, &empty).unwrap();
+    assert!(Chain::default().run(&mut s, &empty));
     assert!(s.iter().all(|v| v.is_finite()));
 }
 

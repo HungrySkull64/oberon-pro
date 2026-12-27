@@ -2,15 +2,16 @@
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
-use oberon_core::sound::{self, check, spectrum, Step, Values};
+use oberon_core::sound::chain::{Chain, Step};
+use oberon_core::sound::{check, spectrum, Values};
 use std::collections::HashMap;
 
 /// One effect to be put on a piece of sound (src/app/fx/engine-steps.js).
 #[napi(object)]
 pub struct JsStep {
+    /// Which of a clip's effects it is. The same one goes on where it was.
+    pub id: i64,
     pub kind: String,
-    /// What it gave back for the piece before, if there was one.
-    pub kept: Option<Uint8Array>,
     /// Where the sound that it gets starts in the clip's media, in seconds.
     pub t: f64,
     /// Sample frames that each set of values is for; 0 when there is only one.
@@ -25,23 +26,11 @@ pub struct JsStep {
     pub places: Option<Float64Array>,
 }
 
-#[napi(object)]
-pub struct EffectSound {
-    pub s: Float32Array,
-    /// What each of the effects remembers, to be given with the next piece. Never changed
-    /// again, so any piece can be gone back to.
-    pub kept: Vec<Uint8Array>,
-}
-
-/// Puts effects on stereo sound, one after the other.
-#[napi]
-pub fn sound_effects(s: Float32Array, steps: Vec<JsStep>) -> Result<EffectSound> {
-    let mut s = s.to_vec();
-    let mut kept = Vec::with_capacity(steps.len());
-    for x in steps {
-        let step = Step {
+impl From<JsStep> for Step {
+    fn from(x: JsStep) -> Step {
+        Step {
+            id: x.id,
             kind: x.kind,
-            kept: x.kept.map(|kept| kept.to_vec()).unwrap_or_default(),
             values: Values {
                 names: x.names,
                 numbers: x.numbers.to_vec(),
@@ -52,13 +41,63 @@ pub fn sound_effects(s: Float32Array, steps: Vec<JsStep>) -> Result<EffectSound>
             t: x.t,
             block: x.block as usize,
             places: x.places.map(|places| places.to_vec()).unwrap_or_default(),
-        };
-        let Some(after) = sound::run_step(&mut s, &step) else {
-            return Err(Error::from_reason(format!("The engine has no sound effect \"{}\"", step.kind)));
-        };
-        kept.push(after.into());
+        }
     }
-    Ok(EffectSound { s: s.into(), kept })
+}
+
+/// The effects on one sound. They remember what they need from piece to piece, so pieces
+/// must arrive in order.
+#[napi]
+pub struct EffectChain {
+    chain: Chain,
+}
+
+/// A chain as it was at some moment.
+#[napi(custom_finalize)]
+pub struct EffectMark {
+    chain: Chain,
+    /// What JavaScript was told that it takes.
+    weight: i64,
+}
+
+impl ObjectFinalize for EffectMark {
+    fn finalize(self, env: Env) -> Result<()> {
+        env.adjust_external_memory(-self.weight).map(|_| ())
+    }
+}
+
+#[napi]
+impl EffectChain {
+    #[napi(constructor)]
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
+        EffectChain { chain: Chain::default() }
+    }
+
+    /// Puts effects on the next piece of stereo sound, one after the other.
+    #[napi]
+    pub fn run(&mut self, s: Float32Array, steps: Vec<JsStep>) -> Result<Float32Array> {
+        let mut s = s.to_vec();
+        for step in steps.into_iter().map(Step::from) {
+            if !self.chain.run(&mut s, &step) {
+                return Err(Error::from_reason(format!("The engine has no sound effect \"{}\"", step.kind)));
+            }
+        }
+        Ok(s.into())
+    }
+
+    #[napi]
+    pub fn mark(&self, env: Env) -> Result<EffectMark> {
+        let weight = self.chain.weight() as i64;
+        env.adjust_external_memory(weight)?;
+        Ok(EffectMark { chain: self.chain.clone(), weight })
+    }
+
+    /// Goes back to a mark, as often as wanted.
+    #[napi]
+    pub fn back(&mut self, mark: &EffectMark) {
+        self.chain = mark.chain.clone();
+    }
 }
 
 /// The strongest each pitch is in any of the pieces of 2048 sample frames in `s`.

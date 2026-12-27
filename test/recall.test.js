@@ -110,6 +110,18 @@ test('going back gives the same sound again, echoes, late effects and all', () =
   }
 });
 
+test('going back forgets the effects added since', () => {
+  const { w, c } = open();
+  const [straight, again] = [w.openHeardSound(c, 0), w.openHeardSound(c, 0)];
+  read(straight, 1);
+  read(again, 1);
+  const back = again.mark();
+  c.effects = [echo(w)];
+  read(again, 3);
+  back();
+  assert.deepStrictEqual(read(again, 3), read(straight, 3));
+});
+
 test('a setting changed after going back sounds as if it had been changed there', () => {
   const { w, c } = open();
   const [before, after] = [[echo(w, { mix: 20 })], [echo(w, { mix: 70 })]];

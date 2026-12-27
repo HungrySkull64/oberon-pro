@@ -1,7 +1,6 @@
 'use strict';
-// Sound effects for loudness. run() changes a block of interleaved stereo samples
-// in place: samples, frames, params, state (kept between blocks) and media time
-// in seconds. How these are written: catalog.js and sound.js.
+// Sound effects for loudness and sides. They run in the engine (volume.rs and level.rs in
+// engine/core/src/sound/). How these are written: catalog.js and engine-steps.js.
 
 const SOUND_LEVEL_EFFECTS = [
   {
@@ -12,10 +11,6 @@ const SOUND_LEVEL_EFFECTS = [
     demo: { level: -9 },
     single: true,
     params: [num('level', 'Level', 0, [-60, 15], 'dB', { step: 0.1 })],
-    run(s, frames, p) {
-      const g = dbGain(p.level);
-      for (let i = 0; i < frames * 2; i++) s[i] *= g;
-    },
   },
 
   {
@@ -25,16 +20,6 @@ const SOUND_LEVEL_EFFECTS = [
     about: 'Left or right',
     demo: { pos: -75 },
     params: [num('pos', 'Position', 0, [-100, 100])],
-    run(s, frames, p) {
-      // The near side stays put, the far side drops away.
-      const x = p.pos / 100;
-      const l = x > 0 ? Math.cos((x * Math.PI) / 2) : 1;
-      const r = x < 0 ? Math.cos((x * Math.PI) / 2) : 1;
-      for (let i = 0; i < frames; i++) {
-        s[2 * i] *= l;
-        s[2 * i + 1] *= r;
-      }
-    },
   },
 
   {
@@ -57,7 +42,7 @@ const SOUND_LEVEL_EFFECTS = [
     name: 'Loud',
     about: 'As loud as you like without ever clipping',
     demo: { boost: 14 },
-    delay: 96, // `wait`, below
+    delay: LIMITER_DELAY,
     params: [
       num('boost', 'Boost', 8, [0, 30], 'dB'),
       num('top', 'Never above', -1, [-24, 0], 'dB'),
@@ -72,24 +57,5 @@ const SOUND_LEVEL_EFFECTS = [
     about: 'Silences room noise between words',
     demo: { threshold: -14, release: 30 },
     params: [num('threshold', 'Below', -42, [-80, 0], 'dB'), num('release', 'Fade', 180, [10, 1000], 'ms')],
-    run(s, frames, p, st) {
-      const open = dbGain(p.threshold);
-      const rise = Math.exp(-1 / (0.003 * FX_RATE));
-      const fall = Math.exp(-1 / ((p.release / 1000) * FX_RATE));
-      const hold = 0.08 * FX_RATE;
-      let g = st.g ?? 1;
-      let left = st.left ?? hold;
-      for (let i = 0; i < frames; i++) {
-        const peak = Math.max(Math.abs(s[2 * i]), Math.abs(s[2 * i + 1]));
-        if (peak >= open) left = hold;
-        else left--;
-        const want = left > 0 ? 1 : 0;
-        g = want + (g - want) * (want > g ? rise : fall);
-        s[2 * i] *= g;
-        s[2 * i + 1] *= g;
-      }
-      st.g = g;
-      st.left = Math.max(0, left);
-    },
   },
 ];

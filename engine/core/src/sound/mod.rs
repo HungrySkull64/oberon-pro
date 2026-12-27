@@ -2,34 +2,48 @@
 //! in place and remembers what it needs between pieces, so pieces must arrive in order.
 //!
 //! To add one: a struct that is an `Effect`, in the file of its group, and a line in
-//! `new_effect`. What it remembers goes back to the caller after every piece and comes along
-//! with the next (`keep`), so that playing can go back to any piece.
+//! `new_effect`. It has to be `Clone`: playing goes back to a piece by way of a copy.
 //!
-//! - `keep`: an effect's memory as bytes, and back
+//! - `chain`: the effects on one sound, alive from piece to piece
 //! - `params`: the values its controls have
 //! - `filter`, `line`: a filter and a delay line, which most effects are made of
 //! - `spectrum`: sound taken apart into its pitches and put together again
 //! - `clean`: takes noise, wind and a room's echo out of those
 //! - `mend`: rebuilds short damaged stretches
 //! - `check`: hears what is wrong with a recording
-//! - `level`, `repair`, `rescue`, `spots`: the effects
+//! - `samples`, `pitch`, `reverb`: other parts that several effects share
+//! - `loudness`: how loud something sounds to people
 //! - `stretch`: plays sound faster or slower at its own pitch; not an effect
+//! - the others: the effects, by group
 
+pub mod chain;
 pub mod check;
 mod clean;
 pub mod filter;
-pub mod keep;
+mod filters;
 mod level;
 pub mod line;
+pub mod loudness;
 mod mend;
+mod motion;
+mod originals;
 pub mod params;
+mod pitch;
 mod repair;
 mod rescue;
+mod reverb;
+mod rhythm;
+mod samples;
+mod space;
 pub mod spectrum;
 mod spots;
 pub mod stretch;
+mod synth;
+mod tone;
+mod voice;
+mod volume;
 
-use keep::Keep;
+use chain::Copied;
 pub use params::{Params, Values};
 
 /// Sample frames in a second, everywhere.
@@ -38,26 +52,70 @@ pub const RATE: f64 = 48000.0;
 pub trait Effect {
     /// Changes `s`, stereo sound with left and right by turns.
     fn run(&mut self, s: &mut [f32], p: &Params, at: &At);
-    /// Everything it remembers, one field after the other: saves them or gets them back.
-    fn keep(&mut self, k: &mut Keep);
+    /// Bytes it remembers, for those with seconds of sound: JavaScript has to know when
+    /// much memory waits to be let go.
+    fn weight(&self) -> usize {
+        0
+    }
 }
 
 /// The effect called `kind` in the app's list, if the engine has it.
-pub fn new_effect(kind: &str) -> Option<Box<dyn Effect>> {
+pub fn new_effect(kind: &str) -> Option<Box<dyn Copied>> {
     Some(match kind {
+        "air" => Box::new(tone::Air::default()),
+        "backwards" => Box::new(rhythm::Backwards::default()),
+        "bass" => Box::new(tone::Bass::default()),
+        "bounce" => Box::new(space::Bounce::default()),
+        "chop" => Box::new(rhythm::Chop::default()),
+        "chorus" => Box::new(motion::Chorus::default()),
         "clicks" => Box::new(repair::Clicks::default()),
+        "crush" => Box::new(tone::Crush::default()),
+        "cut" => Box::new(filters::Cut::default()),
         "deess" => Box::new(level::SoftS::default()),
         "denoise" => Box::new(repair::Denoise::default()),
+        "drive" => Box::new(tone::Drive),
         "dry" => Box::new(repair::Dry::default()),
+        "echo" => Box::new(space::Echo::default()),
+        "eq" => Box::new(filters::Tone::default()),
+        "equalizer" => Box::new(filters::Equalizer::default()),
         "even" => Box::new(rescue::Even::default()),
+        "gate" => Box::new(volume::Gate::default()),
+        "harmony" => Box::new(voice::Harmony::default()),
         "hum" => Box::new(repair::Hum::default()),
         "leveler" => Box::new(level::Leveler::default()),
         "limiter" => Box::new(level::Limiter::default()),
+        "middle" => Box::new(voice::Middle::default()),
+        "nextroom" => Box::new(space::NextRoom::default()),
+        "orbit" => Box::new(motion::Orbit::default()),
+        "pan" => Box::new(volume::Pan),
+        "phaser" => Box::new(motion::Phaser::default()),
+        "phone" => Box::new(voice::Phone::default()),
+        "pitch" => Box::new(voice::Pitch::default()),
         "polish" => Box::new(rescue::Polish::default()),
+        "pump" => Box::new(rhythm::Pump::default()),
         "rescue" => Box::new(rescue::Rescue::default()),
+        "ring" => Box::new(voice::Ring::default()),
+        "room" => Box::new(space::Room::default()),
+        "shoreline" => Box::new(originals::Shoreline::default()),
+        "siren" => Box::new(originals::Siren::default()),
+        "speaker" => Box::new(voice::Speaker::default()),
         "spots" => Box::new(spots::Spots::default()),
+        "stutter" => Box::new(rhythm::Stutter::default()),
+        "submerge" => Box::new(originals::Submerge::default()),
+        "sweep" => Box::new(filters::Sweep::default()),
+        "synthvoice" => Box::new(synth::VoiceSynth::default()),
+        "talk" => Box::new(voice::Talk::default()),
+        "tapestop" => Box::new(rhythm::TapeStop::default()),
+        "tide" => Box::new(originals::Tide),
+        "tremble" => Box::new(motion::Tremble),
         "unclip" => Box::new(repair::Unclip::default()),
+        "vinyl" => Box::new(tone::Vinyl::default()),
+        "volume" => Box::new(volume::Volume),
+        "wah" => Box::new(motion::Wah::default()),
+        "whirlpool" => Box::new(originals::Whirlpool::default()),
+        "width" => Box::new(space::Width),
         "wind" => Box::new(repair::Wind::default()),
+        "wobble" => Box::new(motion::Wobble::default()),
         _ => return None,
     })
 }
@@ -84,39 +142,6 @@ impl At<'_> {
         let i = (along as usize).min(last);
         self.places[i] + (self.places[i + 1] - self.places[i]) * (along - i as f64)
     }
-}
-
-/// One effect to be put on a piece of sound.
-pub struct Step {
-    pub kind: String,
-    /// What it remembers of the piece before; empty at the start.
-    pub kept: Vec<u8>,
-    pub values: Values,
-    /// Where the sound that it gets starts in the clip's media, in seconds.
-    pub t: f64,
-    /// Sample frames that each set of values is for; 0 when there is only one.
-    pub block: usize,
-    /// Where in the recording it is from, for an effect that asks.
-    pub places: Vec<f64>,
-}
-
-/// Puts an effect on `s`. Gives what it remembers for the next piece, or None if there is no
-/// such effect here.
-pub fn run_step(s: &mut [f32], step: &Step) -> Option<Vec<u8>> {
-    let mut effect = new_effect(&step.kind)?;
-    if !step.kept.is_empty() {
-        effect.keep(&mut Keep::load(&step.kept));
-    }
-    let frames = s.len() / 2;
-    let block = if step.block == 0 { frames.max(1) } else { step.block };
-    for (i, part) in s.chunks_mut(2 * block).enumerate() {
-        let first = i * block;
-        let at = At { t: step.t + first as f64 / RATE, places: &step.places, first };
-        effect.run(part, &step.values.at(i), &at);
-    }
-    let mut kept = Keep::save();
-    effect.keep(&mut kept);
-    Some(kept.bytes())
 }
 
 /// How many times louder `db` decibels is.

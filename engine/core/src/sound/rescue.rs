@@ -3,7 +3,6 @@
 
 use super::clean::{Cleaner, Want};
 use super::filter::{shape, Filter, Kind};
-use super::keep::{Keep, Kept};
 use super::level::{Leveler, Leveling, Limiter, SoftS, LIMITER_WAIT};
 use super::line::Line;
 use super::repair::{is_flipped, noise_wanted, Hum, LowCut};
@@ -12,6 +11,7 @@ use super::{db_gain, frames_mut, glide_over, At, Effect, Params, RATE};
 // ---------- Rescue Recording ----------
 
 /// Fixes a bad recording all at once.
+#[derive(Clone)]
 pub struct Rescue {
     hum: Hum,
     cleaner: Cleaner,
@@ -61,23 +61,12 @@ impl Effect for Rescue {
         self.ride.run(s, &goal);
         self.limiter.limit(s, 0.0, -1.0, 120.0);
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.hum);
-        k.one(&mut self.cleaner);
-        k.one(&mut self.wait);
-        k.one(&mut self.cut);
-        k.one(&mut self.clear);
-        k.one(&mut self.soft);
-        k.one(&mut self.ride);
-        k.one(&mut self.limiter);
-    }
 }
 
 // ---------- Voice Polish ----------
 
 /// Makes a clean voice sound produced: warm, clear and close.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Polish {
     low: [Filter; 2],
     clear: ClearVoice,
@@ -99,20 +88,12 @@ impl Effect for Polish {
         self.soft.soften(s, p.num("softs"), -32.0, 5500.0);
         self.limiter.limit(s, p.num("level"), -1.0, 100.0);
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.low);
-        k.one(&mut self.clear);
-        self.leveler.keep(k);
-        k.one(&mut self.soft);
-        k.one(&mut self.limiter);
-    }
 }
 
 // ---------- Even Loudness ----------
 
 /// Rides the volume: brings up quiet talkers and holds back loud ones.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Even {
     ride: Ride,
     limiter: Limiter,
@@ -124,17 +105,12 @@ impl Effect for Even {
         self.ride.run(s, &Goal { level, strength, most, speed, voice: p.maybe("voice") });
         self.limiter.limit(s, 0.0, -1.0, 120.0);
     }
-
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.ride);
-        k.one(&mut self.limiter);
-    }
 }
 
 // ---------- Steps ----------
 
 /// Less mud, more of what makes words clear, and more air: each 0 to 100.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct ClearVoice([Filter; 3]);
 
 impl ClearVoice {
@@ -148,13 +124,8 @@ impl ClearVoice {
     }
 }
 
-impl Kept for ClearVoice {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.0);
-    }
-}
-
 /// Where `Ride` is going: `level` in dB, at most `most` dB away from how it was.
+#[derive(Clone)]
 struct Goal {
     level: f64,
     strength: f64,
@@ -167,7 +138,7 @@ struct Goal {
 const LOOK: usize = 64; // samples between two looks at the loudness
 
 /// Follows how loud the voice is, leaving pauses out, and moves it towards the goal.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Ride {
     going: bool,
     n: usize,
@@ -225,17 +196,5 @@ impl Ride {
             _ => 0.08,
         };
         *usual += over * ((step * speed * share) / 1.2).min(1.0);
-    }
-}
-
-impl Kept for Ride {
-    fn keep(&mut self, k: &mut Keep) {
-        k.one(&mut self.going);
-        k.one(&mut self.n);
-        k.one(&mut self.sum);
-        k.one(&mut self.near);
-        k.one(&mut self.usual);
-        k.one(&mut self.g);
-        k.one(&mut self.to);
     }
 }
