@@ -109,6 +109,8 @@ contextBridge.exposeInMainWorld('oberon', {
   soundEffects: (s, steps) => need().soundEffects(s, steps),
   pitchPowers: (s) => need().pitchPowers(s),
   checkSound: (pieces) => need().checkSound(pieces),
+  // Sound at another speed with its own pitch (engine/core/src/sound/stretch.rs).
+  stretch: (heard, first, next, goals) => need().stretch(heard, first, next, goals),
   // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),

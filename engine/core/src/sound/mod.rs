@@ -1,5 +1,5 @@
-//! Sound effects. Each changes interleaved stereo sound in place and remembers what it
-//! needs between pieces, so pieces must arrive in order.
+//! Sound effects, and sound at another speed. Each effect changes interleaved stereo sound
+//! in place and remembers what it needs between pieces, so pieces must arrive in order.
 //!
 //! To add one: a struct that is an `Effect`, in the file of its group, and a line in
 //! `new_effect`. What it remembers goes back to the caller after every piece and comes along
@@ -13,6 +13,7 @@
 //! - `mend`: rebuilds short damaged stretches
 //! - `check`: hears what is wrong with a recording
 //! - `level`, `repair`, `rescue`, `spots`: the effects
+//! - `stretch`: plays sound faster or slower at its own pitch; not an effect
 
 pub mod check;
 mod clean;
@@ -26,6 +27,7 @@ mod repair;
 mod rescue;
 pub mod spectrum;
 mod spots;
+pub mod stretch;
 
 use keep::Keep;
 pub use params::{Params, Values};

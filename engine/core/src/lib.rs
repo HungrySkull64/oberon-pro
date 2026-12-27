@@ -12,7 +12,7 @@
 //! - `beats`: a song's tempo and where its beats fall
 //! - `motion`: how the camera moved, for steadying shaky footage
 //! - `line_up`: how far recordings of the same moment are out of step
-//! - `sound`: sound effects, and hearing what is wrong with a recording
+//! - `sound`: sound effects, playing at another speed, and hearing what is wrong with a recording
 //! - `strip`: small pictures of a clip, to follow a moving playhead
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 

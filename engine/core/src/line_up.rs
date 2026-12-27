@@ -190,12 +190,12 @@ fn like_at(x: &Row, y: &Row, lag: i64, least: f64) -> Option<f64> {
 
 /// The sums of p times p, q times q and p times q. Eight at a time, which the processor
 /// can do side by side.
-fn products(p: &[f32], q: &[f32]) -> [f64; 3] {
+pub(crate) fn products<T: Copy + Into<f64>>(p: &[T], q: &[T]) -> [f64; 3] {
     const LANES: usize = 8;
     let mut sums = [[0f64; LANES]; 3];
-    let mut add = |p: &[f32], q: &[f32]| {
+    let mut add = |p: &[T], q: &[T]| {
         for (i, (a, b)) in p.iter().zip(q).enumerate() {
-            let (a, b) = (f64::from(*a), f64::from(*b));
+            let (a, b): (f64, f64) = ((*a).into(), (*b).into());
             sums[0][i] += a * a;
             sums[1][i] += b * b;
             sums[2][i] += a * b;

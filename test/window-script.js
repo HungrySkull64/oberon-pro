@@ -1,7 +1,7 @@
 'use strict';
 // Loads the window's plain-data scripts (src/app/) for testing, in the order given,
 // and returns the names asked for. `around` stands in for what they use from the
-// rest of the window.
+// rest of the window. The engine's sums on sound are the real ones.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

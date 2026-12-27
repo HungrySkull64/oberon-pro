@@ -1,13 +1,12 @@
 'use strict';
 // A clip's sound in timeline order, ready to be mixed. Most clips are read
 // straight from the engine. One in a beat blend, or that plays at another speed or
-// backwards, is stretched to follow (blend-math.js) without changing its pitch: the sound is cut into short
-// pieces, laid closer together or further apart, each moved a little to where it
-// joins the one before best, and crossfaded.
+// backwards, is stretched to follow (blend-math.js) without changing its pitch. The engine
+// makes that sound in pieces (engine/core/src/sound/stretch.rs); this reads the media for
+// it and says where in the media each piece should be.
 
 const STRETCH_PIECE = 1920; // sample frames: 40 ms
-const STRETCH_REACH = 560; // how far a piece may move to join well
-const STRETCH_LOOSE = 240; // up to this far out of place (5 ms), just carry on
+const STRETCH_REACH = 564; // a piece starts at most this far from where it should be, to join well
 
 const isStretched = (c) => playsOtherwise(c) || bentParts(c).length > 0;
 
@@ -56,35 +55,39 @@ function stretched(player, first, from, at) {
   let next = at(from); // where the piece before would carry on
   let done = false;
 
-  const piece = () => {
-    const goal = at(from + made / AUDIO_RATE);
-    const need = Math.max(next, goal + STRETCH_REACH) + STRETCH_PIECE + 4;
-    if (!readUpTo(player, heard, need)) return null;
-    if (goal >= heard.first + heard.s.length / 2) {
-      done = true;
-      return null;
+  const goalAfter = (pieces) => at(from + (made + pieces * STRETCH_PIECE) / AUDIO_RATE);
+
+  // The goals of the next pieces that can be made now, `most` at most, and of the one
+  // after them. `end`: the media's sample they need the sound up to.
+  const readyGoals = (most) => {
+    const goals = [goalAfter(0)];
+    let start = next; // how far on the piece before can carry on
+    let end = next;
+    while (goals.length <= most) {
+      const goal = goals.at(-1);
+      const need = Math.max(start, goal + STRETCH_REACH) + STRETCH_PIECE;
+      if (!readUpTo(player, heard, need)) break;
+      done = goal >= heard.first + heard.s.length / 2;
+      if (done) break;
+      goals.push(goalAfter(goals.length));
+      start = goal + STRETCH_REACH + STRETCH_PIECE;
+      end = Math.max(end, need);
     }
-    const exact = at(from + (made + STRETCH_PIECE) / AUDIO_RATE) - goal === STRETCH_PIECE;
-    let to = exact ? goal : next;
-    if (!exact && Math.abs(next - goal) > STRETCH_LOOSE) to = bestJoin(heard, next, goal);
-    const out = crossfaded(heard, next, to);
-    next = to + STRETCH_PIECE;
-    made += STRETCH_PIECE;
-    forgetBefore(heard, Math.min(next, goal) - 4 * STRETCH_REACH);
-    return out;
+    return { goals, end };
   };
 
   return {
     readAudio(most) {
-      const pieces = [];
-      do {
-        const p = done ? null : piece();
-        if (!p) break;
-        pieces.push(p);
-      } while ((pieces.length + 1) * STRETCH_PIECE * 2 <= most);
-      const out = new Float32Array(pieces.length * STRETCH_PIECE * 2);
-      pieces.forEach((p, i) => out.set(p, i * STRETCH_PIECE * 2));
-      return out;
+      if (done) return new Float32Array(0);
+      const { goals, end } = readyGoals(Math.max(1, Math.floor(most / (2 * STRETCH_PIECE))));
+      if (goals.length < 2) return new Float32Array(0);
+      const first = Math.max(heard.first, Math.min(next, goals[0] - STRETCH_REACH));
+      const part = heard.s.slice(2 * (first - heard.first), 2 * (end - heard.first));
+      const out = ob.stretch(part, first, next, goals);
+      next = out.next;
+      made += out.sound.length / 2;
+      forgetBefore(heard, Math.min(next, goalAfter(0)) - 4 * STRETCH_REACH);
+      return out.sound;
     },
     ended: () => done,
     stop: () => player.stop(),
@@ -136,45 +139,4 @@ function forgetBefore(heard, n) {
   heard.s = heard.s.slice(gone * 2);
   heard.first = n;
   while (heard.reads[1]?.first <= n) heard.reads.shift();
-}
-
-// Media sample frame n of channel ch; silence before the start and after the end.
-const heardAt = (heard, n, ch) => heard.s[(n - heard.first) * 2 + ch] || 0;
-
-// One piece that carries on from `a` and ends up in the sound at `b`.
-function crossfaded(heard, a, b) {
-  const out = new Float32Array(STRETCH_PIECE * 2);
-  for (let i = 0; i < STRETCH_PIECE; i++) {
-    const k = a === b ? 1 : 0.5 - 0.5 * Math.cos((Math.PI * (i + 0.5)) / STRETCH_PIECE);
-    for (let ch = 0; ch < 2; ch++)
-      out[2 * i + ch] = heardAt(heard, a + i, ch) * (1 - k) + heardAt(heard, b + i, ch) * k;
-  }
-  return out;
-}
-
-// The place near `goal` where the sound is most like the sound at `from`: looked
-// for in steps of four samples, then exactly.
-function bestJoin(heard, from, goal) {
-  const alike = (to, step) => {
-    let same = 0;
-    let size = 1e-9;
-    for (let i = 0; i < STRETCH_PIECE; i += step) {
-      const x = heardAt(heard, from + i, 0) + heardAt(heard, from + i, 1);
-      const y = heardAt(heard, to + i, 0) + heardAt(heard, to + i, 1);
-      same += x * y;
-      size += y * y;
-    }
-    return same / Math.sqrt(size);
-  };
-  const best = (places, step) => {
-    let top = { to: goal, score: -Infinity };
-    for (const to of places) {
-      const score = alike(to, step);
-      if (score > top.score) top = { to, score };
-    }
-    return top.to;
-  };
-  const range = (middle, reach, step) =>
-    Array.from({ length: Math.floor((2 * reach) / step) + 1 }, (_, i) => middle - reach + i * step);
-  return best(range(best(range(goal, STRETCH_REACH, 4), 8), 3, 1), 2);
 }

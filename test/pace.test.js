@@ -62,6 +62,20 @@ test('fast sound is shorter and keeps its pitch', () => {
   endPace();
 });
 
+test('sound at any speed is the same however much of it is read at a time', () => {
+  for (const speed of [0.3, 0.5, 0.8, 1.7, 4]) {
+    setPace(speed);
+    const read = (most) => {
+      const player = atPace(tone(331));
+      const parts = [];
+      while (!player.ended()) parts.push(...player.readAudio(most));
+      return parts;
+    };
+    assert.deepStrictEqual(read(RATE / 2), read(1), `${speed}×`);
+  }
+  endPace();
+});
+
 test('a picture that trails skips ahead, but not at an easy speed', () => {
   const started = [];
   const v = { player: { frameReady: () => false, start: (t, back) => started.push(t, back) } };

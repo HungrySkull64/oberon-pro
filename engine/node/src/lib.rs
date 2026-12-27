@@ -3,6 +3,7 @@
 
 pub mod line_up;
 pub mod sound;
+pub mod stretch;
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
