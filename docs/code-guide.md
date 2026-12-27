@@ -82,10 +82,11 @@ People keep their project files for years, so what is in them must keep its mean
 Videos and projects can come from anyone, so nothing in them is trusted:
 
 - Give FFmpeg a media file only through `ffmpeg::add_input` (engine) or `inputArgs` (`src/main/ffmpeg.js`). They stop a file from making it open other files or web addresses. A new kind of file goes on both lists.
-- Check what comes out of a project where it is read (`project-file.js`): numbers are numbers, sizes are above zero. Unpack with a limit.
+- Check what comes out of a project where it is read (`project-file.js`): numbers are numbers, sizes are above zero, times end somewhere (`isMoment`). Unpack with a limit. `effect-values.js` checks every control's value by its kind, so a new kind of control goes in its list too.
+- The engine sets its own limit on any size it is given before making room for it. A task does its work inside `careful`, and every other function has `#[napi(catch_unwind)]`: without them, one slip closes the whole app.
 - Never look for a file a project names before `network-places.js` has had its say.
 - Put text on the page with `textContent` or `make()`, never as HTML.
-- The window can't leave its page or go online (`src/main/guard.js`), and the preload only writes to files the user picked. Keep it that way when adding to the preload.
+- The window can't leave its page, go online or load a file from another computer (`src/main/guard.js`), and the preload only writes to files the user picked. Keep it that way when adding to the preload.
 - Start other programs by their full path.
 - `npm run check:parts` looks for known problems in the parts the app is built on. CI runs it with every build, and a problem in something that ships stops the build. The cure is nearly always a newer version.
 

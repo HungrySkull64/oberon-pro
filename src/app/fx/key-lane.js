@@ -42,7 +42,7 @@ function keyLane(c, id, params) {
     keys.forEach((k, i) => {
       dots[i].style.left = `${place.x(k.t)}%`;
       dots[i].style.top = `${place.y(k.v, keys)}%`;
-      if (p.type === 'color') dots[i].style.background = k.v;
+      if (p.type === 'color') dots[i].style.backgroundColor = k.v;
       dots[i].classList.toggle('outside', k.t < c.in - KEY_NEAR || k.t > c.out + KEY_NEAR);
     });
     if (!flat) line.setAttribute('points', curvePoints(c, e, p, place, keys));

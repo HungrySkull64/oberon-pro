@@ -135,6 +135,7 @@ function unpackProject(data, known) {
     lost += thingsIn(parts[i].clips).length - s.work.clips.length;
   });
   dropLoops(sequences);
+  dropTooDeep(sequences);
   return {
     sequences,
     now: sequences.find((s) => s.id === data.now) || sequences[0],
@@ -173,19 +174,14 @@ function readWork(s, part, places, known) {
   const most = (key) => clips.reduce((n, c) => Math.max(n, c[key] || 0), 0);
   Object.assign(s.work, {
     clips,
-    markers: (isList(part.markers) ? part.markers : []).filter(isNumber),
+    markers: (isList(part.markers) ? part.markers : []).filter(isMoment),
     markIn: numberOr(part.marks?.in, null),
     markOut: numberOr(part.marks?.out, null),
-    playhead: Math.max(0, numberOr(part.view?.playhead, 0)),
-    zoom: Math.max(0.01, numberOr(part.view?.zoom, 60)),
+    playhead: within(numberOr(part.view?.playhead, 0), [0, LONGEST]),
+    zoom: within(numberOr(part.view?.zoom, 60), [0.01, 1e4]),
     nextId: most('id') + 1,
     nextLink: most('link') + 1,
   });
-}
-
-// A sequence that has itself inside, however deep, would never end.
-function dropLoops(sequences) {
-  for (const s of sequences) s.work.clips = s.work.clips.filter((c) => !isSequence(c.m) || !holds(c.m, s));
 }
 
 function readFolders(list) {
@@ -208,7 +204,7 @@ function isInfo(info) {
   const above0 = (n) => isNumber(n) && n > 0;
   if (video && ![video.width, video.height, video.fpsNum, video.fpsDen].every(above0)) return false;
   if (audio && !isThing(audio)) return false;
-  return duration === null || (isNumber(duration) && duration >= 0);
+  return duration === null || (isMoment(duration) && duration >= 0);
 }
 
 function readMediaItem(m, folders) {
@@ -230,7 +226,8 @@ function readMediaItem(m, folders) {
 
 // A song's tempo (sound/tempo.js); without one it is found again when wanted.
 function readBeat(b) {
-  if (!isThing(b) || ![b.bpm, b.first, b.sure].every(isNumber)) return null;
+  if (!isThing(b) || ![b.bpm, b.first, b.sure].every(isMoment)) return null;
+  if (b.bpm !== 0 && (b.bpm < 10 || b.bpm > 1000)) return null; // 0: it has none
   return { bpm: b.bpm, first: b.first, sure: b.sure, ...(b.mine && { mine: true }) };
 }
 
@@ -283,7 +280,7 @@ function mediaOfClip(place, sequence, { media, sequences }) {
 function readEffects(list, known) {
   const effects = (isList(list) ? list : []).filter((e) => isThing(e) && isThing(e.params));
   return {
-    effects: effects.filter((e) => known.effect(e.type)),
+    effects: effects.filter((e) => known.effect(e.type)).map(known.fitting),
     unknownEffects: effects.filter((e) => !known.effect(e.type)),
   };
 }
@@ -291,7 +288,7 @@ function readEffects(list, known) {
 function readClip({ media: place, sequence, ...c }, places, tracks, known) {
   const m = mediaOfClip(place, sequence, places);
   if (!m || !tracks.some((t) => t.id === c.track)) return null;
-  if (![c.id, c.start, c.in, c.out].every(isNumber) || c.out <= c.in) return null;
+  if (!isNumber(c.id) || ![c.start, c.in, c.out].every(isMoment) || c.out <= c.in) return null;
   const { effects, unknownEffects } = readEffects(c.effects, known);
   if (isMade({ m }) && ![...effects, ...unknownEffects].some((e) => known.layer(e.type))) return null;
   const clip = {
@@ -299,8 +296,8 @@ function readClip({ media: place, sequence, ...c }, places, tracks, known) {
     m,
     start: Math.max(0, c.start),
     effects,
-    tin: numberOr(c.tin, 0),
-    tout: numberOr(c.tout, 0),
+    tin: isMoment(c.tin) ? c.tin : 0,
+    tout: isMoment(c.tout) ? c.tout : 0,
     ...(unknownEffects.length && { unknownEffects }),
   };
   readExtras(clip);

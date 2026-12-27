@@ -8,6 +8,7 @@ function packWork() {
 
 const KNOWN_PARTS = {
   effect: (type) => EFFECT_BY_TYPE.has(type),
+  fitting: fittingEffect,
   layer: (type) => EFFECT_BY_TYPE.get(type)?.kind === 'layer',
   transition: (type) => TRANSITION_BY_TYPE.has(type) || type === 'beat',
 };

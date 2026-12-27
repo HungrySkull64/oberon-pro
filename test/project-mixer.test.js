@@ -8,12 +8,12 @@ const w = load(
   [
     ...['timeline/tracks.js', 'timeline/timeline.js', 'timeline/speed.js', 'color/curve.js', 'color/lut.js'],
     ...['export/plan.js', 'project/settings.js', 'mixer/strips.js', 'sequences/sequences.js', 'shapes/made.js'],
-    ...['subject/reel.js', 'project/project-file.js'],
+    ...['subject/reel.js', 'project/effect-values.js', 'project/nesting.js', 'project/project-file.js'],
   ],
   ['packProject', 'unpackProject', 'makeSequence'],
   { project: { fps: 30 } },
 );
-const known = { effect: (t) => t === 'echo', layer: () => false, transition: () => false };
+const known = { effect: (t) => t === 'echo', fitting: (e) => e, layer: () => false, transition: () => false };
 const echo = { id: 1, type: 'echo', on: true, params: { mix: 1 } };
 const later = { ...echo, type: 'from-later' };
 

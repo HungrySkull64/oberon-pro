@@ -221,3 +221,22 @@ test("projects saved under the app's earlier names still open", () => {
   for (const app of ['WaveCut Pro', 'Wave Cut Pro'])
     assert.doesNotThrow(() => unpackProject({ ...packed(), app }, known));
 });
+
+test('times and tempos no edit could have are left out', () => {
+  const data = packed();
+  const [clip] = data.clips;
+  data.clips = [clip, { ...clip, id: 8, start: 1e300 }, { ...clip, id: 9, out: 1e12 }, { ...clip, id: 10, tin: 1e99 }];
+  data.markers = [1, 1e200];
+  data.view = { playhead: 1e50, zoom: 1e50 };
+  const p = unpackProject(data, known);
+  assert.deepStrictEqual(plain(p.clips.map((c) => [c.id, c.tin])), [
+    [7, 0.5],
+    [10, 0],
+  ]);
+  assert.deepStrictEqual([p.lost, plain(p.markers), p.playhead, p.zoom], [2, [1], 1e7, 1e4]);
+  const beatOf = (beat) => plain(unpackProject({ ...data, media: [{ ...data.media[0], beat }] }, known).media[0].beat);
+  assert.deepStrictEqual(beatOf({ bpm: 0, first: 0, sure: 0 }), { bpm: 0, first: 0, sure: 0 }, 'a song without one');
+  assert.deepStrictEqual(beatOf({ bpm: 128, first: 1, sure: 1 }), { bpm: 128, first: 1, sure: 1 });
+  for (const bpm of [1e-9, -5, 1e6]) assert.strictEqual(beatOf({ bpm, first: 0, sure: 1 }), null);
+  assert.strictEqual(beatOf({ bpm: 120, first: 1e300, sure: 1 }), null);
+});

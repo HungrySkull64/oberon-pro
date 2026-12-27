@@ -15,6 +15,8 @@ const w = load(
     'sequences/sequences.js',
     'shapes/made.js',
     'subject/reel.js',
+    'project/effect-values.js',
+    'project/nesting.js',
     'project/project-file.js',
   ],
   ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade', 'makeSequence'],
@@ -35,6 +37,7 @@ function unpackProject(data, known) {
 }
 const known = {
   effect: (t) => ['blur', 'text'].includes(t),
+  fitting: (e) => e, // test/effect-values.test.js
   layer: (t) => t === 'text',
   transition: (t) => t === 'wipe',
 };

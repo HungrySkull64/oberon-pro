@@ -66,7 +66,13 @@ const clipsOf = (s) => (s === stage.now ? tl.clips : s.work.clips);
 const placedIn = (s) => new Set(clipsOf(s).flatMap((c) => (isSequence(c.m) ? [c.m] : [])));
 
 // Is x sequence s itself, or somewhere inside it?
-const holds = (s, x) => s === x || [...placedIn(s)].some((inner) => holds(inner, x));
+// `seen` are the ones looked in already, as one can be placed in many.
+function holds(s, x, seen = new Set()) {
+  if (s === x) return true;
+  if (seen.has(s)) return false;
+  seen.add(s);
+  return [...placedIn(s)].some((inner) => holds(inner, x, seen));
+}
 
 const usesOf = (m) => sequences.filter((s) => clipsOf(s).some((c) => c.m === m));
 
@@ -92,9 +98,10 @@ function bringBack(s) {
 }
 
 // The files these clips play, also inside sequences.
-const filesUsed = (clips) => [
-  ...new Set(clips.flatMap((c) => (isSequence(c.m) ? filesUsed(clipsOf(c.m)) : c.m.path)).filter(Boolean)),
-];
+function filesUsed(clips, seen = new Set()) {
+  const inside = (s) => (seen.has(s) ? [] : filesUsed(clipsOf(seen.add(s) && s), seen));
+  return [...new Set(clips.flatMap((c) => (isSequence(c.m) ? inside(c.m) : c.m.path)).filter(Boolean))];
+}
 
 function freeSequenceName(wanted, self) {
   const taken = new Set(sequences.filter((s) => s !== self).map((s) => s.name.toLowerCase()));

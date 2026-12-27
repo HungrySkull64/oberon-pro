@@ -52,3 +52,24 @@ test('sequences that hold each other, or one that is gone, do not stop a project
   assert.strictEqual(outer.work.clips.length, 1);
   assert.strictEqual(p.lost, 1);
 });
+
+// `count` sequences that each have the next one in them `times` times.
+function nested(count, times) {
+  const data = plain(w.packProject(twoSequences()));
+  const [inner, outer] = data.sequences;
+  const holding = (id) => Array.from({ length: times }, (_, i) => ({ ...outer.clips[0], id: i + 1, sequence: id }));
+  data.sequences = Array.from({ length: count }, (_, i) => ({ ...outer, id: i + 1, clips: holding(i + 2) }));
+  data.sequences.push({ ...inner, id: count + 1 });
+  return data;
+}
+
+test('sequences placed in each other over and over do not hang the app', () => {
+  assert.strictEqual(w.unpackProject(nested(8, 3), known).lost, 0, 'what people make stays');
+  const started = Date.now();
+  const doubled = w.unpackProject(nested(60, 2), known);
+  assert.ok(Date.now() - started < 5000);
+  const placed = (s) => s.work.clips.reduce((n, c) => n + 1 + (c.m.kind === 'sequence' ? placed(c.m) : 0), 0);
+  assert.ok(placed(doubled.sequences[0]) <= 1e5);
+  const deep = (s) => 1 + Math.max(0, ...s.work.clips.map((c) => (c.m.kind === 'sequence' ? deep(c.m) : 0)));
+  assert.ok(Math.max(...w.unpackProject(nested(60, 1), known).sequences.map(deep)) <= 33);
+});
