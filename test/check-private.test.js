@@ -112,12 +112,20 @@ test("the Mac app's zip opens, with links that lead through links", { skip: !can
     fs.writeFileSync(path.join(framework, 'Versions', 'A', 'Part'), Buffer.from(`\0${KEY}\0`));
     fs.symlinkSync('A', path.join(framework, 'Versions', 'Current'));
     fs.symlinkSync('Versions/Current/Part', path.join(framework, 'Part'));
-    fs.symlinkSync(['', 'Users', 'someperson', 'app'].join('/'), path.join(dir, 'app', 'home'));
     execFileSync('zip', ['-qry', 'app.zip', 'app'], { cwd: dir });
     const { count, trouble } = checkPath(path.join(dir, 'app.zip'));
-    assert.strictEqual(count, 4);
-    assert.strictEqual(trouble.length, 2);
-    assert.match(trouble.join('\n'), /Versions\/A\/Part: a Claude key/);
-    assert.match(trouble.join('\n'), /app\/home, line 1: /);
+    assert.strictEqual(count, 3);
+    assert.deepStrictEqual(trouble, ['app.zip/app/Part.framework/Versions/A/Part: a Claude key']);
+  });
+});
+
+// In a folder, as a Mac refuses to unzip a link that leads out of the zip.
+test('where a link points is read, and not followed', { skip: process.platform === 'win32' }, () => {
+  inFolder((dir) => {
+    fs.symlinkSync(['', 'Users', 'someperson', 'app'].join('/'), path.join(dir, 'home'));
+    const { count, trouble } = checkPath(dir);
+    assert.strictEqual(count, 1);
+    assert.strictEqual(trouble.length, 1);
+    assert.match(trouble[0], /\/home, line 1: /);
   });
 });
