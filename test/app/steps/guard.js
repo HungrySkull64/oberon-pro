@@ -57,6 +57,30 @@ module.exports = [
     },
   ],
   [
+    'the window looks for nothing on other computers',
+    async ({ app, page, wait }) => {
+      await app.evaluate(({ session }) => {
+        globalThis.stopped = [];
+        const note = ({ url, error }) => globalThis.stopped.push([url, error]);
+        session.defaultSession.webRequest.onErrorOccurred({ urls: ['file://*/*'] }, note);
+      });
+      const address = 'file://not-a-computer.invalid/share/a.png';
+      await page.evaluate((from) => {
+        const picture = new Image();
+        picture.onerror = () => {
+          window.gaveUp = true;
+        };
+        picture.src = from;
+      }, address);
+      await wait(() => window.gaveUp);
+      const stopped = await app.evaluate(({ session }) => {
+        session.defaultSession.webRequest.onErrorOccurred(null);
+        return globalThis.stopped;
+      });
+      assert.deepStrictEqual(stopped, [[address, 'net::ERR_BLOCKED_BY_CLIENT']]);
+    },
+  ],
+  [
     'the window writes no files but its own',
     async ({ page, dir }) => {
       const file = path.join(dir, 'not-asked-for.oberon');

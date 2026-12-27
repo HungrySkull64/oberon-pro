@@ -107,7 +107,7 @@ test('the other computers in a project, but not the one it is on', () => {
 });
 
 test('a description of a file that makes no sense is not trusted', () => {
-  const { isInfo } = load('project/project-file.js', ['isInfo']);
+  const { isInfo } = load(['project/effect-values.js', 'project/project-file.js'], ['isInfo']);
   const video = { codec: 'h264', width: 640, height: 360, fpsNum: 30, fpsDen: 1 };
   for (const good of [{ duration: 9, video }, { duration: null, video, audio: { codec: 'aac' } }, { video }])
     assert.ok(isInfo(good), JSON.stringify(good));
@@ -120,4 +120,14 @@ test('a description of a file that makes no sense is not trusted', () => {
     { duration: 9, audio: 'aac' },
   ])
     assert.ok(!isInfo(bad), JSON.stringify(bad));
+});
+
+test('the window tells files on other computers from its own', () => {
+  const { isElsewhere } = require('../src/main/guard');
+  for (const url of ['file://nas/share/a.png', 'file:////nas/share/a.png', 'file:///%5C%5Cnas/share/a.png'])
+    assert.ok(isElsewhere(url, ''), url);
+  for (const url of ['file:///C:/films/a.png', 'file:///films/a.png', 'http://nas/a.png'])
+    assert.ok(!isElsewhere(url, ''), url);
+  assert.ok(!isElsewhere('file://nas/apps/index.html', 'nas'), 'the app itself may be on one');
+  assert.ok(isElsewhere('file://other/apps/index.html', 'nas'));
 });
