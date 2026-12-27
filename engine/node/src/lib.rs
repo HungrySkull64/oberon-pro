@@ -3,12 +3,14 @@
 
 mod careful;
 pub mod filmed_at;
+pub mod grade;
 pub mod line_up;
 pub mod look;
 pub mod loudness;
 pub mod mixer;
 pub mod outlines;
 pub mod sound;
+pub mod steady;
 pub mod stretch;
 pub mod talk;
 

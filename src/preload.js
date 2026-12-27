@@ -106,6 +106,10 @@ contextBridge.exposeInMainWorld('oberon', {
   // How far recordings of the same moment are out of step (engine/core/src/line_up.rs).
   lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
   stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
+  // How each picture moves without the shaking (engine/core/src/steady.rs).
+  steadyMotion: (motion, wish) => need().steadyMotion(motion, wish),
+  // The Color Wheels that balance pictures, or match them to others (engine/core/src/grade.rs).
+  setWheels: (pictures, like) => need().setWheels(pictures, like),
   // Who is talking when (engine/core/src/talk/).
   readTalk: (layers, perSecond) => need().readTalk(layers, perSecond),
   loudRuns: (peaks, perSecond, from, to, join) => need().loudRuns(peaks, perSecond, from, to, join),

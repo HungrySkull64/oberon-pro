@@ -9,7 +9,7 @@ const effectFiles = require('./effect-files');
 const t = load(
   [...effectFiles, 'viewer/on-picture.js', 'project/settings.js'],
   [
-    ...['motionFrom', 'motionShots', 'motionEnd', 'motionOwner', 'framesToSteady', 'isMotion', 'steadyAt'],
+    ...['motionFrom', 'motionEnd', 'motionOwner', 'framesToSteady', 'isMotion', 'steadyAt'],
     ...['steadyZoom', 'steadiedPlace', 'steadiedTrack', 'steadiedPath', 'steadyOn', 'steadyValues'],
     ...['makeEffect', 'drawingOrder', 'clampParam', 'effectParam'],
   ],
@@ -104,10 +104,6 @@ test('it zooms in no more than it has to, and with no strength not at all', () =
 
 test('shots are steadied apart from each other', () => {
   const motion = motionOf((i) => (i < 100 ? {} : { y: 0.01 * Math.sin(i) }), { cut: 100 });
-  assert.deepStrictEqual(plain(t.motionShots(motion)), [
-    [0, 100],
-    [100, 300],
-  ]);
   assert.strictEqual(t.steadyAt(values(motion), 3).zoom, 1);
   assert.ok(t.steadyAt(values(motion), 5).zoom > 1.01);
 });

@@ -40,23 +40,6 @@ function motionFrom(told, about) {
   return { ...about, steps, cuts };
 }
 
-// The shots, as [from, to) counted from the motion's first frame.
-function motionShots(m) {
-  const count = motionFrames(m);
-  const cuts = m.cuts.map((f) => f - m.first).filter((i) => i > 0 && i < count);
-  const edges = [0, ...cuts, count];
-  return edges.slice(1).map((to, i) => [edges[i], to]);
-}
-
-// Where the picture has got to in each frame of a shot: four lists, one for each part.
-function motionPath(m, [from, to]) {
-  return Array.from({ length: MOTION_PARTS }, (_, k) => {
-    const path = new Float64Array(to - from);
-    for (let i = 1; i < path.length; i++) path[i] = path[i - 1] + m.steps[(from + i) * MOTION_PARTS + k] / MOTION_FINE;
-    return path;
-  });
-}
-
 // The frames to look at for a clip that shows [first, end): a little more, so it can be made
 // longer, and the camera's way is known beyond its ends.
 const MOTION_SPARE = 2; // seconds

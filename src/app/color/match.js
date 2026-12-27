@@ -1,6 +1,6 @@
 'use strict';
-// The buttons above the Color Wheels: Balance, and Match to another clip. The
-// sums are in match-sums.js; here clips' pictures are fetched and the wheels set.
+// The buttons above the Color Wheels: Balance, and Match to another clip. The engine does
+// the sums (engine/core/src/grade.rs); here clips' pictures are fetched and the wheels set.
 
 const MATCH_LOOKS = [0.15, 0.5, 0.85]; // how far into a clip its pictures are taken
 const MATCH_CLIPS = 12; // the most clips offered, nearest first
@@ -17,8 +17,8 @@ async function smallClipPicture(c, t, size) {
   }
 }
 
-// Pixels of clip c as it looks after its effects, or only those before effect `upTo`.
-async function clipPixels(c, upTo) {
+// Pictures of clip c as it looks after its effects, or only those before effect `upTo`.
+async function clipPictures(c, upTo) {
   const size = { w: 320, h: evenSize((320 * project.h) / project.w) };
   const at = upTo ? c.effects.findIndex((e) => e.id === upTo) : c.effects.length;
   const before = { ...c, effects: c.effects.slice(0, at) };
@@ -28,9 +28,9 @@ async function clipPixels(c, upTo) {
     const picture = await smallClipPicture(c, t, size);
     const out = renderCanvas(size.w, size.h);
     out.ctx.drawImage(withEffects(before, t, picture), 0, 0, size.w, size.h);
-    pictures.push(out.ctx.getImageData(0, 0, size.w, size.h).data);
+    pictures.push(new Uint8Array(out.ctx.getImageData(0, 0, size.w, size.h).data.buffer));
   }
-  return pickPixels(pictures);
+  return pictures;
 }
 
 // Sets the wheels of effect `id` on clip c: like clip `other`, or balanced.
@@ -41,8 +41,8 @@ async function setWheelsFrom(c, id, other) {
   const at = stage.now;
   let values = null;
   try {
-    const [pixels, like] = await Promise.all([clipPixels(c, id), other && clipPixels(other)]);
-    if (pixels.length && (!other || like.length)) values = other ? matchWheels(pixels, like) : balanceWheels(pixels);
+    const [pictures, like] = await Promise.all([clipPictures(c, id), other && clipPictures(other)]);
+    values = await ob.setWheels(pictures, like || null);
   } catch (e) {
     setStatusHint(`Could not read the colors: ${errorText(e)}`);
   }

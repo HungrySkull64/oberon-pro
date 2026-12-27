@@ -12,6 +12,8 @@
 //! - `beats`: a song's tempo and where its beats fall
 //! - `filmed_at`: taking where it was filmed out of copies of videos and photos
 //! - `motion`: how the camera moved, for steadying shaky footage
+//! - `steady`: the way the camera should have gone, and how to move each picture to get there
+//! - `grade`: balancing the colors of a clip, or matching them to another
 //! - `line_up`: how far recordings of the same moment are out of step
 //! - `outlines`: the packed outlines of a followed subject, and where it is in each frame
 //! - `look`: reading looks from other software (.cube files)
@@ -27,6 +29,7 @@ pub mod exact;
 pub mod export;
 pub mod ffmpeg;
 pub mod filmed_at;
+pub mod grade;
 pub mod line_up;
 pub mod look;
 pub mod mix;
@@ -35,6 +38,7 @@ pub mod outlines;
 pub mod player;
 pub mod probe;
 pub mod sound;
+pub mod steady;
 pub mod strip;
 pub mod talk;
 pub mod time;
