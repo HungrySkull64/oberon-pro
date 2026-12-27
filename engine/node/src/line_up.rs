@@ -1,5 +1,6 @@
 //! Lining up recordings of the same moment, for JavaScript. Both run off the main thread.
 
+use crate::careful::careful;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use oberon_core::line_up::{self, Layer, Step};
@@ -35,7 +36,7 @@ impl Task for LineUpTask {
     type JsValue = Vec<JsStep>;
 
     fn compute(&mut self) -> Result<Vec<Step>> {
-        Ok(line_up::line_up(&self.layers, self.per_second))
+        careful(|| Ok(line_up::line_up(&self.layers, self.per_second)))
     }
 
     fn resolve(&mut self, _env: Env, steps: Vec<Step>) -> Result<Vec<JsStep>> {
@@ -45,7 +46,7 @@ impl Task for LineUpTask {
 }
 
 /// How much each layer has to move to be in step with the others, in order.
-#[napi]
+#[napi(catch_unwind)]
 pub fn line_up(layers: Vec<JsLayer>, per_second: f64) -> AsyncTask<LineUpTask> {
     let layer = |l: JsLayer| Layer { peaks: l.peaks.to_vec(), loud: l.loud, from: l.from, to: l.to, track: l.track };
     AsyncTask::new(LineUpTask { layers: layers.into_iter().map(layer).collect(), per_second })
@@ -63,7 +64,7 @@ impl Task for SoundStepTask {
     type JsValue = Option<f64>;
 
     fn compute(&mut self) -> Result<Option<f64>> {
-        Ok(line_up::step_in_sound(&self.x, &self.y, self.rate, self.reach))
+        careful(|| Ok(line_up::step_in_sound(&self.x, &self.y, self.rate, self.reach)))
     }
 
     fn resolve(&mut self, _env: Env, step: Option<f64>) -> Result<Option<f64>> {
@@ -73,7 +74,7 @@ impl Task for SoundStepTask {
 
 /// How many seconds later stereo sound `y` should start to be in step with `x`, at most
 /// `reach`, or null if they don't say.
-#[napi]
+#[napi(catch_unwind)]
 pub fn step_in_sound(x: Float32Array, y: Float32Array, rate: f64, reach: f64) -> AsyncTask<SoundStepTask> {
     AsyncTask::new(SoundStepTask { x: x.to_vec(), y: y.to_vec(), rate, reach })
 }

@@ -14,13 +14,13 @@ pub struct Ears {
 #[napi]
 impl Ears {
     /// `with_peak`: listen for the highest point of the wave too, which takes longer.
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(with_peak: bool) -> Self {
         Ears { loudness: Loudness::default(), peak: with_peak.then(Peak::default) }
     }
 
     /// The power of each tenth of a second that is complete, left and right added up.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn hear(&mut self, s: Float32Array) -> Float64Array {
         if let Some(peak) = &mut self.peak {
             peak.hear(&s);
@@ -29,13 +29,13 @@ impl Ears {
     }
 
     /// Frames heard of the tenth of a second that isn't complete yet.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn waiting(&self) -> u32 {
         self.loudness.waiting() as u32
     }
 
     /// The highest point so far, also between samples. 1 is as high as a file can hold.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn peak(&self) -> f64 {
         self.peak.as_ref().map_or(0.0, Peak::most)
     }

@@ -1,7 +1,7 @@
 use super::desk::Piece;
 use super::mixer::{Mixer, Numbered, Order, EDIT};
 use super::pages::*;
-use super::source::Got;
+use super::source::{Got, Reader, Studio, Tape};
 use super::PAGE;
 use crate::sound::chain::Step;
 use crate::sound::Values;
@@ -245,4 +245,17 @@ fn a_page_that_is_missing_is_told() {
         std::thread::sleep(Duration::from_millis(1));
     }
     panic!("nothing was said");
+}
+
+#[test]
+fn a_long_clip_is_let_go_without_running_out_of_stack() {
+    let mut studio = Studio::new("");
+    let start = Tape::new(Reader::Given(given(ramp, 0, usize::MAX)));
+    let mut tape = start.clone();
+    let mut sound = Vec::new();
+    for _ in 0..30_000 {
+        assert!(matches!(tape.read(&mut studio, &mut sound), Got::Sound(())));
+        sound.clear();
+    }
+    drop(start);
 }

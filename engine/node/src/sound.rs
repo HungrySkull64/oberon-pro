@@ -1,5 +1,6 @@
 //! Sound effects, for JavaScript. They run where they are called: the sound is waited for.
 
+use crate::careful::careful;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use oberon_core::sound::chain::{Chain, Step};
@@ -54,14 +55,14 @@ pub struct EffectChain {
 
 #[napi]
 impl EffectChain {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         EffectChain { chain: Chain::default() }
     }
 
     /// Puts effects on the next piece of stereo sound, one after the other.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn run(&mut self, s: Float32Array, steps: Vec<JsStep>) -> Result<Float32Array> {
         let mut s = s.to_vec();
         for step in steps.into_iter().map(Step::from) {
@@ -74,7 +75,7 @@ impl EffectChain {
 }
 
 /// The strongest each pitch is in any of the pieces of 2048 sample frames in `s`.
-#[napi]
+#[napi(catch_unwind)]
 pub fn pitch_powers(s: Float32Array) -> Float64Array {
     spectrum::strongest(&s).into()
 }
@@ -97,7 +98,7 @@ impl Task for CheckTask {
     type JsValue = Option<JsHeard>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        Ok(check::check(&self.0))
+        careful(|| Ok(check::check(&self.0)))
     }
 
     fn resolve(&mut self, _env: Env, heard: Self::Output) -> Result<Option<JsHeard>> {
@@ -114,7 +115,7 @@ impl Task for CheckTask {
 }
 
 /// Listens to pieces of stereo sound, off the main thread. Null for silence.
-#[napi]
+#[napi(catch_unwind)]
 pub fn check_sound(pieces: Vec<Float32Array>) -> AsyncTask<CheckTask> {
     AsyncTask::new(CheckTask(pieces.iter().map(|s| s.to_vec()).collect()))
 }

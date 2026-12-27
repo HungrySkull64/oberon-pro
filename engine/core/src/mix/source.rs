@@ -167,6 +167,17 @@ struct Link {
     read: OnceLock<(Vec<f32>, Arc<Link>)>,
 }
 
+/// One by one: left to itself, a long chain would be let go from inside each other, and run out
+/// of stack.
+impl Drop for Link {
+    fn drop(&mut self) {
+        let mut next = self.read.take().map(|(_, next)| next);
+        while let Some(mut link) = next.and_then(|n| Arc::try_unwrap(n).ok()) {
+            next = link.read.take().map(|(_, next)| next);
+        }
+    }
+}
+
 impl Tape {
     pub fn new(reader: Reader) -> Tape {
         Tape { here: Arc::default(), reader: Arc::new(Mutex::new(reader)) }

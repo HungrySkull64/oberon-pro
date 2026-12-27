@@ -16,7 +16,7 @@ pub struct JsStretched {
 /// sample frame of the media should be heard as each piece starts, the last one as they
 /// end. `heard` is the media's sound from sample frame `first` on, and `next` is where the
 /// piece before would carry on.
-#[napi]
+#[napi(catch_unwind)]
 pub fn stretch(heard: Float32Array, first: i64, next: i64, goals: Vec<i64>) -> JsStretched {
     let made = stretch::stretch(Heard { sound: &heard, first }, next, &goals);
     JsStretched { sound: Float32Array::new(made.sound), next: made.next }

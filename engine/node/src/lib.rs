@@ -1,6 +1,7 @@
 //! Node/Electron bindings for the Oberon Pro engine. Keep this file thin:
 //! the real work lives in `oberon-core`.
 
+mod careful;
 pub mod filmed_at;
 pub mod line_up;
 pub mod look;
@@ -11,6 +12,7 @@ pub mod sound;
 pub mod stretch;
 pub mod talk;
 
+use careful::careful;
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use oberon_core::beats::{self, Beats};
@@ -38,7 +40,7 @@ pub struct EngineInfo {
 }
 
 /// What the engine is, for the About box and to check it loaded.
-#[napi]
+#[napi(catch_unwind)]
 pub fn engine_info() -> EngineInfo {
     EngineInfo {
         name: "oberon-engine".into(),
@@ -49,7 +51,7 @@ pub fn engine_info() -> EngineInfo {
 }
 
 /// The kinds of file FFmpeg may open, for the parts of the app that run it themselves.
-#[napi]
+#[napi(catch_unwind)]
 pub fn media_formats() -> String {
     oberon_core::ffmpeg::FORMATS.into()
 }
@@ -58,12 +60,12 @@ fn rate(num: i64, den: i64) -> Result<Rate> {
     Rate::new(num, den).ok_or_else(|| err("frame rate must be positive"))
 }
 
-#[napi]
+#[napi(catch_unwind)]
 pub fn frame_to_ticks(frame: i64, fps_num: i64, fps_den: i64) -> Result<i64> {
     Ok(rate(fps_num, fps_den)?.frame_to_ticks(frame))
 }
 
-#[napi]
+#[napi(catch_unwind)]
 pub fn ticks_to_frame(ticks: i64, fps_num: i64, fps_den: i64) -> Result<i64> {
     Ok(rate(fps_num, fps_den)?.ticks_to_frame(ticks))
 }
@@ -107,7 +109,7 @@ impl Task for ProbeTask {
     type JsValue = JsMediaInfo;
 
     fn compute(&mut self) -> Result<MediaInfo> {
-        probe::probe(&self.ffmpeg, &self.path).map_err(err)
+        careful(|| probe::probe(&self.ffmpeg, &self.path).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, m: MediaInfo) -> Result<JsMediaInfo> {
@@ -129,7 +131,7 @@ impl Task for ProbeTask {
 }
 
 /// Finds out what a media file holds. Runs off the main thread.
-#[napi]
+#[napi(catch_unwind)]
 pub fn probe(ffmpeg: String, path: String) -> AsyncTask<ProbeTask> {
     AsyncTask::new(ProbeTask { ffmpeg, path })
 }
@@ -175,7 +177,7 @@ impl Task for ExactFrameTask {
     type JsValue = Option<JsFrame>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        exact::exact_frame(&self.cfg, self.index, &self.stop).map_err(err)
+        careful(|| exact::exact_frame(&self.cfg, self.index, &self.stop).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, f: Self::Output) -> Result<Self::JsValue> {
@@ -194,7 +196,7 @@ pub struct Player {
 
 #[napi]
 impl Player {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(o: PlayerOptions) -> Result<Self> {
         if o.width == 0 || o.height == 0 || o.width % 2 == 1 || o.height % 2 == 1 {
             return Err(err("preview size must be even and above zero"));
@@ -216,59 +218,59 @@ impl Player {
     }
 
     /// Starts decoding from `time` seconds.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn start(&mut self, time: f64) -> Result<()> {
         self.inner.start(time).map_err(err)
     }
 
     /// Starts decoding pictures from `time` seconds backwards.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn start_back(&mut self, time: f64) -> Result<()> {
         self.inner.start_back(time).map_err(err)
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn stop(&mut self) {
         self.inner.stop();
     }
 
     /// The newest frame due at `time`, or null if the one on screen still is.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn frame_at(&mut self, time: f64) -> Option<JsFrame> {
         self.inner.frame_at(time).map(js_frame)
     }
 
     /// Copies the newest frame due at `time` into `target`; false if there is none.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn copy_frame_at(&mut self, time: f64, mut target: Uint8Array) -> bool {
         // Safe: called on the window's own thread, which is the only user of `target`.
         self.inner.copy_frame_at(time, unsafe { target.as_mut() })
     }
 
     /// True once `frameAt(time)` is sure to be right (for export).
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn frame_ready(&mut self, time: f64) -> bool {
         self.inner.frame_ready(time)
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn video_ready(&mut self) -> bool {
         self.inner.video_ready()
     }
 
     /// Up to `max` ready samples, 48 kHz stereo interleaved.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn read_audio(&mut self, max: u32) -> Float32Array {
         Float32Array::new(self.inner.read_audio(max as usize))
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn ended(&self) -> bool {
         self.inner.ended()
     }
 
     /// Decodes exactly frame `index`, off the main thread. Null past the end.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn exact_frame(&self, index: i64) -> AsyncTask<ExactFrameTask> {
         // Not `&mut self`: the app may ask for the next one while this one is locked.
         let stop = Stop::default();
@@ -277,7 +279,7 @@ impl Player {
     }
 
     /// Gives up on the exact frame asked for last, which then comes back as null.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn drop_exact_frame(&self) {
         self.exact.lock().unwrap().stop();
     }
@@ -319,11 +321,13 @@ impl Task for StripTask {
     type JsValue = Vec<Buffer>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        match &self.part {
-            StripPart::Run { first, count } => strip::strip(&self.cfg, *first, *count),
-            StripPart::Overview { at, run } => strip::overview(&self.cfg, at, *run),
-        }
-        .map_err(err)
+        careful(|| {
+            match &self.part {
+                StripPart::Run { first, count } => strip::strip(&self.cfg, *first, *count),
+                StripPart::Overview { at, run } => strip::overview(&self.cfg, at, *run),
+            }
+            .map_err(err)
+        })
     }
 
     fn resolve(&mut self, _env: Env, pictures: Self::Output) -> Result<Vec<Buffer>> {
@@ -332,14 +336,14 @@ impl Task for StripTask {
 }
 
 /// `count` JPEGs of a clip from picture `first` on. Runs off the main thread.
-#[napi]
+#[napi(catch_unwind)]
 pub fn strip(o: StripOptions, first: i64, count: u32) -> Result<AsyncTask<StripTask>> {
     StripTask::start(o, StripPart::Run { first, count })
 }
 
 /// `run` rough JPEGs in a row from each picture number in `at` on, empty where there
 /// is none. Runs off the main thread.
-#[napi]
+#[napi(catch_unwind)]
 pub fn overview(o: StripOptions, at: Vec<i64>, run: u32) -> Result<AsyncTask<StripTask>> {
     StripTask::start(o, StripPart::Overview { at, run })
 }
@@ -357,7 +361,7 @@ impl Task for PeaksTask {
     type JsValue = Float32Array;
 
     fn compute(&mut self) -> Result<Vec<f32>> {
-        oberon_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err)
+        careful(|| oberon_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, peaks: Vec<f32>) -> Result<Float32Array> {
@@ -366,7 +370,7 @@ impl Task for PeaksTask {
 }
 
 /// Loudest point (0..1) in each 1/per_second slice of the sound. Runs off the main thread.
-#[napi]
+#[napi(catch_unwind)]
 pub fn peaks(ffmpeg: String, path: String, per_second: u32) -> AsyncTask<PeaksTask> {
     AsyncTask::new(PeaksTask { ffmpeg, path, per_second })
 }
@@ -392,7 +396,7 @@ impl Task for BeatsTask {
     type JsValue = Option<JsBeats>;
 
     fn compute(&mut self) -> Result<Option<Beats>> {
-        beats::beats(&self.ffmpeg, &self.path).map_err(err)
+        careful(|| beats::beats(&self.ffmpeg, &self.path).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, found: Option<Beats>) -> Result<Option<JsBeats>> {
@@ -402,7 +406,7 @@ impl Task for BeatsTask {
 
 /// A file's tempo and first beat, or null if there is nothing to go by. Runs off
 /// the main thread.
-#[napi]
+#[napi(catch_unwind)]
 pub fn beats(ffmpeg: String, path: String) -> AsyncTask<BeatsTask> {
     AsyncTask::new(BeatsTask { ffmpeg, path })
 }
@@ -439,7 +443,7 @@ impl Task for MotionTask {
     type JsValue = Float64Array;
 
     fn compute(&mut self) -> Result<Vec<Step>> {
-        self.inner.lock().map_err(err)?.next_steps(self.count as usize).map_err(err)
+        careful(|| self.inner.lock().map_err(err)?.next_steps(self.count as usize).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, steps: Vec<Step>) -> Result<Float64Array> {
@@ -450,7 +454,7 @@ impl Task for MotionTask {
 
 #[napi]
 impl MotionFinder {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(o: MotionOptions) -> Result<Self> {
         let cfg = MotionConfig {
             ffmpeg: o.ffmpeg,
@@ -467,7 +471,7 @@ impl MotionFinder {
     /// The next `count` frames, fewer at the end, five numbers each: how far the picture
     /// moved right and down (in picture heights), turned (radians) and grew (logarithm)
     /// since the frame before, and 1 where another shot starts.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn next(&self, count: u32) -> AsyncTask<MotionTask> {
         AsyncTask::new(MotionTask { inner: self.inner.clone(), count })
     }
@@ -526,7 +530,7 @@ impl Task for PickTask {
     type JsValue = String;
 
     fn compute(&mut self) -> Result<Encoder> {
-        Ok(trial::pick_encoder(&self.cfg, &self.scratch))
+        careful(|| Ok(trial::pick_encoder(&self.cfg, &self.scratch)))
     }
 
     fn resolve(&mut self, _env: Env, e: Encoder) -> Result<String> {
@@ -536,7 +540,7 @@ impl Task for PickTask {
 
 /// The graphics card that can make this video, or "processor". Tries it for real,
 /// off the main thread, writing (and deleting) the file `scratch`.
-#[napi]
+#[napi(catch_unwind)]
 pub fn pick_encoder(options: ExportOptions, scratch: String) -> Result<AsyncTask<PickTask>> {
     Ok(AsyncTask::new(PickTask { cfg: export_config(options)?, scratch }))
 }
@@ -563,11 +567,13 @@ impl Task for ExportTask {
     type JsValue = ();
 
     fn compute(&mut self) -> Result<()> {
-        let mut e = self.inner.lock().map_err(err)?;
-        match &self.step {
-            ExportStep::Write(frame) => e.write(frame).map_err(err),
-            ExportStep::Finish => e.finish().map_err(err),
-        }
+        careful(|| {
+            let mut e = self.inner.lock().map_err(err)?;
+            match &self.step {
+                ExportStep::Write(frame) => e.write(frame).map_err(err),
+                ExportStep::Finish => e.finish().map_err(err),
+            }
+        })
     }
 
     fn resolve(&mut self, _env: Env, _: ()) -> Result<()> {
@@ -577,7 +583,7 @@ impl Task for ExportTask {
 
 #[napi]
 impl Exporter {
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(o: ExportOptions) -> Result<Self> {
         let inner = CoreExporter::start(&export_config(o)?).map_err(err)?;
         Ok(Exporter { stopper: inner.stopper(), inner: Arc::new(Mutex::new(inner)) })
@@ -588,20 +594,20 @@ impl Exporter {
     }
 
     /// Adds the next frame: RGBA, a byte for each color or a 16-bit float if `deep`.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn write(&self, frame: Uint8Array) -> AsyncTask<ExportTask> {
         self.task(ExportStep::Write(frame))
     }
 
     /// Completes the file.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn finish(&self) -> AsyncTask<ExportTask> {
         self.task(ExportStep::Finish)
     }
 
     /// Stops right away, even while a frame is stuck, and leaves an unfinished
     /// file to delete.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn cancel(&self) {
         self.stopper.stop();
     }

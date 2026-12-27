@@ -9,6 +9,7 @@ pub const STEP: usize = 64; // sample frames a moving filter holds still for
 const NARROW: f64 = 0.71;
 const ECHO_FEED: f64 = 0.62; // how loud each echo is beside the one before
 const ECHO_DULL: f64 = 0.45;
+const LONGEST_BEAT: usize = 60 * RATE as usize; // of the slowest song, played as slowly as can be
 const ECHO_OPENS: f64 = 0.004 * RATE; // sample frames from the song to only its echo
 
 /// What a clip's blends remember.
@@ -49,17 +50,31 @@ impl Blends {
     /// Lets the song through until the cut, then only its last beat, over and over, quieter and
     /// duller each time.
     pub fn echo(&mut self, s: &mut [f32], from: usize, echo: &Echo) {
-        let (line, low) = self.echo.get_or_insert_with(|| (Line::new(echo.back + 2), [0.0; 2]));
+        let back = echo.back.min(LONGEST_BEAT);
+        let (line, low) = self.echo.get_or_insert_with(|| (Line::new(back + 2), [0.0; 2]));
         for (i, q) in frames_mut(s).iter_mut().enumerate() {
             let since = (from + i) as f64 - echo.cut;
             let open = (1.0 - since / ECHO_OPENS).clamp(0.0, 1.0);
             for (ch, v) in q.iter_mut().enumerate() {
-                let heard = line.read(ch, echo.back as f64) * (1.0 - open);
+                let heard = line.read(ch, back as f64) * (1.0 - open);
                 low[ch] += ECHO_DULL * (heard - low[ch]);
                 *v = (*v as f64 * open + low[ch] * ECHO_FEED) as f32;
             }
             line.write(q[0] as f64, q[1] as f64);
             line.step();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_beat_that_makes_no_sense_takes_no_more_room_than_the_longest() {
+        let mut blend = Blends::default();
+        let mut s = [0.5f32; 64];
+        blend.echo(&mut s, 0, &Echo { cut: 0.0, back: usize::MAX });
+        assert!(s.iter().all(|x| x.is_finite()));
     }
 }

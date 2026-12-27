@@ -123,7 +123,10 @@ impl Row {
     fn levels(l: &Layer, per_second: f64, rate: f64) -> Row {
         let step = per_second / rate;
         let at = round(l.from * rate);
-        let count = ((l.to * rate).floor() as i64 - at).max(0);
+        // No further than its sound goes, whatever a project says.
+        let known = (l.peaks.len() as f64 / step).ceil() as i64;
+        let count = (l.to * rate).floor().min(known as f64) as i64 - at;
+        let count = count.max(0);
         let db: Vec<f32> = (at..at + count)
             .map(|i| {
                 let first = round(i as f64 * step);
@@ -262,6 +265,12 @@ mod tests {
         let empty = Layer { peaks: vec![], loud: 1e-5, from: 3.0, to: 3.0, track: "A2".into() };
         assert_eq!(line_up(&[talk(7, 0, "A1"), empty], RATE)[1], stays, "nothing in it");
         assert!(line_up(&[], RATE).is_empty());
+    }
+
+    #[test]
+    fn a_layer_said_to_be_endless_takes_no_more_room_than_its_sound() {
+        let endless = Layer { peaks: vec![0.5; 100], loud: 0.7, from: 0.0, to: 1e15, track: "A1".into() };
+        assert_eq!(Row::levels(&endless, RATE, 20.0).v.len(), 20);
     }
 
     #[test]

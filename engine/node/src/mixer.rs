@@ -273,13 +273,13 @@ pub struct SoundMixer {
 #[napi]
 impl SoundMixer {
     /// `keep`: how many pieces it can go back.
-    #[napi(constructor)]
+    #[napi(constructor, catch_unwind)]
     pub fn new(ffmpeg: String, keep: u32) -> Result<Self> {
         let mixer = Mixer::new(&ffmpeg, keep as usize).map_err(|e| Error::from_reason(e.to_string()))?;
         Ok(SoundMixer { inner: Some(mixer) })
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn order(&self, x: JsOrder) {
         if let Some(mixer) = &self.inner {
             mixer.order(Order {
@@ -293,20 +293,20 @@ impl SoundMixer {
     }
 
     /// The next piece, or null if it isn't made yet.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn take(&self) -> Result<Option<JsPiece>> {
         let Some(mixer) = &self.inner else { return Ok(None) };
         mixer.take().map(|piece| piece.map(Into::into)).map_err(Error::from_reason)
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn back(&mut self, number: u32) {
         if let Some(mixer) = &mut self.inner {
             mixer.back(number as usize);
         }
     }
 
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn hurry(&self, on: bool) {
         if let Some(mixer) = &self.inner {
             mixer.hurry(on);
@@ -314,13 +314,13 @@ impl SoundMixer {
     }
 
     /// The stream of the clip whose file it had to wait for last.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn waiting_for(&self) -> Option<u32> {
         self.inner.as_ref()?.waiting_for()
     }
 
     /// Ends its thread and closes all files.
-    #[napi]
+    #[napi(catch_unwind)]
     pub fn stop(&mut self) {
         self.inner = None;
     }
