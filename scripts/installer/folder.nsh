@@ -1,7 +1,7 @@
 ; The folder to install in. Any folder on any drive will do: one that only an
 ; administrator may write in is installed for everyone on the computer instead.
 
-Var Problem ; what is in the way: "", "admin", "blocked" or "long"
+Var Problem ; what is in the way: "", "admin", "blocked", "long" or "shared"
 
 Function folderPageShown
   GetDlgItem $0 $HWNDPARENT 1
@@ -73,6 +73,14 @@ Function judgeFolder
   ${AndIf} $ForEveryone != "yes"
     ${If} $4 != "Admin"
       StrCpy $Problem "admin"
+      Call canWrite
+      ${GetParent} "$INSTDIR" $1
+      StrLen $1 $1
+      ${If} $0 == "yes"
+      ${AndIf} $1 > 2 ; more than a drive, like D:
+        ; Whoever can change the folder around it could put another in its place.
+        StrCpy $Problem "shared"
+      ${EndIf}
       Return
     ${EndIf}
     Call installForEveryone
@@ -101,6 +109,9 @@ Function folderProblem
   ${ElseIf} $Problem == "long"
     !insertmacro MUI_HEADER_TEXT "Choose another folder" "The name of this one is too long."
     StrCpy $1 "Windows can't handle file names as long as they would get here:$\r$\n$INSTDIR$\r$\n$\r$\nGo back and choose a folder with a shorter name."
+  ${ElseIf} $Problem == "shared"
+    !insertmacro MUI_HEADER_TEXT "Choose another folder" "Others can change what is in this one."
+    StrCpy $1 "${NAME} is installed for everyone who uses this computer, and here others could swap its files:$\r$\n$INSTDIR$\r$\n$\r$\nGo back and choose Program Files, or just a drive, like D:\.$\r$\n$\r$\nTo have it here for yourself only, remove ${NAME} in Windows' settings first and run this setup again."
   ${Else}
     !insertmacro MUI_HEADER_TEXT "Choose another folder" "Nothing can be saved in this one."
     StrCpy $1 "Windows doesn't allow saving here:$\r$\n$INSTDIR$\r$\n$\r$\nThe drive may be missing or read-only. Go back and choose another folder."
