@@ -1,6 +1,8 @@
 //! Node/Electron bindings for the Oberon Pro engine. Keep this file thin:
 //! the real work lives in `oberon-core`.
 
+pub mod line_up;
+
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use oberon_core::beats::{self, Beats};

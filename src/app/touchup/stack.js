@@ -23,7 +23,7 @@ const ownPeaks = (l, perSecond) => l.peaks.slice(Math.floor(l.from * perSecond),
 
 // How loud the layer is when it is the one talking, and how far above its room (dB).
 function voiceOf(l, perSecond) {
-  const part = Array.from(ownPeaks(l, perSecond)).sort((x, y) => x - y);
+  const part = ownPeaks(l, perSecond).sort(); // by size: they are numbers in a typed array
   if (!part.length) return { loud: 1e-5, above: 0 };
   const at = (share) => Math.max(1e-5, part[Math.floor(share * (part.length - 1))]);
   return { loud: at(0.97), above: 20 * Math.log10(at(0.97) / at(0.1)) };

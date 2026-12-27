@@ -102,6 +102,9 @@ contextBridge.exposeInMainWorld('oberon', {
     const finder = new (need().MotionFinder)({ ...opts, ffmpeg });
     return { next: (count) => finder.next(count) };
   },
+  // How far recordings of the same moment are out of step (engine/core/src/line_up.rs).
+  lineUp: (layers, perSecond) => need().lineUp(layers, perSecond),
+  stepInSound: (x, y, rate, reach) => need().stepInSound(x, y, rate, reach),
   // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),
