@@ -85,6 +85,11 @@ contextBridge.exposeInMainWorld('oberon', {
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
   beats: (file) => need().beats(ffmpeg, file),
+  // How the camera moved in a video, a few frames at a time (engine/core/src/motion.rs).
+  findMotion: (opts) => {
+    const finder = new (need().MotionFinder)({ ...opts, ffmpeg });
+    return { next: (count) => finder.next(count) };
+  },
   // The words said in a file, read on this computer: [{ text, from, to }] in seconds.
   readWords: (file) => ipcRenderer.invoke('words:read', file),
   stopWords: () => ipcRenderer.send('words:stop'),

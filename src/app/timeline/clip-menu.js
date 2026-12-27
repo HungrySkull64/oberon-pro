@@ -60,6 +60,7 @@ function clipMenuItems(c, t) {
                 { label: 'Isolate a subject…', disabled: locked || !canIsolate(c), action: isolateSubject },
                 { label: 'Blur a subject…', disabled: locked || !canIsolate(c), action: blurSubject },
               ]),
+          { label: 'Steady shaky footage', disabled: locked || c.m.kind !== 'video', action: steadyClip },
           { label: 'Cut to a shape', disabled: locked, action: cutToAShape },
           { label: 'Fill the frame, follow the subject', disabled: locked, action: reframeClip },
         ]

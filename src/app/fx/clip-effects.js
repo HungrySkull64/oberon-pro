@@ -46,14 +46,16 @@ function reordered(effects, id, beforeId) {
 }
 
 // The order to draw them in. What goes by an outline of a subject is about the picture as it
-// was shot, so it comes before Reframe, and the rest is about what is in the frame.
+// was shot, so it comes before Steady and Reframe, and the rest is about what is in the frame.
 function drawingOrder(effects) {
   const has = (e, test) => test(EFFECT_BY_TYPE.get(e.type));
-  const reframe = effects.find((e) => has(e, (def) => def.reframes));
-  if (!reframe) return effects;
-  const rest = effects.filter((e) => e !== reframe);
+  const moving = [(def) => def.steadies, (def) => def.reframes].flatMap(
+    (test) => effects.find((e) => has(e, test)) || [],
+  );
+  if (!moving.length) return effects;
+  const rest = effects.filter((e) => !moving.includes(e));
   const outlined = rest.findLastIndex((e) => has(e, (def) => def.params.some((p) => p.type === 'reel')));
-  return [...rest.slice(0, outlined + 1), reframe, ...rest.slice(outlined + 1)];
+  return [...rest.slice(0, outlined + 1), ...moving, ...rest.slice(outlined + 1)];
 }
 
 const STILL = { x: 0, y: 0, scale: 100, rotation: 0 };

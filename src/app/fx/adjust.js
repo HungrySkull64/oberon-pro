@@ -10,6 +10,7 @@ function lookChanged() {
   renderTimeline();
   renderEffects();
   redrawProgram();
+  lookForShake();
 }
 
 function changeEffects(c, effects) {
@@ -145,6 +146,7 @@ const FACES = {
   spots: (...e) => spotsFace(...e),
   subject: (...e) => subjectFace(...e),
   reframe: (...e) => reframeFace(...e),
+  steady: (...e) => steadyFace(...e),
   stick: (...e) => stickFace(...e),
 };
 
@@ -173,9 +175,10 @@ const swapEffect = (c, id, change) =>
     c.effects.map((e) => (e.id === id ? { ...e, ...change } : e)),
   );
 
-// What to change to put an effect back as it is when added. Typed words stay.
+// What to change to put an effect back as it is when added. Typed words stay, and how the
+// camera moved.
 function startingValues(e) {
-  const kept = EFFECT_BY_TYPE.get(e.type).params.filter((p) => ['words', 'list'].includes(p.type));
+  const kept = EFFECT_BY_TYPE.get(e.type).params.filter((p) => ['words', 'list', 'motion'].includes(p.type));
   const { params } = makeEffect(e.type, Object.fromEntries(kept.map((p) => [p.key, e.params[p.key]])));
   return { params, keys: undefined };
 }

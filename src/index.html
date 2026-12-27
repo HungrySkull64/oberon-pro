@@ -162,6 +162,7 @@
         </div>
       </div>
       <div class="rf-bar" id="rf-bar" hidden><span id="rf-says"></span><div class="ex-bar"><div id="rf-fill"></div></div><button class="tool" id="rf-stop" aria-label="Stop following the subject" title="Leaves the clips that are still to do in the middle">Stop</button></div>
+      <div class="rf-bar" id="shake-bar" hidden><span id="shake-says"></span><div class="ex-bar"><div id="shake-fill"></div></div><button class="tool" id="shake-stop" aria-label="Stop steadying" title="Leaves the clip as it was filmed">Stop</button></div>
       <div class="scrub" id="scrub" title="Drag to scrub"><div class="range" id="scrub-range"></div><div class="fill" id="scrub-fill"></div><div class="handle" id="scrub-handle"></div></div>
       <div class="transport">
         <span class="tc" id="tc">00:00:00:00</span>
@@ -568,6 +569,10 @@
   <script src="app/reframe/track.js"></script>
   <script src="app/reframe/camera.js"></script>
   <script src="app/fx/effects/reframe.js"></script>
+  <script src="app/steady/motion.js"></script>
+  <script src="app/steady/smooth.js"></script>
+  <script src="app/steady/steadied.js"></script>
+  <script src="app/fx/effects/steady.js"></script>
   <script src="app/fx/effects/cover.js"></script>
   <script src="app/fx/effects/backdrop.js"></script>
   <script src="app/fx/effects/color.js"></script>
@@ -745,6 +750,7 @@
   <script src="app/subject/menu.js"></script>
   <script src="app/reframe/watching.js"></script>
   <script src="app/reframe/refit.js"></script>
+  <script src="app/steady/looking.js"></script>
   <script src="app/reframe/menu.js"></script>
   <script src="app/sound/backwards.js"></script>
   <script src="app/sound/stretch.js"></script>

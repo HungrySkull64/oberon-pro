@@ -25,6 +25,7 @@ function setUp() {
     [
       ...['timeline/tracks.js', 'timeline/timeline.js', 'export/plan.js', 'sequences/sequences.js'],
       ...['timeline/links.js', 'timeline/edits.js', 'fx/transition-span.js', 'shapes/made.js', 'subject/stick.js'],
+      ...['steady/motion.js', 'fx/clip-effects.js', 'steady/steadied.js'],
       ...['playback/clips.js', 'playback/prepare-plan.js'],
     ],
     [

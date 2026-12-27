@@ -54,6 +54,7 @@ async function startExport() {
     $('ex-what').textContent = 'Starting…';
     exportStage('busy');
     await subjectsFound(job);
+    await shakeFound(job);
     await renderToFile(
       { ...exp.set, ...paths, size, rate: parseRate(exp.set.rate === 'project' ? project.rate : exp.set.rate) },
       from,

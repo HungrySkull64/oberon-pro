@@ -8,6 +8,11 @@ const PICTURE_LOOKS = {
     'Zoomed in': { scale: 140 },
     'Upside down': { rotation: 180 },
   },
+  steady: {
+    'A little': { strength: 30, most: 8 },
+    Gliding: { strength: 90, most: 25 },
+    'On a tripod': { how: 'still', most: 25 },
+  },
   crop: {
     'Cinema bars': { top: 12, bottom: 12 },
     'Rounded card': { left: 6, right: 6, top: 6, bottom: 6, round: 20 },

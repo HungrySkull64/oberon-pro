@@ -161,6 +161,7 @@ function rewindProgram(t) {
 // After an edit: what's on screen may have changed.
 function programEdited() {
   lookAgain();
+  lookForShake();
   if (progOn()) {
     progPause();
     return;

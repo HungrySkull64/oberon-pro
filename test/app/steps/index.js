@@ -34,6 +34,7 @@ module.exports = [
   ...require('./dropdown'),
   ...require('./sequences'),
   ...require('./reframe'),
+  ...require('./steady'),
   ...require('./social'),
   ...require('./deep-color'),
   ...require('./comfort'),

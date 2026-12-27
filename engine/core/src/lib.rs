@@ -10,6 +10,7 @@
 //! - `export`: writing the finished video
 //! - `encoders`, `trial`: the graphics card's encoder, and checking that it works
 //! - `beats`: a song's tempo and where its beats fall
+//! - `motion`: how the camera moved, for steadying shaky footage
 //! - `strip`: small pictures of a clip, to follow a moving playhead
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
@@ -19,6 +20,7 @@ pub mod encoders;
 pub mod exact;
 pub mod export;
 pub mod ffmpeg;
+pub mod motion;
 pub mod player;
 pub mod probe;
 pub mod strip;

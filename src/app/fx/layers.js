@@ -154,6 +154,16 @@ function reframedPicture(c, picture, p, time, out) {
   return scratch.reframed;
 }
 
+// The shader step for effect e at media time `time`, or null if it has none to do. `steady`:
+// the values of the clip's Steady effect; for the rest see withEffects.
+function shaderStep(e, time, { plain, showPicked, steady }) {
+  const def = EFFECT_BY_TYPE.get(e.type);
+  if (!def.passes || (plain && !def.cuts)) return null;
+  if (!def.steadies) return effectStep(e, time, { uShow: +(showPicked === e.id) });
+  const moved = steady && steadyValues(steady, time);
+  return moved && effectStep(e, time, moved);
+}
+
 // A clip's picture with its effects. They run on the clip's own time, so moving
 // effects carry on across a cut. What only the preview asks for (picture.js): `plain`,
 // only cut it to its shapes, as the user turned effects off; `ungraded`, leave out its
@@ -162,6 +172,7 @@ function reframedPicture(c, picture, p, time, out) {
 function withEffects(c, t, picture, { plain, ungraded, showPicked, out } = {}) {
   const time = pictureTime(c, t);
   let steps = [];
+  const steady = plain ? null : steadyOn(c, time);
   const run = () => {
     const px = picture.width / unitFrame(project).w;
     if (steps.length) picture = runFxSteps(picture, steps, px, time, scratch.deep);
@@ -170,13 +181,15 @@ function withEffects(c, t, picture, { plain, ungraded, showPicked, out } = {}) {
   for (const e of drawingOrder(clipEffects(c, 'video'))) {
     if (ungraded && isGradeStep(e)) continue;
     const def = EFFECT_BY_TYPE.get(e.type);
-    if (def.passes && (!plain || def.cuts)) steps.push(effectStep(e, time, { uShow: +(showPicked === e.id) }));
+    const step = shaderStep(e, time, { plain, showPicked, steady });
+    if (step) steps.push(step);
     const other = def.reframes || (def.cuts && !def.passes);
     if (!other) continue;
     run();
     if (def.reframes) {
       const size = out || { w: picture.width, h: picture.height };
-      picture = reframedPicture(c, picture, paramsAt(e, time), time, size);
+      const p = paramsAt(e, time);
+      picture = reframedPicture(c, picture, { ...p, track: steadiedTrack(p.track, steady) }, time, size);
     } else picture = cutToShape(picture, paramsAt(e, time));
   }
   run();

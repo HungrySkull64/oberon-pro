@@ -75,9 +75,10 @@ Press `?` in the app to see every shortcut.
 
 <p align="center"><img src="docs/pictures/transitions.webp" width="860" alt="A Wave Break between two clips: one washes over the other behind a line of foam"></p>
 
-- 69 picture effects, 54 sound effects and 58 picture transitions. [All of them are listed below.](#every-effect-and-transition)
+- 70 picture effects, 54 sound effects and 58 picture transitions. [All of them are listed below.](#every-effect-and-transition)
 - Point at one and its tile shows what it does. Press ▶ on a sound effect to hear it before you add it.
 - Ready-made settings to step through, and your own saved ones.
+- **Steady** takes the shaking out of video filmed by hand. Right-click a clip and choose **Steady shaky footage**, then set how steady it should be and how far it may zoom in to hide the moving edges. The camera can also hold still, as if on a tripod.
 - Nearly every picture effect can be blended, or kept to an oval, a box or one side of the picture.
 - Click a transition on the timeline to change its length, pace, colors, direction and more. Right-click it to swap it for another.
 
@@ -178,7 +179,7 @@ Press `?` in the app to see every shortcut.
 
 | Group | What is in it |
 | --- | --- |
-| Frame | Transform, Opacity, Blend, Crop, Tilt 3D, Shadow & Outline, Cut to a shape, Isolate, Reframe, Blurred Backdrop |
+| Frame | Transform, Opacity, Blend, Crop, Tilt 3D, Shadow & Outline, Cut to a shape, Isolate, Steady, Reframe, Blurred Backdrop |
 | Blur & Glow | Blur a subject, Blur, Streak Blur, Glow, Sharpen, Rush, Lens Blur, Miniature |
 | Color | Light, Color, Three Tone, Black & White, Invert, Levels, Flat Colors, Two Color, Color Swap, Keep One Color, Color Cycle, Color Wheels, Curves, Color by Color, Look File, Camera Log, Picked Color |
 | Gradients | Gradient Map, Gradient Wash |
@@ -272,6 +273,7 @@ Press `?` in the app to see every shortcut.
 - Without a graphics card, 4K at 60 frames a second can stutter, and following a subject takes a while.
 - Isolate finds single loose hairs hard, and subjects that look like what is behind them.
 - Reframe follows one subject at a time.
+- Steady takes out shaking, not the blur or the wobble that very fast shaking leaves in the picture itself.
 - The Mac version has had the least testing.
 
 ## Together with Driftwave

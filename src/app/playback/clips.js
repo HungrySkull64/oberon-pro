@@ -89,7 +89,7 @@ function layersAt(t) {
 
 // How much a clip is enlarged (1 = fits the frame). Export decodes enlarged clips
 // at a bigger size so they stay sharp.
-const clipZoom = (c) => largestScale(c) / 100;
+const clipZoom = (c) => (largestScale(c) / 100) * steadyEnlarges(c);
 
 // Is the clip heard? Not if it is only the picture of a video whose sound was split off.
 // Muted tracks, and tracks left out of a solo, aren't heard either.

@@ -13,7 +13,10 @@
 //   frame    which controls hold its place and size, for the frame on the picture (shapes/frame.js)
 //   single   a clip only ever needs one
 //   early    goes before the clip's other effects, as it works on the picture as it was shot
+//   whole    can't be softened or kept to one part of the frame
+//   steadies moves the picture against the camera's shaking (steady/steadied.js)
 //   needsMedia  for clips from a file, not text or shapes
+//   needsVideo  for videos only
 //   setUp    what to open once it is on a clip: (clip, effect id)
 //   picksWhat, followedHint   for a subject picked on the picture (subject/picking.js): what
 //            to click, like 'to keep', and what to say once followed
@@ -24,7 +27,7 @@
 //   tune     for sound: control values for a clip, from what checkSound() heard in it
 //            (sound effects get their group and order from sound-groups.js)
 //   face     what its main controls are drawn as: 'wheels', 'curves' or 'picked' (see color/),
-//            'subject', 'stick' or 'reframe'; controls marked onFace have no row of their own
+//            'subject', 'stick', 'steady' or 'reframe'; controls marked onFace have no row of their own
 //   table    for shaders: a table made from its values and the media time, read with
 //            tableAt() (glsl.js)
 //   values   for shaders: more values than its controls, from those and the media time
@@ -77,6 +80,7 @@ const EFFECTS = [
   ...FRAME_EFFECTS,
   CUTOUT_EFFECT,
   ISOLATE_EFFECT,
+  STEADY_EFFECT,
   REFRAME_EFFECT,
   COVER_EFFECT,
   ...BACKDROP_EFFECTS,
@@ -91,6 +95,6 @@ const EFFECTS = [
   ...DRAWN_EFFECTS,
   ...ORIGINAL_EFFECTS,
   ...SOUND_EFFECTS,
-].map((e) => (e.passes ? { ...e, params: [...e.params, ...AREA_PARAMS] } : e));
+].map((e) => (e.passes && !e.whole ? { ...e, params: [...e.params, ...AREA_PARAMS] } : e));
 const EFFECT_BY_TYPE = new Map(EFFECTS.map((e) => [e.type, e]));
 const effectParam = (type, key) => EFFECT_BY_TYPE.get(type).params.find((p) => p.key === key);

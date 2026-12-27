@@ -140,6 +140,7 @@ function readState(page) {
       for (const e of c.effects) if (e.params.reel) e.params = { ...e.params, reel: 'an outline' };
       // Where a subject was seen differs a little from one computer to another.
       for (const e of c.effects) if (e.params.track) e.params = { ...e.params, track: 'where it is' };
+      for (const e of c.effects) if (e.params.motion) e.params = { ...e.params, motion: 'how it moved' };
       // Where it was differs by a hair from one computer to the next.
       for (const e of c.effects) if (e.params.stuckAt) e.params = { ...e.params, stuckAt: 'a place' };
       if (rest.followed) c.followed = rest.followed.length;

@@ -71,4 +71,5 @@ window.__oberon = {
   roomX,
   wordsKnown,
   watching,
+  looking,
 };

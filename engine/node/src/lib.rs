@@ -7,6 +7,7 @@ use oberon_core::beats::{self, Beats};
 use oberon_core::encoders::Encoder;
 use oberon_core::exact::{self, Stop};
 use oberon_core::export::{ExportConfig, Exporter as CoreExporter, Format, Quality, Stopper};
+use oberon_core::motion::{MotionConfig, MotionFinder as CoreFinder, Step};
 use oberon_core::player::{self, PlayerConfig};
 use oberon_core::probe::{self, MediaInfo};
 use oberon_core::strip::{self, StripConfig};
@@ -394,6 +395,72 @@ impl Task for BeatsTask {
 #[napi]
 pub fn beats(ffmpeg: String, path: String) -> AsyncTask<BeatsTask> {
     AsyncTask::new(BeatsTask { ffmpeg, path })
+}
+
+// ---- Steadying shaky footage ----
+
+#[napi(object)]
+pub struct MotionOptions {
+    pub ffmpeg: String,
+    pub path: String,
+    /// The video's own size.
+    pub width: u32,
+    pub height: u32,
+    pub fps_num: i64,
+    pub fps_den: i64,
+    /// The frames to look at: `first` up to `end`, not included.
+    pub first: i64,
+    pub end: i64,
+}
+
+/// Finds how the camera moved, a few frames at a time. Wait for each call before the next.
+#[napi]
+pub struct MotionFinder {
+    inner: Arc<Mutex<CoreFinder>>,
+}
+
+pub struct MotionTask {
+    inner: Arc<Mutex<CoreFinder>>,
+    count: u32,
+}
+
+impl Task for MotionTask {
+    type Output = Vec<Step>;
+    type JsValue = Float64Array;
+
+    fn compute(&mut self) -> Result<Vec<Step>> {
+        self.inner.lock().map_err(err)?.next_steps(self.count as usize).map_err(err)
+    }
+
+    fn resolve(&mut self, _env: Env, steps: Vec<Step>) -> Result<Float64Array> {
+        let numbers = |s: &Step| [s.x, s.y, s.turn, s.grow, f64::from(u8::from(s.cut))];
+        Ok(Float64Array::new(steps.iter().flat_map(numbers).collect()))
+    }
+}
+
+#[napi]
+impl MotionFinder {
+    #[napi(constructor)]
+    pub fn new(o: MotionOptions) -> Result<Self> {
+        let cfg = MotionConfig {
+            ffmpeg: o.ffmpeg,
+            path: o.path,
+            width: o.width,
+            height: o.height,
+            rate: rate(o.fps_num, o.fps_den)?,
+            first: o.first.max(0),
+            end: o.end,
+        };
+        Ok(MotionFinder { inner: Arc::new(Mutex::new(CoreFinder::new(cfg))) })
+    }
+
+    /// The next `count` frames, fewer at the end, five numbers each: how far the picture
+    /// moved right and down (in picture heights), turned (radians) and grew (logarithm)
+    /// since the frame before, and 1 where another shot starts.
+    #[napi]
+    pub fn next(&self, count: u32) -> AsyncTask<MotionTask> {
+        AsyncTask::new(MotionTask { inner: self.inner.clone(), count })
+    }
 }
 
 // ---- Export ----

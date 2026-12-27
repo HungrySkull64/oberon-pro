@@ -1,4 +1,5 @@
-/* What is being followed for Reframe (app/reframe/watching.js), in a line under the viewer's picture. */
+/* What is being followed for Reframe (app/reframe/watching.js), or steadied (app/steady/looking.js),
+   in a line under the viewer's picture. */
 .rf-bar {
   display: flex;
   align-items: center;
@@ -8,7 +9,7 @@
 .rf-bar[hidden] {
   display: none;
 }
-#rf-says {
+.rf-bar > span {
   color: var(--text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -18,7 +19,7 @@
   min-width: 60px;
   margin: 0;
 }
-#rf-fill {
+.rf-bar .ex-bar > div {
   width: 0;
   height: 100%;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));

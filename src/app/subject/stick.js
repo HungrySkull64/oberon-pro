@@ -27,7 +27,9 @@ function clipWithSubject(c, reel, t) {
 function cameraOn(c, t, [w, h], frame) {
   const e = clipEffects(c, 'video').find((x) => EFFECT_BY_TYPE.get(x.type).reframes);
   const time = pictureTime(c, t);
-  return e && cameraAt(paramsAt(e, time), time, { w, h }, frame);
+  if (!e) return null;
+  const p = paramsAt(e, time);
+  return cameraAt({ ...p, track: steadiedTrack(p.track, steadyOn(c, time)) }, time, { w, h }, frame);
 }
 
 // Where the subject is at time t, for a text or shape c with the values p: { x, y } in
@@ -35,9 +37,10 @@ function cameraOn(c, t, [w, h], frame) {
 function subjectAt(c, p, t) {
   const reel = reelShelf.get(p.reel);
   const on = reel && clipWithSubject(c, reel.id, t);
-  const path = on ? subjectPath(reel) : [];
-  if (!path.length) return null;
+  if (!on) return null;
   const at = Math.max(on.start, Math.min(clipEnd(on) - frameDur() / 2, t)); // held at its ends
+  const path = steadiedPath(subjectPath(reel), reel, steadyOn(on, pictureTime(on, at)));
+  if (!path.length) return null;
   const fps = reel.rate[0] / reel.rate[1];
   const i = reelFrame(reel, srcTime(on, at)) - reel.first;
   const place = steadyPlace(path, i, ((p.steady ?? 0) / 100) * fps);

@@ -88,6 +88,13 @@ const transitionsSay = (c, from, to) =>
 
 const isTransitionField = (key) => /^t(in|out)/.test(key);
 
+// A motion (steady/motion.js) can be long, and is in every part of its clip.
+const motionsSaid = new WeakMap();
+function motionSays(motion) {
+  if (!motionsSaid.has(motion)) motionsSaid.set(motion, shortText(motion.steps.join()));
+  return motionsSaid.get(motion);
+}
+
 // A name for exactly how part n looks: the same name, the same pictures. `size`: of the
 // picture; `effects`: whether they show; `changed`: see clipSays.
 function partKey(n, { size, effects, changed }) {
@@ -102,7 +109,7 @@ function partKey(n, { size, effects, changed }) {
   ];
   // Looks and outlines are only named by clips, and may arrive later than the clip.
   const shelved = (v) => (typeof v === 'string' && (lutShelf.has(v) || reelShelf.has(v)) ? `${v} is there` : v);
-  return shortText(JSON.stringify(says, (_, v) => shelved(v)));
+  return shortText(JSON.stringify(says, (_, v) => (isMotion(v) ? motionSays(v) : shelved(v))));
 }
 
 // ---------- Room ----------

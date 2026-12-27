@@ -40,7 +40,7 @@ function clipSize(c, playing) {
   const size = playing ? prog.playSize : prog.size;
   const v = !isMade(c) && c.m.info?.video;
   if (!v) return size;
-  const zoom = Math.ceil(clipZoom(c) * 2) / 2;
+  const zoom = Math.ceil(largestScale(c) / 50) / 2; // the little that Steady enlarges isn't worth it here
   return previewLayerSize(size, { w: v.width, h: v.height }, zoom, LAYER_MOST[playing ? 'playing' : 'still']);
 }
 
