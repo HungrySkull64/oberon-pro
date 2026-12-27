@@ -109,20 +109,31 @@ function loudestOf(layers, seconds) {
 
 // ---------- Lining up ----------
 
+const IN_STEP = 0.012; // seconds nobody hears or sees
 const NEAR_STEP = 4; // seconds of sound compared to be exact
 const STEP_REACH = 0.03; // seconds the peaks can be wrong by
 
-// Sets `by` and `sure` on the layers. First from their peaks, then exactly.
+// Sets `by` and `sure` on the layers. First from their peaks, then exactly. The engine
+// does the comparing (engine/core/src/line_up.rs), beside the window.
 async function findSteps(stack) {
   const heard = stack.layers.filter((l) => l.sound && !playsOtherwise(l.sound) && l.role !== 'music');
-  const steps = stepsFor(heard, WAVE_PER_SECOND);
+  const steps = await ob.lineUp(
+    heard.map((l) => ({
+      peaks: l.peaks,
+      loud: voiceOf(l, WAVE_PER_SECOND).loud,
+      from: l.from,
+      to: l.to,
+      track: l.track,
+    })),
+    WAVE_PER_SECOND,
+  );
   const exact = [];
   const byOf = async (i) => {
     const { by, sure, beside } = steps[i];
     if (beside === undefined) return by;
     exact[i] ??= byOf(beside).then(async (first) => {
       const about = by - steps[beside].by;
-      return first + about + (await stepLeft(heard[beside], heard[i], about));
+      return first + about + (await stepLeft(stack, heard[beside], heard[i], about));
     });
     return sure ? exact[i] : 0;
   };
@@ -135,7 +146,7 @@ async function findSteps(stack) {
 }
 
 // What is still missing when b is moved `about` seconds, from the sound where both are loud.
-async function stepLeft(a, b, about) {
+async function stepLeft({ base }, a, b, about) {
   const from = Math.max(a.from, b.from + about);
   const to = Math.min(a.to, b.to + about) - NEAR_STEP;
   let best = [0, from];
@@ -146,10 +157,9 @@ async function stepLeft(a, b, about) {
     );
     if (loud > best[0]) best = [loud, t];
   }
-  const { base } = touch.stack;
   const x = await readClipSound(a.sound, base + best[1], NEAR_STEP);
   const y = await readClipSound(b.sound, base + best[1] - about, NEAR_STEP);
-  return (x && y && stepInSound(x, y, AUDIO_RATE, STEP_REACH)) || 0;
+  return (x && y && (await ob.stepInSound(x, y, AUDIO_RATE, STEP_REACH))) || 0;
 }
 
 // Would the layers, once moved, lie over something else on their track?

@@ -11,6 +11,7 @@
 //! - `encoders`, `trial`: the graphics card's encoder, and checking that it works
 //! - `beats`: a song's tempo and where its beats fall
 //! - `motion`: how the camera moved, for steadying shaky footage
+//! - `line_up`: how far recordings of the same moment are out of step
 //! - `strip`: small pictures of a clip, to follow a moving playhead
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
@@ -20,6 +21,7 @@ pub mod encoders;
 pub mod exact;
 pub mod export;
 pub mod ffmpeg;
+pub mod line_up;
 pub mod motion;
 pub mod player;
 pub mod probe;

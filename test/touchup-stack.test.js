@@ -3,6 +3,7 @@
 // lined up, whose camera shows, and that they stay in step on the timeline.
 const test = require('node:test');
 const assert = require('node:assert');
+const { engine } = require('../src/main/engine');
 const { load, plain } = require('./window-script');
 
 const near = (a, b, why, by = 0.06) => assert.ok(Math.abs(a - b) < by, `${why || ''} ${a}, not ${b}`);
@@ -29,12 +30,12 @@ const page = () =>
         'sound/volume-line.js',
         'sound/part-edits.js',
       ],
-      ...['touchup/slips.js', 'touchup/plan.js', 'touchup/apply.js', 'touchup/stack.js', 'touchup/line-up.js'],
+      ...['touchup/slips.js', 'touchup/plan.js', 'touchup/apply.js', 'touchup/stack.js'],
       ...['touchup/shots.js', 'touchup/stack-apply.js'],
     ],
     [
       ...['tl', 'addClip', 'clipEnd', 'makeEffect', 'sortLayers', 'findTurns', 'isPodcast', 'planTogether'],
-      ...['quietTimes', 'stepsFor', 'stepInSound', 'cameraShots', 'shownTimes', 'touchUpStack'],
+      ...['quietTimes', 'voiceOf', 'cameraShots', 'shownTimes', 'touchUpStack'],
     ],
     {
       ...{ project: { fps: 30 }, STILL_SECONDS: 5, EFFECT_BY_TYPE },
@@ -134,17 +135,27 @@ test('a pause is only one when nobody talks', () => {
   assert.ok(cuts[1].from >= 30 && cuts[1].to <= 36);
 });
 
-test('recordings that started at different times are lined up', () => {
-  const w = page();
-  const steps = w.stepsFor([layer(0), layer(1, { late: 1.24 }), layer(2, { late: 4 })], RATE);
+// What the window asks the engine (stack-scan.js).
+const stepsFor = (layers) => {
+  const { voiceOf } = page();
+  const heard = layers.map((l) => ({ ...l, loud: voiceOf(l, RATE).loud }));
+  return engine.lineUp(heard, RATE);
+};
+
+test('recordings that started at different times are lined up', async () => {
+  const steps = await stepsFor([layer(0), layer(1, { late: 1.24 }), layer(2, { late: 4 })]);
   const [a, b, c] = steps.map((s) => s.by);
   near(a - b, 1.24, 'the second', 0.02);
   near(a - c, 4, 'the third', 0.02);
   assert.ok(steps.every((s) => s.sure));
+  assert.deepStrictEqual(
+    steps.map((s) => s.beside),
+    [undefined, 0, 0],
+  );
 });
 
-test('recordings with nothing in common stay where they are', () => {
-  const steps = page().stepsFor([layer(0, { leak: 0 }), layer(1, { leak: 0 })], RATE);
+test('recordings with nothing in common stay where they are', async () => {
+  const steps = await stepsFor([layer(0, { leak: 0 }), layer(1, { leak: 0 })]);
   assert.deepStrictEqual(
     steps.map((s) => s.by),
     [0, 0],
@@ -152,13 +163,13 @@ test('recordings with nothing in common stay where they are', () => {
   assert.ok(!steps[1].sure);
 });
 
-test('sound itself says the last of it', () => {
+test('sound itself says the last of it', async () => {
   const next = numbers(3);
   const rate = 8000;
   const noise = Float32Array.from({ length: rate * 3 }, () => next() - 0.5);
   const smooth = noise.map((_, i) => (noise[i] + noise[i - 1] + noise[i - 2] + noise[i - 3] + noise[i - 4]) / 5 || 0);
   const both = (from) => Float32Array.from({ length: rate * 4 }, (_, i) => smooth[from + (i >> 1)]);
-  near(page().stepInSound(both(100), both(180), rate, 0.03), 0.01, 'the step', 0.001);
+  near(await engine.stepInSound(both(100), both(180), rate, 0.03), 0.01, 'the step', 0.001);
 });
 
 test('the picture goes to whoever talks, but not for a "yes"', () => {
