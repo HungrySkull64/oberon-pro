@@ -176,7 +176,7 @@ Press `?` in the app to see every shortcut.
 ## Every effect and transition
 
 <details>
-<summary><b>69 picture effects</b></summary>
+<summary><b>70 picture effects</b></summary>
 
 | Group | What is in it |
 | --- | --- |
