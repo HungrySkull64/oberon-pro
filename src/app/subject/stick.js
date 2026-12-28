@@ -42,8 +42,8 @@ function subjectAt(c, p, t) {
   const path = steadiedPath(subjectPath(reel), reel, steadyOn(on, pictureTime(on, at)));
   if (!path.length) return null;
   const fps = reel.rate[0] / reel.rate[1];
-  const i = reelFrame(reel, srcTime(on, at)) - reel.first;
-  const place = steadyPlace(path, i, ((p.steady ?? 0) / 100) * fps);
+  const i = reelPlace(reel, shownTime(on, srcTime(on, at))) - reel.first;
+  const place = placeBetween(path, i, ((p.steady ?? 0) / 100) * fps);
   const frame = unitFrame(project);
   const part = fittedPart({ w: reel.shape[0], h: reel.shape[1] }, frame);
   const placed = clipPlacement(on, at);

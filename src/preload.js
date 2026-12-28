@@ -178,6 +178,8 @@ contextBridge.exposeInMainWorld('oberon', {
     return {
       // `back`: pictures from t backwards, to be asked for with falling times.
       start: (t, back) => (back ? p.startBack(t) : p.start(t)),
+      // Pictures for these media times, also between two frames (engine/core/src/between.rs).
+      startSmooth: (times) => p.startSmooth(times),
       stop: () => p.stop(),
       frameAt: (t) => p.frameAt(t),
       frameReady: (t) => p.frameReady(t),
@@ -196,6 +198,11 @@ contextBridge.exposeInMainWorld('oberon', {
       exactFrame: (i) => {
         still = still || new Player({ ...opts, ffmpeg });
         return still.exactFrame(i);
+      },
+      // The same for a time, drawn from two frames if it lies between them.
+      exactMoment: (t) => {
+        still = still || new Player({ ...opts, ffmpeg });
+        return still.exactMoment(t);
       },
       // The exact frame asked for last is no longer wanted: it comes back as null.
       dropExactFrame: () => still && still.dropExactFrame(),

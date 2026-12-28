@@ -10,12 +10,12 @@ const names = [
   'isReel',
   'reelEnd',
   'reelPartOf',
-  'reelFrame',
+  'reelPlace',
   'readPart',
   'reelWith',
   'reelPath',
 ];
-const { OUTLINE_SIDE, REEL_PART, isReel, reelEnd, reelPartOf, reelFrame, readPart, reelWith, reelPath } = load(
+const { OUTLINE_SIDE, REEL_PART, isReel, reelEnd, reelPartOf, reelPlace, readPart, reelWith, reelPath } = load(
   ['subject/reel.js', 'subject/path.js'],
   names,
 );
@@ -50,7 +50,7 @@ test('new outlines join a reel without changing it', () => {
 test('beyond its ends a reel holds the nearest frame', () => {
   const reel = { first: 30, count: 10, rate: [30, 1] };
   assert.deepStrictEqual(
-    [0, 1, 1.1, 9].map((t) => reelFrame(reel, t)),
+    [0, 1, 1.1, 9].map((t) => Math.round(reelPlace(reel, t) * 1e6) / 1e6),
     [30, 30, 33, 39],
   );
 });

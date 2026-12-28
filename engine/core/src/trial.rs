@@ -80,6 +80,7 @@ fn reads_back(cfg: &ExportConfig) -> io::Result<bool> {
         fine: false,
         deep: false,
         full_range: false,
+        raw: false,
     };
     if cfg.deep && !probe(&cfg.ffmpeg, &cfg.output).is_ok_and(|m| m.video.is_some_and(|v| v.depth > 8)) {
         return Ok(false);

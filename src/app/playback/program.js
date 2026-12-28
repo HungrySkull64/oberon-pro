@@ -50,7 +50,7 @@ function startVideo(c, t) {
   let v = prog.video.get(c.id);
   if (v) return v;
   const size = clipSize(c, true);
-  const player = makePlayer(c.m, size, { audio: false });
+  const player = clipPlayer(c, size, { audio: false });
   player.start(srcTime(c, Math.max(t, visibleFrom(c))), c.back);
   v = { player, clip: c, size, key: `clip${c.id}` };
   forgetLayer(v.key);

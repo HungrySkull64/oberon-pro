@@ -11,7 +11,7 @@ function coverPlace({ reel: id }, t) {
   const reel = reelShelf.get(id);
   const path = reel ? subjectPath(reel) : [];
   if (!path.length) return { uMiddle: [0, 0], uHalf: [0, 0] };
-  const { box } = steadyPlace(path, reelFrame(reel, t) - reel.first, (COVER_STEADY * reel.rate[0]) / reel.rate[1]);
+  const { box } = placeBetween(path, reelPlace(reel, t) - reel.first, (COVER_STEADY * reel.rate[0]) / reel.rate[1]);
   const [left, top, right, bottom] = box;
   const part = fittedPart({ w: reel.shape[0], h: reel.shape[1] }, unitFrame(project));
   return {

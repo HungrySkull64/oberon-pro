@@ -154,13 +154,13 @@ function reframedPicture(c, picture, p, time, out) {
   return scratch.reframed;
 }
 
-// The shader step for effect e at media time `time`, or null if it has none to do. `steady`:
-// the values of the clip's Steady effect; for the rest see withEffects.
-function shaderStep(e, time, { plain, showPicked, steady }) {
+// The shader step for effect e at media time `time`, or null if it has none to do. `shown`:
+// see effectStep; `steady`: the values of the clip's Steady effect; for the rest see withEffects.
+function shaderStep(e, time, { plain, showPicked, steady, shown }) {
   const def = EFFECT_BY_TYPE.get(e.type);
   if (!def.passes || (plain && !def.cuts)) return null;
-  if (!def.steadies) return effectStep(e, time, { uShow: +(showPicked === e.id) });
-  const moved = steady && steadyValues(steady, time);
+  if (!def.steadies) return effectStep(e, time, { uShow: +(showPicked === e.id) }, shown);
+  const moved = steady && steadyValues(steady, shown);
   return moved && effectStep(e, time, moved);
 }
 
@@ -171,6 +171,7 @@ function shaderStep(e, time, { plain, showPicked, steady }) {
 // { w, h } to make it, if other than the picture's own.
 function withEffects(c, t, picture, { plain, ungraded, showPicked, out } = {}) {
   const time = pictureTime(c, t);
+  const shown = shownTime(c, time);
   let steps = [];
   const steady = plain ? null : steadyOn(c, time);
   const run = () => {
@@ -181,7 +182,7 @@ function withEffects(c, t, picture, { plain, ungraded, showPicked, out } = {}) {
   for (const e of drawingOrder(clipEffects(c, 'video'))) {
     if (ungraded && isGradeStep(e)) continue;
     const def = EFFECT_BY_TYPE.get(e.type);
-    const step = shaderStep(e, time, { plain, showPicked, steady });
+    const step = shaderStep(e, time, { plain, showPicked, steady, shown });
     if (step) steps.push(step);
     const other = def.reframes || (def.cuts && !def.passes);
     if (!other) continue;

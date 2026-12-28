@@ -47,6 +47,7 @@ fn a_number_is_the_same_picture_however_it_is_read() {
         fine: false,
         deep: false,
         full_range: false,
+        raw: false,
     };
     let exact: Vec<u8> = (40..70).map(|n| exact_frame(&cfg, n, &Stop::default()).unwrap().unwrap().data[0]).collect();
     for start in [0, 33, 40] {

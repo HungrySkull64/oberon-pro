@@ -81,6 +81,7 @@ fn probe_exact_frames_and_playback() {
         fine: false,
         deep: false,
         full_range: false,
+        raw: false,
     };
 
     // Exact frames, including ones between keyframes.
@@ -157,6 +158,7 @@ fn plays_backwards() {
         fine: true,
         deep: false,
         full_range: false,
+        raw: false,
     });
     let asked = Instant::now();
     let wait = |player: &mut Player, t: f64| {
@@ -214,6 +216,7 @@ fn plays_when_hardware_decoding_fails() {
         fine: false,
         deep: false,
         full_range: false,
+        raw: false,
     });
     player.start(1.0).unwrap();
     let asked = Instant::now();

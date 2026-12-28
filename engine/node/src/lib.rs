@@ -168,9 +168,16 @@ pub struct PlayerOptions {
     pub full_range: Option<bool>,
 }
 
+/// Which picture: a frame, or the one for a time, which may lie between two.
+#[derive(Clone, Copy)]
+pub enum Exact {
+    Frame(i64),
+    Moment(f64),
+}
+
 pub struct ExactFrameTask {
     cfg: PlayerConfig,
-    index: i64,
+    which: Exact,
     stop: Stop,
 }
 
@@ -179,7 +186,13 @@ impl Task for ExactFrameTask {
     type JsValue = Option<JsFrame>;
 
     fn compute(&mut self) -> Result<Self::Output> {
-        careful(|| exact::exact_frame(&self.cfg, self.index, &self.stop).map_err(err))
+        careful(|| {
+            match self.which {
+                Exact::Frame(index) => exact::exact_frame(&self.cfg, index, &self.stop),
+                Exact::Moment(time) => exact::exact_moment(&self.cfg, time, &self.stop),
+            }
+            .map_err(err)
+        })
     }
 
     fn resolve(&mut self, _env: Env, f: Self::Output) -> Result<Self::JsValue> {
@@ -215,6 +228,7 @@ impl Player {
             fine: o.fine.unwrap_or(false),
             deep: o.deep.unwrap_or(false),
             full_range: o.full_range.unwrap_or(false),
+            raw: false,
         };
         Ok(Player { inner: player::Player::new(cfg), exact: Mutex::default() })
     }
@@ -229,6 +243,12 @@ impl Player {
     #[napi(catch_unwind)]
     pub fn start_back(&mut self, time: f64) -> Result<()> {
         self.inner.start_back(time).map_err(err)
+    }
+
+    /// Starts drawing the pictures for these times, also those between two frames.
+    #[napi(catch_unwind)]
+    pub fn start_smooth(&mut self, times: Float64Array) -> Result<()> {
+        self.inner.start_smooth(times.to_vec()).map_err(err)
     }
 
     #[napi(catch_unwind)]
@@ -274,10 +294,20 @@ impl Player {
     /// Decodes exactly frame `index`, off the main thread. Null past the end.
     #[napi(catch_unwind)]
     pub fn exact_frame(&self, index: i64) -> AsyncTask<ExactFrameTask> {
+        self.exact_task(Exact::Frame(index))
+    }
+
+    /// The picture for `time`, drawn from two frames if it lies between them.
+    #[napi(catch_unwind)]
+    pub fn exact_moment(&self, time: f64) -> AsyncTask<ExactFrameTask> {
+        self.exact_task(Exact::Moment(time))
+    }
+
+    fn exact_task(&self, which: Exact) -> AsyncTask<ExactFrameTask> {
         // Not `&mut self`: the app may ask for the next one while this one is locked.
         let stop = Stop::default();
         *self.exact.lock().unwrap() = stop.clone();
-        AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), index, stop })
+        AsyncTask::new(ExactFrameTask { cfg: self.inner.config().clone(), which, stop })
     }
 
     /// Gives up on the exact frame asked for last, which then comes back as null.

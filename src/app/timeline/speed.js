@@ -29,9 +29,9 @@ function speedLabel(c) {
 }
 
 // Changes how a clip plays. `how`: its speed, or the shape of a ramp (ramp.js), and
-// `back`; without those it stays as it was. The shape goes over `span` of the media.
+// `back` and `smooth` (in-between.js); without those it stays as it was. The shape goes over `span` of the media.
 // The clip lasts whole frames, and never goes past its media's end.
-function setPlaying(c, { speed, shape, back = !!c.back }, span = [c.in, c.out]) {
+function setPlaying(c, { speed, shape, back = !!c.back, smooth = !!c.smooth }, span = [c.in, c.out]) {
   if (speed || shape) {
     delete c.speed;
     delete c.ramp;
@@ -40,6 +40,8 @@ function setPlaying(c, { speed, shape, back = !!c.back }, span = [c.in, c.out]) 
   else if (speed && speed !== 1) c.speed = speed;
   if (back) c.back = true;
   else delete c.back;
+  if (smooth && canBeSmooth(c) && isSlowed(c)) c.smooth = true;
+  else delete c.smooth;
   const frames = Math.max(1, Math.round(clipLen(c) * project.fps));
   const most = Math.floor(clipLen({ ...c, out: mediaLength(c.m) }) * project.fps + 1e-6);
   setLength(c, Math.max(1, Math.min(frames, most)) / project.fps);

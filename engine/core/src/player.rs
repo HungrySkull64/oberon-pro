@@ -6,10 +6,13 @@
 //! `read_audio` to keep its audio queue full.
 
 mod backwards;
+mod smooth;
 
 use crate::deep;
 use crate::ffmpeg::{self, Output, Reader, Running};
 use crate::time::Rate;
+use smooth::Moments;
+pub(crate) use smooth::{place_of, shape_of};
 use std::io::{self, Read};
 use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
@@ -52,6 +55,8 @@ pub struct PlayerConfig {
     pub deep: bool,
     /// The file's brightness runs over every value (see `VideoInfo`).
     pub full_range: bool,
+    /// Leave the pixels as FFmpeg gives them, to work on them before the window gets them.
+    pub raw: bool,
 }
 
 impl PlayerConfig {
@@ -62,10 +67,17 @@ impl PlayerConfig {
     /// Reads one whole picture and makes it ready for the window.
     pub(crate) fn read_frame(&self, from: &mut impl Read, data: &mut [u8]) -> io::Result<()> {
         from.read_exact(data)?;
+        if !self.raw {
+            self.finish(data);
+        }
+        Ok(())
+    }
+
+    /// Makes raw pixels ready for the window.
+    pub(crate) fn finish(&self, data: &mut [u8]) {
         if self.deep {
             deep::to_window(data, self.full_range);
         }
-        Ok(())
     }
 }
 
@@ -85,9 +97,16 @@ struct VideoStream {
     /// Playing backwards: frames come with falling numbers.
     back: bool,
     ended: bool,
+    /// Pictures drawn for these moments, whose numbers count them, instead of the clip's own.
+    moments: Option<Moments>,
 }
 
 impl VideoStream {
+    /// The number of the frame that shows at `time`.
+    fn number_at(&self, rate: Rate, time: f64) -> i64 {
+        self.moments.as_ref().map_or_else(|| frame_number(rate, time), |m| m.number_at(time))
+    }
+
     /// Has frame `index` come up by the time frame `want` shows?
     fn is_due(&self, index: i64, want: i64) -> bool {
         if self.back {
@@ -203,6 +222,58 @@ fn restart(shared: &SharedProcess, cmd: Reader) -> Option<Output> {
     out
 }
 
+/// The number of the frame of a clip that shows at `time` seconds.
+fn frame_number(rate: Rate, time: f64) -> i64 {
+    rate.ticks_to_frame(crate::time::seconds_to_ticks(time))
+}
+
+/// Decodes from frame `first` on.
+fn start_video(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
+    let rate = cfg.rate;
+    let mut running = ffmpeg::spawn(video_command(cfg, first, None, true))?;
+    let mut out = running.take_output().unwrap();
+    let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
+    let size = cfg.frame_bytes();
+    let (tx, rx) = sync_channel(frames_ahead(size));
+    let (spare, spares) = channel::<Vec<u8>>();
+    let (cfg, shared) = (cfg.clone(), proc.clone());
+    thread::Builder::new().name("oberon-video".into()).spawn(move || {
+        let mut index = first;
+        let mut retried = cfg.still;
+        loop {
+            let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
+            if cfg.read_frame(&mut out, &mut data).is_err() {
+                // Some computers offer hardware decoding that then gives no
+                // pictures at all: try once more without it.
+                if index > first || retried {
+                    break;
+                }
+                retried = true;
+                match restart(&shared, video_command(&cfg, first, None, false)) {
+                    Some(again) => out = again,
+                    None => break,
+                }
+                continue;
+            }
+            if tx.send(Frame { time: rate.frame_seconds(index), index, data }).is_err() {
+                break;
+            }
+            index += 1;
+        }
+    })?;
+    Ok(VideoStream {
+        proc,
+        frames: rx,
+        spare,
+        next: None,
+        due: None,
+        last: first - 1,
+        back: false,
+        ended: false,
+        moments: None,
+    })
+}
+
 impl Player {
     pub fn new(cfg: PlayerConfig) -> Player {
         Player { cfg, video: None, audio: None }
@@ -215,9 +286,9 @@ impl Player {
     /// Starts decoding from `time` seconds. Anything already decoding stops.
     pub fn start(&mut self, time: f64) -> io::Result<()> {
         self.stop();
-        let first = self.frame_number(time);
+        let first = frame_number(self.cfg.rate, time);
         if self.cfg.has_video {
-            self.video = Some(self.start_video(first)?);
+            self.video = Some(start_video(&self.cfg, first)?);
         }
         if self.cfg.has_audio {
             self.audio = Some(self.start_audio(time)?);
@@ -229,57 +300,27 @@ impl Player {
     /// with falling times. There is no sound.
     pub fn start_back(&mut self, time: f64) -> io::Result<()> {
         self.stop();
-        let first = self.frame_number(time).max(0);
+        let first = frame_number(self.cfg.rate, time).max(0);
         if self.cfg.has_video {
             self.video = Some(backwards::start(&self.cfg, first)?);
         }
         Ok(())
     }
 
-    /// The number of the frame that shows at `time` seconds.
-    fn frame_number(&self, time: f64) -> i64 {
-        self.cfg.rate.ticks_to_frame(crate::time::seconds_to_ticks(time))
+    /// Starts drawing the pictures for these times (rising, or falling to go backwards), also
+    /// those between two frames of the clip, so that slow motion is smooth. Ask for them in
+    /// that order. There is no sound.
+    pub fn start_smooth(&mut self, times: Vec<f64>) -> io::Result<()> {
+        self.stop();
+        if self.cfg.has_video && !times.is_empty() {
+            self.video = Some(smooth::start(&self.cfg, times)?);
+        }
+        Ok(())
     }
 
     pub fn stop(&mut self) {
         self.video = None;
         self.audio = None;
-    }
-
-    fn start_video(&self, first: i64) -> io::Result<VideoStream> {
-        let rate = self.cfg.rate;
-        let mut running = ffmpeg::spawn(video_command(&self.cfg, first, None, true))?;
-        let mut out = running.take_output().unwrap();
-        let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
-        let size = self.cfg.frame_bytes();
-        let (tx, rx) = sync_channel(frames_ahead(size));
-        let (spare, spares) = channel::<Vec<u8>>();
-        let (cfg, shared) = (self.cfg.clone(), proc.clone());
-        thread::Builder::new().name("oberon-video".into()).spawn(move || {
-            let mut index = first;
-            let mut retried = cfg.still;
-            loop {
-                let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
-                if cfg.read_frame(&mut out, &mut data).is_err() {
-                    // Some computers offer hardware decoding that then gives no
-                    // pictures at all: try once more without it.
-                    if index > first || retried {
-                        break;
-                    }
-                    retried = true;
-                    match restart(&shared, video_command(&cfg, first, None, false)) {
-                        Some(again) => out = again,
-                        None => break,
-                    }
-                    continue;
-                }
-                if tx.send(Frame { time: rate.frame_seconds(index), index, data }).is_err() {
-                    break;
-                }
-                index += 1;
-            }
-        })?;
-        Ok(VideoStream { proc, frames: rx, spare, next: None, due: None, last: first - 1, back: false, ended: false })
     }
 
     fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
@@ -317,11 +358,15 @@ impl Player {
     /// The newest decoded frame due at `time`, skipping late ones. None when the
     /// frame on screen is still the right one, or decoding hasn't caught up.
     pub fn frame_at(&mut self, time: f64) -> Option<Frame> {
-        let want = self.frame_number(time);
         let v = self.video.as_mut()?;
+        let want = v.number_at(self.cfg.rate, time);
+        if let Some(m) = &v.moments {
+            m.shown(want);
+        }
         let mut due: Option<Frame> = v.due.take();
         while let Some(f) = v.take_next() {
-            let is_due = if v.back { f.index >= want } else { f.time <= time };
+            let by_number = v.back || v.moments.is_some();
+            let is_due = if by_number { v.is_due(f.index, want) } else { f.time <= time };
             if is_due {
                 v.last = f.index;
                 if let Some(late) = due.replace(f) {
@@ -352,8 +397,11 @@ impl Player {
     /// True once `frame_at(time)` is sure to give the right frame (or None because
     /// the last one given still is). Export waits for this; playback can't.
     pub fn frame_ready(&mut self, time: f64) -> bool {
-        let want = self.frame_number(time);
         let Some(v) = self.video.as_mut() else { return true };
+        if let Some(m) = &v.moments {
+            m.waited_for();
+        }
+        let want = v.number_at(self.cfg.rate, time);
         // The frame last shown is still before the one wanted, and so may the next one be.
         while v.last != want && v.is_due(v.last, want) && v.next.as_ref().is_none_or(|f| v.is_due(f.index, want)) {
             let Some(f) = v.take_next() else { return v.ended };

@@ -39,14 +39,19 @@ function steadyOf(p) {
 }
 
 // How the picture at media time t is moved: { x, y, turn, zoom, shape }, `zoom` with what
-// hides the edges. null: not at all.
+// hides the edges. Between two frames it is on its way to the next, unless that is another
+// shot. null: not at all.
 function steadyAt(p, t) {
   const all = steadyOf(p);
   if (!all) return null;
   const { rate, first, shape } = p.motion;
-  const frame = Math.floor((t * rate[0]) / rate[1] + 1e-6) - first;
-  const f = Math.max(0, Math.min(motionFrames(p.motion) - 1, frame));
-  const [x, y, turn, grow, zoom] = all.moves.subarray(f * MOVE_PARTS, (f + 1) * MOVE_PARTS);
+  const last = motionFrames(p.motion) - 1;
+  const place = Math.max(0, Math.min(last, (t * rate[0]) / rate[1] - first));
+  const f = Math.floor(place + 1e-6);
+  const holds = f === last || place - f < 1e-3 || p.motion.cuts.includes(first + f + 1);
+  const of = (frame, k) => all.moves[frame * MOVE_PARTS + k];
+  const between = (_, k) => of(f, k) + (holds ? 0 : (of(f + 1, k) - of(f, k)) * (place - f));
+  const [x, y, turn, grow, zoom] = Array.from({ length: MOVE_PARTS }, between);
   return { x: x * zoom, y: y * zoom, turn, zoom: zoom * Math.exp(grow), shape: shape[0] / shape[1] };
 }
 

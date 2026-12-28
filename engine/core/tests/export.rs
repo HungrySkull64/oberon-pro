@@ -74,6 +74,7 @@ fn every_format_reads_back() {
             fine: true,
             deep: false,
             full_range: false,
+            raw: false,
         };
         let px = exact_frame(&cfg, 20, &Stop::default()).unwrap().unwrap().data[(90 * 320 + 160) * 4..][..3].to_vec();
         for (got, want) in px.iter().zip([200u8, 80, 20]) {

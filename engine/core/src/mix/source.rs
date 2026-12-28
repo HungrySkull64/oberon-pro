@@ -111,6 +111,7 @@ fn sound_only(ffmpeg: &str, path: &str) -> PlayerConfig {
         fine: false,
         deep: false,
         full_range: false,
+        raw: false,
     }
 }
 

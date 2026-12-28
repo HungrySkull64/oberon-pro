@@ -43,6 +43,7 @@ fn picture(ff: &str, path: &str) -> Vec<[f64; 4]> {
         fine: true,
         deep: true,
         full_range: v.full_range,
+        raw: false,
     };
     row(&exact_frame(&cfg, 0, &Stop::default()).unwrap().unwrap().data)
 }

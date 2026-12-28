@@ -23,6 +23,7 @@ const w = load(
     'playback/clips.js',
     'subject/stick.js',
     'timeline/speed.js',
+    'timeline/in-between.js',
     'project/project-file.js',
   ],
   [

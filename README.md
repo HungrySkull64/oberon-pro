@@ -60,7 +60,7 @@ Press `?` in the app to see every shortcut.
 - Clips snap to edges, the playhead and markers, with a bright line at the catch.
 - A video's sound sits on its own track, linked to the picture. Alt+click picks one half, and Ctrl+L unlinks them.
 - Insert, Overwrite, Lift, Extract, markers, copy and paste, pasting only the effects, and undo for your edits.
-- **Speed**, from 0.1 to 10 times, with voices keeping their pitch. **Changes on the way** slows a clip down or speeds it up inside itself, along points you drag. **Play backwards** turns it round, with its sound.
+- **Speed**, from 0.1 to 10 times, with voices keeping their pitch. **Changes on the way** slows a clip down or speeds it up inside itself, along points you drag. **Play backwards** turns it round, with its sound. **Smooth slow motion** draws the pictures in between the ones you filmed, so slowed video doesn't stutter. It is on when you slow something down, and you can turn it off.
 - **Sequences:** one project can hold several timelines, each in its own tab with its own size. Place one inside another like any clip.
 
 ### Preview
@@ -275,6 +275,7 @@ Press `?` in the app to see every shortcut.
 - Isolate finds single loose hairs hard, and subjects that look like what is behind them.
 - Reframe follows one subject at a time.
 - Steady takes out shaking, not the blur or the wobble that very fast shaking leaves in the picture itself.
+- Smooth slow motion can smear where something moves very fast or passes close behind something else. It works on video, not on a whole sequence placed in another, and exporting it takes longer.
 - The Mac version has had the least testing.
 
 ## Together with Driftwave

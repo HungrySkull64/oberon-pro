@@ -10,6 +10,7 @@
 //! - `export`: writing the finished video
 //! - `encoders`, `trial`: the graphics card's encoder, and checking that it works
 //! - `beats`: a song's tempo and where its beats fall
+//! - `between`: the pictures between two frames, for smooth slow motion
 //! - `filmed_at`: taking where it was filmed out of copies of videos and photos
 //! - `motion`: how the camera moved, for steadying shaky footage
 //! - `steady`: the way the camera should have gone, and how to move each picture to get there
@@ -23,6 +24,7 @@
 //! - `waveform`: loudness over time, for drawing sound on the timeline
 
 pub mod beats;
+pub mod between;
 pub mod deep;
 pub mod encoders;
 pub mod exact;

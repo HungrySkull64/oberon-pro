@@ -199,7 +199,7 @@ async function drawPartFrame(t, out, open, job) {
 // Clip c's pictures from time t on, as they are while playing: see openClipPicture for an export's.
 function openPlayingPicture(c, t) {
   const size = clipSize(c, true);
-  const player = makePlayer(c.m, size, { audio: false });
+  const player = clipPlayer(c, size, { audio: false });
   if (c.m.kind !== 'image') player.start(srcTime(c, Math.max(t, visibleFrom(c))) + 1e-6, c.back);
   const canvas = sized(size.w, size.h);
   return { c, player, canvas, ctx: context2d(canvas, isDeep(c.m)) };

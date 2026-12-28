@@ -55,4 +55,6 @@ function drawSeconds(t) {
 
 // The moments of a part to measure: near its ends, where transitions are, and in the middle.
 const momentsOf = ({ from, frames }) => [0.5, 0.1, 0.9].map((k) => from + Math.floor(frames * k) / project.fps);
-const tooSlow = (t) => mayBeHeavy(layersAt(t)) && drawSeconds(t) > HEAVY_SHARE * frameDur();
+// Pictures in between are drawn by the engine, which is always much work.
+const hasInBetween = (t) => layersAt(t).some((l) => isSmooth(l.clip));
+const tooSlow = (t) => hasInBetween(t) || (mayBeHeavy(layersAt(t)) && drawSeconds(t) > HEAVY_SHARE * frameDur());

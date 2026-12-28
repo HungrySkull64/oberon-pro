@@ -5,7 +5,7 @@
 
 // shape: the ramp, or null while there is one speed. picked: the point of it that the
 // slider changes. at: how far into the clip the playhead is.
-const speedDraft = { clips: [], speed: 1, shape: null, picked: 0, back: false, changed: false, at: 0.5 };
+const speedDraft = { clips: [], speed: 1, shape: null, picked: 0, back: false, smooth: true, changed: false, at: 0.5 };
 
 function openSpeed() {
   const clips = withLinked(selectedClips()).filter((c) => !isStill(c.m));
@@ -18,6 +18,9 @@ function openSpeed() {
   const shape = c.ramp ? shapeOver(c.ramp, [c.in, c.out], c.back) : null;
   const at = crosses(c, tl.playhead) ? (mediaTime(c, tl.playhead) - firstOf(c)) / (lastOf(c) - firstOf(c)) : 0.5;
   Object.assign(speedDraft, { clips, speed: c.ramp ? 1 : speedOf(c), shape, back: !!c.back, at });
+  // On from the start for a clip that wasn't slow yet.
+  const picture = clips.find(canBeSmooth) || c;
+  speedDraft.smooth = isSlowed(picture) ? !!picture.smooth : true;
   Object.assign(speedDraft, { picked: shape ? firstShown(shape) : 0, changed: false });
   $('speed').hidden = false;
   blockBehind($('speed'), true);
@@ -38,7 +41,11 @@ function closeSpeed() {
   blockBehind($('speed'), false);
 }
 
-const draftHow = ({ speed, shape, back } = speedDraft) => (shape ? { shape, back } : { speed, back });
+const draftHow = ({ speed, shape, back, smooth } = speedDraft) => ({
+  ...(shape ? { shape } : { speed }),
+  back,
+  smooth,
+});
 
 // The first clip as it would become.
 function draftClip() {
@@ -111,6 +118,8 @@ function renderSpeed() {
   $('sp-slider').value = speedAlong(speed);
   $('sp-number').value = +speed.toFixed(2);
   $('sp-back').checked = back;
+  $('sp-smooth').checked = speedDraft.smooth;
+  $('sp-smooth-row').hidden = !clips.some(canBeSmooth) || !isSlowed(draftClip());
   $('sp-length').textContent = `${clockText(clipLen(c), 1)} becomes ${clockText(clipLen(draftClip()), 1)}`;
   for (const b of $('sp-presets').children) showPressed(b, +b.dataset.speed === speed);
   if (shape) showGraph(shape, picked);
@@ -149,6 +158,7 @@ $('sp-back').addEventListener('change', (e) => {
   changeSpeedDraft({ back: e.target.checked });
   showGraphClip(draftClip());
 });
+$('sp-smooth').addEventListener('change', (e) => changeSpeedDraft({ smooth: e.target.checked }));
 $('sp-slider').addEventListener('input', (e) => draftSpeed(roundSpeed(speedAt(+e.target.value))));
 $('sp-number').addEventListener('change', (e) => draftSpeed(+e.target.value));
 $('sp-cancel').addEventListener('click', closeSpeed);

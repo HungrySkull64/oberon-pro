@@ -25,7 +25,8 @@ async function exactPicture(c, t, size = clipSize(c)) {
   if (stillImages.has(key)) return stillImages.get(key);
   if (!stillPlayers.has(key)) stillPlayers.set(key, makePlayer(c.m, size, { audio: false }));
   try {
-    const f = await stillPlayers.get(key).exactFrame(Math.floor(srcTime(c, t) * mediaFps(c.m) + 1e-6));
+    const [player, s] = [stillPlayers.get(key), srcTime(c, t)];
+    const f = await (isSmooth(c) ? player.exactMoment(s) : player.exactFrame(Math.floor(s * mediaFps(c.m) + 1e-6)));
     if (f && c.m.kind === 'image') {
       if (stillImages.size >= MAX_STILL_IMAGES) stillImages.clear();
       stillImages.set(key, f);

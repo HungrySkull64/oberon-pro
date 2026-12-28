@@ -2,9 +2,10 @@
 //! last keyframe up to it, which for a long gap between keyframes is slow. The
 //! graphics card may be quicker at that or not, so the two are compared once a clip.
 
+use crate::between::{Moves, Seen};
 use crate::deep;
 use crate::ffmpeg::{self, Output, Running};
-use crate::player::{read_from, scale_filter, Frame, PlayerConfig};
+use crate::player::{place_of, read_from, scale_filter, shape_of, Frame, PlayerConfig};
 use std::collections::HashMap;
 use std::io;
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
@@ -69,6 +70,33 @@ pub fn exact_frame(cfg: &PlayerConfig, index: i64, stop: &Stop) -> io::Result<Op
     };
     stop.stop(); // the slower one, if two were at it
     Ok(data.map(|data| Frame { time: cfg.rate.frame_seconds(index), index, data }))
+}
+
+/// The picture for any moment of the clip, drawn from the frames before and after it if it
+/// is between two (between.rs). None as for `exact_frame`.
+pub fn exact_moment(cfg: &PlayerConfig, time: f64, stop: &Stop) -> io::Result<Option<Frame>> {
+    let (index, on) = place_of(time.max(0.0), cfg.rate.fps(), 1.0);
+    if on == 0.0 {
+        return exact_frame(cfg, index, stop);
+    }
+    let raw = PlayerConfig { raw: true, ..cfg.clone() };
+    let one = |index| decode(&raw, index, stop, Way::Processor, false);
+    let (from, to) = thread::scope(|s| {
+        let to = s.spawn(|| one(index + 1));
+        (one(index), to.join())
+    });
+    let Some(from) = from? else { return Ok(None) };
+    // Past the clip's end there is no next one: the last stays.
+    let to = to.map_err(|_| io::Error::other("a frame could not be read"))??;
+    let mut data = from.clone();
+    if let Some(to) = to {
+        let shape = shape_of(cfg);
+        if let Some(moves) = Moves::between(&Seen::new(shape, &from), &Seen::new(shape, &to)) {
+            moves.draw(shape, &from, &to, on, &mut data);
+        }
+    }
+    cfg.finish(&mut data);
+    Ok(Some(Frame { time, index, data }))
 }
 
 /// Decodes the frame one way and, to `compare`, after a head start the other way too.

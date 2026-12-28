@@ -114,13 +114,14 @@ function effectHead(def) {
 }
 
 // The shader steps for effect e as it is at media time t. `more`: values besides its controls.
-function effectStep(e, t, more) {
+// `shown`: the time of the picture itself (shownTime), for what follows something in it.
+function effectStep(e, t, more, shown = t) {
   const def = EFFECT_BY_TYPE.get(e.type);
   const now = paramsAt(e, t);
   const values = controlValues(def.params, now);
   const partial = values.u_mix < 100 || values.u_area > 0;
-  const table = def.table && def.table(now, t);
-  Object.assign(values, table?.values, def.values?.(now, t), more);
+  const table = def.table && def.table(now, shown);
+  Object.assign(values, table?.values, def.values?.(now, shown), more);
   return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table };
 }
 

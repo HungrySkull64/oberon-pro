@@ -32,11 +32,9 @@ const isReel = (r) =>
 const reelEnd = (reel) => reel.first + reel.count;
 const reelPartOf = (frame) => Math.floor(frame / REEL_PART);
 
-// The frame of the reel to show at media time t. Beyond its ends it holds the nearest.
-function reelFrame(reel, t) {
-  const frame = Math.floor((t * reel.rate[0]) / reel.rate[1] + 1e-6);
-  return Math.max(reel.first, Math.min(reelEnd(reel) - 1, frame));
-}
+// Where in the reel media time t is, in frames; between two for a picture in between. Beyond
+// its ends it holds the nearest.
+const reelPlace = (reel, t) => Math.max(reel.first, Math.min(reelEnd(reel) - 1, (t * reel.rate[0]) / reel.rate[1]));
 
 // The outlines of part k by frame number. A damaged part has none.
 function readPart(reel, k) {

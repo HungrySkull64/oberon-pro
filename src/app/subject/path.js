@@ -33,3 +33,17 @@ function steadyPlace(path, i, reach) {
   const { x, y, size, box } = sum;
   return { x: x / weights, y: y / weights, size: size / weights, box: box.map((v) => v / weights) };
 }
+
+// The same for a place `i` in the path that may lie between two frames.
+function placeBetween(path, i, reach) {
+  const frame = Math.floor(i + 1e-6);
+  const on = i - frame;
+  const here = steadyPlace(path, frame, reach);
+  if (on < 1e-3 || frame + 1 >= path.length) return here;
+  const next = steadyPlace(path, frame + 1, reach);
+  const mix = (a, b) => a + (b - a) * on;
+  return {
+    ...{ x: mix(here.x, next.x), y: mix(here.y, next.y), size: mix(here.size, next.size) },
+    box: here.box.map((v, k) => mix(v, next.box[k])),
+  };
+}

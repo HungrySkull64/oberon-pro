@@ -59,7 +59,7 @@ const tableOf = (id, outline, [width, height]) => ({
 function outlineTable(id, t) {
   if (id === 'sample') return SAMPLE_OUTLINE;
   const reel = reelShelf.get(id);
-  const frame = reel && reelFrame(reel, t);
+  const frame = reel && Math.round(reelPlace(reel, t));
   const outline = reel && reelPart(reel, reelPartOf(frame)).get(frame);
   if (!outline) return { ...NO_OUTLINE, values: { uShape: 0 } };
   return tableOf(`${id} ${frame}`, outline, reel.shape);

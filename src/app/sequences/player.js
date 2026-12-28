@@ -165,7 +165,7 @@ function sequencePicture(m, size, fine, deep) {
 function openPart(c, t, size, { fine, back, deep }) {
   const v = c.m.info.video;
   const dim = fine && v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
-  const player = makePlayer(c.m, dim, { audio: false, fine, deep });
+  const player = clipPlayer(c, dim, { audio: false, fine, deep });
   const { canvas } = sequenceCanvas(dim, fine, isDeep(c.m) || (deep && isSequence(c.m)));
   const fail = () => {
     // The preview does without; a finished video must not.

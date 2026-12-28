@@ -44,7 +44,7 @@ function shownAt(motion, way, i, more) {
   const [wx, wy] = [0.1, 0.2]; // from the picture's middle, in heights
   const [c, s] = [Math.cos(turn), Math.sin(turn)];
   const at = [0.5 + (c * wx - s * wy + x) / (16 / 9), 0.5 + s * wx + c * wy + y];
-  return t.steadiedPlace(t.steadyAt(values(motion, more), (i + 0.5) / 30), at);
+  return t.steadiedPlace(t.steadyAt(values(motion, more), i / 30), at);
 }
 // How much a list trembles: the change of its change.
 const trembles = (list) =>
@@ -90,7 +90,7 @@ test('no edge ever shows, however little it may zoom in', () => {
     for (const most of [0, 3, 15, 50]) {
       const p = values(motion, { how, most });
       assert.ok(t.steadyZoom({ params: p }) <= 1 + most / 100 + 1e-9);
-      for (const i of frames(0, 300)) assert.ok(covers(t.steadyAt(p, (i + 0.5) / 30)), `${how} ${most} frame ${i}`);
+      for (const i of frames(0, 300)) assert.ok(covers(t.steadyAt(p, i / 30)), `${how} ${most} frame ${i}`);
     }
 });
 
@@ -113,7 +113,7 @@ test('frames count from where it was looked at, and the ends hold', () => {
   assert.strictEqual(t.motionEnd(motion), 360);
   const same = motionOf(shaking);
   const at = (m, time) => plain(t.steadyAt(values(m), time));
-  assert.deepStrictEqual(at(motion, 2 + 1.01), at(same, 1.01));
+  assert.deepStrictEqual(at(motion, 2 + 1), at(same, 1));
   assert.deepStrictEqual(at(motion, 0), at(same, 0));
   assert.deepStrictEqual(at(motion, 99), at(same, 9.99));
 });

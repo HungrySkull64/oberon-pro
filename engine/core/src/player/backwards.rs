@@ -64,7 +64,17 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
             }
         }
     })?;
-    Ok(VideoStream { proc, frames, spare, next: None, due: None, last: first + 1, back: true, ended: false })
+    Ok(VideoStream {
+        proc,
+        frames,
+        spare,
+        next: None,
+        due: None,
+        last: first + 1,
+        back: true,
+        ended: false,
+        moments: None,
+    })
 }
 
 struct Reader {

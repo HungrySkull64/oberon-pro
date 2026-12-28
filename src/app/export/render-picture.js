@@ -11,11 +11,12 @@ function renderCanvas(w, h, deep = false) {
 }
 
 // One clip's pictures at export size, starting from timeline time t. `deep`: the file
-// has room for more than 8 bits a color, which a sequence is then drawn with too.
-function openClipPicture(c, t, size, deep = false) {
+// has room for more than 8 bits a color, which a sequence is then drawn with too. `every`: see
+// clipPlayer.
+function openClipPicture(c, t, size, deep = false, every = undefined) {
   const v = c.m.info.video;
   const dim = v ? exportLayerSize(size, v.width, v.height, clipZoom(c)) : size;
-  const player = makePlayer(c.m, dim, { audio: false, fine: true, deep });
+  const player = clipPlayer(c, dim, { audio: false, fine: true, deep }, every);
   if (c.m.kind !== 'image') player.start(srcTime(c, Math.max(t, visibleFrom(c))) + 1e-6, c.back);
   return { c, player, ...renderCanvas(dim.w, dim.h, isDeep(c.m) || (deep && isSequence(c.m))) };
 }
@@ -40,8 +41,9 @@ async function clipPictureAt(p, t, job) {
 async function renderPicture(exporter, from, frames, rate, size, job) {
   const out = renderCanvas(size.w, size.h, exporter.deep);
   const open = new Map();
+  const every = { from, fps: rate.num / rate.den };
   const get = (c, t) => {
-    if (!open.has(c.id)) open.set(c.id, openClipPicture(c, t, size, exporter.deep));
+    if (!open.has(c.id)) open.set(c.id, openClipPicture(c, t, size, exporter.deep, every));
     return open.get(c.id);
   };
   let writing = Promise.resolve();

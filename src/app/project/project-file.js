@@ -265,6 +265,7 @@ function readExtras(clip) {
   if (!isSpeed(clip.speed)) delete clip.speed;
   if (!isRamp(clip.ramp)) delete clip.ramp;
   if (clip.back !== true) delete clip.back;
+  if (clip.smooth !== true) delete clip.smooth;
   if (clip.caption) clip.caption = readCaption(clip.caption);
   if (!isList(clip.followed)) delete clip.followed; // see subject/stick.js
 }
