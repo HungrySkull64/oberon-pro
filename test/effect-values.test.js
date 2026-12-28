@@ -54,6 +54,18 @@ test('a value its control could not have given becomes the usual one', () => {
   }
 });
 
+test('a drawn area that is none becomes an empty one', () => {
+  const area = '10 10, 60 10 r, 40 70';
+  const read = (areaPath, keys) => fit({ ...w.makeEffect('blur', { area: 'drawn', areaPath }), keys });
+  assert.strictEqual(read(area).params.areaPath, area);
+  for (const bad of ['<svg>', '1 1, 2 2', 5, null]) assert.strictEqual(read(bad).params.areaPath, '');
+  const keys = { areaPath: ['junk', area].map((v, t) => ({ t, v })) };
+  assert.deepStrictEqual(
+    read(area, keys).keys.areaPath.map((k) => k.v),
+    ['', area],
+  );
+});
+
 test('numbers stay within what their control allows, and keyframes in order', () => {
   const { type, p } = paramOf('number');
   const at = (t, v) => ({ t, v, ease: 'linear' });

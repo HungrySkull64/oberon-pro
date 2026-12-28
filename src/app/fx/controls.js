@@ -5,7 +5,8 @@
 // get() reads the value, set(v) shows a change as it happens and done() finishes
 // it. A number's row is one wide slider with its name and value written on it.
 // The undo step is taken before the first change. row.show() reads the value
-// again, for when it changes by itself.
+// again, for when it changes by itself. Some need to know whose control it is: `clip` and
+// `effect`, its id.
 
 // Turns a run of changes into one undo step.
 function oneChange(p, { set, done }) {
@@ -32,6 +33,7 @@ const CONTROLS = {
   words: (...how) => wordsControl(...how), // shapes/controls.js, which loads later
   font: (...how) => fontControl(...how),
   lut: (...how) => lutControl(...how), // color/lut-shelf.js
+  loops: (...how) => areaControl(...how), // areas/face.js
 };
 
 function controlRow(p, access) {
@@ -39,7 +41,7 @@ function controlRow(p, access) {
   const label = make('span', 'fx-label', p.label);
   const edit = oneChange(p, access);
   const build = CONTROLS[p.type];
-  const { parts, show } = build(p, access.get, edit);
+  const { parts, show } = build(p, access.get, edit, access);
   const reset = make('button', 'fx-reset', '↺');
   reset.title = 'Back to its starting value';
   sayAs(reset, `Reset ${p.label}`);

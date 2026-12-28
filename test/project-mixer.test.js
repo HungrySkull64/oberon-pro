@@ -8,7 +8,13 @@ const w = load(
   [
     ...['timeline/tracks.js', 'timeline/timeline.js', 'timeline/speed.js', 'color/curve.js', 'color/lut.js'],
     ...['export/plan.js', 'project/settings.js', 'mixer/strips.js', 'sequences/sequences.js', 'shapes/made.js'],
-    ...['subject/reel.js', 'project/effect-values.js', 'project/nesting.js', 'project/project-file.js'],
+    ...[
+      'subject/reel.js',
+      'areas/loops.js',
+      'project/effect-values.js',
+      'project/nesting.js',
+      'project/project-file.js',
+    ],
   ],
   ['packProject', 'unpackProject', 'makeSequence'],
   { project: { fps: 30 } },

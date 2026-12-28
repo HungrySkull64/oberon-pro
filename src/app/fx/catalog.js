@@ -36,6 +36,14 @@
 //   added    keyframes it comes with: { control: [[seconds, value], …] }
 //   filters, points   for filters: what they are and what can be dragged on their curve
 
+// The controls that each kind of area has.
+const PLACED = ['areaX', 'areaY', 'areaW', 'areaH', 'areaTurn', 'areaSoft', 'areaFlip'];
+const AREA_CONTROLS = {
+  oval: PLACED,
+  box: PLACED,
+  side: PLACED.filter((key) => key !== 'areaW' && key !== 'areaH'),
+  drawn: ['areaPath', 'areaSoft', 'areaFlip'],
+};
 // Every shader effect can be softened, or kept to one part of the frame.
 const AREA_PARAMS = [
   num('mix', 'Blend', 100, [0, 100], '%'),
@@ -44,7 +52,9 @@ const AREA_PARAMS = [
     ['oval', 'Inside an oval'],
     ['box', 'Inside a box'],
     ['side', 'One side'],
+    ['drawn', 'A drawn shape'],
   ]),
+  loops('areaPath', 'Shape'),
   num('areaX', 'Area across', 50, [0, 100], '%', { soft: true }),
   num('areaY', 'Area down', 50, [0, 100], '%', { soft: true }),
   num('areaW', 'Area width', 40, [1, 150], '%'),
@@ -58,8 +68,7 @@ const AREA_PARAMS = [
 ].map((p) => ({
   ...p,
   extra: true,
-  shown: (now) =>
-    p.key === 'mix' || p.key === 'area' || (now.area !== 'all' && !(now.area === 'side' && /^area[WH]$/.test(p.key))),
+  shown: (now) => p.key === 'mix' || p.key === 'area' || AREA_CONTROLS[now.area]?.includes(p.key),
 }));
 
 const SOUND_EFFECTS = [

@@ -5,6 +5,7 @@ const files = [
   'timeline/timeline.js',
   ...[
     'params',
+    '../areas/loops',
     '../color/curve',
     '../color/lut',
     '../color/camera-log',

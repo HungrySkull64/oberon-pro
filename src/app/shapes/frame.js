@@ -158,7 +158,7 @@ buildShapeFrame();
 $('screen').addEventListener(
   'pointerdown',
   (ev) => {
-    if (ev.button !== 0 || ev.target === spots.dot || picking.on) return;
+    if (ev.button !== 0 || ev.target === spots.dot || picking.on || areaEdit.el.contains(ev.target)) return;
     const onFrame = shapeFrame.el.contains(ev.target);
     const made = onFrame ? null : madeClipAt(ev);
     if (!onFrame && !made) return;

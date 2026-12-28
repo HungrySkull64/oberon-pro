@@ -22,6 +22,8 @@ function changeEffects(c, effects) {
 // What can be dragged on the picture for the effect last touched.
 function showOnPicture() {
   spots.show();
+  areaDraw.show();
+  areaEdit.show();
   shapeFrame.show();
   picking.show();
   sampler.show();
@@ -222,7 +224,12 @@ function effectControl(c, e, p) {
   const row = controlRow(p, {
     get: () => valueAt(effectOf(c, e.id), p, adjustTime(c)),
     set: (v) => changeLive(c, e.id, { [p.key]: v }),
-    done: lookChanged,
+    done: () => {
+      lookChanged();
+      if (p.key === 'area') areaChosen(c, e.id);
+    },
+    clip: c,
+    effect: e.id,
   });
   row.prepend(key);
   row.addEventListener('contextmenu', (ev) => keyMenu(ev, c, e.id, p));

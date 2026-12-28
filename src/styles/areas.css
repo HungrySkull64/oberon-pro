@@ -1,0 +1,94 @@
+/* Areas drawn on the picture (app/areas/): their lines and points, and the row in Adjust. */
+.area-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: none;
+}
+.area-lines[hidden] {
+  display: none;
+}
+.area-lines.drawing {
+  pointer-events: all;
+  cursor: crosshair;
+}
+.area-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.area-line.under {
+  stroke: rgba(11, 11, 18, 0.7);
+  stroke-width: 3.5;
+}
+.area-grip {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: copy;
+}
+.area-grip:hover {
+  stroke: rgba(62, 230, 200, 0.35);
+}
+.area-point {
+  fill: var(--text);
+  stroke: var(--accent);
+  stroke-width: 2;
+  pointer-events: all;
+  cursor: move;
+}
+.area-point:hover,
+.area-point.picked {
+  fill: var(--accent-2);
+}
+.area-dot {
+  fill: var(--text);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.area-dot.closes {
+  fill: var(--accent-2);
+}
+.area-says {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  max-width: 90%;
+  padding: 5px 12px;
+  translate: -50% 0;
+  background: rgba(11, 11, 18, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+.area-says[hidden] {
+  display: none;
+}
+
+.fx-row.loops {
+  grid-template-columns: 11px minmax(0, 1fr) 18px;
+}
+.fx-row.loops .fx-label {
+  display: none; /* the buttons say it */
+}
+.fx-row.loops .fx-reset {
+  grid-column: -2;
+}
+.area-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.area-buttons .btn {
+  flex: 1 1 auto;
+  padding-inline: 5px;
+  white-space: nowrap;
+}

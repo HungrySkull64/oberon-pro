@@ -149,6 +149,46 @@ function tableStore(gl) {
   };
 }
 
+const MASK_UNIT = 4; // after those and a table
+const MASKS_KEPT = 4;
+
+// Drawn areas for shaders, as { id, draw(canvas) } (areas/mask.js), kept while they are in
+// use. Returns use(prog, mask, [w, h]), which hands one to a shader at that size.
+function maskStore(gl) {
+  const kept = new Map(); // id and size -> texture, the latest used last
+  const cv = document.createElement('canvas');
+  return (prog, { id, draw }, [width, height]) => {
+    const key = `${width}x${height} ${id}`;
+    let tex = kept.get(key);
+    if (tex) kept.delete(key);
+    else {
+      if (cv.width !== width || cv.height !== height) Object.assign(cv, { width, height });
+      draw(cv);
+      gl.activeTexture(gl.TEXTURE0 + MASK_UNIT);
+      tex = newTexture(gl);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, cv);
+    }
+    kept.set(key, tex);
+    if (kept.size > MASKS_KEPT) {
+      const [oldest] = kept.keys();
+      gl.deleteTexture(kept.get(oldest));
+      kept.delete(oldest);
+    }
+    bindTexture(gl, prog, MASK_UNIT, 'M', tex, false);
+  };
+}
+
+// Hands a shader what its step has besides pictures: a table for the effect's own passes,
+// a mask for the one that keeps it to an area.
+function extrasStore(gl) {
+  const useTable = tableStore(gl);
+  const useMask = maskStore(gl);
+  return (prog, { table, mask }, pass, size) => {
+    if (pass !== AREA_PASS && table) useTable(prog, table);
+    if (pass === AREA_PASS && mask) useMask(prog, mask, size);
+  };
+}
+
 // For colors more exact than a picture holds: numbers put in the texture in use, and read
 // back from the one drawn last.
 function loadNumbers(gl, { width, height, numbers }) {

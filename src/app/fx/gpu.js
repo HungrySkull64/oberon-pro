@@ -21,7 +21,7 @@ function createFxGpu() {
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const program = shaderStore(gl);
   const targets = targetStore(gl, deep);
-  const useTable = tableStore(gl);
+  const handOver = extrasStore(gl);
   const sizeSurface = surfaceSizer(gl, targets, !!deep);
 
   // Draws one pass into `to`, or onto the surface if there is none. The shader sees
@@ -33,7 +33,7 @@ function createFxGpu() {
     bindTexture(gl, prog, 1, 'O', pics.before.tex, false);
     bindTexture(gl, prog, 2, 'S', (pics.saved || pics.before).tex, false);
     bindTexture(gl, prog, 0, 'T', pics.now.tex, pass.mip);
-    if (step.table && pass !== AREA_PASS) useTable(prog, step.table);
+    handOver(prog, step, pass, about.uRes);
     setValues(gl, prog, { flip: to ? 1 : -1, ...about, ...step.values });
     gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fbo : null);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -50,7 +50,7 @@ function createFxGpu() {
     return targets.input;
   }
 
-  // steps: [{ passes, head, values, table }]. px: picture pixels per project pixel.
+  // steps: [{ passes, head, values, table, mask }]. px: picture pixels per project pixel.
   // `source` can also be { width, height, numbers }, four of 0 to 1 for each pixel, for
   // more exact colors than a picture holds. Then numbers come back too. `toDeep`: a deep
   // picture comes out, for a file with room for it; the screen has no use for one.
@@ -121,8 +121,9 @@ function effectStep(e, t, more, shown = t) {
   const values = controlValues(def.params, now);
   const partial = values.u_mix < 100 || values.u_area > 0;
   const table = def.table && def.table(now, shown);
-  Object.assign(values, table?.values, def.values?.(now, shown), more);
-  return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table };
+  const mask = now.area === 'drawn' && now.areaPath ? areaMask(now.areaPath, now.areaSoft) : null;
+  Object.assign(values, table?.values, def.values?.(now, shown), { uMask: +!!mask }, more);
+  return { passes: partial ? [...def.passes, AREA_PASS] : def.passes, head: effectHead(def), values, table, mask };
 }
 
 const DIR_VECTORS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
