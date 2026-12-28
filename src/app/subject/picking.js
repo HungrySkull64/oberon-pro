@@ -9,6 +9,7 @@ const picking = {
   clip: null, // the one whose picture it is picked on
   owner: null, // the one with the effect it is for: the same clip, or one that goes along with it
   effect: null, // the id of that
+  use: null, // what to say and do instead of what the catalog says for it (areas/wand.js)
   range: [0, 1], // the frames the clip shows
   frame: null, // the one on screen
   reel: null, // the outlines so far
@@ -33,7 +34,7 @@ const picking = {
 
 // The effect a subject is being picked for, and what the catalog says about it.
 const pickedFor = () => effectOf(picking.owner, picking.effect);
-const pickedForDef = () => EFFECT_BY_TYPE.get(pickedFor().type);
+const pickedForDef = () => picking.use || EFFECT_BY_TYPE.get(pickedFor().type);
 
 const canIsolate = (c) => ['video', 'image'].includes(c.m.kind) && !!c.m.info?.video;
 const frameAtPlayhead = () =>
@@ -54,7 +55,11 @@ function subjectVideo(m) {
 
 // Opens the picture of clip c to pick on, for the effect `id` of `owner`. `range`: the
 // frames to follow it through.
-function pickSubject(c, id, { owner = c, reel = effectOf(owner, id).params.reel, range = clipFrames(c) } = {}) {
+function pickSubject(
+  c,
+  id,
+  { owner = c, reel = effectOf(owner, id).params.reel, range = clipFrames(c), use = null } = {},
+) {
   if (picking.on) closePicking();
   pauseWatching();
   activeMode().pause();
@@ -62,7 +67,7 @@ function pickSubject(c, id, { owner = c, reel = effectOf(owner, id).params.reel,
   showPanel('viewer');
   tl.selected = new Set(withLinked([owner]).map((x) => x.id));
   if (!isAt(c, tl.playhead)) programSeek(c.start);
-  Object.assign(picking, { on: true, clip: c, owner, effect: id, range, frame: null, before: [] });
+  Object.assign(picking, { on: true, clip: c, owner, effect: id, range, use, frame: null, before: [] });
   picking.reel = reelShelf.get(reel) || null;
   Object.assign(picking, { things: [], outlines: [], changed: false, hover: null, following: false });
   pickView.open(c.m);

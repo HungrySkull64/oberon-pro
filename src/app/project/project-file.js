@@ -16,9 +16,13 @@
 // 4: has more than one sequence, which older apps would not find.
 // 5: has clips that play backwards or change speed, or uses the mixer (mixer/strips.js),
 //    which older apps would leave out.
-const PROJECT_FORMAT = 5;
+// 6: has an effect kept to a drawn area, which older apps would put on the whole picture.
+const PROJECT_FORMAT = 6;
 const playsOddly = (c) => c.ramp || c.back;
+const usesDrawnArea = (c) =>
+  c.effects.some((e) => e.params.area === 'drawn' || (e.keys?.area || []).some((k) => k.v === 'drawn'));
 function formatFor(sequences) {
+  if (sequences.some((s) => s.work.clips.some(usesDrawnArea))) return 6;
   if (sequences.some((s) => s.work.clips.some(playsOddly) || usesMixer(s.tracks, s.settings))) return 5;
   if (sequences.length > 1) return 4;
   const [{ work }] = sequences;

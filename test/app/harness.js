@@ -131,7 +131,17 @@ function readState(page) {
     const { tl, TRACKS, media, binFolders, view, project, sequences, stage } = window.__oberon;
     const round = (n) => (Number.isFinite(n) ? +n.toFixed(5) : null);
     // Effect ids depend on how long the library's thumbnails moved: leave them out.
-    const plainEffect = ({ type, on, params, keys }) => ({ type, on, params, ...(keys && { keys }) });
+    // What is drawn on the picture goes by how large that is on screen.
+    const plainArea = ({ areaPath, ...rest }) => ({
+      ...rest,
+      ...(areaPath && {
+        areaPath: Array.isArray(areaPath) ? areaPath.map((k) => ({ ...k, v: 'a shape' })) : 'a shape',
+      }),
+    });
+    const plainEffect = ({ type, on, params, keys }) => ({
+      ...{ type, on, params: plainArea(params) },
+      ...(keys && { keys: plainArea(keys) }),
+    });
     const clip = ({ m, ...rest }) => {
       const c = { file: m.name };
       for (const [k, v] of Object.entries(rest)) c[k] = typeof v === 'number' ? round(v) : v;

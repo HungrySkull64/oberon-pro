@@ -21,6 +21,7 @@ const FITS = {
   curve: isText,
   reel: isText,
   lut: isText,
+  loops: isLoops,
   place: (v) => v === null || (!!v && [v.x, v.y, v.size].every(Number.isFinite)),
 };
 

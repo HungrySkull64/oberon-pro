@@ -15,6 +15,7 @@ const w = load(
     'sequences/sequences.js',
     'shapes/made.js',
     'subject/reel.js',
+    'areas/loops.js',
     'project/effect-values.js',
     'project/nesting.js',
     'project/project-file.js',

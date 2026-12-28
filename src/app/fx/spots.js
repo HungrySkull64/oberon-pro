@@ -4,10 +4,11 @@
 // It belongs to the effect last touched in the Adjust panel.
 
 // Which two controls the spot moves, and in what: '%' of the clip's picture, or
-// project pixels from the middle.
+// project pixels from the middle. Or `loops`: it moves a drawn area.
 function spotOf(e) {
   const def = EFFECT_BY_TYPE.get(e.type);
-  if (e.params.area && e.params.area !== 'all') return { x: 'areaX', y: 'areaY', unit: '%', area: true };
+  if (e.params.area === 'drawn' && e.params.areaPath) return { loops: true, area: true };
+  if (AREA_CONTROLS[e.params.area]?.includes('areaX')) return { x: 'areaX', y: 'areaY', unit: '%', area: true };
   if (e.type === 'transform') return { x: 'x', y: 'y', unit: 'px' };
   const places = def.params.some((p) => p.key === 'x' && p.label === 'Center across');
   return places ? { x: 'x', y: 'y', unit: '%' } : null;
@@ -42,20 +43,18 @@ const spots = {
   },
   show() {
     const now = this.now();
-    this.dot.hidden = !now;
-    this.outline.hidden = !now || !now.spot.area;
+    this.dot.hidden = !now || !!areaDraw.now;
+    this.outline.hidden = !now || !now.spot.area || !!now.spot.loops; // area-edit.js shows those
     if (!now) return;
     const { c, e, spot } = now;
     const p = paramsAt(e, adjustTime(c));
     const at = clipPlacement(c, tl.playhead);
     const { w, h } = unitFrame(project);
-    const place =
-      spot.unit === 'px'
-        ? [0.5 + p.x / w, 0.5 + p.y / h]
-        : pictureToFrame(at, [p[spot.x] / 100, p[spot.y] / 100], w, h);
+    const [x, y] = spot.loops ? loopsMiddle(readLoops(p.areaPath)) : [p[spot.x], p[spot.y]];
+    const place = spot.unit === 'px' ? [0.5 + p.x / w, 0.5 + p.y / h] : pictureToFrame(at, [x / 100, y / 100], w, h);
     this.put(this.dot, place);
     this.dot.title = `${EFFECT_BY_TYPE.get(e.type).name}: drag to move it`;
-    if (spot.area) this.drawArea(p, at, place);
+    if (spot.area && !spot.loops) this.drawArea(p, at, place);
   },
   // Puts something on the picture, wherever zooming has taken it. `within`: what it
   // is in on the page.
@@ -84,7 +83,13 @@ const spots = {
     const frame = [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
     const round = (x) => Math.round(x * 10) / 10;
     let to = [Math.round((frame[0] - 0.5) * w), Math.round((frame[1] - 0.5) * h)];
-    if (spot.unit === '%') to = frameToPicture(clipPlacement(c, tl.playhead), frame, w, h).map((x) => round(x * 100));
+    if (spot.unit !== 'px') to = frameToPicture(clipPlacement(c, tl.playhead), frame, w, h).map((x) => round(x * 100));
+    if (spot.loops) {
+      const area = readLoops(paramsAt(e, adjustTime(c)).areaPath);
+      const from = loopsMiddle(area);
+      changeLive(c, e.id, { areaPath: writeLoops(movedLoops(area, [to[0] - from[0], to[1] - from[1]])) });
+      return;
+    }
     const value = (key, v) => clampParam(effectParam(e.type, key), v);
     changeLive(c, e.id, { [spot.x]: value(spot.x, to[0]), [spot.y]: value(spot.y, to[1]) });
   },

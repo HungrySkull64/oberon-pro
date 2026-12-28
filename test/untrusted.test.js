@@ -133,7 +133,7 @@ test('the other computers in a project, but not the one it is on', () => {
 });
 
 test('a description of a file that makes no sense is not trusted', () => {
-  const { isInfo } = load(['project/effect-values.js', 'project/project-file.js'], ['isInfo']);
+  const { isInfo } = load(['areas/loops.js', 'project/effect-values.js', 'project/project-file.js'], ['isInfo']);
   const video = { codec: 'h264', width: 640, height: 360, fpsNum: 30, fpsDen: 1 };
   for (const good of [{ duration: 9, video }, { duration: null, video, audio: { codec: 'aac' } }, { video }])
     assert.ok(isInfo(good), JSON.stringify(good));

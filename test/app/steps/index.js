@@ -44,6 +44,7 @@ module.exports = [
   ...require('./camera'),
   ...require('./speed-check'),
   ...require('./start-page'),
+  ...require('./areas'), // in a new project, and back
   // Last: Playwright can't click any more after the page it kept from loading.
   ...require('./guard'),
 ];

@@ -182,6 +182,18 @@ test('text and shapes are saved without a file, and older apps are told', () => 
   assert.strictEqual(unpackProject(data, known).lost, 1, 'one that says nothing about what it is goes');
 });
 
+test('an effect kept to a drawn area is one that older apps are told of', () => {
+  const work = sample();
+  const effect = (area, keys) => ({ id: 9, type: 'blur', on: true, params: { area, areaPath: '1 1, 9 1, 9 9' }, keys });
+  const formatWith = (e) => {
+    work.tl.clips[0].effects = [e];
+    return packProject(work).format;
+  };
+  assert.ok(formatWith(effect('oval')) < 6);
+  assert.strictEqual(formatWith(effect('drawn')), 6);
+  assert.strictEqual(formatWith(effect('all', { area: [{ t: 1, v: 'drawn' }] })), 6);
+});
+
 test('a clip keeps its ramp and its way round, but not broken ones', () => {
   const [work, ramp] = [sample(), [0.5, 3].map((v, t) => ({ t, v }))];
   Object.assign(work.tl.clips[0], { ramp, back: true });

@@ -83,10 +83,12 @@ ${body}
 void main() { drawn(); o = clamp(o, 0.0, 1.0); }`;
 
 // Runs after an effect that is softened or kept to an area: mixes what the effect
-// made (T) with the picture it was given (O). Its values are AREA_PARAMS.
+// made (T) with the picture it was given (O). Its values are AREA_PARAMS. A drawn area comes as
+// a picture of it, M (areas/mask.js), and is the whole picture until something is drawn.
 const AREA_PASS = {
   body: `
-uniform float u_mix, u_area, u_areaX, u_areaY, u_areaW, u_areaH, u_areaTurn, u_areaSoft, u_areaFlip;
+uniform float u_mix, u_area, u_areaX, u_areaY, u_areaW, u_areaH, u_areaTurn, u_areaSoft, u_areaFlip, uMask;
+uniform sampler2D M;
 void main() {
   vec2 d = turn((uv - vec2(u_areaX, u_areaY) / 100.0) * uRes, -u_areaTurn), size = vec2(u_areaW, u_areaH) / 200.0
     * uRes;
@@ -95,7 +97,8 @@ void main() {
   if (u_area == 2.0) m = (1.0 - smoothstep(1.0 - soft, 1.0, abs(d.x) / size.x))
     * (1.0 - smoothstep(1.0 - soft, 1.0, abs(d.y) / size.y));
   if (u_area == 3.0) m = smoothstep(-soft * 0.5, soft * 0.5, d.x / uRes.x);
-  if (u_areaFlip == 1.0) m = 1.0 - m;
+  if (u_area == 4.0 && uMask == 1.0) m = texture(M, uv).r;
+  if (u_areaFlip == 1.0 && (u_area != 4.0 || uMask == 1.0)) m = 1.0 - m;
   o = mix(texture(O, uv), texture(T, uv), m * u_mix / 100.0);
 }`,
 };
