@@ -3,9 +3,8 @@
 //! stretch before it starts decoding meanwhile, so that there is no wait in between.
 
 use super::{frames_ahead, restart, video_command, Frame, PlayerConfig, SharedProcess, VideoStream};
-use crate::ffmpeg;
+use crate::ffmpeg::{self, Output};
 use std::io;
-use std::process::{ChildStdout, Command};
 use std::sync::mpsc::{channel, sync_channel, Receiver};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -30,7 +29,7 @@ impl Stretch {
         (to > 0).then(|| Stretch { from: (to - most).max(0), to })
     }
 
-    fn command(self, cfg: &PlayerConfig, hardware: bool) -> Command {
+    fn command(self, cfg: &PlayerConfig, hardware: bool) -> ffmpeg::Reader {
         video_command(cfg, self.from, Some(self.to - self.from), hardware)
     }
 }
@@ -41,7 +40,7 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
     let most = (STRETCH_BYTES / size).clamp(STRETCH_LEAST, STRETCH) as i64;
     let newest = Stretch { from: (first + 1 - most.min(STRETCH_FIRST)).max(0), to: first + 1 };
     let mut running = ffmpeg::spawn(newest.command(cfg, true))?;
-    let out = running.0.stdout.take().unwrap();
+    let out = running.take_output().unwrap();
     let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
     let (tx, frames) = sync_channel(frames_ahead(size));
     let (spare, spares) = channel::<Vec<u8>>();
@@ -77,12 +76,12 @@ struct Reader {
 }
 
 impl Reader {
-    fn open(&self, stretch: Stretch) -> Option<ChildStdout> {
+    fn open(&self, stretch: Stretch) -> Option<Output> {
         restart(&self.proc, stretch.command(&self.cfg, self.hardware))
     }
 
     /// The stretch's pictures, first to last; fewer when the clip ends first. None once stopped.
-    fn read(&mut self, stretch: Stretch, out: ChildStdout) -> Option<Vec<Vec<u8>>> {
+    fn read(&mut self, stretch: Stretch, out: Output) -> Option<Vec<Vec<u8>>> {
         let pictures = self.read_all(stretch, out);
         if !pictures.is_empty() || !self.hardware {
             return Some(pictures);
@@ -93,7 +92,7 @@ impl Reader {
         Some(self.read_all(stretch, again))
     }
 
-    fn read_all(&self, stretch: Stretch, mut out: ChildStdout) -> Vec<Vec<u8>> {
+    fn read_all(&self, stretch: Stretch, mut out: Output) -> Vec<Vec<u8>> {
         let mut pictures = Vec::new();
         for _ in stretch.from..stretch.to {
             let mut data = self.spares.try_recv().unwrap_or_else(|_| vec![0u8; self.size]);

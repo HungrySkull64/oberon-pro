@@ -9,7 +9,7 @@ const path = require('path');
 const { planCollect } = require('../src/main/collect-files');
 const { engine } = require('../src/main/engine');
 const { exportPlace } = require('../src/main/export-files');
-const { ffmpegPath, inputArgs, FORMATS } = require('../src/main/ffmpeg');
+const { ffmpegPath, inputArgs, startReading, FORMATS } = require('../src/main/ffmpeg');
 const { MEDIA_EXT, kindOf } = require('../src/main/media-kinds');
 const { computerIn, computersIn } = require('../src/main/network-places');
 const { load } = require('./window-script');
@@ -29,11 +29,14 @@ test('the app and the engine open the same kinds of file', () => {
 
 test('nothing hands FFmpeg a media file without those limits', () => {
   const main = path.join(__dirname, '..', 'src', 'main');
-  const bare = fs
-    .readdirSync(main, { recursive: true })
-    .filter((f) => f.endsWith('.js') && f !== 'ffmpeg.js')
-    .filter((f) => /'-i', (?!files\.pictures|madeUp)/.test(fs.readFileSync(path.join(main, f), 'utf8')));
-  assert.deepStrictEqual(bare, [], 'use inputArgs()'); // those two the app made itself
+  const having = (words, except) =>
+    fs
+      .readdirSync(main, { recursive: true })
+      .filter((f) => f.endsWith('.js') && f !== 'ffmpeg.js' && !except.includes(f))
+      .filter((f) => words.test(fs.readFileSync(path.join(main, f), 'utf8')));
+  // The speed check makes up its own videos, and films were recorded by the app itself.
+  assert.deepStrictEqual(having(/'-i'/, ['speed-check.js']), [], 'use startReading()');
+  assert.deepStrictEqual(having(/inputArgs\(/, ['film-file.js']), [], 'use startReading()');
 });
 
 test('every kind of file the app takes still opens', { skip: noFfmpeg }, async (t) => {
@@ -60,6 +63,29 @@ test('a list of other files with the name of a video is refused', { skip: noFfmp
   assert.strictEqual(read('-i', at('list.mp4')), 0, 'FFmpeg by itself follows the list');
   assert.notStrictEqual(read(...inputArgs(at('list.mp4'))), 0);
   assert.strictEqual(read(...inputArgs(at('private.wav'))), 0);
+});
+
+// What FFmpeg makes of `file` when it is also told to read `other`, by its name.
+async function heard(file, other) {
+  const before = ['-protocol_whitelist', 'file', ...(other ? ['-i', other] : [])];
+  const proc = startReading(ffmpeg, { before, file, after: ['-map', '0:a', '-f', 's16le'] });
+  let bytes = 0;
+  for await (const chunk of proc.stdout) bytes += chunk.length;
+  return bytes;
+}
+
+test('FFmpeg reads the file it is given', { skip: noFfmpeg }, async (t) => {
+  const at = folder(t);
+  execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=d=0.5:r=48000', at('a.wav')]);
+  assert.strictEqual(await heard(at('a.wav')), 48000);
+});
+
+const notSealed = process.platform !== 'win32' && 'only on Windows so far';
+test('on Windows FFmpeg can read no other file', { skip: noFfmpeg || notSealed }, async (t) => {
+  const at = folder(t);
+  for (const f of ['a.wav', 'private.wav'])
+    execFileSync(ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'sine=d=0.5:r=48000', at(f)]);
+  assert.strictEqual(await heard(at('a.wav'), at('private.wav')), 0);
 });
 
 test('collecting a project copies media and nothing else', (t) => {

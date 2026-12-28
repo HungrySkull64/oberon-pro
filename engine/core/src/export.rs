@@ -3,11 +3,11 @@
 
 use crate::deep;
 use crate::encoders::Encoder;
-use crate::ffmpeg::{self, Running};
+use crate::ffmpeg::Writing;
 use crate::player::{AUDIO_CHANNELS, AUDIO_RATE};
 use crate::time::Rate;
 use std::io::{self, Read, Write};
-use std::process::{ChildStdin, ExitStatus, Stdio};
+use std::process::{ChildStdin, ExitStatus};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
@@ -153,10 +153,10 @@ pub fn args(c: &ExportConfig) -> Vec<String> {
 
 /// Stops an export from anywhere, also while a frame is stuck on its way in.
 #[derive(Clone)]
-pub struct Stopper(Arc<Mutex<Running>>);
+pub struct Stopper(Arc<Mutex<Writing>>);
 
 impl Stopper {
-    fn proc(&self) -> MutexGuard<'_, Running> {
+    fn proc(&self) -> MutexGuard<'_, Writing> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -200,12 +200,7 @@ impl Exporter {
         if cfg.deep && matches!(cfg.format, Format::H264 | Format::Prepared) {
             return Err(bad("H.264 is made with 8 bits a color"));
         }
-        let mut cmd = ffmpeg::command(&cfg.ffmpeg);
-        cmd.args(args(cfg)).stdout(Stdio::null()).stderr(Stdio::piped());
-        if cfg.format.has_video() {
-            cmd.stdin(Stdio::piped());
-        }
-        let mut proc = Running(cmd.spawn()?);
+        let mut proc = Writing::start(&cfg.ffmpeg, &args(cfg), cfg.format.has_video())?;
         let stdin = proc.0.stdin.take();
         let mut err = proc.0.stderr.take().unwrap();
         let errors = thread::Builder::new().name("oberon-export-log".into()).spawn(move || {

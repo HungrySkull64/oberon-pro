@@ -2,10 +2,9 @@
 // Makes a light copy of a heavy video with FFmpeg: at most 1080p, and with so many
 // keyframes that any frame is quick to get at. It is made a piece at a time, so
 // after quitting halfway it goes on where it was.
-const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
-const { inputArgs } = require('./ffmpeg');
+const { startReading } = require('./ffmpeg');
 const { readFrom } = require('./frame-numbers');
 
 const PIECE_SECONDS = 20;
@@ -27,22 +26,22 @@ function piecesOf({ fpsNum, fpsDen, duration }) {
 
 // Frame n of the copy is the frame the engine's player shows as number n
 // (engine/core/src/player.rs): the same start, rate and way to fill gaps.
-function pieceArgs(file, video, n, out, hardware) {
+function pieceOf(file, video, n, out, hardware) {
   const { fpsNum, fpsDen, width, height, deep } = video;
   const { frames } = piecesOf(video);
   const from = readFrom(n * frames, [fpsNum, fpsDen]);
-  return [
-    ...['-hide_banner', '-loglevel', 'error', '-nostdin', '-y'],
-    ...(hardware ? ['-hwaccel', 'auto'] : []),
-    ...['-ss', from.time, ...inputArgs(file), '-map', '0:v:0', '-an', '-sn'],
+  const before = [...(hardware ? ['-hwaccel', 'auto'] : []), '-ss', from.time];
+  const after = [
+    ...['-map', '0:v:0', '-an', '-sn'],
     ...[
       '-vf',
       `${from.filter},scale=${copySize(width, height).join(':')}:flags=bilinear,format=yuv420p${deep ? '10le' : ''}`,
     ],
     ...['-fps_mode', 'passthrough', '-frames:v', String(frames)],
     ...['-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'fastdecode', '-crf', '23', '-g', '15', '-bf', '0'],
-    ...['-f', 'h264', out],
+    ...['-f', 'h264'],
   ];
+  return { before, file, after, out };
 }
 
 function readNote(files) {
@@ -64,9 +63,9 @@ function makeCopy({ ffmpeg, file, video, files, progress, mayGoOn = () => true }
   let child = null;
   let stopped = false;
 
-  const run = (args) =>
+  const run = (work) =>
     new Promise((ok, failed) => {
-      child = spawn(ffmpeg, args, { stdio: 'ignore', windowsHide: true });
+      child = startReading(ffmpeg, work);
       child.on('error', failed);
       child.on('exit', (code) => ok(code === 0));
       try {
@@ -80,7 +79,7 @@ function makeCopy({ ffmpeg, file, video, files, progress, mayGoOn = () => true }
   let hardware = true;
   async function makePiece(n) {
     for (;;) {
-      const ok = await run(pieceArgs(file, video, n, files.part, hardware));
+      const ok = await run(pieceOf(file, video, n, files.part, hardware));
       if (stopped || (ok && sizeOf(files.part))) return;
       if (!hardware) {
         // The length is often rounded up, so the last piece can be empty.
@@ -105,9 +104,9 @@ function makeCopy({ ffmpeg, file, video, files, progress, mayGoOn = () => true }
       fs.writeFileSync(files.note, JSON.stringify({ pieces, bytes }));
     }
     const rate = `${video.fpsNum}/${video.fpsDen}`;
-    const quiet = ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y'];
-    const join = [...quiet, '-framerate', rate, '-f', 'h264', '-i', files.pictures, '-c', 'copy', '-f', 'mp4'];
-    const joined = await run([...join, files.part]);
+    const before = ['-framerate', rate, '-f', 'h264'];
+    const after = ['-c', 'copy', '-f', 'mp4'];
+    const joined = await run({ before, file: files.pictures, after, out: files.part });
     if (stopped) return false;
     if (!joined) throw new Error('FFmpeg could not finish the copy');
     fs.renameSync(files.part, files.done);

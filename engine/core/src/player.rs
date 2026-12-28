@@ -8,10 +8,9 @@
 mod backwards;
 
 use crate::deep;
-use crate::ffmpeg::{self, Running};
+use crate::ffmpeg::{self, Output, Reader, Running};
 use crate::time::Rate;
 use std::io::{self, Read};
-use std::process::{ChildStdout, Command};
 use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -163,20 +162,20 @@ pub(crate) fn read_from(rate: Rate, first: i64) -> (String, String) {
 
 /// FFmpeg writing the clip's pictures from frame `first` on, one after another: `count`
 /// of them, or all.
-fn video_command(cfg: &PlayerConfig, first: i64, count: Option<i64>, hardware: bool) -> Command {
+fn video_command(cfg: &PlayerConfig, first: i64, count: Option<i64>, hardware: bool) -> Reader {
     let (from, steady) = read_from(cfg.rate, first);
     let mut cmd = ffmpeg::command(&cfg.ffmpeg);
     cmd.args(["-loglevel", "error"]);
-    if cfg.still {
-        cmd.args(["-loop", "1"]);
-    } else {
+    if !cfg.still {
         if hardware {
             // Decode on the graphics card when there is one that can.
             cmd.args(["-hwaccel", "auto"]);
         }
         cmd.args(["-ss", &from]);
     }
-    let filter = format!("{steady},{}", scale_filter(cfg));
+    // A still picture is one frame, shown over and over.
+    let again = if cfg.still { "loop=loop=-1:size=1," } else { "" };
+    let filter = format!("{again}{steady},{}", scale_filter(cfg));
     ffmpeg::add_input(&mut cmd, &cfg.path);
     if let Some(count) = count {
         cmd.args(["-frames:v", &count.to_string()]);
@@ -195,11 +194,11 @@ fn video_command(cfg: &PlayerConfig, first: i64, count: Option<i64>, hardware: b
 
 /// Swaps a stream's FFmpeg for another and returns its output, unless the stream
 /// has been stopped meanwhile.
-fn restart(shared: &SharedProcess, cmd: Command) -> Option<ChildStdout> {
+fn restart(shared: &SharedProcess, cmd: Reader) -> Option<Output> {
     let mut proc = shared.lock().unwrap();
     proc.as_ref()?;
     let mut running = ffmpeg::spawn(cmd).ok()?;
-    let out = running.0.stdout.take();
+    let out = running.take_output();
     *proc = Some(running);
     out
 }
@@ -250,7 +249,7 @@ impl Player {
     fn start_video(&self, first: i64) -> io::Result<VideoStream> {
         let rate = self.cfg.rate;
         let mut running = ffmpeg::spawn(video_command(&self.cfg, first, None, true))?;
-        let mut out = running.0.stdout.take().unwrap();
+        let mut out = running.take_output().unwrap();
         let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
         let size = self.cfg.frame_bytes();
         let (tx, rx) = sync_channel(frames_ahead(size));
@@ -289,7 +288,7 @@ impl Player {
         ffmpeg::add_input(&mut cmd, &self.cfg.path);
         cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "2", "-ar", &AUDIO_RATE.to_string(), "-f", "f32le", "pipe:1"]);
         let mut proc = ffmpeg::spawn(cmd)?;
-        let mut out = proc.0.stdout.take().unwrap();
+        let mut out = proc.take_output().unwrap();
         let (tx, rx) = sync_channel(AUDIO_AHEAD);
         thread::Builder::new().name("oberon-audio".into()).spawn(move || {
             let mut bytes = vec![0u8; AUDIO_CHUNK * 4];

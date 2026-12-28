@@ -11,12 +11,11 @@ pub mod agree;
 pub mod follow;
 pub mod picture;
 
-use crate::ffmpeg::{self, Running};
+use crate::ffmpeg::{self, Output, Running};
 use crate::player::read_from;
 use crate::time::Rate;
 use picture::Picture;
 use std::io::{self, Read};
-use std::process::ChildStdout;
 
 /// The longest side of the pictures looked at. Movement is found to a small part of a
 /// pixel, so bigger ones are slower without being better.
@@ -59,7 +58,7 @@ pub struct Step {
 pub struct MotionFinder {
     cfg: MotionConfig,
     size: (usize, usize),
-    decoding: Option<(Running, ChildStdout)>,
+    decoding: Option<(Running, Output)>,
     last: Option<Picture>,
     /// The number of the frame that is read next.
     next: i64,
@@ -104,7 +103,7 @@ impl MotionFinder {
         Some(Picture::new(w, h, &gray))
     }
 
-    fn decode(&self, hardware: bool) -> io::Result<(Running, ChildStdout)> {
+    fn decode(&self, hardware: bool) -> io::Result<(Running, Output)> {
         let (from, steady) = read_from(self.cfg.rate, self.cfg.first);
         let (w, h) = self.size;
         let mut cmd = ffmpeg::background_command(&self.cfg.ffmpeg);
@@ -119,7 +118,7 @@ impl MotionFinder {
         cmd.args(["-frames:v", &count, "-map", "0:v:0", "-an", "-sn", "-vf", &filter]);
         cmd.args(["-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"]);
         let mut running = ffmpeg::spawn(cmd)?;
-        let out = running.0.stdout.take().unwrap();
+        let out = running.take_output().unwrap();
         Ok((running, out))
     }
 }

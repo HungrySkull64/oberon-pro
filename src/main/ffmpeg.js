@@ -2,8 +2,10 @@
 // Where the FFmpeg program is, and how it is given a file to read. In order:
 // OBERON_FFMPEG, the copy that ships with the app (resources/ffmpeg), the one
 // `npm run ffmpeg` downloads (build/ffmpeg), then whatever is on the PATH.
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { enginePath } = require('./engine');
 
 const EXE = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
 
@@ -25,8 +27,34 @@ const FORMATS = [
   'gif_pipe,webp_pipe,webp_anim,bmp_pipe,tiff_pipe,qoi_pipe,psd_pipe,ico,iamf',
 ].join();
 
-// The words that give FFmpeg a media file: nothing but that file on this computer is
-// read, whatever it says inside. Options for reading it go before these.
-const inputArgs = (file) => ['-protocol_whitelist', 'file', '-format_whitelist', FORMATS, '-i', file];
+const LIMITS = ['-format_whitelist', FORMATS];
 
-module.exports = { ffmpegPath, inputArgs, FORMATS };
+// The words that give FFmpeg a file the app recorded itself: nothing but that file on
+// this computer is read. Options for reading it go before these.
+const inputArgs = (file) => ['-protocol_whitelist', 'file', ...LIMITS, '-i', file];
+
+// On Windows this starts FFmpeg sealed off from the person's files and the network
+// (engine/core/src/ffmpeg/sealed.rs).
+const sealed = (ffmpeg) =>
+  process.platform === 'win32' ? [path.join(path.dirname(enginePath()), 'oberon-reader.exe'), ffmpeg] : [ffmpeg];
+
+// Starts FFmpeg on a media file, which can come from anyone. It isn't told the file's
+// name but gets it opened, as `fd:`. `before` are the options for reading it and `after`
+// says what to make of it, which goes to the process's stdout, or to the file `out`.
+function startReading(ffmpeg, { before = [], file, after, out }) {
+  const input = ['-protocol_whitelist', 'fd', ...LIMITS, '-i', 'fd:'];
+  const [program, ...first] = sealed(ffmpeg);
+  const opened = [fs.openSync(file, 'r')];
+  try {
+    if (out) opened.push(fs.openSync(out, 'w'));
+    const quiet = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
+    return spawn(program, [...first, ...quiet, ...before, ...input, ...after, 'fd:'], {
+      stdio: [opened[0], opened[1] ?? 'pipe', 'ignore'],
+      windowsHide: true,
+    });
+  } finally {
+    for (const fd of opened) fs.closeSync(fd);
+  }
+}
+
+module.exports = { ffmpegPath, inputArgs, startReading, FORMATS };

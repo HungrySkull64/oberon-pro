@@ -77,6 +77,8 @@ Section "Uninstall"
       RMDir "$LOCALAPPDATA\${NAME}"
       RMDir /r "$LOCALAPPDATA\${OLD_NAME}\Light copies" ; if the app hasn't moved them yet
       RMDir "$LOCALAPPDATA\${OLD_NAME}"
+      ; The sealed room FFmpeg runs in (engine/core/src/ffmpeg/sealed.rs)
+      System::Call 'userenv::DeleteAppContainerProfile(w "HungrySkullMedia.OberonPro.FFmpeg")'
     ${EndIf}
   ${EndIf}
 SectionEnd

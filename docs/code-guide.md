@@ -81,7 +81,8 @@ People keep their project files for years, so what is in them must keep its mean
 
 Videos and projects can come from anyone, so nothing in them is trusted:
 
-- Give FFmpeg a media file only through `ffmpeg::add_input` (engine) or `inputArgs` (`src/main/ffmpeg.js`). They stop a file from making it open other files or web addresses. A new kind of file goes on both lists.
+- Give FFmpeg a media file only through `ffmpeg::add_input` (engine) or `startReading` (`src/main/ffmpeg.js`). FFmpeg then isn't told the file's name but gets it opened, and can't be made to open other files or web addresses. A new kind of file goes on both lists.
+- On Windows such an FFmpeg is also sealed off, in what Windows calls an app container (`engine/core/src/ffmpeg/sealed.rs`): even one taken over through a flaw can't reach the person's files, the network or other programs. The app process can't start one itself, so it goes by way of `oberon-reader.exe`. On a computer where FFmpeg can't work that way at all, it runs as before; that is settled before any file is read. Linux and Mac don't seal it off yet. An FFmpeg that only makes files from the app's own pictures and sound isn't sealed.
 - Check what comes out of a project where it is read (`project-file.js`): numbers are numbers, sizes are above zero, times end somewhere (`isMoment`). Unpack with a limit. `effect-values.js` checks every control's value by its kind, so a new kind of control goes in its list too.
 - The engine sets its own limit on any size it is given before making room for it. A task does its work inside `careful`, and every other function has `#[napi(catch_unwind)]`: without them, one slip closes the whole app.
 - Never look for a file a project names before `network-places.js` has had its say.

@@ -3,11 +3,10 @@
 //! graphics card may be quicker at that or not, so the two are compared once a clip.
 
 use crate::deep;
-use crate::ffmpeg::{self, Running};
+use crate::ffmpeg::{self, Output, Running};
 use crate::player::{read_from, scale_filter, Frame, PlayerConfig};
 use std::collections::HashMap;
 use std::io;
-use std::process::ChildStdout;
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::thread;
@@ -43,13 +42,13 @@ impl Stop {
     }
 
     /// Starts FFmpeg, unless this was stopped already.
-    fn start(&self, cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Option<ChildStdout>> {
+    fn start(&self, cfg: &PlayerConfig, index: i64, way: Way) -> io::Result<Option<Output>> {
         let mut work = self.0.lock().unwrap();
         if work.stopped {
             return Ok(None);
         }
         let mut running = spawn(cfg, index, way)?;
-        let out = running.0.stdout.take();
+        let out = running.take_output();
         work.running.push(running);
         Ok(out)
     }
@@ -95,7 +94,7 @@ fn decode(cfg: &PlayerConfig, index: i64, stop: &Stop, way: Way, compare: bool) 
 }
 
 /// Reads the picture on a thread of its own and sends it on if it is whole.
-fn start(cfg: &PlayerConfig, out: Option<ChildStdout>, way: Way, done: &Sender<(Way, Vec<u8>)>) {
+fn start(cfg: &PlayerConfig, out: Option<Output>, way: Way, done: &Sender<(Way, Vec<u8>)>) {
     let Some(mut out) = out else { return };
     let (cfg, done) = (cfg.clone(), done.clone());
     thread::spawn(move || {

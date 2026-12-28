@@ -3,6 +3,7 @@
 use crate::ffmpeg;
 use crate::time::Rate;
 use regex::Regex;
+use std::io::Read;
 use std::sync::OnceLock;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -39,9 +40,10 @@ pub struct AudioInfo {
 pub fn probe(ffmpeg_path: &str, path: &str) -> Result<MediaInfo, String> {
     let mut cmd = ffmpeg::command(ffmpeg_path);
     ffmpeg::add_input(&mut cmd, path);
-    let out = cmd.output().map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
-    // With no output file FFmpeg always "fails"; the description is on stderr.
-    let text = String::from_utf8_lossy(&out.stderr);
+    let mut running = ffmpeg::describe(cmd).map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
+    let mut words = Vec::new();
+    running.take_output().unwrap().read_to_end(&mut words).map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&words);
     parse(&text).ok_or_else(|| {
         let last = text.lines().last().unwrap_or("").trim().to_string();
         if last.is_empty() {

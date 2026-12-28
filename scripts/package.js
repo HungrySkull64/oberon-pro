@@ -55,6 +55,7 @@ const { packager } = require('@electron/packager');
       path.join(root, 'build', 'speech'),
       path.join(root, 'models', 'subject'),
       path.join(root, 'engine', 'oberon_engine.node'),
+      ...(process.platform === 'win32' ? [path.join(root, 'engine', 'oberon-reader.exe')] : []),
     ],
     appCopyright: 'Copyright (c) 2026 HungrySkullMedia',
     win32metadata: { CompanyName: 'HungrySkullMedia', ProductName: 'Oberon Pro', FileDescription: 'Oberon Pro' },

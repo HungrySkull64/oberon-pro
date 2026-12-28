@@ -15,7 +15,7 @@ pub fn peaks(ffmpeg_path: &str, path: &str, per_second: u32) -> Result<Vec<f32>,
     ffmpeg::add_input(&mut cmd, path);
     cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "1", "-ar", &RATE.to_string(), "-f", "s16le", "pipe:1"]);
     let mut proc = ffmpeg::spawn(cmd).map_err(|e| format!("could not run FFmpeg: {e}"))?;
-    let mut out = proc.0.stdout.take().unwrap();
+    let mut out = proc.take_output().unwrap();
     let bucket = (RATE / per_second) as usize;
     let mut peaks = Vec::new();
     let mut bytes = Vec::new();

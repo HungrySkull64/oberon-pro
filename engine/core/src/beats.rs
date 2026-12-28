@@ -34,7 +34,7 @@ pub fn beats(ffmpeg_path: &str, path: &str) -> Result<Option<Beats>, String> {
     cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "1", "-ar", &RATE.to_string(), "-f", "s16le", "pipe:1"]);
     let mut proc = ffmpeg::spawn(cmd).map_err(|e| format!("could not run FFmpeg: {e}"))?;
     let mut bytes = Vec::new();
-    proc.0.stdout.take().unwrap().read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    proc.take_output().unwrap().read_to_end(&mut bytes).map_err(|e| e.to_string())?;
     let sound: Vec<f32> = bytes.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b) as f32 / 32768.0).collect();
     Ok(find_beats(&sound))
 }

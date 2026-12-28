@@ -2,10 +2,9 @@
 //! exact frame means starting FFmpeg and decoding from the last keyframe, far too
 //! slow to follow a moving playhead; these are ready before they're needed.
 
-use crate::ffmpeg;
+use crate::ffmpeg::{self, Reader};
 use crate::time::Rate;
 use std::io::{self, Read};
-use std::process::Command;
 use std::thread;
 
 #[derive(Clone, Debug)]
@@ -82,14 +81,14 @@ fn keyframes(cfg: &StripConfig, first: i64, run: u32) -> io::Result<Vec<Vec<u8>>
     Ok(pictures)
 }
 
-fn keyframes_only(cfg: &StripConfig) -> Command {
+fn keyframes_only(cfg: &StripConfig) -> Reader {
     let mut cmd = ffmpeg::background_command(&cfg.ffmpeg);
     cmd.args(["-threads", "1", "-skip_frame", "nokey", "-noaccurate_seek"]);
     cmd
 }
 
 /// The clip from picture `first` on, made small. `then`: more filters, each after a comma.
-fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64, then: &str) {
+fn add_source(cmd: &mut Reader, cfg: &StripConfig, first: i64, then: &str) {
     let longest = cfg.longest;
     // By way of RGB, as the exact frames are, so the colours match theirs.
     let filter = format!(
@@ -101,11 +100,11 @@ fn add_source(cmd: &mut Command, cfg: &StripConfig, first: i64, then: &str) {
     cmd.args(["-map", "0:v:0", "-an", "-sn", "-vf", &filter]);
 }
 
-fn read_jpegs(mut cmd: Command) -> io::Result<Vec<Vec<u8>>> {
+fn read_jpegs(mut cmd: Reader) -> io::Result<Vec<Vec<u8>>> {
     cmd.args(["-c:v", "mjpeg", "-q:v", "4", "-f", "image2pipe", "pipe:1"]);
     let mut running = ffmpeg::spawn(cmd)?;
     let mut data = Vec::new();
-    running.0.stdout.take().unwrap().read_to_end(&mut data)?;
+    running.take_output().unwrap().read_to_end(&mut data)?;
     Ok(split_jpegs(&data))
 }
 

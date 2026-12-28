@@ -2,6 +2,7 @@ node_modules/
 dist/
 engine/target/
 engine/*.node
+engine/*.exe
 build/ffmpeg/
 build/speech/
 build/ffmpeg-*/
