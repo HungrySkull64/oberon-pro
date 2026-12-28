@@ -16,7 +16,7 @@ Get the newest version from [Releases](https://github.com/HungrySkull64/oberon-p
 
 - **Windows:** run **Oberon-Pro-Setup**. It shows the license, lets you choose any folder on any drive, and offers a desktop icon. If you'd rather not install anything, unzip the Windows zip and open **Oberon Pro.exe**.
 - **Linux:** unzip the Linux zip and open `oberon-pro`.
-- **Mac (Apple silicon):** the newest Mac version is [1.2.0](https://github.com/HungrySkull64/oberon-pro/releases/tag/v1.2.0). Version 1.2.1 has no Mac file. Unzip it and open **Oberon Pro**.
+- **Mac (Apple silicon):** unzip the Mac zip and open **Oberon Pro**.
 
 It is not signed, so Windows and Mac may ask whether you trust it. On Windows choose **More info**, then **Run anyway**. On a Mac, allow it in System Settings under Privacy & Security.
 
