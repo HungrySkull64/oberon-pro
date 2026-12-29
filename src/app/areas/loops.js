@@ -8,8 +8,10 @@
 // A point is { x, y, round }. Lists and points are replaced, never changed. `shape` is the
 // picture's width over its height, for what goes by true lengths.
 
-const LOOPS_MOST = 100;
-const LOOP_POINTS_MOST = 2000; // in all loops together
+// More than anyone draws; a file with more is not from this app. Whatever makes an area keeps
+// to it (isTooDetailed), or it would be gone when the project is opened again.
+const LOOPS_MOST = 500;
+const LOOP_POINTS_MOST = 6000; // in all loops together
 const LOOP_REACH = [-100, 200]; // how far beside the picture a point can be
 
 const POINT_TEXT = /^(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)( r)?$/;
@@ -29,12 +31,14 @@ const pointText = ({ x, y, round }) =>
   `${+withinReach(x).toFixed(2)} ${+withinReach(y).toFixed(2)}${round ? ' r' : ''}`;
 const writeLoops = (loops) => loops.map((loop) => loop.map(pointText).join(', ')).join('; ');
 
+const isTooDetailed = (loops) => loops.length > LOOPS_MOST || loops.flat().length > LOOP_POINTS_MOST;
+
 // Is this the text of an area? It may come from someone else's project.
 function isLoops(text) {
   if (text === '') return true;
   if (typeof text !== 'string' || text.length > LOOP_POINTS_MOST * 24) return false;
   const loops = text.split('; ').map((loop) => loop.split(', '));
-  if (loops.length > LOOPS_MOST || loops.flat().length > LOOP_POINTS_MOST) return false;
+  if (isTooDetailed(loops)) return false;
   return loops.every((loop) => loop.length >= 3 && loop.every((p) => POINT_TEXT.test(p)));
 }
 
@@ -160,17 +164,21 @@ function evenly(loop, n) {
   });
 }
 
-// The points of loop b in the order that takes a's the least far.
+// The points of loop b in the order that takes a's the least far. With very many points it
+// looks at some of them only, as this is done for every picture.
+const TURNS_MOST = 300;
 function turnedToFit(a, b) {
   const n = a.length;
+  const step = Math.ceil(n / TURNS_MOST);
+  const some = a.map((p, i) => [p, i]).filter(([, i]) => i % step === 0);
   const [ma, mb] = [loopsMiddle([a]), loopsMiddle([b])];
   const farAt = (turn) =>
-    a.reduce((sum, p, i) => {
+    some.reduce((sum, [p, i]) => {
       const q = b[(i + turn) % n];
       return sum + (p.x - ma[0] - q.x + mb[0]) ** 2 + (p.y - ma[1] - q.y + mb[1]) ** 2;
     }, 0);
   let best = { turn: 0, far: farAt(0) / 2 }; // points moved by hand stay the same ones
-  for (let turn = 1; turn < n; turn++) {
+  for (let turn = step; turn < n; turn += step) {
     const far = farAt(turn);
     if (far < best.far) best = { turn, far };
   }

@@ -43,16 +43,24 @@ const linePath = (curves, to) =>
     .join('');
 
 // Changes the area of effect `id` everywhere: at rest and in all its keyframes, so that
-// they keep the same points and can move from one to another.
+// they keep the same points and can move from one to another. False, with nothing changed, if
+// it would become too much to keep.
 function reshapeArea(c, id, change) {
   const e = effectOf(c, id);
-  const changed = (text) => writeLoops(change(readLoops(text)));
-  commit();
-  if (isKeyed(e, 'areaPath')) {
-    const keys = keysOf(e, 'areaPath').map((k) => ({ ...k, v: changed(k.v) }));
-    c.effects = withKeys(c.effects, id, 'areaPath', keys);
+  const changed = (text) => change(readLoops(text));
+  const atRest = changed(e.params.areaPath);
+  const keys = isKeyed(e, 'areaPath') ? keysOf(e, 'areaPath').map((k) => ({ ...k, v: changed(k.v) })) : [];
+  if ([atRest, ...keys.map((k) => k.v)].some(isTooDetailed)) {
+    setStatusHint('This effect has as many shapes and points as it can hold. Add the effect again for more');
+    return false;
   }
-  c.effects = withParam(c.effects, id, 'areaPath', changed(e.params.areaPath));
+  commit();
+  if (keys.length) {
+    const written = keys.map((k) => ({ ...k, v: writeLoops(k.v) }));
+    c.effects = withKeys(c.effects, id, 'areaPath', written);
+  }
+  c.effects = withParam(c.effects, id, 'areaPath', writeLoops(atRest));
+  return true;
 }
 
 const TWICE = 450; // ms between the presses of a double click
@@ -116,7 +124,10 @@ const areaEdit = {
       const { from, shape } = areaPlaces(c);
       const place = nearestOnLoops(this.area(now), from(ev), shape);
       comeToClip(c);
-      reshapeArea(c, e.id, (loops) => withPointOnLine(loops, place, shape));
+      if (!reshapeArea(c, e.id, (loops) => withPointOnLine(loops, place, shape))) {
+        this.drag = null;
+        return;
+      }
       at = { loop: place.loop, point: place.after + 1 };
       Object.assign(this.drag, { at, moved: true });
       redrawProgram();
@@ -152,8 +163,7 @@ const areaEdit = {
     const now = this.now();
     if (!now) return;
     this.picked = null;
-    reshapeArea(now.c, now.e.id, how);
-    lookChanged();
+    if (reshapeArea(now.c, now.e.id, how)) lookChanged();
   },
   removePoint(at) {
     this.change((loops) => withoutPoint(loops, at));

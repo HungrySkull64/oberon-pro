@@ -183,10 +183,12 @@ const ringSize = (ring) =>
 function loopsAround(outline, place, shape) {
   const rings = edgesOf(outline).map((ring) => ({ ring, size: ringSize(ring) }));
   const least = Math.max(0, ...rings.map((r) => r.size)) * PIECE_LEAST;
-  return rings
+  const loops = rings
     .filter(({ ring, size }) => size > least && ring.length > 8)
     .sort((a, b) => b.size - a.size)
     .slice(0, LOOPS_MOST)
     .map(({ ring }) => pointsAlong(evenedOut(ring).reverse().map(place), shape, true, OFF_AT_LAST.wand))
     .filter((loop) => loop.length >= 3);
+  while (isTooDetailed(loops)) loops.pop(); // the smallest
+  return loops;
 }

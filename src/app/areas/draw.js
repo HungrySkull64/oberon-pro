@@ -140,7 +140,7 @@ const areaDraw = {
     const loop = this.points;
     if (!target || loop.length < 3) return;
     this.close();
-    reshapeArea(target.c, target.e.id, (loops) => withDrawn(loops, loop));
+    if (!reshapeArea(target.c, target.e.id, (loops) => withDrawn(loops, loop))) return;
     lookChanged();
     setStatusHint('Drag the points to change it · Click the line for another · Double-click one to make it round');
   },

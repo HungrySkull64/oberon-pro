@@ -26,7 +26,9 @@ test('text that is no area is refused', () => {
   for (const text of ['', SQUARE, `${SQUARE}; ${SQUARE}`]) assert.ok(a.isLoops(text), text);
   const bad = [null, 7, {}, '1 2', '1 2, 3 4', '1 2, 3 4, x 5', '1 2, 3 4, 5 1e9', `${SQUARE};`, `${SQUARE}, `];
   for (const text of bad) assert.ok(!a.isLoops(text), String(text));
-  assert.ok(!a.isLoops(Array(3000).fill('1 1').join(', ')), 'too many points');
+  assert.ok(!a.isLoops(Array(6001).fill('1 1').join(', ')), 'too many points');
+  assert.ok(!a.isLoops(Array(501).fill(SQUARE).join('; ')), 'too many loops');
+  assert.ok(a.isLoops(Array(500).fill(SQUARE).join('; ')), 'as much as can be drawn');
 });
 
 test('round points bend the line, corners do not', () => {
@@ -78,6 +80,19 @@ test('keyframes move an area point by point', () => {
   // The same square begun at another corner does not twist on the way.
   assert.strictEqual(a.mixAreas(SQUARE, '80 20, 80 60, 40 60, 40 20', 0.5), '30 20, 70 20, 70 60, 30 60');
   assert.strictEqual(a.mixAreas(SQUARE, `${to}; ${SQUARE}`, 0.5), SQUARE, 'no way from one loop to two');
+});
+
+test('an area with very many points moves too, without a wait', () => {
+  const ring = (x) =>
+    Array.from({ length: 6000 }, (_, i) => {
+      const turn = (i / 6000) * 2 * Math.PI;
+      return { x: x + 20 * Math.cos(turn), y: 50 + 20 * Math.sin(turn), round: false };
+    });
+  const [from, to] = [ring(30), ring(70)].map((loop) => a.writeLoops([loop]));
+  const began = performance.now();
+  const [half] = a.readLoops(a.mixAreas(from, to, 0.5));
+  assert.ok(performance.now() - began < 1000);
+  assert.ok(half.every((p) => near(Math.hypot(p.x - 50, p.y - 50), 20, 0.05)));
 });
 
 test('areas with other numbers of points change evenly too', () => {
