@@ -32,7 +32,10 @@ function readList(file) {
 }
 const recentPaths = () => readList(recentFile());
 
+let openedLast = null; // since the app started
+
 function addRecent(file) {
+  openedLast = file;
   const list = [file, ...recentPaths().filter((f) => f !== file)].slice(0, RECENT_MAX);
   try {
     files.writeSafely(recentFile(), JSON.stringify(list));
@@ -107,6 +110,19 @@ async function askUnsaved(win, name) {
     detail: "If you don't save, they are lost.",
   });
   return ['save', 'discard', 'cancel'][response];
+}
+
+async function askBringBack(win, name) {
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'question',
+    buttons: ['Bring it back', 'Throw it away'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+    message: `Oberon Pro closed before "${name}" was saved.`,
+    detail: 'Bring your work back?',
+  });
+  return response === 0;
 }
 
 async function askDelete(win, name) {
@@ -192,23 +208,22 @@ function keepBackup(copy) {
 }
 
 // Work left from a crash, if there is any and the user wants it: { file, name, data }.
+let isWanted = false; // the window stopped and is opened again: no need to ask
+function bringBackWork(unasked) {
+  isWanted = unasked;
+  startFile = openedLast;
+}
+
 async function recover(win) {
+  const unasked = isWanted;
+  isWanted = false;
   let copy;
   try {
     copy = JSON.parse(fs.readFileSync(backupFile(), 'utf8'));
   } catch {
     return null; // the usual case: nothing was left behind
   }
-  const { response } = await dialog.showMessageBox(win, {
-    type: 'question',
-    buttons: ['Bring it back', 'Throw it away'],
-    defaultId: 0,
-    cancelId: 0,
-    noLink: true,
-    message: `Oberon Pro closed before "${copy.name}" was saved.`,
-    detail: 'Bring your work back?',
-  });
-  if (response === 0) {
+  if (unasked || (await askBringBack(win, copy.name))) {
     if (copy.file) mine.add(copy.file);
     const dir = copy.file && path.dirname(copy.file);
     return { ...copy, data: files.locateMedia(copy.data, dir, placesHere()) };
@@ -226,6 +241,7 @@ let waiting = null; // runs out if the window doesn't answer
 function guardUnsaved(win) {
   win.on('close', (e) => {
     if (e.defaultPrevented) return; // an export is still running
+    if (win.webContents.isCrashed()) return; // nobody to ask
     e.preventDefault();
     clearTimeout(waiting);
     waiting = setTimeout(() => {
@@ -276,4 +292,4 @@ function openFromOutside(win, argv, cwd) {
   else if (win) win.webContents.send('project:open', file);
 }
 
-module.exports = { registerProject, guardUnsaved, noteStartFile, openFromOutside };
+module.exports = { registerProject, guardUnsaved, bringBackWork, noteStartFile, openFromOutside };

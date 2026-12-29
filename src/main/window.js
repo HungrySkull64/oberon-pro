@@ -3,6 +3,7 @@
 const { BrowserWindow, session } = require('electron');
 const path = require('path');
 const { guardClose } = require('./export');
+const { guardCrash } = require('./crashed');
 const { closeHelper } = require('./export-helper');
 const { guardWindow } = require('./guard');
 const { guardUnsaved } = require('./project');
@@ -38,6 +39,7 @@ function createWindow() {
   guardWindow(win);
   guardClose(win);
   guardUnsaved(win);
+  guardCrash(win);
   win.once('ready-to-show', () => win.show());
   win.loadFile(path.join(__dirname, '..', 'index.html'));
   win.on('closed', () => {

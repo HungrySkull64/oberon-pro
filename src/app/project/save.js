@@ -4,6 +4,7 @@
 // the files (src/main/project.js).
 const UNTITLED = 'Untitled project';
 const BACKUP_EVERY = 10000; // ms between safety copies while there is unsaved work
+const OLD_COPY = 'old'; // stands for work in a safety copy that isn't the work of now
 
 const work = {
   file: null, // where it is saved, or null
@@ -13,6 +14,7 @@ const work = {
   busy: false, // a dialog is open, or a file is being read or written
   blank: null, // the data of an empty project
   backup: { of: '', at: 0 }, // the work in the safety copy, and when it was made
+  unsafe: false, // it can't be written
 };
 
 // ---------- Keeping track ----------
@@ -39,9 +41,22 @@ function watchWork() {
   const { data, now } = checkWork();
   const b = work.backup;
   if (work.changed && b.of !== now && performance.now() - b.at > BACKUP_EVERY) {
-    work.backup = { of: now, at: performance.now() };
-    ob.project.backup({ file: work.file, name: work.name, data }).catch(() => {});
+    keepBackup(now, { file: work.file, name: work.name, data });
   } else if (!work.changed) dropBackup();
+}
+
+// Tries again every time if it can't be written, but says so once.
+async function keepBackup(now, copy) {
+  const b = { of: now, at: performance.now() };
+  work.backup = b;
+  try {
+    await ob.project.backup(copy);
+    work.unsafe = false;
+  } catch {
+    b.of = OLD_COPY; // there may be one from before
+    if (!work.unsafe) setStatusHint("The safety copy can't be written. Is the disk full? Save your project to be sure");
+    work.unsafe = true;
+  }
 }
 
 function dropBackup() {
@@ -140,6 +155,7 @@ async function startWork() {
     if (!lost) return;
     loadWork(lost.data);
     setWork(lost.file, lost.name, '');
+    work.backup = { of: OLD_COPY, at: performance.now() }; // goes once this is saved
     setStatusHint('Your unsaved work is back. Save it to keep it.');
   });
   const file = await ob.project.startFile();

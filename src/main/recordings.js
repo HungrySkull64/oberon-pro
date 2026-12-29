@@ -35,6 +35,8 @@ const films = new Map(); // those being recorded, by the file of their pictures
 function startFilm(e, kind) {
   const files = newFilm(folder(), kind === 'screen' ? 'Screen' : 'Camera');
   films.set(files.raw, files);
+  // If the window stops, it is one to rescue when it is open again.
+  e.sender.once('render-process-gone', () => films.delete(files.raw));
   return files;
 }
 

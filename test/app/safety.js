@@ -76,7 +76,44 @@ async function crashing(first) {
   assert.ok(fs.existsSync(copy), 'a safety copy was made');
   const third = await openApp({ again: first, answers: { button: 0 } });
   await third.page.waitForFunction(() => window.__oberon.media.length === 1 && window.__oberon.work.changed);
+  // Saved at once, the copy has done its work.
+  await answerDialogs(third.app, { button: 0, save: path.join(first.dir, 'Back.oberon') });
+  await third.page.keyboard.press('Control+s');
+  await third.page.waitForFunction(() => !window.__oberon.work.busy && !window.__oberon.work.changed);
+  for (let i = 0; i < 50 && fs.existsSync(copy); i++) await third.page.waitForTimeout(100);
+  assert.ok(!fs.existsSync(copy), 'it would be offered again');
   return third;
+}
+
+// Only the window dies: it opens again with the work, and doesn't ask twice.
+async function windowCrashing({ app, page, files, dir }) {
+  await page.evaluate((f) => window.__oberon.addMedia(f), files.slice(0, 2));
+  const copy = path.join(dir, 'profile', 'unsaved-work.json');
+  for (let i = 0; i < 200 && !fs.existsSync(copy); i++) await page.waitForTimeout(100);
+  // The page can't be asked any more once it crashed, so the app process does it.
+  const now = await app.evaluate(async ({ BrowserWindow, dialog }) => {
+    const [win] = BrowserWindow.getAllWindows();
+    const asked = [];
+    dialog.showMessageBox = async (w, { message }) => {
+      asked.push(message);
+      return { response: 0 };
+    };
+    const loaded = new Promise((done) => {
+      win.webContents.once('did-finish-load', done);
+    });
+    win.webContents.forcefullyCrashRenderer();
+    await loaded;
+    const look = 'window.__oberon.work.changed ? window.__oberon.media.length : 0';
+    let count = 0;
+    for (let i = 0; i < 100 && !count; i++) {
+      await new Promise((done) => {
+        setTimeout(done, 100);
+      });
+      count = await win.webContents.executeJavaScript(look);
+    }
+    return { asked, count };
+  });
+  assert.deepStrictEqual(now, { asked: ['Oberon Pro stopped unexpectedly.'], count: 2 });
 }
 
 module.exports = async function checkSafety() {
@@ -85,6 +122,7 @@ module.exports = async function checkSafety() {
   try {
     await closing(first);
     last = await crashing(first);
+    await windowCrashing(last);
     await closingHalfway();
     console.log('✓ closing and crashing lose no work');
   } finally {
