@@ -3,7 +3,8 @@
 use crate::ffmpeg;
 use crate::time::Rate;
 use regex::Regex;
-use std::io::Read;
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader, ErrorKind, Read};
 use std::sync::OnceLock;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -36,22 +37,85 @@ pub struct AudioInfo {
     pub channels: String,
 }
 
-/// Probes `path` with the FFmpeg program at `ffmpeg`.
+/// Probes `path` with the FFmpeg program at `ffmpeg`. What it says when that fails is for
+/// the person to read.
 pub fn probe(ffmpeg_path: &str, path: &str) -> Result<MediaInfo, String> {
+    can_be_read(path)?;
+    let text = words_about(ffmpeg_path, path)?;
+    let mut info = parse(&text).ok_or_else(|| why_not(&text).to_string())?;
+    if info.duration.is_none() && !is_picture(&text) {
+        info.duration = measured(ffmpeg_path, path);
+    }
+    Ok(info)
+}
+
+/// Says why if the file can't even be opened.
+fn can_be_read(path: &str) -> Result<(), String> {
+    let about = std::fs::metadata(path).and_then(|about| std::fs::File::open(path).map(|_| about));
+    match about {
+        Err(e) if e.kind() == ErrorKind::NotFound => Err("This file isn't there any more".into()),
+        Err(e) if e.kind() == ErrorKind::PermissionDenied => {
+            Err("This computer doesn't let the app open this file".into())
+        }
+        Err(e) => Err(format!("This file can't be opened: {e}")),
+        Ok(about) if about.is_dir() => Err("This is a folder, not a file".into()),
+        Ok(about) if about.len() == 0 => Err("This file is empty".into()),
+        Ok(_) => Ok(()),
+    }
+}
+
+/// Why nothing could be made of FFmpeg's description.
+fn why_not(text: &str) -> &'static str {
+    if text.lines().any(|line| line.trim_start().starts_with("Stream #")) {
+        "There is no picture or sound in this file that can be used"
+    } else {
+        "This file is damaged, only partly copied, or of a kind that can't be read"
+    }
+}
+
+fn is_picture(text: &str) -> bool {
+    static PICTURE: OnceLock<Regex> = OnceLock::new();
+    re(&PICTURE, r"(?m)^Input #0, (image2|[a-z0-9]+_pipe),").is_match(text)
+}
+
+/// The length of a file that doesn't tell, as those from web recorders: found by going
+/// through all of it, without decoding. None if its pictures have no times either.
+fn measured(ffmpeg_path: &str, path: &str) -> Option<f64> {
+    let mut cmd = ffmpeg::command(ffmpeg_path);
+    cmd.args(["-loglevel", "error"]);
+    ffmpeg::add_input(&mut cmd, path);
+    cmd.args(["-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-f", "framecrc", "pipe:1"]);
+    let mut running = ffmpeg::spawn(cmd).ok()?;
+    last_end(BufReader::new(running.take_output()?))
+}
+
+/// Where the last of the packets ends, in seconds, from FFmpeg's list of them. It has the unit
+/// of a stream's times ("#tb 0: 1/1000"), and for a packet "stream, order, time, length, …".
+fn last_end(list: impl BufRead) -> Option<f64> {
+    let mut units: HashMap<String, f64> = HashMap::new();
+    let mut end = 0.0_f64;
+    for line in list.lines().map_while(Result::ok) {
+        if let Some((stream, unit)) = line.strip_prefix("#tb ").and_then(|l| l.split_once(": ")) {
+            let (num, den) = unit.split_once('/')?;
+            units.insert(stream.into(), num.trim().parse::<f64>().ok()? / den.trim().parse::<f64>().ok()?);
+        } else if !line.starts_with('#') {
+            let mut parts = line.split(',').map(str::trim);
+            let unit = parts.next().and_then(|stream| units.get(stream))?;
+            let (time, long) = (parts.nth(1)?.parse::<i64>().ok()?, parts.next()?.parse::<i64>().ok()?);
+            end = end.max((time as f64 + long as f64) * unit);
+        }
+    }
+    (end > 0.0 && end.is_finite()).then_some(end)
+}
+
+/// How FFmpeg describes the file.
+fn words_about(ffmpeg_path: &str, path: &str) -> Result<String, String> {
     let mut cmd = ffmpeg::command(ffmpeg_path);
     ffmpeg::add_input(&mut cmd, path);
-    let mut running = ffmpeg::describe(cmd).map_err(|e| format!("could not run FFmpeg ({ffmpeg_path}): {e}"))?;
+    let mut running = ffmpeg::describe(cmd).map_err(|e| format!("FFmpeg can't be started: {e}"))?;
     let mut words = Vec::new();
     running.take_output().unwrap().read_to_end(&mut words).map_err(|e| e.to_string())?;
-    let text = String::from_utf8_lossy(&words);
-    parse(&text).ok_or_else(|| {
-        let last = text.lines().last().unwrap_or("").trim().to_string();
-        if last.is_empty() {
-            "FFmpeg could not read this file".into()
-        } else {
-            last
-        }
-    })
+    Ok(String::from_utf8_lossy(&words).into_owned())
 }
 
 fn re(cell: &'static OnceLock<Regex>, pattern: &str) -> &'static Regex {
@@ -89,7 +153,7 @@ pub fn parse(text: &str) -> Option<MediaInfo> {
             if line.contains("(attached pic)") {
                 continue;
             }
-            let Some(size) = re(&SIZE, r", ([0-9]{2,5})x([0-9]{2,5})").captures(line) else { continue };
+            let Some(size) = re(&SIZE, r", ([1-9][0-9]{0,4})x([1-9][0-9]{0,4})\b").captures(line) else { continue };
             let (mut width, mut height): (u32, u32) = (size[1].parse().ok()?, size[2].parse().ok()?);
             let fps = re(&FPS, r"([0-9.]+) fps").captures(line).or_else(|| re(&TBR, r"([0-9.]+)k? tbr").captures(line));
             let rate =
@@ -222,7 +286,30 @@ At least one output file must be specified";
 
     #[test]
     fn nothing_playable_is_none() {
-        assert!(parse("some.txt: Invalid data found when processing input").is_none());
+        let damaged = "some.txt: Invalid data found when processing input";
+        assert!(parse(damaged).is_none());
+        assert!(why_not(damaged).contains("damaged"));
+        assert!(why_not("  Stream #0:0: Data: none").contains("no picture or sound"));
+    }
+
+    #[test]
+    fn tiny_pictures() {
+        let line = "Input #0, png_pipe, from 'fd:':
+  Duration: N/A, bitrate: N/A
+  Stream #0:0: Video: png, rgb24(pc, gbr/unknown/unknown), 8x1 [SAR 1:1 DAR 8:1], 25 fps, 25 tbr, 25 tbn";
+        let v = parse(line).unwrap().video.unwrap();
+        assert_eq!((v.width, v.height), (8, 1));
+        assert!(is_picture(line) && !is_picture(PHONE));
+    }
+
+    #[test]
+    fn the_length_is_where_the_last_packet_ends() {
+        let list = "#software: Lavf\n#tb 0: 1/1000\n#tb 1: 1/48000\n#media_type 0: video\n\
+            0, 0, 0, 40, 1112, 0x8a, F=0x0\n0, 40, 120, 40, 9, 0x8b\n1, 960, 960, 960, 7, 0xf1\n0, 80, 80, 40, 9, 0x8c\n";
+        assert_eq!(last_end(list.as_bytes()), Some(0.16));
+        let no_times = "#tb 0: 1/25\n0, 1, -9223372036854775808, 1, 9, 0x8b\n";
+        assert_eq!(last_end(no_times.as_bytes()), None);
+        assert_eq!(last_end("".as_bytes()), None);
     }
 
     #[test]

@@ -78,11 +78,16 @@ const usesOf = (m) => sequences.filter((s) => clipsOf(s).some((c) => c.m === m))
 
 // Why media m can't go into the edit, or null. A sequence inside itself would never end.
 function placingTrouble(m) {
-  if (!isSequence(m)) return null;
+  if (!isSequence(m)) return isStill(m) || snapFrame(mediaLength(m)) > 0 ? null : lengthTrouble(m);
   if (m === stage.now) return "A sequence can't go inside itself";
   if (holds(m, stage.now)) return `${m.name} already has ${stage.now.name} in it, so it can't go in here`;
   return m.info?.duration ? null : `${m.name} is still empty`;
 }
+
+const lengthTrouble = (m) =>
+  mediaLength(m)
+    ? `${m.name} is shorter than one frame, so it can't be placed`
+    : `${m.name} doesn't say how long it is, so it can't be placed. Turning it into an MP4 first helps`;
 
 // Undo and paste can bring back a clip of a sequence that has since been deleted,
 // or that has come to hold this one.

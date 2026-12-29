@@ -106,6 +106,15 @@ test('a placed sequence is a picture and its sound, as long as what is in it', (
   assert.deepStrictEqual(plain(w.filesUsed(w.tl.clips)), ['/a.mp4']);
 });
 
+test('says why a file without a length cannot be placed', () => {
+  const w = setUp();
+  const media = (kind, duration) => ({ name: 'a.webm', kind, info: { duration } });
+  assert.match(w.placingTrouble(media('video', null)), /how long it is/);
+  assert.match(w.placingTrouble(media('audio', 0.001)), /shorter than one frame/);
+  assert.strictEqual(w.placingTrouble(media('video', 2)), null);
+  assert.strictEqual(w.placingTrouble(media('image', null)), null);
+});
+
 test('a sequence can not end up inside itself', () => {
   const w = nested();
   assert.match(w.placingTrouble(w.film), /inside itself/);

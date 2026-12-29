@@ -109,7 +109,7 @@ lanesEl.addEventListener('drop', (e) => {
   if (m && m.info) dropMedia(m, e.clientX, e.clientY, e.ctrlKey);
 });
 
-// Says why if this media can't go into the edit (only a sequence ever can't).
+// Says why if this media can't go into the edit.
 function cantPlace(m) {
   const why = placingTrouble(m);
   if (why) setStatusHint(why);
@@ -124,7 +124,7 @@ function dropMedia(m, clientX, clientY, insert) {
   const d = dropTarget(m, clientX, clientY);
   commit();
   if (insert) openGap(d.start, snapFrame(d.len));
-  addClip(m, d.track, d.start, d.marks.in, d.marks.out, true);
+  if (!addClip(m, d.track, d.start, d.marks.in, d.marks.out, true)) return;
   setStatusHint(insert ? `Inserted ${m.name}: everything after it moved right` : `Placed ${m.name}`);
 }
 

@@ -23,6 +23,7 @@ function timelineWith(...clips) {
     programSeek: nothing,
     followPlayhead: nothing,
     setStatusHint: nothing,
+    cantPlace: () => false,
     setMode: nothing,
     markedPart: (m) => ({ from: 0, to: m.info.duration }),
     src: { m: null },

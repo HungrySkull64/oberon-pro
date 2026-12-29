@@ -62,7 +62,7 @@ async function placeDropped(paths, onTrack) {
   );
   let at = d.start;
   for (const m of found) {
-    const c = addClip(m, d.track, at);
+    const c = !cantPlace(m) && addClip(m, d.track, at);
     if (c) at = clipEnd(c);
   }
   programSeek(at);
