@@ -86,12 +86,50 @@ const crosses = (c, t) => c.start < t - 1e-9 && clipEnd(c) > t + 1e-9;
 // Is the clip playing at t? (Its first moment counts, its last doesn't.)
 const isAt = (c, t) => c.start <= t + 1e-9 && clipEnd(c) > t + 1e-9;
 const trackEnd = (track) => tl.clips.filter((c) => c.track === track).reduce((d, c) => Math.max(d, clipEnd(c)), 0);
-// The clip that ends exactly where c starts (or starts where c ends), on c's track.
-const prevAdjacent = (c) =>
-  tl.clips.find((x) => x.track === c.track && x !== c && Math.abs(clipEnd(x) - c.start) < 1e-6);
 
-const nextAdjacent = (c) =>
-  tl.clips.find((x) => x.track === c.track && x !== c && Math.abs(x.start - clipEnd(c)) < 1e-6);
+// ---------- Neighbours ----------
+
+let edges = null; // where every clip starts and ends, while withNeighbours runs
+
+// The clip that ends exactly where c starts (or starts where c ends), on c's track.
+const touches = (c, x, gap) => x.track === c.track && x !== c && Math.abs(gap) < 1e-6;
+const prevAdjacent = (c) => clipsBy('ends', c.track, c.start).find((x) => touches(c, x, clipEnd(x) - c.start));
+const nextAdjacent = (c) => clipsBy('starts', c.track, clipEnd(c)).find((x) => touches(c, x, x.start - clipEnd(c)));
+
+// Runs `job`, which asks for the neighbours of many clips: they are looked up rather than
+// searched for among all clips each time. It must not move clips or change their length.
+function withNeighbours(job) {
+  const before = edges;
+  edges = { clips: tl.clips, starts: clipsByTime((c) => c.start), ends: clipsByTime(clipEnd) };
+  try {
+    return job();
+  } finally {
+    edges = before;
+  }
+}
+
+const edgeKey = (track, cell) => `${track} ${cell}`;
+const cellOf = (t) => Math.floor(t * 1000);
+
+// The clips by track and thousandth of a second. One within a hair of the next is there too.
+function clipsByTime(timeOf) {
+  const found = new Map();
+  for (const c of tl.clips) {
+    const t = timeOf(c);
+    for (const cell of new Set([cellOf(t - 2e-6), cellOf(t + 2e-6)])) {
+      const key = edgeKey(c.track, cell);
+      if (found.has(key)) found.get(key).push(c);
+      else found.set(key, [c]);
+    }
+  }
+  return found;
+}
+
+// Those that may start (or end) at t on a track, in the order of the timeline's list.
+function clipsBy(edge, track, t) {
+  if (edges?.clips !== tl.clips) return tl.clips;
+  return edges[edge].get(edgeKey(track, cellOf(t))) || [];
+}
 
 // ---------- Undo ----------
 
@@ -138,11 +176,13 @@ function redo() {
 // Keeps transitions possible: a crossfade can't be longer than either clip, and
 // a fade not longer than its clip.
 function fitTransitions() {
-  for (const c of tl.clips) {
-    const p = prevAdjacent(c);
-    c.tin = Math.max(0, Math.min(c.tin || 0, clipLen(c), p ? clipLen(p) : Infinity));
-    c.tout = Math.max(0, Math.min(c.tout || 0, clipLen(c)));
-  }
+  withNeighbours(() => {
+    for (const c of tl.clips) {
+      const p = prevAdjacent(c);
+      c.tin = Math.max(0, Math.min(c.tin || 0, clipLen(c), p ? clipLen(p) : Infinity));
+      c.tout = Math.max(0, Math.min(c.tout || 0, clipLen(c)));
+    }
+  });
 }
 
 // Rounding can leave a clip a tiny fraction of a frame long after a cut that

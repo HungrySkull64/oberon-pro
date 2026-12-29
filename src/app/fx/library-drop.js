@@ -26,7 +26,7 @@ lanesEl.addEventListener('dragover', (e) => {
   }
   e.preventDefault();
   e.dataTransfer.dropEffect = 'copy';
-  markDrop(lanesEl.querySelector(`.tl-clip[data-id="${c.id}"]`), dropEnd(el, e));
+  markDrop(drawnClip(c), dropEnd(el, e));
 });
 lanesEl.addEventListener('dragleave', (e) => {
   if (draggedFx && !lanesEl.contains(e.relatedTarget)) markDrop(null);

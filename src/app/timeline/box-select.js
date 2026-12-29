@@ -3,6 +3,7 @@
 // touches (Shift or Ctrl adds them to what was already picked). A plain click
 // on empty space still lets go of the selection and moves the playhead there.
 
+const CLIP_INSET = 4; // px between a clip and its track's edges (styles/clips.css)
 const selectBox = make('div', 'tl-box');
 
 // Where the box started, in the timeline's own coordinates (so it keeps up if
@@ -34,18 +35,17 @@ function dragBox(d, e) {
   renderClips();
 }
 
-// The clips whose rectangle on screen overlaps the box (both relative to the timeline).
+// The clips the box overlaps, also those that are out of sight by now. `r`: where the timeline is.
 function clipsInBox(box, r) {
-  const hit = [];
-  for (const el of lanesEl.querySelectorAll('.tl-clip')) {
-    const c = el.getBoundingClientRect();
-    const [left, right, top, bottom] = [c.left - r.left, c.right - r.left, c.top - r.top, c.bottom - r.top];
-    if (left < box.right && right > box.left && top < box.bottom && bottom > box.top) {
-      const clip = clipById(+el.dataset.id);
-      if (unlocked(clip)) hit.push(clip);
-    }
-  }
-  return hit;
+  const inLane = [...lanesEl.children].filter((lane) => {
+    const top = lane.getBoundingClientRect().top - r.top;
+    return top + CLIP_INSET < box.bottom && top + lane.clientHeight - CLIP_INSET > box.top;
+  });
+  const inBox = (c) => {
+    const { left, width } = clipSpan(c);
+    return left < box.right && left + width > box.left && unlocked(c);
+  };
+  return inLane.flatMap((lane) => tl.clips.filter((c) => c.track === lane.dataset.track && inBox(c)));
 }
 
 function endBox() {

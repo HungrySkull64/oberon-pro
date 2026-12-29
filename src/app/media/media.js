@@ -28,12 +28,16 @@ function addMedia(paths, folder = null) {
   renderBin();
 }
 
+// Shows the waveforms that arrived. A big project has hundreds, and showing each by itself
+// would keep the window busy.
+const showWaves = atMostEvery(250, () => renderClips());
+
 // Reads what's in a file, then makes its small picture and waveform.
 function readMedia(m) {
   ob.probe(m.path).then(
     (info) => {
       m.info = info;
-      renderBin();
+      renderBinRow(m);
       makeThumb(m);
       makeLightCopies();
       // Waveform for anything with sound; the timeline redraws when it arrives.
@@ -42,14 +46,14 @@ function readMedia(m) {
           (peaks) => {
             m.peaks = peaks;
             measureSequences();
-            renderClips();
+            showWaves();
           },
           () => {},
         );
     },
     (e) => {
       m.error = e.message;
-      renderBin();
+      renderBinRow(m);
     },
   );
 }
@@ -107,7 +111,7 @@ function makeThumb(m) {
       c.height = size.h;
       putPixels(c.getContext('2d'), f);
       m.thumb = c;
-      renderBin();
+      renderBinRow(m);
     })
     .catch(() => {
       /* the plain icon stays */

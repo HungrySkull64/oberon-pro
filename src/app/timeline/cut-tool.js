@@ -44,7 +44,7 @@ function showCutMarks(e) {
   cutMarks.forEach((line, i) => {
     const c = plan.clips[i];
     if (!c) return line.remove();
-    const el = lanesEl.querySelector(`.tl-clip[data-id="${c.id}"]`);
+    const el = drawnClip(c);
     if (!el) return line.remove();
     const r = el.getBoundingClientRect();
     line.style.left = `${xOf(plan.t)}px`;

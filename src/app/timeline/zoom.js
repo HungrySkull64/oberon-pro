@@ -42,4 +42,8 @@ scrollEl.addEventListener(
   { passive: false },
 );
 
-scrollEl.addEventListener('scroll', renderRuler);
+scrollEl.addEventListener('scroll', () => {
+  renderRuler();
+  clipsMayShow();
+});
+new ResizeObserver(clipsMayShow).observe(scrollEl);

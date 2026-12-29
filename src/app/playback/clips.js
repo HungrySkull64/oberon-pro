@@ -27,6 +27,24 @@ function visibleTo(c) {
   return clipEnd(c) + reachAfter(c);
 }
 
+// The furthest that any transition on the timeline reaches past a cut.
+function longestReach() {
+  let most = 0;
+  for (const c of tl.clips) {
+    const share = (c.tinAt ?? 50) / 100;
+    const reach = c.tin > 0 ? c.tin * Math.max(Math.abs(share), Math.abs(1 - share)) : 0;
+    if (reach > most) most = reach;
+  }
+  return most;
+}
+
+// The clips that may be on screen or heard somewhere from a to b. Ask only these for
+// visibleFrom and visibleTo: they look for neighbours, which takes long for every clip of a big edit.
+function clipsNear(a, b) {
+  const reach = longestReach() + 1e-6;
+  return tl.clips.filter((c) => c.start - reach <= b && clipEnd(c) + reach >= a);
+}
+
 // 0..1: how loud a clip is at t, from its transitions (equal-power curves).
 // What transitions do to the picture is in fx/layers.js.
 function transitionMix(c, t) {
@@ -72,9 +90,10 @@ function softCut(c, t) {
 // Every picture visible at t, bottom first, with how strongly it shows (alpha).
 function layersAt(t) {
   const out = [];
+  const near = clipsNear(t, t);
   for (const tr of [...TRACKS].reverse()) {
     if (tr.kind !== 'video' || tr.hide) continue;
-    const here = tl.clips.filter(
+    const here = near.filter(
       (c) => c.track === tr.id && !c.disabled && visibleFrom(c) <= t + 1e-9 && visibleTo(c) > t + 1e-9,
     );
     // Outgoing before incoming, so the incoming one fades in on top.

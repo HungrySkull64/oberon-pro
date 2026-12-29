@@ -6,7 +6,7 @@
 // inside sequences (see wantedParts in playback/strip-plan.js). `at`: the playhead.
 function videosWanted(from, to, at) {
   const shows = (c) => trackKind(c.track) === 'video' && !c.disabled && visibleFrom(c) < to && visibleTo(c) > from;
-  return tl.clips
+  return clipsNear(from, to)
     .filter((c) => shows(c) && (isSequence(c.m) || canStrip(c.m)))
     .flatMap((c) => {
       const [first, last] = mediaSpan(c, Math.max(from, visibleFrom(c)), Math.min(to, visibleTo(c)));

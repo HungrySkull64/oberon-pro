@@ -97,10 +97,11 @@ function orderStripPage(plan, s, to) {
 // Opens the clips heard on the page from sample frame `at` on, or soon after.
 function openVoices(plan, s, at, to) {
   const [a, b] = [at, at + MIX_PAGE].map((n) => s.from + n / AUDIO_RATE);
+  const soon = b + Math.max(PREROLL, preroll());
   const opens = [];
-  for (const c of plan.only ? [plan.only] : tl.clips) {
+  for (const c of plan.only ? [plan.only] : clipsNear(a, soon)) {
     if (c.track !== s.id || s.voices.has(c.id) || !hasSound(c)) continue;
-    if (visibleTo(c) <= a || visibleFrom(c) >= b + Math.max(PREROLL, preroll())) continue;
+    if (visibleTo(c) <= a || visibleFrom(c) >= soon) continue;
     opens.push(openVoice(s, c, at && visibleFrom(c) < a ? a + LATE_START : a, to));
   }
   return opens;

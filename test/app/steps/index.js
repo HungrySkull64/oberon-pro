@@ -46,6 +46,7 @@ module.exports = [
   ...require('./speed-check'),
   ...require('./start-page'),
   ...require('./areas'), // in a new project, and back
+  ...require('./long-edit'), // the same
   ...require('./broken-files'),
   // Last: Playwright can't click any more after the page it kept from loading.
   ...require('./guard'),

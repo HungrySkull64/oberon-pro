@@ -27,7 +27,7 @@ async function renderToFile(o, from, to, job) {
   brokenOff.clear();
   const frames = frameCount(to - from, o.rate);
   const seconds = f.video ? (frames * o.rate.den) / o.rate.num : to - from;
-  const clips = tl.clips.filter((c) => hasSound(c) && visibleFrom(c) < to && visibleTo(c) > from);
+  const clips = clipsNear(from, to).filter((c) => hasSound(c) && visibleFrom(c) < to && visibleTo(c) > from);
   if (!f.video && !clips.length) throw new Error('There is no sound to export here');
   const share = f.video ? RENDER_SOUND_SHARE : 0.9;
   if (clips.length) {

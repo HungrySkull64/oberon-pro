@@ -60,11 +60,9 @@ function sequenceSays(s, changed) {
 // The clips that have a say in how the edit looks between two times: what shows, and what
 // text or shapes stick to.
 function clipsWithSay(from, to) {
-  // No clip reaches further into another than this. Looking for neighbours takes a while.
-  const reach = tl.clips.reduce((most, c) => Math.max(most, c.tin || 0), 0);
-  const shown = tl.clips
-    .filter((c) => c.start - reach < to && clipEnd(c) + reach > from)
-    .filter((c) => trackKind(c.track) === 'video' && !c.disabled && visibleFrom(c) < to && visibleTo(c) > from);
+  const shown = clipsNear(from, to).filter(
+    (c) => trackKind(c.track) === 'video' && !c.disabled && visibleFrom(c) < to && visibleTo(c) > from,
+  );
   const say = new Set(shown);
   for (const c of shown.filter(isMade)) {
     const { reel } = madeEffect(c).params;

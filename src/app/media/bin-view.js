@@ -15,6 +15,15 @@ function renderBin() {
   $('bin-sort').disabled = !media.some((m) => m.folder === null);
 }
 
+// Draws one thing's row again, as in a big project everything is read one after another.
+function renderBinRow(x) {
+  const li = [...binList.children].find((row) => row.binThing === x);
+  if (!li || bin.renaming) return;
+  const row = drawBinRow(li.binRow);
+  drawLightProgress(row, x);
+  li.replaceWith(row);
+}
+
 const KIND_NAMES = { video: 'Video', audio: 'Sound', image: 'Picture', sequence: 'Sequence' };
 
 // What the sign before a name stands for.
@@ -23,8 +32,10 @@ function kindName(x) {
   return KIND_NAMES[x.kind];
 }
 
-function drawBinRow({ folder, item, depth, count }) {
+function drawBinRow(row) {
+  const { folder, item, depth, count } = row;
   const li = make('li');
+  li.binRow = row;
   const x = folder || item;
   li.binThing = x;
   li.style.paddingLeft = `${8 + depth * 14}px`;

@@ -105,6 +105,26 @@ function newestWins(job) {
   };
 }
 
+// Wraps work that many calls ask for: the first does it at once, and those that come within
+// `ms` of the last time become a single one when that is over.
+function atMostEvery(ms, job) {
+  let resting = false;
+  let asked = false;
+  const run = () => {
+    asked = false;
+    resting = true;
+    setTimeout(() => {
+      resting = false;
+      if (asked) run();
+    }, ms);
+    job();
+  };
+  return () => {
+    asked = true;
+    if (!resting) run();
+  };
+}
+
 // While a window like Export is open, nothing behind it can be clicked, tabbed to
 // or edited. One can open over another: when it closes, the other is in front again.
 const inFront = [];

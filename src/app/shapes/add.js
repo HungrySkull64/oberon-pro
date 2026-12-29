@@ -21,7 +21,7 @@ function addMade(type, params = {}, on = null) {
   tl.selected = new Set([c.id]);
   adjust.focus = e.id;
   timelineChanged();
-  lanesEl.querySelector(`[data-id="${c.id}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  scrollToClip(c);
   revealPanel('fx');
   return true;
 }
