@@ -53,6 +53,7 @@ function open() {
     ['tl', 'TRACKS', 'setPace', 'makeEffect', 'mixedEdit', 'progPump'],
     {
       ...{ AUDIO_RATE: RATE, AUDIO_AHEAD: 0.5, PREROLL: 0.6, preroll: () => 0.6, project: { fps: 30, volume: 0 } },
+      lookForGone: () => {},
       ...{ audioCtx: out.ctx, scheduleSamples: out.schedule },
       ...{ prog: { sound: null, sources: [], gain: {}, origin: 0, clockStart: 0 }, performance: clock },
     },
