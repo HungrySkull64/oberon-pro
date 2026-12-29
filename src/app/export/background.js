@@ -79,7 +79,12 @@ function showNews(news) {
       renderExport();
     }
   } else if (seen) renderNews();
-  else if (news.stage === 'done') setStatusHint('Your video is ready. Press Video ready to see it');
+  else if (news.stage === 'done')
+    setStatusHint(
+      news.isBroken
+        ? 'Your video is ready, but a file in it ended too soon. Press Video ready to see which'
+        : 'Your video is ready. Press Video ready to see it',
+    );
   else if (news.stage === 'failed') setStatusHint('The export failed. Press Export failed to see why');
 }
 

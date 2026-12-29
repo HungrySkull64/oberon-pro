@@ -35,6 +35,11 @@ impl Running {
         self.output.take()
     }
 
+    /// Waits until it is done, and says whether it failed.
+    pub fn went_wrong(&mut self) -> bool {
+        self.wait() != 0
+    }
+
     /// Waits until it is done, and gives its exit code.
     pub fn wait(&self) -> u32 {
         let mut code = 1;

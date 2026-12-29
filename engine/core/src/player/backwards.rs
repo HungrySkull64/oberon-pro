@@ -2,7 +2,8 @@
 //! stretches, the last one first, and each is handed over the other way round. The
 //! stretch before it starts decoding meanwhile, so that there is no wait in between.
 
-use super::{frames_ahead, restart, video_command, Frame, PlayerConfig, SharedProcess, VideoStream};
+use super::{broke_off, frames_ahead, restart, video_command};
+use super::{Frame, PlayerConfig, RanOut, SharedProcess, VideoStream};
 use crate::ffmpeg::{self, Output};
 use std::io;
 use std::sync::mpsc::{channel, sync_channel, Receiver};
@@ -29,6 +30,10 @@ impl Stretch {
         (to > 0).then(|| Stretch { from: (to - most).max(0), to })
     }
 
+    fn len(self) -> usize {
+        (self.to - self.from) as usize
+    }
+
     fn command(self, cfg: &PlayerConfig, hardware: bool) -> ffmpeg::Reader {
         video_command(cfg, self.from, Some(self.to - self.from), hardware)
     }
@@ -44,7 +49,9 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
     let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
     let (tx, frames) = sync_channel(frames_ahead(size));
     let (spare, spares) = channel::<Vec<u8>>();
-    let mut reader = Reader { cfg: cfg.clone(), proc: proc.clone(), spares, size, hardware: true };
+    let ran_out = RanOut::new();
+    let mut reader =
+        Reader { cfg: cfg.clone(), proc: proc.clone(), spares, size, hardware: true, ran_out: ran_out.clone() };
     thread::Builder::new().name("oberon-back".into()).spawn(move || {
         let mut now = Some((newest, out));
         while let Some((stretch, out)) = now {
@@ -52,7 +59,7 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
             if stretch.to == first + 1 && !pictures.is_empty() {
                 // A clip's length is often rounded up: its last picture holds until there.
                 let last = pictures.last().cloned().unwrap();
-                pictures.resize((stretch.to - stretch.from) as usize, last);
+                pictures.resize(stretch.len(), last);
             }
             // Decoding on while these are handed over.
             now = Stretch::ending_at(stretch.from, most).and_then(|s| Some((s, reader.open(s)?)));
@@ -73,6 +80,7 @@ pub(super) fn start(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
         last: first + 1,
         back: true,
         ended: false,
+        out: ran_out,
         moments: None,
     })
 }
@@ -83,6 +91,7 @@ struct Reader {
     spares: Receiver<Vec<u8>>,
     size: usize,
     hardware: bool,
+    ran_out: RanOut,
 }
 
 impl Reader {
@@ -92,14 +101,17 @@ impl Reader {
 
     /// The stretch's pictures, first to last; fewer when the clip ends first. None once stopped.
     fn read(&mut self, stretch: Stretch, out: Output) -> Option<Vec<Vec<u8>>> {
-        let pictures = self.read_all(stretch, out);
-        if !pictures.is_empty() || !self.hardware {
-            return Some(pictures);
+        let mut pictures = self.read_all(stretch, out);
+        if pictures.len() < stretch.len() && (broke_off(&self.proc) || (pictures.is_empty() && self.hardware)) {
+            // Some computers offer hardware decoding that then gives no pictures at all.
+            self.hardware &= !pictures.is_empty();
+            let again = self.open(stretch)?;
+            pictures = self.read_all(stretch, again);
         }
-        // Some computers offer hardware decoding that then gives no pictures at all.
-        self.hardware = false;
-        let again = self.open(stretch)?;
-        Some(self.read_all(stretch, again))
+        if pictures.len() < stretch.len() {
+            self.ran_out.at(stretch.from + pictures.len() as i64);
+        }
+        Some(pictures)
     }
 
     fn read_all(&self, stretch: Stretch, mut out: Output) -> Vec<Vec<u8>> {

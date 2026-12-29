@@ -229,3 +229,93 @@ fn plays_when_hardware_decoding_fails() {
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(&broken);
 }
+
+/// An FFmpeg that is cut off (killed, or crashed) halfway: another goes on where it stopped,
+/// so an export doesn't go on with a frozen picture or silence.
+#[cfg(unix)]
+#[test]
+fn goes_on_when_ffmpeg_stops_halfway() {
+    use std::os::unix::fs::PermissionsExt;
+    let Some(ff) = ffmpeg() else {
+        eprintln!("FFmpeg not found, skipping");
+        return;
+    };
+    let path = clip(&ff, "halfway");
+    let broken = path.with_extension("sh");
+    let once = path.with_extension("once");
+    let half_picture = 320 * 180 * 4 * 21 / 2;
+    // The first time it gives ten and a half pictures (or that much sound), and fails.
+    let script = format!(
+        "#!/bin/sh\nif [ -e {once} ]; then exec {ff} \"$@\"; fi\ntouch {once}\n{ff} \"$@\" | head -c $SIZE\nexit 1\n",
+        once = once.display()
+    );
+    let mut cfg = PlayerConfig {
+        ffmpeg: broken.to_string_lossy().into(),
+        path: path.to_string_lossy().into(),
+        width: 320,
+        height: 180,
+        rate: Rate { num: 25, den: 1 },
+        has_video: true,
+        has_audio: false,
+        still: false,
+        fine: false,
+        deep: false,
+        full_range: false,
+        raw: false,
+    };
+    let break_after = |bytes: usize| {
+        let _ = std::fs::remove_file(&once);
+        std::fs::write(&broken, script.replace("$SIZE", &bytes.to_string())).unwrap();
+        std::fs::set_permissions(&broken, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let asked = Instant::now();
+    let in_time = || {
+        assert!(asked.elapsed() < Duration::from_secs(40), "it doesn't go on");
+        std::thread::sleep(Duration::from_millis(1));
+    };
+
+    for back in [false, true] {
+        break_after(half_picture);
+        let mut player = Player::new(cfg.clone());
+        let mut order: Vec<i64> = (0..75).collect();
+        if back {
+            order.reverse();
+            player.start_back(74.0 / 25.0 + 1e-6).unwrap();
+        } else {
+            player.start(0.0).unwrap();
+        }
+        for n in order {
+            let t = n as f64 / 25.0 + 1e-6;
+            while !player.frame_ready(t) {
+                in_time();
+            }
+            let f = player.frame_at(t).unwrap_or_else(|| panic!("no frame {n}, back {back}"));
+            assert_eq!(f.index, n);
+            assert!((red(&f.data) as i32 - n as i32 * 3).abs() <= 2, "frame {n}: red {}", red(&f.data));
+        }
+        assert!(once.exists());
+        if back {
+            assert_eq!(player.picture_end(), None);
+        } else {
+            while !player.frame_ready(5.0) {
+                in_time();
+            }
+            assert_eq!(player.picture_end(), Some(3.0), "where the file has no more");
+        }
+    }
+
+    break_after(8 * 48000 + 4);
+    (cfg.has_video, cfg.has_audio) = (false, true);
+    let mut player = Player::new(cfg);
+    player.start(0.0).unwrap();
+    let mut sound = Vec::new();
+    while !player.ended() {
+        sound.extend(player.read_audio(48000));
+        in_time();
+    }
+    let seconds = sound.len() as f64 / 96000.0;
+    assert!((seconds - 3.0).abs() < 0.1, "{seconds} s of sound");
+    for file in [path, broken, once] {
+        let _ = std::fs::remove_file(&file);
+    }
+}

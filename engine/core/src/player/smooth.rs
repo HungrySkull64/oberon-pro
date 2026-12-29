@@ -1,7 +1,7 @@
 //! Slow motion that is smooth: pictures for any moment, also between two frames, where they
 //! are drawn from both (between.rs). One thread finds how things move while another draws.
 
-use super::{backwards, frames_ahead, start_video, Frame, PlayerConfig, VideoStream};
+use super::{backwards, forwards, frames_ahead, Frame, PlayerConfig, VideoStream};
 use crate::between::{Moves, Seen, Shape};
 use std::io;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
@@ -86,13 +86,14 @@ pub(super) fn start(cfg: &PlayerConfig, times: Vec<f64>) -> io::Result<VideoStre
     let way = if times[times.len() - 1] < times[0] { -1.0 } else { 1.0 };
     let raw = PlayerConfig { raw: true, has_audio: false, ..cfg.clone() };
     let (first, _) = place_of(times[0], cfg.rate.fps(), way);
-    let source = if way < 0.0 { backwards::start(&raw, (-first).max(0))? } else { start_video(&raw, first.max(0))? };
+    let source =
+        if way < 0.0 { backwards::start(&raw, (-first).max(0))? } else { forwards::start(&raw, first.max(0))? };
     let times = Arc::new(times);
     let late = Arc::new(Late { shown: AtomicI64::new(0), waits: AtomicBool::new(false) });
     let (pairs_out, pairs) = sync_channel(PAIRS_AHEAD);
     let (out, frames) = sync_channel(frames_ahead(cfg.frame_bytes()));
     let (spare, spares) = channel::<Vec<u8>>();
-    let proc = source.proc.clone();
+    let (proc, ran_out) = (source.proc.clone(), source.out.clone());
     // Stopping FFmpeg ends the first thread, which ends the second.
     let used = source.spare.clone();
     let source = Source { stream: source, way: way as i64, last: None };
@@ -102,7 +103,18 @@ pub(super) fn start(cfg: &PlayerConfig, times: Vec<f64>) -> io::Result<VideoStre
     let drawer = Drawer { cfg: cfg.clone(), times: times.clone(), out, spares, used, late: late.clone() };
     thread::Builder::new().name("oberon-between".into()).spawn(move || drawer.run(&pairs))?;
     let moments = Some(Moments { times, way, late });
-    Ok(VideoStream { proc, frames, spare, next: None, due: None, last: -1, back: false, ended: false, moments })
+    Ok(VideoStream {
+        proc,
+        frames,
+        spare,
+        next: None,
+        due: None,
+        last: -1,
+        back: false,
+        ended: false,
+        out: ran_out,
+        moments,
+    })
 }
 
 /// The moments that lie between the same two frames together, with the first frame's number.

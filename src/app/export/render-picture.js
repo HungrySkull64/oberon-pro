@@ -32,6 +32,7 @@ async function clipPictureAt(p, t, job) {
   } else {
     const s = srcTime(p.c, t) + 1e-6;
     await waitFor(() => p.player.frameReady(s), p.c.m, job);
+    notePictureEnd(p.c.m, p.player, s);
     if (p.player.drawFrameAt(s, p.canvas)) p.canvas.hasFrame = true;
   }
   if (!p.canvas.hasFrame) throw new Error(`Could not read a picture from ${p.c.m.name}`);

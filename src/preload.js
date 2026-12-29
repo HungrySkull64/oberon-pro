@@ -183,6 +183,8 @@ contextBridge.exposeInMainWorld('oberon', {
       stop: () => p.stop(),
       frameAt: (t) => p.frameAt(t),
       frameReady: (t) => p.frameReady(t),
+      // From when on the file had no more pictures (seconds), once that was reached.
+      pictureEnd: () => p.pictureEnd(),
       // Puts the picture for time t straight onto a canvas the player's size;
       // false when there is no new one. Much faster than handing big frames to
       // the page.

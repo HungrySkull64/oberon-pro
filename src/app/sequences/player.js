@@ -181,6 +181,7 @@ function openPart(c, t, size, { fine, back, deep }) {
     ready: (at) => player.frameReady(when(at)),
     draw(at) {
       const isNew = player.drawFrameAt(when(at), canvas);
+      if (fine) notePictureEnd(c.m, player, when(at));
       if (isNew) canvas.hasFrame = true;
       else if (!canvas.hasFrame) fail();
       return isNew;

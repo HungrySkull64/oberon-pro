@@ -24,6 +24,7 @@ async function waitFor(ready, m, job) {
 // and is told which encoder made it, and gaveUp if a card failed on the way.
 async function renderToFile(o, from, to, job) {
   const f = EXPORT_FORMATS[o.format];
+  brokenOff.clear();
   const frames = frameCount(to - from, o.rate);
   const seconds = f.video ? (frames * o.rate.den) / o.rate.num : to - from;
   const clips = tl.clips.filter((c) => hasSound(c) && visibleFrom(c) < to && visibleTo(c) > from);

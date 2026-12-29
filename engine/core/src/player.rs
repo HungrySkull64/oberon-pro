@@ -6,17 +6,20 @@
 //! `read_audio` to keep its audio queue full.
 
 mod backwards;
+mod forwards;
 mod smooth;
+mod sound;
 
 use crate::deep;
 use crate::ffmpeg::{self, Output, Reader, Running};
 use crate::time::Rate;
 use smooth::Moments;
 pub(crate) use smooth::{place_of, shape_of};
+use sound::{AudioStream, AUDIO_CHUNK};
 use std::io::{self, Read};
-use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, TryRecvError};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
-use std::thread;
 
 /// Sound always comes out as 48 kHz stereo 32-bit float, interleaved.
 pub const AUDIO_RATE: u32 = 48_000;
@@ -25,9 +28,6 @@ pub const AUDIO_CHANNELS: usize = 2;
 /// for big export frames so they don't fill the memory.
 const VIDEO_AHEAD: usize = 16;
 const VIDEO_AHEAD_BYTES: usize = 128 << 20;
-/// Sound decoded ahead, in chunks of 1024 sample frames (about 2.7 s).
-const AUDIO_AHEAD: usize = 128;
-const AUDIO_CHUNK: usize = 1024 * AUDIO_CHANNELS;
 
 /// One decoded picture, RGBA: a byte for each, or a 16-bit float if it is `deep`.
 pub struct Frame {
@@ -97,6 +97,7 @@ struct VideoStream {
     /// Playing backwards: frames come with falling numbers.
     back: bool,
     ended: bool,
+    out: RanOut,
     /// Pictures drawn for these moments, whose numbers count them, instead of the clip's own.
     moments: Option<Moments>,
 }
@@ -136,6 +137,26 @@ fn frames_ahead(size: usize) -> usize {
     (VIDEO_AHEAD_BYTES / size).clamp(3, VIDEO_AHEAD)
 }
 
+/// Where the file had no more pictures: the number of the first one missing.
+#[derive(Clone)]
+struct RanOut(Arc<AtomicI64>);
+
+impl RanOut {
+    const NOT_YET: i64 = i64::MAX;
+
+    fn new() -> RanOut {
+        RanOut(Arc::new(AtomicI64::new(RanOut::NOT_YET)))
+    }
+
+    fn at(&self, index: i64) {
+        self.0.fetch_min(index, Ordering::Relaxed);
+    }
+
+    fn get(&self) -> Option<i64> {
+        Some(self.0.load(Ordering::Relaxed)).filter(|index| *index != RanOut::NOT_YET)
+    }
+}
+
 type SharedProcess = Arc<Mutex<Option<Running>>>;
 
 impl Drop for VideoStream {
@@ -143,12 +164,6 @@ impl Drop for VideoStream {
         // Stops FFmpeg, and tells the reading thread not to start another.
         self.proc.lock().unwrap().take();
     }
-}
-
-struct AudioStream {
-    _proc: Running,
-    chunks: Receiver<Vec<f32>>,
-    ended: bool,
 }
 
 pub struct Player {
@@ -222,56 +237,15 @@ fn restart(shared: &SharedProcess, cmd: Reader) -> Option<Output> {
     out
 }
 
+/// Did the stream's FFmpeg stop because something went wrong, rather than at the end of the
+/// file or because it was told to? Only to be asked once its output is over.
+fn broke_off(shared: &SharedProcess) -> bool {
+    shared.lock().unwrap().as_mut().is_some_and(Running::went_wrong)
+}
+
 /// The number of the frame of a clip that shows at `time` seconds.
 fn frame_number(rate: Rate, time: f64) -> i64 {
     rate.ticks_to_frame(crate::time::seconds_to_ticks(time))
-}
-
-/// Decodes from frame `first` on.
-fn start_video(cfg: &PlayerConfig, first: i64) -> io::Result<VideoStream> {
-    let rate = cfg.rate;
-    let mut running = ffmpeg::spawn(video_command(cfg, first, None, true))?;
-    let mut out = running.take_output().unwrap();
-    let proc: SharedProcess = Arc::new(Mutex::new(Some(running)));
-    let size = cfg.frame_bytes();
-    let (tx, rx) = sync_channel(frames_ahead(size));
-    let (spare, spares) = channel::<Vec<u8>>();
-    let (cfg, shared) = (cfg.clone(), proc.clone());
-    thread::Builder::new().name("oberon-video".into()).spawn(move || {
-        let mut index = first;
-        let mut retried = cfg.still;
-        loop {
-            let mut data = spares.try_recv().unwrap_or_else(|_| vec![0u8; size]);
-            if cfg.read_frame(&mut out, &mut data).is_err() {
-                // Some computers offer hardware decoding that then gives no
-                // pictures at all: try once more without it.
-                if index > first || retried {
-                    break;
-                }
-                retried = true;
-                match restart(&shared, video_command(&cfg, first, None, false)) {
-                    Some(again) => out = again,
-                    None => break,
-                }
-                continue;
-            }
-            if tx.send(Frame { time: rate.frame_seconds(index), index, data }).is_err() {
-                break;
-            }
-            index += 1;
-        }
-    })?;
-    Ok(VideoStream {
-        proc,
-        frames: rx,
-        spare,
-        next: None,
-        due: None,
-        last: first - 1,
-        back: false,
-        ended: false,
-        moments: None,
-    })
 }
 
 impl Player {
@@ -288,10 +262,10 @@ impl Player {
         self.stop();
         let first = frame_number(self.cfg.rate, time);
         if self.cfg.has_video {
-            self.video = Some(start_video(&self.cfg, first)?);
+            self.video = Some(forwards::start(&self.cfg, first)?);
         }
         if self.cfg.has_audio {
-            self.audio = Some(self.start_audio(time)?);
+            self.audio = Some(sound::start(&self.cfg, time)?);
         }
         Ok(())
     }
@@ -321,38 +295,6 @@ impl Player {
     pub fn stop(&mut self) {
         self.video = None;
         self.audio = None;
-    }
-
-    fn start_audio(&self, time: f64) -> io::Result<AudioStream> {
-        let mut cmd = ffmpeg::command(&self.cfg.ffmpeg);
-        cmd.args(["-loglevel", "error", "-ss", &ffmpeg::seconds_arg(time)]);
-        ffmpeg::add_input(&mut cmd, &self.cfg.path);
-        cmd.args(["-map", "0:a:0", "-vn", "-sn", "-ac", "2", "-ar", &AUDIO_RATE.to_string(), "-f", "f32le", "pipe:1"]);
-        let mut proc = ffmpeg::spawn(cmd)?;
-        let mut out = proc.take_output().unwrap();
-        let (tx, rx) = sync_channel(AUDIO_AHEAD);
-        thread::Builder::new().name("oberon-audio".into()).spawn(move || {
-            let mut bytes = vec![0u8; AUDIO_CHUNK * 4];
-            loop {
-                // Read a whole chunk, or what's left at the end.
-                let mut filled = 0;
-                while filled < bytes.len() {
-                    match out.read(&mut bytes[filled..]) {
-                        Ok(0) | Err(_) => break,
-                        Ok(n) => filled += n,
-                    }
-                }
-                let usable = filled - filled % (4 * AUDIO_CHANNELS);
-                if usable == 0 {
-                    break;
-                }
-                let chunk = bytes[..usable].as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect();
-                if tx.send(chunk).is_err() || usable < bytes.len() {
-                    break;
-                }
-            }
-        })?;
-        Ok(AudioStream { _proc: proc, chunks: rx, ended: false })
     }
 
     /// The newest decoded frame due at `time`, skipping late ones. None when the
@@ -415,6 +357,13 @@ impl Player {
             }
         }
         true
+    }
+
+    /// The time, in seconds of the clip, from which the file had no pictures, if that was reached.
+    /// The last one stays on from there.
+    pub fn picture_end(&self) -> Option<f64> {
+        let index = self.video.as_ref()?.out.get()?;
+        Some(self.cfg.rate.frame_seconds(index))
     }
 
     /// True once a started video has a frame ready (used to start the clock

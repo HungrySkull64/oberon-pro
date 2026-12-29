@@ -275,6 +275,12 @@ impl Player {
         self.inner.frame_ready(time)
     }
 
+    /// The time from which the file had no pictures, if that was reached.
+    #[napi(catch_unwind)]
+    pub fn picture_end(&self) -> Option<f64> {
+        self.inner.picture_end()
+    }
+
     #[napi(catch_unwind)]
     pub fn video_ready(&mut self) -> bool {
         self.inner.video_ready()

@@ -17,6 +17,11 @@ impl Running {
     pub fn take_output(&mut self) -> Option<Output> {
         self.output.take()
     }
+
+    /// Waits until it is done, and says whether it failed.
+    pub fn went_wrong(&mut self) -> bool {
+        !self.child.wait().is_ok_and(|status| status.success())
+    }
 }
 
 impl Drop for Running {

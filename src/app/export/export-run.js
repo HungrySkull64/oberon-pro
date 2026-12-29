@@ -47,7 +47,8 @@ function exportProgress(p, what, canvas) {
 }
 
 // Exports [from, to) of the timeline. `set` is what was chosen, `wanted` where it goes.
-// `begun` is called once the file can be written. Gives { result, file } to show.
+// `begun` is called once the file can be written. Gives { result, file } to show, and
+// whether a file ended too soon (broken-off.js).
 async function makeFile({ set, wanted, from, to }, job, begun) {
   const paths = await ob.beginExport(wanted, filesUsed(tl.clips));
   try {
@@ -65,7 +66,9 @@ async function makeFile({ set, wanted, from, to }, job, begun) {
   const done = await ob.endExport(true);
   const took = madeText((performance.now() - job.began) / 1000, job.encoder);
   const gaveUp = job.gaveUp ? ', after the graphics card gave up' : '';
-  return { result: `${done.name} · ${fileSize(done.bytes)}\n${took}${gaveUp}`, file: done.file };
+  const broken = brokenOffText();
+  const result = `${done.name} · ${fileSize(done.bytes)}\n${took}${gaveUp}${broken && `\n\n${broken}`}`;
+  return { result, file: done.file, isBroken: !!broken };
 }
 
 // An empty bar, and room for the picture.
