@@ -34,6 +34,7 @@ async function exactPicture(c, t, size = clipSize(c)) {
     return f;
   } catch (e) {
     setStatus(`Could not decode frame: ${e.message}`);
+    lookForGone();
     return null;
   }
 }

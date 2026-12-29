@@ -14,7 +14,7 @@ function sequenceSound(m) {
     stop,
     start(t) {
       stop();
-      edit = inSequence(m, () => mixedEdit(t));
+      edit = inSequence(m, () => mixedEdit(t, { trouble: () => lookForGone() }));
       left = Math.max(0, Math.round((m.info.duration - t) * AUDIO_RATE));
     },
     // Nothing yet if a clip's sound isn't decoded that far.

@@ -80,6 +80,7 @@ impl Studio {
                 let mut player = Player::new(sound_only(&self.ffmpeg, path));
                 if let Err(e) = player.start(*start) {
                     self.trouble = Some(format!("Can't read the sound of a file: {e}"));
+                    return Reader::Nothing;
                 }
                 Reader::File(player)
             }
@@ -122,6 +123,8 @@ pub enum Reader {
     /// Another edit, and the sample frames until its end.
     Edit(Box<Desk>, usize),
     Backwards(Backwards),
+    /// A file that can't be read: the rest of the mix goes on without it.
+    Nothing,
     /// Sound that is there already, as the tests have.
     #[cfg(test)]
     Given(super::tests::Given),
@@ -134,7 +137,7 @@ impl Reader {
                 let s = player.read_audio(AT_ONCE);
                 match s.is_empty() {
                     false => Got::Sound(s),
-                    true if player.ended() || studio.trouble.is_some() => Got::Over,
+                    true if player.ended() => Got::Over,
                     true => Got::Later,
                 }
             }
@@ -146,6 +149,7 @@ impl Reader {
                 *left -= piece.sound.len() / 2;
                 Got::Sound(piece.sound)
             }
+            Reader::Nothing => Got::Over,
             Reader::Backwards(back) => back.read(studio),
             #[cfg(test)]
             Reader::Given(given) => given.read(),

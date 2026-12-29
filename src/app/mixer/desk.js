@@ -4,6 +4,9 @@
 // piece, a few ahead, as planned in plan.js. The preview, the export and a sequence opened by
 // itself all read this. No page elements here (test/mixer.test.js).
 
+const fail = (why) => {
+  throw new Error(why);
+};
 const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // Reads the edit's sound from timeline time `from`, as the engine's players do (readAudio, ended,
@@ -15,8 +18,11 @@ const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]
 //   waitingFor   the media it had to wait for last
 // `ahead`: pieces ordered before they are read. `back`: seconds that marks can go back.
 // `only`: a clip to be heard alone. `meters`: what is shown how loud every piece is.
-function mixedEdit(from, { ahead = 2, back = 0, only, meters } = {}) {
-  const pieces = orderedPieces(from, { ahead, back: Math.ceil((back * AUDIO_RATE) / MIX_PAGE), only, meters });
+// `trouble(why)`: a file can't be read. Without it that is an error, as a finished video must
+// not go on without the sound.
+function mixedEdit(from, { ahead = 2, back = 0, only, meters, trouble = fail } = {}) {
+  const pages = Math.ceil((back * AUDIO_RATE) / MIX_PAGE);
+  const pieces = orderedPieces(from, { ahead, back: pages, only, meters, trouble });
   let here = { number: 0, used: 0 }; // the piece being read, and how many of its samples were
   let s = null; // its sound, once it is made
   let settings = null;
@@ -61,7 +67,7 @@ function mixedEdit(from, { ahead = 2, back = 0, only, meters } = {}) {
 
 // The pieces of the mix, each MIX_PAGE long, ordered `ahead` of the one asked for. forget(n)
 // has them made again from piece n on, which can be `back` pieces ago.
-function orderedPieces(from, { ahead, back, only, meters }) {
+function orderedPieces(from, { ahead, back, only, meters, trouble }) {
   const keep = ahead + back + 1;
   const mixer = ob.openMixer(keep);
   const streams = streamNumbers();
@@ -81,6 +87,7 @@ function orderedPieces(from, { ahead, back, only, meters }) {
     make(number) {
       while (ordered <= number + ahead) orderNext();
       const made = mixer.take();
+      if (made?.trouble) trouble(made.trouble);
       if (made && meters) noteLevels(meters, made, { from, number, about: streams.about });
       return made && made.sound;
     },

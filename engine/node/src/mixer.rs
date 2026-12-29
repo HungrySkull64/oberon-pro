@@ -254,13 +254,21 @@ pub struct JsPiece {
     /// began `waiting` sample frames before this piece.
     pub powers: Float64Array,
     pub waiting: u32,
+    /// Something in it is silent that shouldn't be: why.
+    pub trouble: Option<String>,
 }
 
 impl From<Piece> for JsPiece {
     fn from(x: Piece) -> Self {
         let meters =
             x.meters.into_iter().map(|m| JsPeaks { stream: m.stream, page: m.page as u32, peaks: m.peaks.into() });
-        JsPiece { sound: x.sound.into(), meters: meters.collect(), powers: x.powers.into(), waiting: x.waiting as u32 }
+        JsPiece {
+            sound: x.sound.into(),
+            meters: meters.collect(),
+            powers: x.powers.into(),
+            waiting: x.waiting as u32,
+            trouble: x.trouble,
+        }
     }
 }
 

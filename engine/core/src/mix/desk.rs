@@ -32,6 +32,8 @@ pub struct Piece {
     /// frames before this page that the first of them began with.
     pub powers: Vec<f64>,
     pub waiting: usize,
+    /// Something in it is silent that shouldn't be, for the app to tell.
+    pub trouble: Option<String>,
 }
 
 #[derive(Clone)]

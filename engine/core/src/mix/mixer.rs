@@ -209,8 +209,8 @@ impl Worker {
         }
         *self.shared.waiting_for.lock().unwrap_or_else(PoisonError::into_inner) = self.studio.waiting_for;
         let made = match (self.studio.trouble.take(), piece) {
-            (Some(trouble), _) => Err(trouble),
-            (None, Some(piece)) => Ok(piece),
+            (trouble, Some(piece)) => Ok(Piece { trouble, ..piece }),
+            (Some(trouble), None) => Err(trouble),
             (None, None) => return false,
         };
         self.is_started = false;

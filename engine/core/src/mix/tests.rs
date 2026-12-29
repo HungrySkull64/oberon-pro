@@ -248,6 +248,22 @@ fn a_page_that_is_missing_is_told() {
 }
 
 #[test]
+fn a_file_that_is_gone_is_told_once_and_the_rest_is_heard() {
+    let mixer = mixer();
+    let gone = voice(CLIP, Reading::Forwards(Opening::File { path: "/not/here.wav".into(), start: 0.0 }), 0, 2 * PAGE);
+    let there = voice(CLIP + 1, Reading::Forwards(Opening::Given(given(|_| 0.5, 0, 2 * PAGE))), 0, 2 * PAGE);
+    for number in 0..2 {
+        let strips = vec![level(TRACK, 1.0), level(OTHER, 1.0)];
+        mixer.order(order(number, strips, &[gone.clone(), there.clone()]));
+    }
+    let [first, second] = [take(&mixer), take(&mixer)];
+    assert!(first.trouble.is_some() && second.trouble.is_none());
+    for x in [left(&first), left(&second)].concat() {
+        assert!((x - 0.5).abs() < 1e-6, "{x}");
+    }
+}
+
+#[test]
 fn a_long_clip_is_let_go_without_running_out_of_stack() {
     let mut studio = Studio::new("");
     let start = Tape::new(Reader::Given(given(ramp, 0, usize::MAX)));

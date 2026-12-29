@@ -17,7 +17,8 @@ const safeUntil = () => timeTakenIn(audioCtx.currentTime + AHEAD_SETTLING);
 // Opens the edit's sound (mixer/desk.js) from timeline time t.
 function startSound(t) {
   // Marks go back as far as what is queued, and stretching it for another speed holds some more.
-  const edit = mixedEdit(t, { meters: stripMeters, back: AUDIO_AHEAD * pace.speed + 1 });
+  const back = AUDIO_AHEAD * pace.speed + 1;
+  const edit = mixedEdit(t, { meters: stripMeters, back, trouble: lookForGone });
   stripMeters.begin();
   prog.sound = {
     ...{ edit, player: atPace(edit), next: t },

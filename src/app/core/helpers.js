@@ -142,7 +142,7 @@ function putPixels(g, frame) {
 function makePlayer(m, size, opts = {}) {
   if (isSequence(m)) return sequencePlayer(m, size, opts);
   const v = m.info && m.info.video;
-  return ob.createPlayer({
+  const player = ob.createPlayer({
     // A lighter copy has no sound.
     path: opts.audio === false ? pictureFile(m, opts.fine) : m.path,
     width: size.w,
@@ -156,6 +156,30 @@ function makePlayer(m, size, opts = {}) {
     deep: isDeep(m),
     fullRange: !!v?.fullRange,
   });
+  return opts.fine ? player : goesOnWithout(player);
+}
+
+// While editing, a file that can't be opened leaves its place empty and the rest plays on.
+// A finished video must not do without.
+function goesOnWithout(player) {
+  let isOut = false;
+  const tried =
+    (start) =>
+    (...how) => {
+      isOut = false;
+      try {
+        start(...how);
+      } catch {
+        isOut = true;
+        lookForGone();
+      }
+    };
+  return {
+    ...player,
+    start: tried(player.start),
+    startSmooth: tried(player.startSmooth),
+    ended: () => isOut || player.ended(),
+  };
 }
 
 function mediaFps(m) {
