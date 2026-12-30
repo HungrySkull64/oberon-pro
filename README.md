@@ -56,6 +56,7 @@ Press `?` in the app to see every shortcut.
 ### The timeline
 
 - Up to 30 video and 30 audio tracks. Lock, hide, mute, solo, rename and resize them.
+- Sharp waveforms at every zoom, with left and right apart.
 - **Select**, **Cut** and **Push** tools. A mark shows exactly which clips a cut will go through, and Push slides everything after the place you grab.
 - Clips snap to edges, the playhead and markers, with a bright line at the catch.
 - A video's sound sits on its own track, linked to the picture. Alt+click picks one half, and Ctrl+L unlinks them.

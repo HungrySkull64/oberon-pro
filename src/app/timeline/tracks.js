@@ -6,13 +6,14 @@
 
 const MAX_TRACKS = 30; // of each kind
 const START_TRACKS = 3; // of each kind
-const TRACK_HEIGHT = { min: 30, start: 54, max: 180 };
+// A sound starts out taller: its left and right are drawn above each other.
+const TRACK_HEIGHT = { min: 30, start: { video: 54, audio: 84 }, max: 180 };
 
 const newTrack = (kind, n) => ({
   id: `${kind === 'video' ? 'V' : 'A'}${n}`,
   kind,
   name: '',
-  h: TRACK_HEIGHT.start,
+  h: TRACK_HEIGHT.start[kind],
   mute: false,
   solo: false,
   lock: false,

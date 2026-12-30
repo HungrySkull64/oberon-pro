@@ -97,6 +97,8 @@ contextBridge.exposeInMainWorld('oberon', {
   engineInfo: () => (engine ? { ...engine.engineInfo(), ffmpeg } : { error: String(loadError && loadError.message) }),
   probe: (file) => need().probe(ffmpeg, file),
   peaks: (file, perSecond) => need().peaks(ffmpeg, file, perSecond),
+  // The shape of a sound, each side by itself (engine/core/src/waveform.rs).
+  soundSides: (file, stereo, perSecond) => need().soundSides(ffmpeg, file, stereo, perSecond),
   beats: (file) => need().beats(ffmpeg, file),
   // How the camera moved in a video, a few frames at a time (engine/core/src/motion.rs).
   findMotion: (opts) => {

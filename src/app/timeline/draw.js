@@ -49,6 +49,7 @@ function clipClasses(c) {
 
 const TINY_CLIP_PX = 24; // narrower than this, a clip is drawn as a bare sliver
 let drawn = null; // the stretch of the timeline whose clips are drawn (in-sight.js)
+let drawnSharp = 0; // the screen's pixels in one of the window's, as they were drawn
 
 function clipElement(c) {
   const el = make('div', clipClasses(c));
@@ -57,8 +58,9 @@ function clipElement(c) {
   el.style.width = `${width}px`;
   // Its padding would otherwise make a short clip look longer than it is.
   if (width < TINY_CLIP_PX) el.classList.add('tiny');
+  if (waveRoom(c).top) el.classList.add('named');
   el.dataset.id = c.id;
-  if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, width));
+  if (c.m.peaks && c.use !== 'video') el.append(waveCanvas(c, drawn), ...sideMarks(c));
   el.append(make('span', 'name', clipName(c)));
   if (playsOtherwise(c)) el.append(make('span', 'speed-mark', speedLabel(c)));
   if (addedEffects(c).length) el.append(make('span', 'fx-mark', 'fx'));
@@ -69,6 +71,7 @@ function clipElement(c) {
 // Puts the clips in sight, and a little beyond, on their tracks.
 function drawClips() {
   drawn = stretchToDraw(scrollEl.scrollLeft, scrollEl.clientWidth);
+  drawnSharp = window.devicePixelRatio;
   const lanes = new Map([...lanesEl.children].map((lane) => [lane.dataset.track, []]));
   withNeighbours(() => {
     for (const c of tl.clips) if (isInStretch(c, drawn)) lanes.get(c.track).push(clipElement(c));
@@ -85,9 +88,10 @@ function renderClips() {
   renderRoom();
 }
 
-// After scrolling, or when there is more room: draws the clips that came into sight.
+// After scrolling, or when there is more room or another screen: draws the clips that came into sight.
 function clipsMayShow() {
-  if (drawn && coversView(drawn, scrollEl.scrollLeft, scrollEl.clientWidth)) return;
+  const sharp = drawnSharp === window.devicePixelRatio;
+  if (drawn && sharp && coversView(drawn, scrollEl.scrollLeft, scrollEl.clientWidth)) return;
   for (const el of lanesEl.querySelectorAll('.tl-clip')) el.remove();
   drawClips();
 }

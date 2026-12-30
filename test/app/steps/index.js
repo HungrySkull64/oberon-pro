@@ -14,6 +14,7 @@ module.exports = [
   ...require('./drop-and-cut'),
   ...require('./ruler-pin'),
   ...require('./short-clips'),
+  ...require('./waves'),
   ...require('./sound'),
   ...require('./speed'),
   ...require('./record'),

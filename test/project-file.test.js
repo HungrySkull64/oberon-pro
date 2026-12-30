@@ -252,3 +252,17 @@ test('times and tempos no edit could have are left out', () => {
   for (const bpm of [1e-9, -5, 1e6]) assert.strictEqual(beatOf({ bpm, first: 0, sure: 1 }), null);
   assert.strictEqual(beatOf({ bpm: 120, first: 1e300, sure: 1 }), null);
 });
+
+test('sounds in older projects get room for left and right, unless their height was chosen', () => {
+  const data = packed();
+  const heights = (d) => plain(unpackProject(d, known).tracks.map((t) => [t.kind, t.h]));
+  data.tracks = [
+    { id: 'V1', kind: 'video', h: 54 },
+    { id: 'A1', kind: 'audio', h: 54 },
+    { id: 'A2', kind: 'audio', h: 60 },
+  ];
+  const lower = [['video', 54], ['audio', 54], ['audio', 60]]; // prettier-ignore
+  assert.deepStrictEqual(heights(data), lower);
+  delete data.bothSides;
+  assert.deepStrictEqual(heights(data), [lower[0], ['audio', 84], lower[2]]);
+});

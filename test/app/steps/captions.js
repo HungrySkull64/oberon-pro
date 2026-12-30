@@ -52,7 +52,7 @@ module.exports = [
     async ({ page, choose, click }) => {
       const looks = () => page.evaluate(() => window.__oberon.tl.clips.filter((c) => c.caption).map((c) => c.effects));
       const track = await page.evaluate(() => window.__oberon.tl.clips.find((c) => c.caption).track);
-      const lock = `.tl-head[data-head="${track}"] .tl-switch:text-is("L")`;
+      const lock = `.tl-head[data-head="${track}"] .tl-switch[data-field="lock"]`;
       const before = await looks();
       await page.locator(lock).scrollIntoViewIfNeeded();
       await click(lock);

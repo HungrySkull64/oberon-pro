@@ -5,7 +5,7 @@
   top: 4px;
   bottom: 4px;
   border-radius: 5px;
-  overflow: hidden;
+  overflow: clip; /* not hidden: its name stays in sight while the timeline scrolls */
   display: flex;
   align-items: center;
   padding: 0 8px;
@@ -44,7 +44,8 @@
 }
 
 .tl-clip .name {
-  position: relative;
+  position: sticky;
+  left: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
@@ -76,10 +77,39 @@
 
 .tl-clip .wave {
   position: absolute;
-  left: 0;
   top: 1px;
-  height: calc(100% - 2px);
   pointer-events: none;
+}
+
+/* A sound tall enough has its name in a strip of its own, above the waveform. */
+.tl-clip.audio.named .name {
+  align-self: flex-start;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* Left and right. */
+.tl-clip .sides {
+  position: sticky;
+  left: 3px;
+  margin-left: -5px;
+  align-self: stretch;
+  flex: none;
+  width: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.tl-clip .sides span {
+  position: absolute;
+  left: 0;
+  width: 11px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: rgba(11, 11, 18, 0.72);
+  color: var(--text);
+  font-size: 9px;
+  line-height: 11px;
+  text-align: center;
 }
 
 .tl-clip.disabled {

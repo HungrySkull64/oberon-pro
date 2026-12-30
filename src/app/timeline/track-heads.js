@@ -7,16 +7,16 @@
 const headsEl = $('tl-heads');
 const RESIZE_EDGE = 6; // px at a header's bottom that resize it
 
-// Switches on each header: [field, label, title], by kind.
+// Switches on each header: [field, label, title], by kind. The lock has a sign instead.
 const TRACK_SWITCHES = {
   video: [
     ['hide', '◉', 'Hide this track (its pictures are not shown or exported)'],
-    ['lock', 'L', 'Lock this track (its clips cannot be changed)'],
+    ['lock', '', 'Lock this track (its clips cannot be changed)'],
   ],
   audio: [
     ['mute', 'M', 'Mute this track'],
     ['solo', 'S', 'Solo: hear only soloed tracks'],
-    ['lock', 'L', 'Lock this track (its clips cannot be changed)'],
+    ['lock', '', 'Lock this track (its clips cannot be changed)'],
   ],
 };
 
@@ -56,7 +56,9 @@ function makeHead(t) {
   const switches = make('span', 'tl-switches');
   for (const [field, label, title] of TRACK_SWITCHES[t.kind]) {
     const b = showPressed(make('button', 'tl-switch', label), t[field]);
+    if (field === 'lock') b.append(make('span', 'lock-sign')); // a padlock (tracks.css)
     b.title = title;
+    b.dataset.field = field;
     sayAs(b, `${field[0].toUpperCase()}${field.slice(1)} ${trackLabel(t)}`);
     b.addEventListener('click', () => flipSwitch(t, field));
     switches.append(b);
@@ -135,7 +137,7 @@ headsEl.addEventListener('contextmenu', (e) => {
       { line: true },
       { label: `Rename ${t.id}`, action: () => renameTrack(t, head.querySelector('.tl-head-name')) },
       ...(t.kind === 'audio' ? [{ label: 'Level and effects…', action: () => openMixer(t.id) }] : []),
-      { label: 'Reset height', action: () => changeTrack(() => setTrackHeight(t.id, TRACK_HEIGHT.start)) },
+      { label: 'Reset height', action: () => changeTrack(() => setTrackHeight(t.id, TRACK_HEIGHT.start[t.kind])) },
       { label: `Delete ${trackLabel(t)}`, action: () => deleteTrack(t.id) },
     );
   }

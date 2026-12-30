@@ -3,7 +3,7 @@
 // pasting. And a change that is refused leaves Undo and Redo as they were.
 const assert = require('node:assert');
 
-const lock = (id) => `.tl-head[data-head="${id}"] .tl-switch:text-is("L")`;
+const lock = (id) => `.tl-head[data-head="${id}"] .tl-switch[data-field="lock"]`;
 const clips = (page) => page.evaluate(() => JSON.stringify(window.__oberon.tl.clips.map(({ m, ...c }) => c)));
 
 module.exports = [

@@ -27,6 +27,7 @@ use oberon_core::probe::{self, MediaInfo};
 use oberon_core::strip::{self, StripConfig};
 use oberon_core::time::{Rate, TICKS_PER_SECOND};
 use oberon_core::trial;
+use oberon_core::waveform::{self, Sides};
 use std::sync::{Arc, Mutex};
 
 fn err(e: impl std::fmt::Display) -> Error {
@@ -399,7 +400,7 @@ impl Task for PeaksTask {
     type JsValue = Float32Array;
 
     fn compute(&mut self) -> Result<Vec<f32>> {
-        careful(|| oberon_core::waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err))
+        careful(|| waveform::peaks(&self.ffmpeg, &self.path, self.per_second).map_err(err))
     }
 
     fn resolve(&mut self, _env: Env, peaks: Vec<f32>) -> Result<Float32Array> {
@@ -411,6 +412,39 @@ impl Task for PeaksTask {
 #[napi(catch_unwind)]
 pub fn peaks(ffmpeg: String, path: String, per_second: u32) -> AsyncTask<PeaksTask> {
     AsyncTask::new(PeaksTask { ffmpeg, path, per_second })
+}
+
+pub struct SidesTask {
+    ffmpeg: String,
+    path: String,
+    stereo: bool,
+    per_second: u32,
+}
+
+/// The shape of a sound on each side (oberon-core's `waveform::Sides`).
+#[napi(object)]
+pub struct JsSides {
+    pub close: Int16Array,
+    pub wide: Int16Array,
+}
+
+impl Task for SidesTask {
+    type Output = Sides;
+    type JsValue = JsSides;
+
+    fn compute(&mut self) -> Result<Sides> {
+        careful(|| waveform::sides(&self.ffmpeg, &self.path, self.stereo, self.per_second).map_err(err))
+    }
+
+    fn resolve(&mut self, _env: Env, s: Sides) -> Result<JsSides> {
+        Ok(JsSides { close: s.close.into(), wide: s.wide.into() })
+    }
+}
+
+/// The shape of a file's sound, left and right apart when it is `stereo`. Runs off the main thread.
+#[napi(catch_unwind)]
+pub fn sound_sides(ffmpeg: String, path: String, stereo: bool, per_second: u32) -> AsyncTask<SidesTask> {
+    AsyncTask::new(SidesTask { ffmpeg, path, stereo, per_second })
 }
 
 // ---- Beats ----

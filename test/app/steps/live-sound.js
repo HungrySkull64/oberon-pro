@@ -16,8 +16,8 @@ module.exports = [
         window.__oberon.TRACKS.find((t) => t.kind === 'audio' && trackHeard(t.id)),
       );
       const undone = await page.evaluate(() => window.__oberon.tl.undo.length);
-      const onHead = (label) => `.tl-head[data-head="${heard.id}"] .tl-switch:text-is("${label}")`;
-      if (heard.lock) await click(onHead('L'));
+      const onHead = (field) => `.tl-head[data-head="${heard.id}"] .tl-switch[data-field="${field}"]`;
+      if (heard.lock) await click(onHead('lock'));
       await page.evaluate((track) => {
         const { tl, media, addClip } = window.__oberon;
         const c = addClip(
@@ -36,11 +36,11 @@ module.exports = [
       await page.locator('.lib-tile', { hasText: 'Volume' }).first().dblclick();
       await caughtUp(wait, before);
       before = await lastChange(page);
-      await click(onHead('M'));
+      await click(onHead('mute'));
       await caughtUp(wait, before);
       assert.strictEqual(await page.evaluate((id) => trackHeard(id), heard.id), false, 'it is silent');
       before = await lastChange(page);
-      await click(onHead('M'));
+      await click(onHead('mute'));
       await caughtUp(wait, before);
       await key('Space');
       while ((await page.evaluate(() => window.__oberon.tl.undo.length)) > undone) await key('Control+z');

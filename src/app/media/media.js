@@ -1,7 +1,7 @@
 'use strict';
 // Bringing media in: importing files, reading what's in them, and small pictures
 // for the list. The bin that shows them is in bin-view.js and bin-actions.js.
-const media = []; // { path, name, kind, info, error, missing, peaks, folder, thumb, light }
+const media = []; // { path, name, kind, info, error, missing, peaks, folder, thumb, light, sound }
 const binFolders = [];
 
 const bin = {
@@ -34,6 +34,7 @@ const showWaves = atMostEvery(250, () => renderClips());
 
 // Reads what's in a file, then makes its small picture and waveform.
 function readMedia(m) {
+  m.sound = undefined; // read when it is first in sight (timeline/waves.js)
   ob.probe(m.path).then(
     (info) => {
       m.info = info;

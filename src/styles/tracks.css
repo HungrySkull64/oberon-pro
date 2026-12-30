@@ -91,6 +91,46 @@
   cursor: pointer;
 }
 
+/* A padlock, open until the track is locked. Made of boxes, as every curve of a drawing
+   costs time in each frame while the timeline scrolls. */
+.lock-sign {
+  position: relative;
+  display: block;
+  width: 8px;
+  height: 11px;
+  margin: auto;
+  left: -1px;
+}
+.tl-switch.on .lock-sign {
+  left: 0;
+}
+.lock-sign::before,
+.lock-sign::after {
+  content: '';
+  position: absolute;
+  box-sizing: border-box;
+}
+.lock-sign::before {
+  left: 5px;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentcolor;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+.tl-switch.on .lock-sign::before {
+  left: 1px;
+}
+.lock-sign::after {
+  left: 0;
+  bottom: 0;
+  width: 8px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentcolor;
+}
+
 .tl-switch:hover {
   color: var(--text);
 }

@@ -3,7 +3,7 @@
 // dropped from the computer landing on the timeline; dragging the In and Out marks.
 
 const head = (id) => `.tl-head[data-head="${id}"]`;
-const switchOn = (id, label) => `${head(id)} .tl-switch:text-is("${label}")`;
+const switchOn = (id, field) => `${head(id)} .tl-switch[data-field="${field}"]`;
 
 module.exports = [
   [
@@ -42,10 +42,10 @@ module.exports = [
   [
     'mute, solo, lock and hide',
     async ({ click }) => {
-      await click(switchOn('A2', 'M'));
-      await click(switchOn('A1', 'S'));
-      await click(switchOn('V2', 'L'));
-      await click(switchOn('V3', '◉'));
+      await click(switchOn('A2', 'mute'));
+      await click(switchOn('A1', 'solo'));
+      await click(switchOn('V2', 'lock'));
+      await click(switchOn('V3', 'hide'));
     },
   ],
   [

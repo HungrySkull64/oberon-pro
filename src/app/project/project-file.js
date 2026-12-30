@@ -78,6 +78,7 @@ function packProject({ sequences, now, media, folders, luts = new Map(), reels =
   return {
     app: 'Oberon Pro',
     format: formatFor(sequences),
+    bothSides: true, // made since sounds show left and right (see tallEnough)
     media: items.map((m) => ({
       path: m.path,
       known: m.known || [],
@@ -136,6 +137,7 @@ function unpackProject(data, known) {
   let lost = 0;
   sequences.forEach((s, i) => {
     readWork(s, parts[i], { media, sequences }, known);
+    if (!data.bothSides) s.tracks.forEach(tallEnough);
     lost += thingsIn(parts[i].clips).length - s.work.clips.length;
   });
   dropLoops(sequences);
@@ -245,6 +247,13 @@ function readTracks(list) {
       !ids.has(t.id) &&
       ids.add(t.id),
   );
+}
+
+// Up to 1.4.1 sounds were drawn as one wave, on tracks that started out lower. One still at
+// that height gets the room for left and right that a new one has.
+const OLD_START_HEIGHT = 54;
+function tallEnough(track) {
+  if (track.kind === 'audio' && track.h === OLD_START_HEIGHT) track.h = TRACK_HEIGHT.start.audio;
 }
 
 // What a track's strip holds (mixer/strips.js); what makes no sense is left out.

@@ -47,3 +47,4 @@ scrollEl.addEventListener('scroll', () => {
   clipsMayShow();
 });
 new ResizeObserver(clipsMayShow).observe(scrollEl);
+window.addEventListener('resize', clipsMayShow); // also when it moves to a sharper screen
