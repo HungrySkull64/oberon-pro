@@ -58,13 +58,14 @@ module.exports = [
   ],
   [
     'touch up both microphones together',
-    async ({ page, click, wait }) => {
+    async ({ page, click, choose, wait }) => {
       await click('.tl-clip:has-text("ann.wav")');
       await click('.tl-clip:has-text("ben.wav")', { modifiers: ['Shift'] });
       await click('#t-touchup');
       await wait(() => !document.getElementById('tu-go').disabled && document.getElementById('tu-listening').hidden);
       assert.strictEqual(await page.textContent('#tu-title'), 'Touch up this podcast');
       assert.match(await page.textContent('#tu-layers'), /ben\.wav.*0\.50 s out of step/);
+      await choose('#tu-silent', 'down');
       await click('#tu-go');
       const [ann, ben] = [await pieces(page, 'A1'), await pieces(page, 'A2')];
       assert.strictEqual(ann.length, 2, 'the pause between them is cut out');
@@ -82,6 +83,23 @@ module.exports = [
         const [only, ...more] = await pieces(page, track);
         assert.deepStrictEqual([only.start, only.in, only.effects.length, more.length], [0, 0, 0, 0]);
       }
+    },
+  ],
+  [
+    'clear the dead air of both, and undo that',
+    async ({ page, click, choose, key, wait }) => {
+      await click('.tl-clip:has-text("ann.wav")');
+      await click('.tl-clip:has-text("ben.wav")', { modifiers: ['Shift'] });
+      await click('#t-touchup');
+      await wait(() => !document.getElementById('tu-go').disabled && document.getElementById('tu-listening').hidden);
+      await choose('#tu-silent', 'out');
+      await click('#tu-go');
+      const [ann, ben] = [await pieces(page, 'A1'), await pieces(page, 'A2')];
+      assert.deepStrictEqual([ann.length, ben.length], [2, 1], 'only where they talk');
+      const end = (c) => c.start + c.out - c.in;
+      assert.ok(ben[0].start > end(ann[0]) - 0.3 && end(ben[0]) < ann[1].start + 0.3, 'Ben is between what Ann says');
+      await key('Control+z');
+      assert.strictEqual((await pieces(page, 'A2'))[0].out, (await pieces(page, 'A2')).at(-1).out);
     },
   ],
 ];

@@ -52,6 +52,20 @@ function quietened(c, stretches, base) {
   }, c.effects);
 }
 
+// Takes the dead air out of a layer's sound. Nothing moves, so all stay in step. Its
+// picture is cut in the same places, so each piece keeps its own half to move with.
+function clearAir({ picture, sound }, stretches, base, ids) {
+  const own = new Set([picture, sound].filter(Boolean).map((c) => c.id));
+  for (const [from, to] of stretches) {
+    const [a, b] = [snapFrame(base + from), snapFrame(base + to)];
+    for (const t of [a, b])
+      for (const c of tl.clips.filter((x) => own.has(x.id) && crosses(x, t))) own.add(splitClip(c, t).id);
+    const inIt = (c) => c.track === sound.track && c.start >= a - 1e-6 && clipEnd(c) <= b + 1e-6;
+    tl.clips = tl.clips.filter((c) => !(own.has(c.id) && inIt(c)));
+  }
+  for (const id of own) ids.add(id);
+}
+
 // The clip's effects with Opacity turning it on and off for the shots.
 function switched(c, times, base) {
   const e = makeEffect('opacity');
@@ -72,7 +86,10 @@ function finishLayer(l, stack, look) {
   if (l.role === 'copy' && look.quiet) sound.disabled = true;
   if (l.role !== 'talk') return;
   if (look.voice && voice) sound.effects = withFresh(sound.effects, voice);
-  if (look.quiet && stack.podcast) sound.effects = quietened(sound, quietTimes(l), stack.base);
+  if (!look.quiet || !stack.podcast) return;
+  // What is taken out needn't be quiet.
+  const stays = ([a, b]) => !l.air.some(([x, y]) => x < b && y > a);
+  sound.effects = quietened(sound, quietTimes(l).filter(stays), stack.base);
 }
 
 // Music under it isn't cut. It ends as much sooner as the rest got shorter.
@@ -83,7 +100,7 @@ function shortenMusic(c, by, fade) {
 }
 
 // stack: { layers, base, podcast, pictures, shots } with each layer's clips (picture, sound), `by`
-// (seconds to move it), frame and voice. look: { lineUp, frame, voice, quiet, switch, fade }.
+// (seconds to move it), frame and voice. look: { lineUp, frame, voice, quiet, air, switch, fade }.
 // Gives the stretch of timeline the result takes: [from, to].
 function touchUpStack(stack, cuts, look) {
   const { layers } = stack;
@@ -96,11 +113,15 @@ function touchUpStack(stack, cuts, look) {
     (c) => !before.has(c.id) && tracks.has(c.track) && unlocked(c) && c.start >= end - 1e-6,
   );
   if (look.lineUp) for (const l of layers) moveInStep(clipsIn([l]), l.by);
-  for (const l of layers) finishLayer(l, stack, look);
+  for (const l of layers) {
+    l.air = look.air && stack.podcast && l.role === 'talk' && l.sound ? deadAir(l, layers) : [];
+    finishLayer(l, stack, look);
+  }
   const spans = framedCuts(cuts, stack.base);
   const music = clipsIn(layers.filter((l) => l.role === 'music'));
   const ids = new Set(clipsIn(layers.filter((l) => l.role !== 'music')).map((c) => c.id));
   const others = new Set(tl.clips.filter((c) => !ids.has(c.id)).map((c) => c.id));
+  for (const l of layers) if (l.air.length) clearAir(l, l.air, stack.base, ids);
   for (const [a, b] of spans) cutThrough(ids, a, b);
   const gone = spans.reduce((sum, [a, b]) => sum + b - a, 0);
   if (gone > 0) for (const c of music) shortenMusic(c, gone, look.fade);

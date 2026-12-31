@@ -24,6 +24,7 @@ async function drawnWhenScrolling({ page, answer, files, key, wait }) {
   await page.evaluate((count) => {
     const { addClip, media } = window.__oberon;
     for (let i = 0; i < count; i++) addClip(media[0], 'V1', i * 3, 0, 3);
+    document.getElementById('tl-body').scrollTop = 0; // where the step before left it
   }, COUNT);
   const first = await drawn(page);
   assert.ok(first.length > 4 && first.length < COUNT, `${first.length} drawn`);

@@ -37,15 +37,35 @@ const TALK_EDGE = [0.15, 0.35]; // seconds kept open before and after it
 
 const shared = (runs, a, b) => runs.reduce((sum, [x, y]) => sum + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0);
 
-// When this layer is only in the way, as [from, to]: its person isn't talking.
-function quietTimes(l) {
+// What of the layer lies outside `kept`, as [from, to], where that is longer than `least`.
+function outside(kept, l, least) {
   const out = [];
   let at = l.from;
-  for (const [a, b] of [...l.turns.map(([x, y]) => [x - TALK_EDGE[0], y + TALK_EDGE[1]]), [l.to, l.to]]) {
-    if (a - at > 0.4) out.push([at, a]);
+  for (const [a, b] of [...kept, [l.to, l.to]]) {
+    if (a - at > least) out.push([at, a]);
     at = Math.max(at, b);
   }
   return out;
+}
+
+// When this layer is only in the way, as [from, to]: its person isn't talking.
+const quietTimes = (l) =>
+  outside(
+    l.turns.map(([a, b]) => [a - TALK_EDGE[0], b + TALK_EDGE[1]]),
+    l,
+    0.4,
+  );
+
+const AIR_EDGE = [LEAD_IN, 0.6]; // seconds of the clip kept before and after someone talks
+const AIR_LEAST = 1.5; // seconds; a shorter silence would only leave crumbs of clips
+
+// The stretches worth taking out of this layer, as [from, to]: blank, or only the others
+// heard from afar. The last one to talk keeps the end, for the fade.
+function deadAir(l, layers) {
+  if (!l.turns.length) return [];
+  const last = Math.max(...layers.filter((x) => x.role === 'talk').flatMap((x) => x.turns.map(([, b]) => b)));
+  const kept = l.turns.map(([a, b]) => [a - AIR_EDGE[0], b + (b === last ? LEAD_OUT : AIR_EDGE[1])]);
+  return outside(kept, l, AIR_LEAST);
 }
 
 // How much of the talking each does, 0 to 1.

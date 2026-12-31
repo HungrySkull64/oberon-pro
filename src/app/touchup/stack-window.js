@@ -40,7 +40,7 @@ async function scanStack(stack) {
 function stackChanged() {
   placeStack();
   const { stack, look } = touch;
-  look.quiet = stack.podcast;
+  look.silent = stack.podcast;
   look.switch = stack.shots.length > 1;
   showLayers();
   showTouchRows();
@@ -82,8 +82,9 @@ const planStack = (how) => planTogether(touch.stack.layers, touch.stack.heard, W
 
 function doStack(cuts) {
   const { stack, how, look } = touch;
-  const on = Object.fromEntries(['frame', 'voice', 'quiet', 'switch', 'lineUp'].map((k) => [k, how[k] && !!look[k]]));
-  return touchUpStack(stack, cuts, { ...on, fade: how.fade });
+  const on = Object.fromEntries(['frame', 'voice', 'switch', 'lineUp'].map((k) => [k, how[k] && !!look[k]]));
+  const silent = look.silent ? how.silent : 'keep';
+  return touchUpStack(stack, cuts, { ...on, air: silent === 'out', quiet: silent !== 'keep', fade: how.fade });
 }
 
 // All layers at once, as they will lie.

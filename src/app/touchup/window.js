@@ -7,8 +7,9 @@
 const TOUCH_KEY = 'touchup';
 const TOUCH_CHOICES = {
   ...{ ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true },
-  ...{ lineUp: true, quiet: true, switch: true }, // of a stack
+  ...{ lineUp: true, silent: 'out', switch: true }, // of a stack
 };
+const TOUCH_LISTS = ['pause', 'silent']; // picked from a list; the others are ticked
 // clip: the one on the timeline, or null for media that isn't on it yet
 // words: null until they are known      hears: there is a sound to go by
 // stack: the layers, if it is several clips; m and clip are null then (stack-scan.js)
@@ -88,7 +89,9 @@ function touchRange({ clip, m }) {
 
 function savedTouchChoices() {
   try {
-    return { ...TOUCH_CHOICES, ...JSON.parse(localStorage.getItem(TOUCH_KEY)) };
+    const { quiet, ...saved } = JSON.parse(localStorage.getItem(TOUCH_KEY)) || {};
+    // Up to 1.5.0 it was a tick, `quiet`: who had it off wants the microphones left alone.
+    return { ...TOUCH_CHOICES, ...(quiet === false && { silent: 'keep' }), ...saved };
   } catch {
     return { ...TOUCH_CHOICES };
   }
@@ -141,7 +144,8 @@ function showListening(share, doing = 'Listening for slips…') {
 function showTouchup() {
   const { how, m } = touch;
   if (m) $('tu-title').textContent = `Touch up ${m.name}`;
-  for (const key of Object.keys(TOUCH_CHOICES)) $(`tu-${key}`)[key === 'pause' ? 'value' : 'checked'] = how[key];
+  for (const key of Object.keys(TOUCH_CHOICES))
+    $(`tu-${key}`)[TOUCH_LISTS.includes(key) ? 'value' : 'checked'] = how[key];
   showTouchRows();
   $('tu-listening').hidden = true;
   $('touchup').hidden = false;
@@ -156,7 +160,7 @@ function showTouchRows() {
   $('tu-frame-row').hidden = !look.frame;
   $('tu-voice-row').hidden = look.voice === null;
   $('tu-layers').hidden = !stack;
-  for (const key of ['lineUp', 'quiet', 'switch']) $(`tu-${key}-row`).hidden = !look[key];
+  for (const key of ['lineUp', 'silent', 'switch']) $(`tu-${key}-row`).hidden = !look[key];
 }
 
 // The cuts in one clip.
@@ -269,7 +273,7 @@ function doTouchup(thenExport) {
 
 for (const key of Object.keys(TOUCH_CHOICES)) {
   $(`tu-${key}`).addEventListener('change', (e) => {
-    touch.how[key] = key === 'pause' ? e.target.value : e.target.checked;
+    touch.how[key] = TOUCH_LISTS.includes(key) ? e.target.value : e.target.checked;
     localStorage.setItem(TOUCH_KEY, JSON.stringify(touch.how));
     if (key === 'lineUp') placeStack();
     planTouchup();

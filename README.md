@@ -102,7 +102,7 @@ Press `?` in the app to see every shortcut.
 - Select a clip and press **✦ Touch up** (Shift+T). It lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear each one and untick what should stay.
 - **Every word** shows the talk as text. Select words, press Delete, and that part of the video goes with them.
 - It can also clean up the voice, frame a small picture over a blurred copy of itself, and fade out at the end.
-- **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, quiet microphones are turned down, and with several cameras the picture goes to whoever is talking.
+- **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, the dead air on each person's track is cleared, and with several cameras the picture goes to whoever is talking.
 - What you get are ordinary clips and effects, so you can change all of it.
 
 ### Isolate: no green screen needed

@@ -35,7 +35,7 @@ const page = () =>
     ],
     [
       ...['tl', 'addClip', 'clipEnd', 'makeEffect', 'readLayers', 'isPodcast', 'planTogether'],
-      ...['quietTimes', 'cameraShots', 'shownTimes', 'touchUpStack'],
+      ...['quietTimes', 'deadAir', 'cameraShots', 'shownTimes', 'touchUpStack'],
     ],
     {
       ...{ project: { fps: 30 }, STILL_SECONDS: 5, EFFECT_BY_TYPE },
@@ -221,4 +221,61 @@ test('the cuts go through every layer at once, and they stay in step', () => {
     assert.deepStrictEqual(plain(pieces[0].effects.map((e) => e.type)).sort(), ['rescue', 'volume']);
   }
   near(after.start, to, 'what follows moves along');
+});
+
+test('dead air is what is left when nobody on that microphone talks', () => {
+  const w = page();
+  const layers = sorted(w, [layer(0), layer(1), layer(2)]);
+  const [ann, ben, cam] = layers.map((l) => plain(w.deadAir(l, layers)));
+  assert.strictEqual(ann.length, 3, 'before, between and after');
+  near(ann[1][0], 12.6, 'the first turn keeps a little after it', 0.3);
+  near(ann[1][1], 20.65, 'and the next a little before it', 0.3);
+  near(ben.at(-1)[0], 57.2, 'the last one to talk keeps the end', 0.3);
+  assert.strictEqual(cam.length, 2);
+  const short = { role: 'talk', from: 0, to: 20, turns: [[0, 5], [7, 20]] }; // prettier-ignore
+  assert.deepStrictEqual(plain(w.deadAir(short, [short])), [], 'a breath leaves no hole');
+  const silent = { role: 'talk', from: 0, to: 20, turns: [] };
+  assert.deepStrictEqual(plain(w.deadAir(silent, [silent, short])), [], 'nothing known, nothing taken');
+});
+
+test('clearing dead air leaves the talk where it was, picture and sound together', () => {
+  const w = page();
+  const clips = stacked(w);
+  const film = { name: 'cam', kind: 'video', info: { duration: 60, audio: {}, video: {} } };
+  const picture = w.addClip(film, 'V1', 100);
+  const own = w.tl.clips.find((c) => c.link === picture.link && c !== picture);
+  Object.assign(picture, { start: 0 });
+  Object.assign(own, { start: 0, track: 'A3' });
+  w.tl.clips = w.tl.clips.filter((c) => c.m === film || clips.indexOf(c) < 2);
+  const turns = [[[5, 15]], [[30, 40]], [[17, 28], [45, 50]]]; // prettier-ignore
+  const layers = [clips[0], clips[1], own].map((sound, i) => ({
+    ...{ sound, picture: i === 2 ? picture : null, role: 'talk', by: 0, voice: null },
+    ...{ from: 0, to: 60, turns: turns[i] },
+  }));
+  const stack = { layers, base: 0, podcast: true, pictures: [], shots: [] };
+  w.touchUpStack(stack, [{ from: 20, to: 22 }], { quiet: true, air: true });
+  const on = (track) => w.tl.clips.filter((c) => c.track === track).sort((a, b) => a.start - b.start);
+  const lies = (c, start, end, from) => {
+    near(c.start, start, 'starts');
+    near(w.clipEnd(c), end, 'ends');
+    near(c.in, from, 'plays from');
+  };
+  assert.deepStrictEqual(
+    ['A1', 'A2', 'A3'].map((t) => on(t).length),
+    [1, 1, 3],
+  );
+  lies(on('A1')[0], 4.65, 15.6, 4.65);
+  lies(on('A2')[0], 27.65, 38.6, 29.65); // moved only by the cut
+  lies(on('A3')[1], 20, 26.6, 22);
+  for (const s of on('A3'))
+    assert.ok(
+      w.tl.clips.some((c) => c.track === 'V1' && c.start === s.start && c.in === s.in),
+      'its picture is cut there too',
+    );
+  near(
+    on('V1').reduce((sum, c) => sum + c.out - c.in, 0),
+    58,
+    'no picture is lost',
+    0.01,
+  );
 });

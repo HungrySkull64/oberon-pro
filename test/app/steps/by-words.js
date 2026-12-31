@@ -59,7 +59,7 @@ module.exports = [
   ],
   [
     'undo it, and take out what one of two people says',
-    async ({ page, click, key, wait }) => {
+    async ({ page, click, choose, key, wait }) => {
       await key('Control+z');
       await click('.tl-clip:has-text("ann.wav")');
       await click('.tl-clip:has-text("ben.wav")', { modifiers: ['Shift'] });
@@ -70,6 +70,7 @@ module.exports = [
       await click(word('word11'));
       await click('#tu-take');
       assert.deepStrictEqual(await gone(page), ['word11']);
+      await choose('#tu-silent', 'down');
       await click('#tu-go');
       const [ann, ben] = [await cutsIn(page, 'A1'), await cutsIn(page, 'A2')];
       assert.strictEqual(ann.length, 3, 'one more cut than without it');
