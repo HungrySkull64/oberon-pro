@@ -19,7 +19,7 @@ const soundGhost = make('div'); // where a video's sound lands
 // Where media m would land for a pointer at (clientX, clientY): its left edge
 // sits under the pointer, and either edge snaps.
 function dropTarget(m, clientX, clientY) {
-  const track = trackFor(m, laneAt(clientY));
+  const track = trackFor(m, trackUnder(clientY, tracksTaking(m), true));
   const marks = sourceMarksFor(m);
   const { from, to } = markedPart(m);
   const len = to - from;
@@ -27,6 +27,9 @@ function dropTarget(m, clientX, clientY) {
   const { start, line } = snapSpan(free, len, snapPoints(new Set())) || buttAgainstLast(track, free);
   return { track, start: snapFrame(start), len, line, marks };
 }
+
+// The kinds of track media can go on (trackFor).
+const tracksTaking = (m) => (m.kind === 'audio' ? ['audio'] : hasPictureAndSound(m) ? ['video', 'audio'] : ['video']);
 
 // Just past the end of the track's last clip: join it up. Otherwise it stays.
 function buttAgainstLast(track, start) {
@@ -64,6 +67,10 @@ function showLanding(d) {
 // `insert`: what follows moves out of the way. `guess`: the length isn't known yet.
 function placeGhost(el, { start, len, insert, guess }, track, text) {
   const lane = lanesEl.querySelector(`[data-track="${track}"]`);
+  if (lane.hidden) {
+    el.remove();
+    return;
+  }
   el.className = `tl-ghost ${trackKind(track)}${insert ? ' insert' : ''}${guess ? ' guess' : ''}`;
   el.textContent = text;
   el.style.left = `${xOf(start)}px`;
@@ -74,14 +81,16 @@ function placeGhost(el, { start, len, insert, guess }, track, text) {
   if (el.parentNode !== contentEl) contentEl.append(el);
 }
 
-function hideGhost() {
+// `settle`: what was dragged is gone or in place, so new tracks it didn't use go again.
+function hideGhost(settle = true) {
   ghost.remove();
   soundGhost.remove();
   showSnap(null);
   for (const l of lanesEl.children) l.classList.remove('drop');
+  if (settle) settleTracks();
 }
 
-lanesEl.addEventListener('dragover', (e) => {
+contentEl.addEventListener('dragover', (e) => {
   if (!e.dataTransfer.types.includes(MEDIA_DRAG)) return;
   e.preventDefault();
   e.stopPropagation();
@@ -90,23 +99,24 @@ lanesEl.addEventListener('dragover', (e) => {
   if (m && m.info && !placingTrouble(m)) showGhost(m, e);
 });
 
-lanesEl.addEventListener('dragleave', (e) => {
-  if (!lanesEl.contains(e.relatedTarget)) hideGhost();
+contentEl.addEventListener('dragleave', (e) => {
+  if (!contentEl.contains(e.relatedTarget)) hideGhost();
 });
 document.addEventListener('dragend', () => {
   binDrag = null;
   hideGhost();
 });
 
-lanesEl.addEventListener('drop', (e) => {
+contentEl.addEventListener('drop', (e) => {
   const idx = e.dataTransfer.getData(MEDIA_DRAG);
   if (idx === '') return;
   e.preventDefault();
   e.stopPropagation();
-  hideGhost();
+  hideGhost(false);
   binDrag = null;
   const m = binItems()[+idx];
   if (m && m.info) dropMedia(m, e.clientX, e.clientY, e.ctrlKey);
+  settleTracks(); // also when it couldn't be placed
 });
 
 // Says why if this media can't go into the edit.
@@ -124,7 +134,10 @@ function dropMedia(m, clientX, clientY, insert) {
   const d = dropTarget(m, clientX, clientY);
   commit();
   if (insert) openGap(d.start, snapFrame(d.len));
-  if (!addClip(m, d.track, d.start, d.marks.in, d.marks.out, true)) return;
+  if (trackKind(d.track) === 'video') putVideoAway(false); // so it can be seen
+  const placed = addClip(m, d.track, d.start, d.marks.in, d.marks.out, true);
+  settleTracks();
+  if (!placed) return;
   setStatusHint(insert ? `Inserted ${m.name}: everything after it moved right` : `Placed ${m.name}`);
 }
 

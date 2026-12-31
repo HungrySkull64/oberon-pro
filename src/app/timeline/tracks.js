@@ -70,6 +70,23 @@ function setTrackHeight(id, h) {
   if (t) t.h = Math.round(Math.max(TRACK_HEIGHT.min, Math.min(TRACK_HEIGHT.max, h)));
 }
 
+// How high each track is drawn, by id, with `high` pixels for all of them. `away`: the video
+// tracks are out of sight. The sound tracks share what is left over; `held`, one that is
+// being resized, takes none of it unless it is the only one.
+function sharedHeights(list, high, away, held) {
+  const drawn = new Map(list.map((t) => [t.id, away && t.kind === 'video' ? 0 : t.h]));
+  const left = Math.floor(high - [...drawn.values()].reduce((a, b) => a + b, 0));
+  const audio = list.filter((t) => t.kind === 'audio');
+  const others = audio.filter((t) => t.id !== held);
+  const sharing = others.length ? others : audio;
+  if (left <= 0 || !sharing.length) return drawn;
+  sharing.forEach((t, i) => {
+    const share = Math.floor(left / sharing.length) + (i < left % sharing.length ? 1 : 0);
+    drawn.set(t.id, t.h + share);
+  });
+  return drawn;
+}
+
 // The audio track that goes with a video track (V2 with A2), or the nearest
 // one there is.
 function soundTrackFor(videoId) {

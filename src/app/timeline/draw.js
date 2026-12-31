@@ -100,6 +100,7 @@ const drawnClip = (c) => lanesEl.querySelector(`.tl-clip[data-id="${c.id}"]`);
 
 // Scrolls to a clip, which may be too far off to be drawn.
 function scrollToClip(c) {
+  if (trackKind(c.track) === 'video') putVideoAway(false);
   if (!drawnClip(c)) {
     scrollEl.scrollLeft = clipSpan(c).left;
     clipsMayShow();

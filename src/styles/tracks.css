@@ -73,6 +73,12 @@
   padding: 1px 4px;
 }
 
+/* The video tracks out of sight, or back (track-room.js). */
+#t-video-away {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
 .tl-switches {
   display: flex;
   gap: 2px;

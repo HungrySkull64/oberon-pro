@@ -10,10 +10,13 @@ const PROBE_WAIT_MS = 20000; // give up placing a file that takes longer to open
 // The kinds of file being dragged, as far as the computer says before the drop.
 const draggedFiles = (dt) => [...dt.items].filter((i) => i.kind === 'file').map((i) => draggedKind(i.type));
 
+// The kinds of track each kind of file can go on (dropTrackFor).
+const FILES_TAKEN = { video: ['video', 'audio'], audio: ['audio'], image: ['video'] };
+
 // Where files of these kinds land for a pointer at (x, y): on the track under
 // it, starting where it points, snapped to clip edges, the playhead and marks.
 function fileDropTarget(kinds, x, y) {
-  const track = dropTrackFor(kinds[0] || 'video', laneAt(y));
+  const track = dropTrackFor(kinds[0] || 'video', trackUnder(y, FILES_TAKEN[kinds[0] || 'video'], true));
   const h = snapHit(Math.max(0, timeAtX(x)), snapPoints(new Set()));
   return { track, start: snapFrame(h.t), line: h.hit ? h.t : null };
 }
@@ -25,19 +28,19 @@ function showFileGhost(kinds, e) {
   showLanding({ ...place, len, label, soundLabel: '', withSound: kinds[0] === 'video', guess: !known });
 }
 
-lanesEl.addEventListener('dragover', (e) => {
+contentEl.addEventListener('dragover', (e) => {
   if (e.dataTransfer.types.includes('Files')) showFileGhost(draggedFiles(e.dataTransfer), e);
 });
-lanesEl.addEventListener('dragleave', (e) => {
-  if (e.dataTransfer.types.includes('Files') && !lanesEl.contains(e.relatedTarget)) hideGhost();
+contentEl.addEventListener('dragleave', (e) => {
+  if (e.dataTransfer.types.includes('Files') && !contentEl.contains(e.relatedTarget)) hideGhost();
 });
 
 window.addEventListener('drop', (e) => {
   if (!e.dataTransfer || !e.dataTransfer.types.includes('Files')) return;
-  hideGhost();
+  hideGhost(false);
   if (e.target.closest && e.target.closest('#bin')) return; // just filing it away
   const paths = [...e.dataTransfer.files].map((f) => ob.pathForFile(f)).filter(Boolean);
-  const onTrack = lanesEl.contains(e.target) ? { x: e.clientX, y: e.clientY } : null;
+  const onTrack = contentEl.contains(e.target) ? { x: e.clientX, y: e.clientY } : null;
   // The bin adds the files after this; then wait for each to be opened.
   setTimeout(() => placeDropped(paths, onTrack));
 });
@@ -50,7 +53,11 @@ async function placeDropped(paths, onTrack) {
     const m = await openedMedia(p);
     if (m) found.push(m);
   }
-  if (!found.length) return;
+  if (found.length) placeFound(found, onTrack);
+  settleTracks();
+}
+
+function placeFound(found, onTrack) {
   if (!onTrack) {
     for (const m of found) appendToTimeline(m);
     return;

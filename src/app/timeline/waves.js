@@ -50,7 +50,7 @@ async function readWaves() {
 
 // How the height of a clip's sound is shared out.
 function waveRoom(c) {
-  const h = trackById(c.track).h - 13; // without the lane's and the clip's edges
+  const h = heightOf(c.track) - 13; // without the lane's and the clip's edges
   const audio = trackKind(c.track) === 'audio';
   const top = audio && h >= NAME_FROM ? NAME_STRIP : 0;
   const sides = audio && c.m.sound?.sides === 2 && h - top >= SIDES_FROM ? 2 : 1;

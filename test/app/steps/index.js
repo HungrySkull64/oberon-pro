@@ -43,6 +43,7 @@ module.exports = [
   ...require('./comfort'),
   ...require('./podcast'),
   ...require('./by-words'),
+  ...require('./new-tracks'),
   ...require('./camera'),
   ...require('./speed-check'),
   ...require('./start-page'),

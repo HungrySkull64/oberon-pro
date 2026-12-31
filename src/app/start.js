@@ -23,6 +23,7 @@ window.addEventListener('resize', () => {
   renderCaptions();
 });
 new ResizeObserver(showOnPicture).observe($('frame'));
+for (const el of [tlBody, scrollEl]) new ResizeObserver(roomChanged).observe(el);
 
 function startEditor() {
   requestAnimationFrame(frameLoop);
@@ -68,6 +69,7 @@ window.__oberon = {
   stage,
   layersAt,
   placeDropped,
+  dropMedia,
   src,
   view,
   project,

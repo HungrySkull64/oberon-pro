@@ -103,10 +103,21 @@ lanesEl.addEventListener('pointermove', (e) => {
   }
   if (!drag.moved && !movedEnough(e)) return;
   if (!drag.moved && drag.duplicate) leaveCopiesBehind();
-  drag.moved = true;
+  if (!drag.moved && drag.kind === 'move') requestAnimationFrame(() => tracksAlong(drag));
+  Object.assign(drag, { moved: true, at: { clientX: e.clientX, clientY: e.clientY } });
   DRAGS[drag.kind](drag.orig.get(drag.clip.id), timeAtX(e.clientX) - drag.t0, e);
   renderClips();
 });
+
+// While a clip is dragged to the top or bottom edge, the tracks scroll along under it.
+function tracksAlong(d) {
+  if (!d || drag !== d) return;
+  requestAnimationFrame(() => tracksAlong(d));
+  const o = d.orig.get(d.clip.id);
+  if (!scrollTracks(trackKind(o.track), d.at.clientY, d.y0)) return;
+  dragClips(o, timeAtX(d.at.clientX) - d.t0, d.at);
+  renderClips();
+}
 
 // A few pixels of wobble while clicking isn't a drag.
 function movedEnough(e) {
@@ -125,13 +136,16 @@ function dragClips(o, dt, e) {
   const free = Math.max(0, o.start + dt);
   const { start, line } = snapSpan(free, clipLen(o), drag.pts) || { start: snapFrame(free), line: null };
   showSnap(line);
-  const down = tracksDown(o.track, laneAt(e.clientY));
+  const kind = trackKind(o.track);
+  const down = tracksDown(o.track, trackUnder(e.clientY, [kind]));
+  const going = [...drag.orig.values()].map((c) => c.track).filter((id) => trackKind(id) === kind);
+  if (down) makeRoomBelow(going, down);
   for (const [id, orig] of drag.orig) {
     const c = clipById(id);
     c.start = snapFrame(Math.max(0, orig.start + (start - o.start)));
     // Only clips of the grabbed kind change track: a picture moved up to V2
     // leaves its sound on A1.
-    const to = trackKind(orig.track) === trackKind(o.track) ? trackBelow(orig.track, down) : orig.track;
+    const to = trackKind(orig.track) === kind ? trackBelow(orig.track, down) : orig.track;
     c.track = trackLocked(to) ? orig.track : to;
   }
 }
@@ -192,6 +206,7 @@ function endDrag() {
   // The dragged clips overwrite whatever they now cover.
   const keep = new Set(d.orig.keys());
   for (const c of [...keep].map(clipById)) clearRange(c.track, c.start, clipEnd(c), keep);
+  settleTracks();
   timelineChanged();
 }
 lanesEl.addEventListener('pointerup', endDrag);

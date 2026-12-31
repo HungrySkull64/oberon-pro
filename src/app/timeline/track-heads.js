@@ -24,6 +24,7 @@ let laneLayout = ''; // which tracks the lanes were last built for
 
 // Rebuilds the headers, and the lanes when the tracks changed.
 function renderTracks() {
+  shareRoom();
   const layout = TRACKS.map((t) => t.id).join();
   if (layout !== laneLayout) {
     laneLayout = layout;
@@ -31,11 +32,12 @@ function renderTracks() {
   }
   for (const lane of lanesEl.children) {
     const t = trackById(lane.dataset.track);
-    lane.style.height = `${t.h}px`;
+    lane.style.height = `${heightOf(t.id)}px`;
+    lane.hidden = !heightOf(t.id);
     lane.classList.toggle('locked', t.lock);
     lane.classList.toggle('off', t.hide || !trackHeardOrVideo(t));
   }
-  headsEl.replaceChildren(headsEl.firstElementChild, ...TRACKS.map(makeHead));
+  headsEl.replaceChildren(headsEl.firstElementChild, ...TRACKS.filter((t) => heightOf(t.id)).map(makeHead));
 }
 
 const trackHeardOrVideo = (t) => t.kind === 'video' || trackHeard(t.id);
@@ -48,7 +50,7 @@ function makeLane(t) {
 
 function makeHead(t) {
   const h = make('div', `tl-head ${t.kind}${t.lock ? ' locked' : ''}`);
-  h.style.height = `${t.h}px`;
+  h.style.height = `${heightOf(t.id)}px`;
   h.dataset.head = t.id;
   const name = make('span', 'tl-head-name', trackLabel(t));
   name.title = `${t.id}: double-click to rename, right-click for more`;
@@ -111,6 +113,7 @@ function addTrackOf(kind) {
   }
   commit(before);
   timelineChanged();
+  if (kind === 'video') putVideoAway(false); // so it can be seen
 }
 
 function deleteTrack(id) {
@@ -179,11 +182,15 @@ headsEl.addEventListener('pointerdown', (e) => {
   headsEl.setPointerCapture(e.pointerId);
   const t = trackById(head.dataset.head);
   commit();
-  resizing = { id: t.id, h0: t.h, y0: e.clientY };
+  // As high as they are drawn, so its edge follows the mouse.
+  for (const x of tracksOf('audio')) setTrackHeight(x.id, heightOf(x.id));
+  trackRoom.held = t.id;
+  resizing = { id: t.id, h0: heightOf(t.id), y0: e.clientY };
 });
 headsEl.addEventListener('pointerup', () => {
   if (!resizing) return;
   resizing = null;
+  trackRoom.held = null;
   timelineChanged();
 });
 

@@ -19,7 +19,17 @@ function tracks() {
   };
   const names = [
     ...['TRACKS', 'tl', 'addTrack', 'removeTrack', 'setTracks', 'setTrackHeight', 'soundTrackFor', 'trackOnTop'],
-    ...['trackHeard', 'trackLocked', 'baseTrack', 'addClip', 'commit', 'undo', 'MAX_TRACKS', 'TRACK_HEIGHT'],
+    ...[
+      'trackHeard',
+      'trackLocked',
+      'baseTrack',
+      'addClip',
+      'commit',
+      'undo',
+      'MAX_TRACKS',
+      'TRACK_HEIGHT',
+      'sharedHeights',
+    ],
   ];
   return load(['timeline/tracks.js', 'timeline/timeline.js', 'timeline/links.js', 'timeline/edits.js'], names, window);
 }
@@ -90,4 +100,16 @@ test('text and shapes go above everything there, on a new track if need be', () 
   t.TRACKS.find((x) => x.id === 'V3').lock = true;
   assert.strictEqual(t.trackOnTop(0, 5), 'V4');
   assert.strictEqual(t.TRACKS[0].id, 'V4');
+});
+
+test('the sound tracks fill what room is left, and take it all with the video away', () => {
+  const t = tracks();
+  const drawn = (...how) => plain([...t.sharedHeights(t.TRACKS, ...how).values()]);
+  assert.deepStrictEqual(drawn(300, false), [54, 54, 54, 84, 84, 84], 'too many to fit: as they are');
+  assert.deepStrictEqual(drawn(424, false), [54, 54, 54, 88, 87, 87]);
+  assert.deepStrictEqual(drawn(300, true), [0, 0, 0, 100, 100, 100]);
+  assert.deepStrictEqual(drawn(300, true, 'A1'), [0, 0, 0, 84, 108, 108], 'the one being resized keeps its height');
+  t.removeTrack('A3');
+  t.removeTrack('A2');
+  assert.deepStrictEqual(drawn(300, true, 'A1'), [0, 0, 0, 300]);
 });
