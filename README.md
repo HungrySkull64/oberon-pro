@@ -102,6 +102,7 @@ Press `?` in the app to see every shortcut.
 <p align="center"><img src="docs/pictures/edit-by-words.webp" width="560" alt="Touch up, showing every word of a talk as text, with a slip crossed out and a sentence selected"></p>
 
 - Select a clip and press **✦ Touch up** (Shift+T). It lists what it would cut: the loose start and end, long pauses, "um"s and sentences that were started again. Hear each one and untick what should stay.
+- At the end it listens to the finished mix, turns down just the moments that are too loud, and shows where they were. That also catches several microphones that are only too loud together.
 - **Every word** shows the talk as text. Select words, press Delete, and that part of the video goes with them.
 - It can also clean up the voice, frame a small picture over a blurred copy of itself, and fade out at the end.
 - **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, the dead air on each person's track is cleared, and with several cameras the picture goes to whoever is talking.

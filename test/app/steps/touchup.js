@@ -48,10 +48,11 @@ module.exports = [
   ],
   [
     'touch it up, then undo it',
-    async ({ page, click, key }) => {
+    async ({ page, click, key, wait }) => {
       await key('Shift+T');
       await click('#tu-slips'); // go by the sound alone
       await click('#tu-go');
+      await wait(() => document.getElementById('touchup').hidden); // nothing in it is too loud
       const made = await pieces(page);
       assert.strictEqual(made.length, 4, 'two pieces, each a picture and a sound');
       assert.ok(made[0].in > 1.5 && made[3].out < 10.5, 'the loose ends are gone');

@@ -156155,6 +156155,284 @@
    "timeline"
   ]
  },
+ "turn down the moment where a laugh over a voice is too loud, and undo that": {
+  "clips": [
+   {
+    "file": "ann.wav",
+    "id": 1,
+    "track": "A1",
+    "start": 0,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "ben.wav",
+    "id": 2,
+    "track": "A2",
+    "start": 0,
+    "in": 0,
+    "out": 23.5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "laugh.wav",
+    "id": 19,
+    "track": "A3",
+    "start": 0,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   }
+  ],
+  "tracks": [
+   {
+    "id": "V3",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V2",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "V1",
+    "kind": "video",
+    "name": "",
+    "h": 54,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A1",
+    "kind": "audio",
+    "name": "",
+    "h": 84,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A2",
+    "kind": "audio",
+    "name": "",
+    "h": 84,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   },
+   {
+    "id": "A3",
+    "kind": "audio",
+    "name": "",
+    "h": 84,
+    "mute": false,
+    "solo": false,
+    "lock": false,
+    "hide": false
+   }
+  ],
+  "selected": [],
+  "playhead": 0,
+  "markers": [],
+  "marks": [
+   null,
+   null
+  ],
+  "steps": [
+   3,
+   1
+  ],
+  "tool": "select",
+  "snap": true,
+  "zoom": 39.16667,
+  "viewer": "timeline",
+  "shape": "custom",
+  "sequences": [
+   [
+    "Sequence 1",
+    false,
+    false,
+    100
+   ],
+   [
+    "Intro",
+    true,
+    false,
+    4.66667
+   ],
+   [
+    "Sequence 4",
+    true,
+    false,
+    2
+   ],
+   [
+    "Sequence 5",
+    true,
+    false,
+    5
+   ],
+   [
+    "Sequence 6",
+    true,
+    true,
+    24
+   ],
+   [
+    "Sequence 3",
+    true,
+    false,
+    10
+   ]
+  ],
+  "time": "00:00:00:00",
+  "hint": "Touched up 2 layers: 3 cuts, 0:15.8 long, 1 too-loud moment turned down. Ctrl+Z undoes it",
+  "bin": [
+   [
+    "one.mp4",
+    1,
+    null,
+    null
+   ],
+   [
+    "two.mp4",
+    1,
+    1,
+    1.66667
+   ],
+   [
+    "song.wav",
+    2,
+    null,
+    null
+   ],
+   [
+    "photo.png",
+    4,
+    null,
+    null
+   ],
+   [
+    "slow.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "fast.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "Voice 1.wav",
+    5,
+    null,
+    null
+   ],
+   [
+    "talk.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "film.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "sky.mp4",
+    null,
+    null,
+    null
+   ],
+   [
+    "ann.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ]
+  ],
+  "folders": [
+   {
+    "id": 1,
+    "name": "Videos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 2,
+    "name": "Audio",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 3,
+    "name": "Photos",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 4,
+    "name": "Holiday",
+    "parent": null,
+    "open": true
+   },
+   {
+    "id": 5,
+    "name": "Voice",
+    "parent": null,
+    "open": true
+   }
+  ],
+  "panels": [
+   "effects",
+   "fx",
+   "viewer",
+   "scopes",
+   "media",
+   "timeline"
+  ]
+ },
  "take words out of a talk, and put some back": {
   "clips": [
    {
@@ -156170,8 +156448,20 @@
     "disabled": false
    },
    {
+    "file": "laugh.wav",
+    "id": 19,
+    "track": "A3",
+    "start": 0,
+    "in": 0,
+    "out": 24,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
     "file": "ann.wav",
-    "id": 21,
+    "id": 30,
     "track": "A1",
     "start": 1.04167,
     "in": 14.52833,
@@ -156259,7 +156549,7 @@
    },
    {
     "file": "ann.wav",
-    "id": 22,
+    "id": 31,
     "track": "A1",
     "start": 0,
     "in": 1.65,
@@ -156408,8 +156698,8 @@
    }
   ],
   "selected": [
-   21,
-   22
+   30,
+   31
   ],
   "playhead": 0,
   "markers": [],
@@ -156418,7 +156708,7 @@
    null
   ],
   "steps": [
-   3,
+   4,
    0
   ],
   "tool": "select",
@@ -156455,7 +156745,7 @@
     "Sequence 6",
     true,
     true,
-    0
+    24
    ],
    [
     "Sequence 3",
@@ -156538,6 +156828,12 @@
     null,
     null,
     null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
    ]
   ],
   "folders": [
@@ -156602,6 +156898,18 @@
     "start": 0,
     "in": 0,
     "out": 23.5,
+    "effects": [],
+    "tin": 0,
+    "tout": 0,
+    "disabled": false
+   },
+   {
+    "file": "laugh.wav",
+    "id": 19,
+    "track": "A3",
+    "start": 0,
+    "in": 0,
+    "out": 24,
     "effects": [],
     "tin": 0,
     "tout": 0,
@@ -156678,7 +156986,7 @@
    null
   ],
   "steps": [
-   2,
+   3,
    1
   ],
   "tool": "select",
@@ -156715,7 +157023,7 @@
     "Sequence 6",
     true,
     true,
-    0
+    24
    ],
    [
     "Sequence 3",
@@ -156795,6 +157103,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -157066,6 +157380,12 @@
     null,
     null,
     null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
    ]
   ],
   "folders": [
@@ -157331,6 +157651,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -157612,6 +157938,12 @@
     null,
     null,
     null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
    ]
   ],
   "folders": [
@@ -157885,6 +158217,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -158164,6 +158502,12 @@
     null,
     null,
     null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
    ]
   ],
   "folders": [
@@ -158440,6 +158784,12 @@
     null,
     null,
     null
+   ],
+   [
+    "laugh.wav",
+    null,
+    null,
+    null
    ]
   ],
   "folders": [
@@ -158713,6 +159063,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -159006,6 +159362,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -159289,6 +159651,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -159582,6 +159950,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -159870,6 +160244,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -160153,6 +160533,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -161258,6 +161644,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -161541,6 +161933,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -162348,6 +162746,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -162631,6 +163035,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null
@@ -162924,6 +163334,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -163212,6 +163628,12 @@
     null
    ],
    [
+    "laugh.wav",
+    null,
+    null,
+    null
+   ],
+   [
     "Camera 1.mp4",
     6,
     null,
@@ -163495,6 +163917,12 @@
    ],
    [
     "ben.wav",
+    null,
+    null,
+    null
+   ],
+   [
+    "laugh.wav",
     null,
     null,
     null

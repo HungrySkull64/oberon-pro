@@ -45,6 +45,7 @@ module.exports = [
       await click('#tu-see-said');
       assert.deepStrictEqual(await gone(page), ['word01', 'word02', 'word03'], 'unticking puts them back');
       await click('#tu-go');
+      await wait(() => document.getElementById('touchup').hidden);
       const kept = await cutsIn(page, 'A1');
       for (const [at, there] of [
         ...[2.2, 14.7, 15.7, 17.2, 19.2].map((t) => [t, true]),
@@ -72,6 +73,7 @@ module.exports = [
       assert.deepStrictEqual(await gone(page), ['word11']);
       await choose('#tu-silent', 'down');
       await click('#tu-go');
+      await wait(() => document.getElementById('touchup').hidden);
       const [ann, ben] = [await cutsIn(page, 'A1'), await cutsIn(page, 'A2')];
       assert.strictEqual(ann.length, 3, 'one more cut than without it');
       assert.strictEqual(ben.length, 3, 'through both');

@@ -122,6 +122,23 @@
   background: var(--accent);
 }
 
+/* Once it is done it listens for what is too loud ('checking'), and shows that ('checked') */
+#touchup:not([data-stage='checked']) .tu-moments,
+#touchup[data-stage^='check']
+  :is(.tu-layers, .tu-wave, .tu-views, .tu-list:not(.tu-moments), .tu-by-words, .tu-options),
+#touchup[data-stage^='check'] #tu-export,
+#touchup[data-stage='checking'] #tu-go,
+#touchup[data-stage='checked'] #tu-cancel {
+  display: none;
+}
+.tu-moments .tu-cut {
+  gap: 8px;
+  padding: 5px 0;
+}
+.tu-moments .tu-text {
+  flex: 1;
+}
+
 /* Every word */
 .tu-views {
   display: flex;

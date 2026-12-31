@@ -67,6 +67,7 @@ module.exports = [
       assert.match(await page.textContent('#tu-layers'), /ben\.wav.*0\.50 s out of step/);
       await choose('#tu-silent', 'down');
       await click('#tu-go');
+      await wait(() => document.getElementById('touchup').hidden);
       const [ann, ben] = [await pieces(page, 'A1'), await pieces(page, 'A2')];
       assert.strictEqual(ann.length, 2, 'the pause between them is cut out');
       const starts = (list) => list.map((c) => c.start);
@@ -94,12 +95,63 @@ module.exports = [
       await wait(() => !document.getElementById('tu-go').disabled && document.getElementById('tu-listening').hidden);
       await choose('#tu-silent', 'out');
       await click('#tu-go');
+      await wait(() => document.getElementById('touchup').hidden);
       const [ann, ben] = [await pieces(page, 'A1'), await pieces(page, 'A2')];
       assert.deepStrictEqual([ann.length, ben.length], [2, 1], 'only where they talk');
       const end = (c) => c.start + c.out - c.in;
       assert.ok(ben[0].start > end(ann[0]) - 0.3 && end(ben[0]) < ann[1].start + 0.3, 'Ben is between what Ann says');
       await key('Control+z');
       assert.strictEqual((await pieces(page, 'A2'))[0].out, (await pieces(page, 'A2')).at(-1).out);
+    },
+  ],
+  [
+    'turn down the moment where a laugh over a voice is too loud, and undo that',
+    async ({ page, dir, click, key, wait }) => {
+      const file = path.join(dir, 'laugh.wav');
+      makeMicrophone(file, 'between(t,15,16)*2.6', '0', 0);
+      await page.evaluate((f) => window.__oberon.addMedia([f]), file);
+      await wait(() => window.__oberon.media.every((m) => m.info && (!m.info.audio || m.peaks)));
+      await page.evaluate((f) => {
+        const { addClip, media, project, wordsKnown } = window.__oberon;
+        project.volume = 5; // the voice is fine like that by itself, and so is the laugh
+        wordsKnown.set(f, []);
+        addClip(
+          media.find((m) => m.path === f),
+          'A3',
+          0,
+        );
+      }, file);
+      await click('.tl-clip:has-text("ann.wav")');
+      await click('.tl-clip:has-text("laugh.wav")', { modifiers: ['Shift'] });
+      await click('#t-touchup');
+      await wait(() => !document.getElementById('tu-go').disabled && document.getElementById('tu-listening').hidden);
+      await click('#tu-voice'); // as loud as they were recorded
+      await click('#tu-go');
+      await wait(() => document.getElementById('touchup').dataset.stage === 'checked');
+      assert.match(await page.textContent('#tu-note'), /1 too-loud moment turned down/);
+      assert.strictEqual(await page.locator('#tu-moments .tu-cut').count(), 1);
+      await click('#tu-go');
+      const down = await page.evaluate(() =>
+        window.__oberon.tl.clips.flatMap((c) =>
+          c.effects.filter((e) => e.type === 'volume').map((e) => ({ track: c.track, keys: e.keys.level })),
+        ),
+      );
+      assert.ok(down.some((x) => x.track === 'A1') && down.some((x) => x.track === 'A3'));
+      for (const { keys } of down) {
+        const low = Math.min(...keys.map((k) => k.v));
+        assert.ok(low < -1 && low > -6, `${low}`);
+        assert.ok(
+          keys.every((k) => k.v === 0 || (k.t > 14.8 && k.t < 16.5)),
+          'only there',
+        );
+      }
+      // Undone right away, as how loud exactly depends on the FFmpeg that reads the files.
+      await key('Control+z');
+      assert.strictEqual((await pieces(page, 'A1'))[0].effects.length, 0);
+      await page.evaluate(() => {
+        window.__oberon.project.volume = 0;
+        localStorage.setItem('touchup', JSON.stringify({ ...JSON.parse(localStorage.touchup), voice: true }));
+      });
     },
   ],
 ];

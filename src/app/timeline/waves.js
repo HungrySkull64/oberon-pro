@@ -73,7 +73,7 @@ function waveCanvas(c, stretch) {
   const { left } = clipSpan(c);
   // All that it depends on, besides the sound. Not where the clip is: it may move along.
   const place = [reach.x0 - Math.round(left * sharp), reach.x1 - reach.x0, sharp, tl.zoom];
-  const says = JSON.stringify([place, room, c.in, c.out, c.speed, c.ramp, c.back, findEffect(c, 'volume')]);
+  const says = JSON.stringify([place, room, c.in, c.out, c.speed, c.ramp, c.back, volumesOf(c)]);
   const last = waves.get(c.id);
   const same = last && last.says === says && last.peaks === c.m.peaks && last.sound === c.m.sound;
   const wave = same ? last : { says, peaks: c.m.peaks, sound: c.m.sound, canvas: drawWave(c, room, reach, sharp) };
@@ -98,8 +98,7 @@ function columnTimes(c, { x0, x1 }, sharp) {
 
 // How much louder or softer the clip plays at each of these moments.
 function columnGains(c, times) {
-  const e = findEffect(c, 'volume');
-  if (e && isKeyed(e, 'level')) return times.map((t) => clipGain(c, t));
+  if (volumesOf(c).some((e) => isKeyed(e, 'level'))) return times.map((t) => clipGain(c, t));
   return new Float64Array(times.length).fill(clipGain(c, c.in));
 }
 

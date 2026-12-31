@@ -84,8 +84,9 @@ function largestScale(c) {
   const filled = v && findEffect(c, 'reframe') ? fillingSize({ w: v.width, h: v.height }, project) : 100;
   return (most('transform', 'scale') * most('reframe', 'size') * filled) / 1e4;
 }
+// Touch up can add a second one, at the end.
+const volumesOf = (c) => (c.effects || []).filter((e) => e.on && e.type === 'volume');
 // A clip's loudness at media time t as a multiplier (its waveform is drawn with it).
 function clipGain(c, t) {
-  const e = findEffect(c, 'volume');
-  return e ? dbGain(paramsAt(e, t).level) : 1;
+  return volumesOf(c).reduce((gain, e) => gain * dbGain(paramsAt(e, t).level), 1);
 }

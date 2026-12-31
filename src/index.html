@@ -493,6 +493,7 @@
         <button class="tool" id="tu-see-said" title="Read everything that is said, and take out words or whole sentences">Every word</button>
       </div>
       <div class="tu-list" id="tu-list"></div>
+      <div class="tu-list tu-moments" id="tu-moments"></div>
       <div class="tu-by-words" id="tu-by-words" hidden>
         <div class="tu-said" id="tu-said" role="listbox" aria-multiselectable="true" aria-label="Every word" tabindex="0"></div>
         <div class="tu-word-tools"><button class="tool" id="tu-hear" aria-label="Hear the picked words" title="Hear the picked words (Space)">▶</button><button class="btn" id="tu-take">Take out</button><span id="tu-word-hint"></span></div>
@@ -506,6 +507,7 @@
         <label class="tu-pick" id="tu-silent-row"><span>Where someone isn’t talking</span><select id="tu-silent"><option value="out">Clear their track</option><option value="down">Turn their microphone down</option><option value="keep">Leave it</option></select></label>
         <label id="tu-switch-row"><input type="checkbox" id="tu-switch"> Show the camera of whoever is talking</label>
         <label id="tu-lineUp-row"><input type="checkbox" id="tu-lineUp"> Line the layers up by their sound</label>
+        <label id="tu-loud-row"><input type="checkbox" id="tu-loud"> Turn down moments that are too loud</label>
         <label><input type="checkbox" id="tu-fade"> Fade out at the end</label>
       </div>
       <p class="ex-note" id="tu-note"></p>
@@ -830,6 +832,8 @@
   <script src="app/touchup/stack-scan.js"></script>
   <script src="app/touchup/word-view.js"></script>
   <script src="app/touchup/stack-window.js"></script>
+  <script src="app/touchup/too-loud.js"></script>
+  <script src="app/touchup/loud-check.js"></script>
   <script src="app/touchup/window.js"></script>
   <script src="app/captions/captions.js"></script>
   <script src="app/captions/group.js"></script>

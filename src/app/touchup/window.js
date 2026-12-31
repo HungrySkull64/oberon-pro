@@ -6,7 +6,7 @@
 
 const TOUCH_KEY = 'touchup';
 const TOUCH_CHOICES = {
-  ...{ ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true },
+  ...{ ends: true, slips: true, pause: '1.5', frame: true, voice: true, fade: true, loud: true },
   ...{ lineUp: true, silent: 'out', switch: true }, // of a stack
 };
 const TOUCH_LISTS = ['pause', 'silent']; // picked from a list; the others are ticked
@@ -97,8 +97,10 @@ function savedTouchChoices() {
   }
 }
 
+// Still open, with the touch-up not done yet.
+const isChoosing = () => !$('touchup').hidden && !$('touchup').dataset.stage;
 // Still the same window as when it worked on this range, not closed or opened again.
-const isTouching = (range) => touch.range === range && !$('touchup').hidden;
+const isTouching = (range) => touch.range === range && isChoosing();
 
 // Listens to how the clip was recorded, and sets up the effect that cleans its voice.
 async function setUpVoice() {
@@ -148,6 +150,7 @@ function showTouchup() {
     $(`tu-${key}`)[TOUCH_LISTS.includes(key) ? 'value' : 'checked'] = how[key];
   showTouchRows();
   $('tu-listening').hidden = true;
+  setTouchStage('');
   $('touchup').hidden = false;
   for (const el of document.body.children) if (el !== $('touchup')) el.inert = true;
   planTouchup();
@@ -159,6 +162,7 @@ function showTouchRows() {
   const { look, stack } = touch;
   $('tu-frame-row').hidden = !look.frame;
   $('tu-voice-row').hidden = look.voice === null;
+  $('tu-loud-row').hidden = !touch.hears;
   $('tu-layers').hidden = !stack;
   for (const key of ['lineUp', 'silent', 'switch']) $(`tu-${key}-row`).hidden = !look[key];
 }
@@ -249,20 +253,32 @@ function doClip(cuts) {
   return touchUpClip(c, cuts, { frame: how.frame && look.frame, voice: how.voice && look.voice, fade: how.fade });
 }
 
-function doTouchup(thenExport) {
-  const { m, stack } = touch;
+async function doTouchup(thenExport) {
   const cuts = cutsOn();
-  closeTouchup();
+  stopCut();
+  stopWords();
   setMode('timeline');
   commit();
-  const done = stack ? doStack(cuts) : doClip(cuts);
-  if (!done) return;
-  const [from, to] = done;
-  const name = m ? m.name : `${stack.layers.length} layers`;
+  const done = touch.stack ? doStack(cuts) : doClip(cuts);
+  if (!done) {
+    closeTouchup();
+    return;
+  }
   timelineChanged();
-  programSeek(from);
+  programSeek(done[0]);
   followPlayhead();
-  setStatusHint(`Touched up ${name}: ${joinedCuts(cuts).length} cuts, ${clockText(to - from)} long. Ctrl+Z undoes it`);
+  const moments = touch.hears && touch.how.loud ? await checkLoud(done) : null;
+  const finish = () => finishTouchup(done, { cuts, moments, thenExport });
+  if (moments?.length) showLoud(moments, finish);
+  else finish();
+}
+
+function finishTouchup([from, to], { cuts, moments, thenExport }) {
+  const { m, stack } = touch;
+  closeTouchup();
+  const did = [`${joinedCuts(cuts).length} cuts`, `${clockText(to - from)} long`, loudText(moments || [])];
+  const name = m ? m.name : `${stack.layers.length} layers`;
+  setStatusHint(`Touched up ${name}: ${did.filter(Boolean).join(', ')}. Ctrl+Z undoes it`);
   if (!thenExport) return;
   Object.assign(tl, { markIn: from, markOut: to });
   renderRuler();
@@ -280,8 +296,9 @@ for (const key of Object.keys(TOUCH_CHOICES)) {
   });
 }
 $('t-touchup').addEventListener('click', () => openTouchup());
-$('tu-cancel').addEventListener('click', closeTouchup);
-$('tu-go').addEventListener('click', () => doTouchup(false));
+const leaveTouchup = () => closeLoud() || closeTouchup();
+$('tu-cancel').addEventListener('click', leaveTouchup);
+$('tu-go').addEventListener('click', () => closeLoud() || doTouchup(false));
 $('tu-export').addEventListener('click', () => doTouchup(true));
 
 window.addEventListener(
@@ -289,8 +306,8 @@ window.addEventListener(
   (e) => {
     if ($('touchup').hidden) return;
     e.stopImmediatePropagation();
-    if (e.key === 'Escape') closeTouchup();
-    else wordKey(e);
+    if (e.key === 'Escape') leaveTouchup();
+    else if (isChoosing()) wordKey(e);
   },
   true,
 );

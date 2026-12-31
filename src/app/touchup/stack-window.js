@@ -21,7 +21,7 @@ function openStack() {
   scanStack(stack);
 }
 
-const stillOn = (stack) => touch.stack === stack && !$('touchup').hidden;
+const stillOn = (stack) => touch.stack === stack && isChoosing();
 
 async function scanStack(stack) {
   showListening(0, 'Comparing the layers…');
