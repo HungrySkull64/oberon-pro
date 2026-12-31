@@ -1,5 +1,5 @@
 'use strict';
-/* global prog, project, loudnessPanel, pitchTiles, roomEl, pitchY, trackById, layout, clipEnd, spotsOf */
+/* global prog, project, loudnessPanel, pitchTiles, roomEl, pitchY, trackById, layout, clipEnd, spotsOf, programSeek */
 // The Sound space: the mixer, loudness, and repairing a noise in the pitch view.
 const assert = require('node:assert');
 const { namelessControls } = require('./names');
@@ -64,6 +64,35 @@ module.exports = [
       // Back to where nothing hangs on how long it played, or on how many effects there were.
       await key('Home');
       await key('Control+z');
+    },
+  ],
+  [
+    'a red light stays on where it was too loud, until it plays again',
+    async ({ page, key, click, wait }) => {
+      const untouched = await undoSteps(page);
+      // An earlier step left another track soloed.
+      await click(`${strip(clip.track)} [aria-label^="Solo"]`);
+      const steps = await undoSteps(page);
+      const lights = () => page.locator('#meter-over > .on').count();
+      const mix = page.locator(`${strip('mix')} .mx-fader`);
+      const playClip = async () => {
+        await page.evaluate((t) => programSeek(t), clip.start);
+        await key('Space');
+        await wait(() => prog.playing);
+      };
+      for (let i = 0; i < 4; i++) await mix.press('PageUp');
+      await playClip();
+      await wait(() => document.querySelectorAll('#meter-over > .on').length === 2);
+      await key('Space');
+      await wait(() => !document.getElementById('meter').dataset.word);
+      assert.strictEqual(await lights(), 2, 'they stay on once it stops');
+      while ((await undoSteps(page)) > steps) await key('Control+z');
+      await playClip();
+      await wait(() => document.getElementById('meter').dataset.word === 'Good');
+      assert.strictEqual(await lights(), 0, 'and go off when it plays without being too loud');
+      await key('Space');
+      while ((await undoSteps(page)) > untouched) await key('Control+z');
+      await key('Home');
     },
   ],
   [

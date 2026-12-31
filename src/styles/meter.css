@@ -6,20 +6,32 @@
   top: 0;
   flex: none;
   display: grid;
-  grid-template: minmax(0, 1fr) 20px / 1fr 24px;
-  gap: 4px 5px;
+  grid-template: 6px minmax(0, 1fr) 20px / 1fr 24px;
+  gap: 3px 5px;
   width: 76px;
   height: 100%;
-  padding: 10px 5px 4px 8px;
+  padding: 6px 5px 4px 8px;
   border-left: 1px solid var(--line);
   color: var(--dim);
   font-size: 10px;
 }
 
+.meter-over,
 .meter-bars {
+  grid-column: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
+}
+
+/* A light on top of each side: red once it was too loud. */
+.meter-over > div {
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.meter-over > .on {
+  background: var(--loud);
 }
 
 .meter-bars > div {
@@ -79,7 +91,7 @@
 }
 
 .meter[data-word='Too loud'] .meter-word {
-  background: var(--accent);
+  background: var(--loud);
   color: var(--bg);
   font-weight: 600;
 }

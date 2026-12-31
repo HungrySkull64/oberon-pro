@@ -30,6 +30,15 @@ test('a bar jumps up and falls slowly, and its line rests at the peak', () => {
   assert.deepStrictEqual([l.bar, l.line], [-54, -54]);
 });
 
+test('the light goes on when a side was too loud, and stays on', () => {
+  const l = t.newLevel();
+  t.moveLevel(l, 0, FRAME);
+  assert.strictEqual(l.over, false, 'right at full is still fine');
+  t.moveLevel(l, 0.5, FRAME);
+  for (let i = 0; i < 600; i++) t.moveLevel(l, -54, FRAME);
+  assert.strictEqual(l.over, true);
+});
+
 test('one word says how loud it has been', () => {
   const w = t.newWord();
   assert.strictEqual(wordAfter(w, -10, 0.1), 'Good');

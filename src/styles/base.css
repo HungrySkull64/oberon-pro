@@ -11,6 +11,7 @@
   --dim: #8a8aa6;
   --accent: #8b7cff;
   --accent-2: #3ee6c8;
+  --loud: #ff4d5e; /* only for sound that is too loud */
   --video: #8b7cff;
   --audio: #3ee6c8;
   /* What the system draws (tick boxes, number arrows, the colour picker) is dark too. */
