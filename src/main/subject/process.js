@@ -5,7 +5,8 @@
 // It is given { id, do, ... } and answers { id, done } or { id, error }:
 //   open    { video: { file, rate, still }, ffmpeg }    which video the rest is about
 //   pick    { frame, things }                           -> the outline of each thing
-//   follow  { frame, things, end }                      sends { id, frames, seen } as it goes
+//   follow  { frame, things, end }                      sends { id, frames, seen } as it goes,
+//                                                       and `last` with the last of them
 //   watch   { video, ffmpeg, first, end }               finds the subject by itself -> all looks
 //                                                       (watcher.js), or null if it was stopped;
 //                                                       sends { id, looks } as it goes
@@ -53,7 +54,7 @@ async function follow({ id, frame, things, end }) {
     frames = [];
     told = performance.now();
   }
-  say({ id, frames });
+  say({ id, frames, last: true });
 }
 
 async function watch({ id, video, ffmpeg, first, end, frame, things }) {

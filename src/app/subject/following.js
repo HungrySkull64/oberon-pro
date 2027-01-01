@@ -35,7 +35,13 @@ async function followWay({ frame, end, things }, progress) {
     if (batch.size) picking.reel = moreReel(picking.reel, batch, picking.reel.picked);
     batch = new Map();
   };
-  followNews.take = ({ frames, seen }) => {
+  // The answer can get here before the last of the news does, which would be lost.
+  let heardAll;
+  const allHeard = new Promise((done) => {
+    heardAll = done;
+  });
+  followNews.take = ({ frames, seen, last }) => {
+    if (last) heardAll();
     if (!picking.following) return;
     for (const f of frames) {
       batch.set(f.frame, f.outline);
@@ -50,6 +56,7 @@ async function followWay({ frame, end, things }, progress) {
   try {
     const from = things || [{ points: [], base: outlineOf(picking.reel, frame) }];
     await ob.subject.follow({ frame, end, things: from });
+    await allHeard;
     if (picking.on) keep();
   } finally {
     followNews.take = null;

@@ -53,8 +53,8 @@ function registerSubject(ipcMain) {
   ipcMain.handle('subject:open', (e, video) => ask('open', { video, ffmpeg: ffmpegPath() }));
   ipcMain.handle('subject:pick', (e, frame, things) => ask('pick', { frame, things }));
   ipcMain.handle('subject:follow', (e, way) =>
-    ask('follow', way, ({ frames, seen, on }) => {
-      if (!e.sender.isDestroyed()) e.sender.send('subject:followed', { frames, seen, on });
+    ask('follow', way, ({ frames, seen, on, last }) => {
+      if (!e.sender.isDestroyed()) e.sender.send('subject:followed', { frames, seen, on, last });
     }),
   );
   // `what`: { video, first, end } and maybe { frame, things }. Gives false if it was stopped.

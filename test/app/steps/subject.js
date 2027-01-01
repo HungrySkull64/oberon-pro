@@ -44,6 +44,8 @@ async function followBall({ page, key, wait }) {
   await wait(isReady, 'Follow through the clip');
   await key('Enter');
   await wait(() => document.getElementById('subject').hidden);
+  const notes = await page.locator('#fx-body .su-note').allTextContents();
+  assert.ok(!notes.includes('Not followed through the whole clip'), 'it was followed to the end');
 }
 
 // The middle of the frame around a shape, 0 to 1 across the picture.
