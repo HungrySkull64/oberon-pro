@@ -28,13 +28,15 @@ function addMade(type, params = {}, on = null) {
 
 function addText() {
   // Lines that fit a tall picture too.
-  if (!addMade('text', { wide: Math.round(unitFrame(project).w * 0.85) })) return;
+  const wide = Math.round(unitFrame(project).w * 0.85);
+  if (!addMade('text', { ...project.kit?.text?.params, wide })) return;
   setStatusHint('Type your words. Drag the text on the picture to move it');
   editWords();
 }
 
 function addShape(shape) {
-  if (addMade('shape', { shape })) setStatusHint('Drag it on the picture to move it, or its corners to resize it');
+  if (addMade('shape', { ...project.kit?.shape?.params, shape }))
+    setStatusHint('Drag it on the picture to move it, or its corners to resize it');
 }
 
 const cutToAShape = () => addFx({ kind: 'video', type: 'cutout' });

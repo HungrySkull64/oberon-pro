@@ -60,6 +60,7 @@ const project = {
   mono: false,
   effects: [], // on the whole mix (mixer/strips.js), and those only a newer app knows
   unknownEffects: [],
+  kit: null, // the style kit it uses (style-kit/kit.js)
   soundRate: 48000, // of exported files; the app itself always mixes at AUDIO_RATE
 };
 

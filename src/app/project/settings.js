@@ -1,7 +1,7 @@
 'use strict';
 // A project's settings as plain sums: its size, frame rate and sound. No page
 // elements here (test/settings.test.js). `project` (core/helpers.js) holds them:
-// { preset, w, h, rate, fps, volume, mono, effects, soundRate }.
+// { preset, w, h, rate, fps, volume, mono, effects, kit, soundRate }.
 
 // The shapes offered, as width to height. Any other size is 'custom'.
 const SHAPES = {
@@ -60,6 +60,7 @@ function readSettings(raw) {
     volume: Number.isFinite(s.volume) ? within(s.volume, VOLUME_RANGE) : 0,
     mono: s.mono === true,
     effects: Array.isArray(s.effects) ? s.effects : [],
+    kit: s.kit || null, // checked by readKit() when it comes from a file
     soundRate: Object.hasOwn(SOUND_RATES, s.soundRate) ? +s.soundRate : 48000,
   };
 }

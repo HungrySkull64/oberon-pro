@@ -150,7 +150,7 @@ function showCaptionListening() {
 // ---------- Their looks ----------
 
 function showCaptionLook(clips) {
-  const now = clips.length ? currentLook(madeEffect(styledCaption(clips)))?.name : captionHow.look;
+  const now = clips.length ? captionLookOn(madeEffect(styledCaption(clips)))?.name : nextCaptionLook()?.name;
   const names = [...new Set(captionLooks().map((l) => l.name))];
   const own = names.includes(now) ? [] : [new Option('Your settings', '')];
   $('cap-look').replaceChildren(...own, ...names.map((name) => new Option(name, name)));
@@ -167,9 +167,13 @@ function putCaptionLook(name) {
     setStatusHint('These captions are on a locked track');
     return;
   }
-  setCaptionHow({ look: name });
-  if (!c) return;
+  const ofKit = name === kitCaptionLook()?.name;
+  if (!ofKit) setCaptionHow({ look: name });
+  const other = !!project.kit?.captions && usesKitCaptions() !== ofKit;
+  if (!c && !other) return;
   commit();
+  if (other) project.kit = { ...project.kit, captionsOff: !ofKit };
+  if (!c) return;
   c.effects = c.effects.map((e) => (isLayerKind(e) ? withLook(e, look) : e));
   shareCaptionStyle(c);
   lookChanged();

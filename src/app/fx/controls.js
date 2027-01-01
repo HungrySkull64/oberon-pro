@@ -92,8 +92,14 @@ function colorControl(p, get, edit) {
     i.blur();
     edit.finish();
   });
+  const ofKit = kitColors(p, (color) => {
+    edit.change(color);
+    edit.finish();
+  });
+  const box = make('span', 'kit-pick');
+  if (ofKit.length) box.append(i, ...ofKit);
   return {
-    parts: [i],
+    parts: [ofKit.length ? box : i],
     show: () => {
       i.value = get();
     },

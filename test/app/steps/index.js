@@ -47,6 +47,7 @@ module.exports = [
   ...require('./camera'),
   ...require('./speed-check'),
   ...require('./start-page'),
+  ...require('./style-kit'), // in new projects, and back
   ...require('./areas'), // in a new project, and back
   ...require('./long-edit'), // the same
   ...require('./broken-files'),

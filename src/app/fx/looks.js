@@ -56,12 +56,12 @@ function withLook(e, look) {
   return { ...e, params };
 }
 
+const wearsLook = (e, look) =>
+  lookParams(e.type, look).every((p) => isKeyed(e, p.key) || (e.params[p.key] ?? p.v) === (look.values[p.key] ?? p.v));
+
 // The look an effect has right now, or undefined if its settings are its own.
 function currentLook(e) {
-  const fits = (look) =>
-    lookParams(e.type, look).every(
-      (p) => isKeyed(e, p.key) || (e.params[p.key] ?? p.v) === (look.values[p.key] ?? p.v),
-    );
+  const fits = (look) => wearsLook(e, look);
   const looks = looksOf(e.type);
   return looks.filter((l) => l.own).find(fits) || looks.find(fits);
 }

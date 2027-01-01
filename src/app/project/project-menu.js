@@ -42,6 +42,7 @@ async function projectMenu() {
     },
     { line: true },
     { label: 'Project settings…', action: openSettings },
+    { label: 'Style kits…', title: 'Your fonts, colors, captions and color look, for any project', action: kitsMenu },
     { label: 'Accessibility…', title: 'Text size and calmer animations', action: openComfort },
     speedCheckItem(),
     driftwaveSwitch(),
@@ -50,6 +51,10 @@ async function projectMenu() {
   if (doubleClick !== null) items.push(doubleClickItem(doubleClick));
   if (recent.length) items.push({ line: true }, { heading: 'Recent' });
   for (const r of recent) items.push({ label: r.name, title: r.file, action: () => openProject(r.file) });
+  openUnderProject(items);
+}
+
+function openUnderProject(items) {
   const r = $('project-btn').getBoundingClientRect();
   openMenu(r.left, r.bottom + 4, items);
 }

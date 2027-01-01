@@ -45,6 +45,23 @@ test('look files that clips use travel with the project', () => {
   assert.ok(!projectWork(data).includes(lut.text), 'and is not compared every second');
 });
 
+test('the style kit of a project comes back, with the look files it uses', () => {
+  const s = sample();
+  const lut = { id: 'a-2x1x1', name: 'Film', size: [2, 1, 1], text: 'A'.repeat(16) };
+  s.luts = new Map([[lut.id, lut]]);
+  const text = { type: 'text', on: true, params: { font: 'Georgia' } };
+  s.project.kit = {
+    ...{ name: 'Mine', frame: { w: 1080, h: 1920 }, length: 'line', text, captions: null, shape: null },
+    ...{ grade: [{ type: 'lut', on: true, params: { look: lut.id } }], colors: ['#ff0000'] },
+  };
+  const data = plain(packProject(s));
+  assert.deepStrictEqual(data.luts, [lut]);
+  const { kit } = unpackProject(data, known).settings;
+  assert.deepStrictEqual(plain(kit), { ...s.project.kit, grade: [] }, 'this test knows no looks');
+  data.shape.kit = { name: 3 };
+  assert.strictEqual(unpackProject(data, known).settings.kit, null);
+});
+
 test('outlines that clips use travel with the project', () => {
   const s = sample();
   const reel = { id: 'r1', first: 0, count: 2, rate: [30, 1], shape: [16, 9], picked: [0], parts: { 0: 'AAAA' } };

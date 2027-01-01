@@ -8,11 +8,22 @@ const CAPTION_LENGTHS = {
   line: { label: 'One line', most: 12, lines: 1, size: 0.065 },
   two: { label: 'Two lines', most: 24, lines: 1.8, size: 0.065 }, // not quite 2 lines, as they never fill up evenly
 };
-// The looks to choose from: a later one of the same name is the user's own.
-const captionLooks = () => looksOf('text').filter((l) => l.name !== PLAIN_LOOK);
+// The project's style kit as a look for captions, if it has one (style-kit/kit.js).
+const kitCaptionLook = () =>
+  project.kit?.captions && { name: project.kit.name, values: project.kit.captions.params, own: true };
+// The looks to choose from: a later one of the same name is the user's own, or the kit's.
+const captionLooks = () => [...looksOf('text').filter((l) => l.name !== PLAIN_LOOK), kitCaptionLook()].filter(Boolean);
 const captionLookNamed = (name) => captionLooks().findLast((l) => l.name === name);
 
 const NO_CAPTION_TRACK = 'There is no free video track for them';
+// The look new captions get, and the one these captions have.
+const usesKitCaptions = () => !!project.kit?.captions && !project.kit.captionsOff;
+const nextCaptionLook = () => (usesKitCaptions() ? kitCaptionLook() : captionLookNamed(captionHow.look));
+function captionLookOn(e) {
+  const ofKit = kitCaptionLook();
+  return ofKit && wearsLook(e, ofKit) ? ofKit : currentLook(e);
+}
+
 const CAPTION_KEY = 'captions';
 // ums: leave them out
 const captionHow = { length: 'short', look: 'Word lights up', ums: true, ...savedCaptionHow() };
@@ -58,12 +69,13 @@ function newCaptionStyle() {
   const { w, h } = unitFrame(project);
   const tall = h > w;
   const plain = makeEffect('text');
-  const look = captionLookNamed(captionHow.look);
+  const look = nextCaptionLook();
   return {
     ...(look ? withLook(plain, look) : plain).params,
     size: captionSize(captionHow.length),
     wide: Math.round(w * 0.8),
     y: Math.round(h * (tall ? 0.18 : 0.33)),
+    ...(usesKitCaptions() && captionParamsOf(project.kit)),
   };
 }
 

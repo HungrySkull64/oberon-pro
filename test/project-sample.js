@@ -19,6 +19,7 @@ const w = load(
     'project/effect-values.js',
     'project/nesting.js',
     'project/project-file.js',
+    'style-kit/kit.js',
   ],
   ['packProject', 'unpackProject', 'projectWork', 'PROJECT_FORMAT', 'MADE_MEDIA', 'isMade', 'makeSequence'],
   { project: {} },
@@ -68,7 +69,17 @@ function sample() {
   ];
   return {
     project: {
-      ...{ preset: '9:16', w: 1080, h: 1920, rate: '30/1', fps: 30, volume: -3, mono: true, soundRate: 44100 },
+      ...{
+        preset: '9:16',
+        w: 1080,
+        h: 1920,
+        rate: '30/1',
+        fps: 30,
+        volume: -3,
+        mono: true,
+        kit: null,
+        soundRate: 44100,
+      },
       ...{ effects: [], unknownEffects: [] }, // on the whole mix (project-mixer.test.js)
     },
     tl,

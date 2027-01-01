@@ -14,6 +14,7 @@ const w = load(
       'project/effect-values.js',
       'project/nesting.js',
       'project/project-file.js',
+      'style-kit/kit.js',
     ],
   ],
   ['packProject', 'unpackProject', 'makeSequence'],

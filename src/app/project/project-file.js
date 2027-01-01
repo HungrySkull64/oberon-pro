@@ -75,6 +75,7 @@ function packProject({ sequences, now, media, folders, luts = new Map(), reels =
   // Undo can bring back a clip whose media was taken out of the bin.
   const items = [...new Set([...media, ...clips.map((c) => c.m).filter((m) => m !== MADE_MEDIA && !isSequence(m))])];
   const packed = sequences.map((s) => packSequence(s, items));
+  const kits = sequences.flatMap(({ settings }) => (settings.kit ? [{ effects: settings.kit.grade }] : []));
   return {
     app: 'Oberon Pro',
     format: formatFor(sequences),
@@ -91,7 +92,9 @@ function packProject({ sequences, now, media, folders, luts = new Map(), reels =
       info: m.info,
     })),
     folders: folders.map((f) => ({ ...f })),
-    luts: [...new Set(clips.flatMap((c) => lutsUsed(c.effects)))].map((id) => luts.get(id)).filter(Boolean),
+    luts: [...new Set([...clips, ...kits].flatMap((x) => lutsUsed(x.effects)))]
+      .map((id) => luts.get(id))
+      .filter(Boolean),
     reels: [...new Set(clips.flatMap((c) => reelsUsed(c.effects)))].map((id) => reels.get(id)).filter(Boolean),
     ...(sequences.length > 1
       ? { sequences: packed.map((p, i) => ({ ...idOf(sequences[i]), ...p })), now: now.id }
@@ -171,6 +174,7 @@ function readSequences(parts, folders) {
 
 function readWork(s, part, places, known) {
   s.settings = { ...readSettings(part.shape), ...readEffects(part.shape?.effects, known) };
+  s.settings.kit = readKit(part.shape?.kit, known);
   s.tracks = readTracks(thingsIn(part.tracks)).map((t) => readStrip(t, known));
   if (!s.tracks.length) throw new Error('This project is damaged: it has no tracks.');
   const ids = new Set();
