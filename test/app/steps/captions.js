@@ -2,6 +2,8 @@
 // Captions, on the clip Touch up's steps made. It has no speech, so the words are
 // given; hearing them for real is part of the Touch up steps.
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const WORDS = 'So here is the plan. We start small, and then we grow it.'.split(' ');
 
@@ -13,6 +15,13 @@ const captions = (page) =>
       .map((c) => c.effects[0].params.words),
   );
 const box = (n) => `.cap-words >> nth=${n}`;
+
+// An .srt file of captions of two seconds each, the first one at `from`.
+function captionFile(from, texts) {
+  const time = (s) => new Date(s * 1000).toISOString().slice(11, 23).replace('.', ',');
+  const cue = (text, i) => `${i + 1}\r\n${time(from + 2 * i)} --> ${time(from + 2 * i + 2)}\r\n${text}\r\n\r\n`;
+  return texts.map(cue).join('');
+}
 
 module.exports = [
   [
@@ -70,6 +79,34 @@ module.exports = [
       const now = await captions(page);
       assert.strictEqual(now.join(' '), words, 'the correction is still there');
       assert.strictEqual(now.length, 2, 'one for each sentence');
+    },
+  ],
+  [
+    'each word pops as it is said',
+    async ({ page, choose }) => {
+      await choose('#cap-look', 'Word pops');
+      const moves = await page.evaluate(() =>
+        window.__oberon.tl.clips.filter((c) => c.caption).map((c) => c.effects[0].params.sayMove),
+      );
+      assert.deepStrictEqual(moves, ['pop', 'pop']);
+    },
+  ],
+  [
+    'open an .srt file, and take it back',
+    async ({ page, dir, click, key, wait }) => {
+      const before = await captions(page);
+      const file = path.join(dir, 'from elsewhere.srt');
+      const at = await page.evaluate(() =>
+        Math.min(...window.__oberon.tl.clips.filter((c) => c.caption).map((c) => c.start)),
+      );
+      fs.writeFileSync(file, captionFile(at, ['<i>Hello</i>\r\nthere.', 'How are you today?', 'Good.']));
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), click('#cap-open')]);
+      await chooser.setFiles(file);
+      await wait(() => window.__oberon.tl.clips.filter((c) => c.caption).length === 3);
+      assert.deepStrictEqual(await captions(page), ['Hello there.', 'How are you today?', 'Good.']);
+      assert.strictEqual(await page.locator('#cap-length').inputValue(), 'line', 'as long as they are in the file');
+      await key('Control+z');
+      assert.deepStrictEqual(await captions(page), before);
     },
   ],
 ];

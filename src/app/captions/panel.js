@@ -199,5 +199,6 @@ $('cap-ums').addEventListener('change', (e) => setCaptionHow({ ums: e.target.che
 $('cap-look').addEventListener('change', (e) => putCaptionLook(e.target.value));
 $('cap-make').addEventListener('click', makeCaptions);
 $('cap-stop').addEventListener('click', stopListeningForCaptions);
+$('cap-open').addEventListener('click', openCaptionFile);
 $('cap-save').addEventListener('click', saveCaptionFile);
 $('t-captions').addEventListener('click', () => showPanel('captions'));

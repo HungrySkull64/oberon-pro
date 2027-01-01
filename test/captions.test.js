@@ -6,6 +6,7 @@ const assert = require('node:assert');
 const { load, plain } = require('./window-script');
 
 const world = {
+  TextDecoder,
   tl: { clips: [], nextId: 10 },
   EFFECT_BY_TYPE: new Map([
     ['text', { kind: 'layer' }],
@@ -41,14 +42,14 @@ const w = load(
       'MADE_MEDIA',
       'placeWords',
       'retimeWords',
-      'wordNow',
+      'wordsAt',
       'captionText',
       'shareWords',
       'divideCaption',
       'joinCaptions',
     ],
     ...['joinable', 'shareCaptionStyle', 'setOwnStyle', 'wordsOnTimeline', 'groupWords', 'timeCaptions', 'srtText'],
-    'captionWords',
+    ...['captionWords', 'captionFileText', 'srtCues', 'captionsOfCues'],
   ],
   world,
 );
@@ -151,10 +152,11 @@ test('correcting a word leaves the times of the others alone', () => {
 test('the word being said is known at any time, also in plain text', () => {
   const c = caption('a b c', 0);
   assert.deepStrictEqual(
-    [-0.1, 0, 1.5, 9].map((t) => w.wordNow(c, ['a', 'b', 'c'], t)),
+    [-0.1, 0, 1.5, 9].map((t) => w.wordsAt(c, ['a', 'b', 'c'], t).now),
     [-1, 0, 1, 2],
   );
-  assert.strictEqual(w.wordNow({ in: 0, out: 4 }, ['a', 'b'], 2.1), 1);
+  near(plain(w.wordsAt(c, ['a', 'b', 'c'], 1.5).since), [1.5, 0.5, -0.5]);
+  assert.strictEqual(w.wordsAt({ in: 0, out: 4 }, ['a', 'b'], 2.1).now, 1);
 });
 
 test('dividing a caption gives each half its words and their times, and joining undoes it', () => {
@@ -221,4 +223,59 @@ test('an .srt file numbers the captions and writes their times', () => {
     { text: 'you', from: 3661.0014, to: 3662 },
   ]);
   assert.strictEqual(file, '1\n00:00:00,000 --> 00:00:01,500\nHi\n\n2\n01:01:01,001 --> 01:01:02,000\nyou\n');
+});
+
+test('what was saved as .srt opens the same', () => {
+  const captions = [
+    { text: 'Hi there', from: 0, to: 1.5 },
+    { text: '2027', from: 3661.001, to: 3662 },
+  ];
+  assert.deepStrictEqual(plain(w.srtCues(w.srtText(captions))), captions);
+});
+
+test('.srt files from elsewhere open, however they were written', () => {
+  const read = (file) => plain(w.srtCues(file)).map((c) => [c.text, c.from, c.to]);
+  const times = '00:00:01,000 --> 00:00:02,500';
+  assert.deepStrictEqual(read(`1\r\n${times} X1:10\r\n<i>One</i> {\\an8}line\r\nand two\r\n\r\n`), [
+    ['One line and two', 1, 2.5],
+  ]);
+  assert.deepStrictEqual(read(`${times}\n- Hi\n- Hello`), [['- Hi\n- Hello', 1, 2.5]]);
+  assert.deepStrictEqual(read('1\n00:05.5 --> 0:6\nshort times, 1 < 2'), [['short times, 1 < 2', 5.5, 6]]);
+  // No empty line between two, one that is out of order, and ones that say or last nothing.
+  const messy = `1\n00:00:04,000 --> 00:00:05,000\nlater\n2\n${times}\nfirst\n\n3\n${times}\n\n4\n00:00:03,000 --> 00:00:03,000\nno time`;
+  assert.deepStrictEqual(
+    read(messy).map((c) => c[0]),
+    ['first', 'later'],
+  );
+  for (const not of ['', 'hello', '1\n2\n3', '00:00:01,000 -->']) assert.deepStrictEqual(read(not), []);
+});
+
+test('the letters of a captions file are read right, also in older kinds of file', () => {
+  const read = (bytes) => w.captionFileText(Uint8Array.from(bytes));
+  assert.strictEqual(read(Buffer.from('\ufeffcafé')), 'café');
+  assert.strictEqual(read(Buffer.from('café', 'latin1')), 'café');
+  assert.strictEqual(read(Buffer.from('\ufeffcafé', 'utf16le')), 'café');
+  assert.strictEqual(read(Buffer.from('\ufeffcafé', 'utf16le').swap16()), 'café');
+});
+
+test('captions of a file are never two at once, and their words share the time', () => {
+  const cues = [
+    { text: 'ab cd', from: 1, to: 4 },
+    { text: 'over it', from: 3, to: 5 },
+    { text: 'both', from: 3.001, to: 6 },
+    { text: 'blink', from: 8, to: 8.001 },
+  ];
+  const spans = plain(w.captionsOfCues(cues));
+  assert.deepStrictEqual(
+    spans.map((s) => s.text),
+    ['ab cd', 'over it\nboth', 'blink'],
+  );
+  near(
+    spans.flatMap((s) => [s.from, s.to]),
+    [1, 3, 3, 6, 8, 8 + 1 / 30],
+  );
+  assert.deepStrictEqual(spans[0].words, [
+    { text: 'ab', from: 1 },
+    { text: 'cd', from: 2 },
+  ]);
 });

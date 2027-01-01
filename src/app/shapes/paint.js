@@ -75,13 +75,32 @@ function paintShape(g, p, part) {
 }
 
 // What to draw of a text laid out in lines: the lines, or its words as far as they
-// show at word p.now (see wordNow), with `lit` on those in the other color.
+// show at word p.now (see wordsAt), with `lit` on those in the other color and `move`
+// on those that move (see wordMove).
 function textPieces(p, lines) {
   if (!byWord(p)) return lines;
-  const words = placeWords(lines, p.align, letterRuler(p));
+  const words = placeWords(lines, p.align, letterRuler(p)).map((word, i) => ({
+    ...word,
+    move: wordMove(p, word.w, p.since[i]),
+  }));
   if (p.say === 'come') return words.slice(0, p.now + 1);
   const lit = (i) => (p.say === 'light' && i === p.now) || (p.say === 'fill' && i <= p.now);
   return words.map((word, i) => ({ ...word, lit: lit(i), boxed: p.say === 'box' && i === p.now }));
+}
+
+// Draws a piece of a text with `draw`, where its move has it.
+function paintMoved(g, { x, y, w, move }, draw) {
+  if (!move) {
+    draw();
+    return;
+  }
+  const middle = x + w / 2;
+  g.save();
+  g.translate(middle, y - move.up);
+  g.scale(move.scale, move.scale);
+  g.translate(-middle, -y);
+  draw();
+  g.restore();
 }
 
 function paintWordBox(g, p, { x, y, w }) {
@@ -105,14 +124,16 @@ function paintText(g, p, part) {
     g.fill();
   }
   if (byWord(p)) g.textAlign = 'left';
-  if (part === 'all') for (const l of pieces) if (l.boxed) paintWordBox(g, p, l);
+  if (part === 'all') for (const l of pieces) if (l.boxed) paintMoved(g, l, () => paintWordBox(g, p, l));
   // Under the letters, so a thick outline doesn't eat into them.
-  if (part !== 'stencil' && p.line > 0) for (const l of pieces) g.strokeText(l.text, l.x, l.y);
+  if (part !== 'stencil' && p.line > 0) {
+    for (const l of pieces) paintMoved(g, l, () => g.strokeText(l.text, l.x, l.y));
+  }
   if (part === 'line') return;
   const fill = part === 'stencil' ? '#fff' : fillStyle(g, p, w, h);
   for (const l of pieces) {
     g.fillStyle = l.lit && part === 'all' ? p.sayTone : fill;
-    g.fillText(l.text, l.x, l.y);
+    paintMoved(g, l, () => g.fillText(l.text, l.x, l.y));
   }
 }
 

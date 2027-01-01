@@ -59,16 +59,9 @@ const offeredLuts = (now) =>
 
 // Asks for .cube files, or null if none was picked. Gives the first look.
 // `folder`: all of a folder's instead, each remembering the folder it was in.
-function pickLutFiles(folder) {
-  return new Promise((done) => {
-    const input = make('input');
-    input.type = 'file';
-    if (folder) input.webkitdirectory = true;
-    else Object.assign(input, { accept: '.cube', multiple: true });
-    input.addEventListener('cancel', () => done(null));
-    input.addEventListener('change', async () => done(await shelveFiles([...input.files])));
-    input.click();
-  });
+async function pickLutFiles(folder) {
+  const files = await askForFiles(folder ? { webkitdirectory: true } : { accept: '.cube', multiple: true });
+  return files && shelveFiles(files);
 }
 
 const LUT_FILE_MOST = 256e6; // bytes; the largest looks take some 60 million
