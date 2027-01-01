@@ -50,5 +50,9 @@ function wordTimes(c, words) {
   return c.caption ? retimeWords(c.caption.said, words, span) : spreadTimes(words, span);
 }
 
-// Which word is being said at time t in the clip: its place, or -1 before the first.
-const wordNow = (c, words, t) => wordTimes(c, words).filter((at) => at <= t + 1e-6).length - 1;
+// What is said at time t in the clip: `now` is the place of the word being said, or -1
+// before the first, and `since` how long ago each word started, below 0 for those to come.
+function wordsAt(c, words, t) {
+  const since = wordTimes(c, words).map((at) => t - at);
+  return { now: since.filter((s) => s >= -1e-6).length - 1, since };
+}

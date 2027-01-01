@@ -22,5 +22,7 @@ const LAYER_LOOKS = {
     'Word lights up': { line: 12, weight: '900', say: 'light' },
     'Word in a box': { line: 8, weight: '900', say: 'box', sayTone: '#8b7cff' },
     'Word by word': { line: 12, weight: '900', say: 'come' },
+    'Word pops': { line: 12, weight: '900', say: 'light', sayMove: 'pop' },
+    'Word bounces': { line: 12, weight: '900', say: 'come', sayMove: 'bounce' },
   },
 };

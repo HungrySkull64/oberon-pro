@@ -12,6 +12,7 @@ const CAPTION_LENGTHS = {
 const captionLooks = () => looksOf('text').filter((l) => l.name !== PLAIN_LOOK);
 const captionLookNamed = (name) => captionLooks().findLast((l) => l.name === name);
 
+const NO_CAPTION_TRACK = 'There is no free video track for them';
 const CAPTION_KEY = 'captions';
 // ums: leave them out
 const captionHow = { length: 'short', look: 'Word lights up', ums: true, ...savedCaptionHow() };
@@ -66,16 +67,28 @@ function newCaptionStyle() {
   };
 }
 
-// Puts these words on the timeline as captions, in place of the captions there
-// between `from` and `to`. They look like the others there are, with `change` put
-// on that. One undo step. Gives how many there are.
-function putCaptions(words, from, to, change) {
-  const old = captionClips().filter((c) => unlocked(c) && c.start < to - 1e-6 && clipEnd(c) > from + 1e-6);
+// How captions put there now look: like the others there are, with `change` put on that.
+function captionStyle(change) {
   const like = captionClips().find(sharesStyle);
-  const style = like ? { ...madeEffect(like).params, ...change } : newCaptionStyle();
+  return like ? { ...madeEffect(like).params, ...change } : newCaptionStyle();
+}
+
+// The captions showing between two times, as far as they may be changed.
+const captionsBetween = (from, to) =>
+  captionClips().filter((c) => unlocked(c) && c.start < to - 1e-6 && clipEnd(c) > from + 1e-6);
+
+// Puts these words on the timeline as captions, in place of the captions there
+// between `from` and `to`. Gives how many there are.
+function putCaptions(words, from, to, change) {
+  const style = captionStyle(change);
   const { most, lines } = CAPTION_LENGTHS[captionHow.length];
   const room = { most, wide: style.wide * lines, widthOf: (texts) => textWidth(style, texts.join(' ')) };
-  const spans = timeCaptions(groupWords(words, room));
+  return putSpans(timeCaptions(groupWords(words, room)), style, captionsBetween(from, to));
+}
+
+// Puts captions on the timeline in place of the `old` ones. spans: [{ words, from, to }],
+// with the `text` if it is more than its words. One undo step. Gives how many there are.
+function putSpans(spans, style, old) {
   if (!spans.length) return 0;
   const before = snapshot();
   tl.clips = tl.clips.filter((c) => !old.includes(c));
@@ -91,10 +104,10 @@ function putCaptions(words, from, to, change) {
   return spans.length;
 }
 
-function captionClip({ words, from, to }, track, style) {
-  const text = makeEffect('text', { ...style, words: words.map((w) => w.text).join(' ') });
+function captionClip({ words, text, from, to }, track, style) {
+  const made = makeEffect('text', { ...style, words: text ?? words.map((w) => w.text).join(' ') });
   const said = words.map((w) => [w.text, Math.max(0, w.from - from)]);
-  return { ...newClip(MADE_MEDIA, track, from, 0, to - from), effects: [text], caption: { said } };
+  return { ...newClip(MADE_MEDIA, track, from, 0, to - from), effects: [made], caption: { said } };
 }
 
 async function makeCaptions() {
@@ -114,9 +127,7 @@ async function makeCaptions() {
     return;
   }
   const n = putCaptions(words, Math.min(...clips.map((c) => c.start)), Math.max(...clips.map(clipEnd)));
-  setStatusHint(
-    n ? `Made ${n} captions. Click one in the list to correct it` : 'There is no free video track for them',
-  );
+  setStatusHint(n ? `Made ${n} captions. Click one in the list to correct it` : NO_CAPTION_TRACK);
 }
 
 // The words in each of these media, as a map; null if stopped or it went wrong.
@@ -148,15 +159,19 @@ function stopListeningForCaptions() {
   stopWords();
 }
 
-// Divides the captions there are again, keeping every correction and its time.
-// Letters still at their first size get the one that suits the new length.
-function setCaptionLength(length) {
+// Sets how long captions are. Gives what that changes in their style, now that of `styled`:
+// letters still at their first size get the one that suits the new length.
+function changeLength(length, styled) {
   const first = captionSize(captionHow.length);
   setCaptionHow({ length });
+  return styled && madeEffect(styled).params.size === first ? { size: captionSize(length) } : {};
+}
+
+// Divides the captions there are again, keeping every correction and its time.
+function setCaptionLength(length) {
   const clips = captionClips().filter(unlocked);
+  const change = changeLength(length, styledCaption(clips));
   if (!clips.length) return;
-  const { size } = madeEffect(styledCaption(clips)).params;
-  const change = size === first ? { size: captionSize(length) } : {};
   putCaptions(captionWords(clips), clips[0].start, Math.max(...clips.map(clipEnd)), change);
 }
 

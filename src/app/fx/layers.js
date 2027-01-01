@@ -114,7 +114,7 @@ function madePicture(c, t, width, height, part) {
   const e = madeEffect(c);
   const time = mediaTime(c, t);
   let p = paramsAt(e, time);
-  if (byWord(p)) p = { ...p, now: wordNow(c, wordsIn(p.words), time) };
+  if (byWord(p)) p = { ...p, ...wordsAt(c, wordsIn(p.words), time) };
   paintMade(scratchCanvas('made', width, height), e.type, p, part, undefined, carryOf(c, t));
   return scratch.made;
 }

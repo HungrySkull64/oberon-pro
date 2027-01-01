@@ -113,9 +113,12 @@
         <label class="cap-pick"><span>Length</span><select id="cap-length" title="How much shows at once"></select></label>
         <label class="cap-pick"><span>Look</span><select id="cap-look" title="Of every caption. For more, click a caption and use Adjust"></select></label>
         <label class="cap-check" title="When making captions"><input type="checkbox" id="cap-ums"> Leave out “um” and “uh”</label>
-        <button class="tool" id="cap-save" title="A captions file to upload next to your video, on YouTube for example">Save as .srt…</button>
+        <div class="cap-files">
+          <button class="tool" id="cap-open" title="Puts the captions of a file on the timeline, at the times it says">Open .srt…</button>
+          <button class="tool" id="cap-save" title="A captions file to upload next to your video, on YouTube for example">Save as .srt…</button>
+        </div>
       </div>
-      <div class="cap-empty" id="cap-empty">Turns what is said on the timeline into captions, in English.<br><br>Then click any line here to correct it. Enter splits a caption in two, and Backspace at the start joins it to the one before.</div>
+      <div class="cap-empty" id="cap-empty">Turns what is said on the timeline into captions, in English. Or open a captions file you have.<br><br>Then click any line here to correct it. Enter splits a caption in two, and Backspace at the start joins it to the one before.</div>
       <ul class="cap-list" id="cap-list"></ul>
     </section>
 
@@ -634,6 +637,7 @@
   <script src="app/shapes/text-lines.js"></script>
   <script src="app/shapes/word-times.js"></script>
   <script src="app/shapes/stacks.js"></script>
+  <script src="app/shapes/word-moves.js"></script>
   <script src="app/shapes/paint.js"></script>
   <script src="app/fx/layers.js"></script>
   <script src="app/viewer/picture.js"></script>
@@ -839,6 +843,7 @@
   <script src="app/captions/group.js"></script>
   <script src="app/captions/srt.js"></script>
   <script src="app/captions/make.js"></script>
+  <script src="app/captions/open.js"></script>
   <script src="app/captions/panel.js"></script>
   <script src="app/social/styles.js"></script>
   <script src="app/social/moves.js"></script>

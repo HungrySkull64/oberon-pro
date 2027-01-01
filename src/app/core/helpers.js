@@ -33,6 +33,15 @@ function fillSelect(id, options, value) {
   $(id).value = value;
 }
 
+// Asks for files, or null if none was picked. `how`: what to set on the file input.
+const askForFiles = (how) =>
+  new Promise((done) => {
+    const input = Object.assign(make('input'), { type: 'file', ...how });
+    input.addEventListener('cancel', () => done(null));
+    input.addEventListener('change', () => done([...input.files]));
+    input.click();
+  });
+
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What went wrong, without what Electron puts in front when it comes from the app process.

@@ -56,6 +56,14 @@ const TEXT_LAYER = {
         ['come', 'One by one'],
       ]),
       { ...color('sayTone', 'Lit color', '#ffe14d'), shown: (now) => ['light', 'box', 'fill'].includes(now.say) },
+      {
+        ...pick('sayMove', 'Movement', 'none', [
+          ['none', 'None'],
+          ['pop', 'Each word pops'],
+          ['bounce', 'Each word bounces'],
+        ]),
+        shown: (now) => byWord(now),
+      },
     ].map((p) => ({ ...p, fold: 'Word by word' })),
     ...[
       num('back', 'Box opacity', 0, [0, 100], '%'),

@@ -95,7 +95,7 @@ Press `?` in the app to see every shortcut.
 
 - Text in any font on your computer, and shapes such as circles, stars, hearts, arrows and speech bubbles, with colors, gradients, outlines and see-through.
 - Text or a shape can clip the video below it, or cut a hole in it.
-- **Captions** writes down what is said. Correct the words in a list, style all captions at once, light up each word as it is said, leave out "um" and "uh", and save them as an `.srt` file.
+- **Captions** writes down what is said. Correct the words in a list, style all captions at once, light up each word as it is said, leave out "um" and "uh", make each word pop or bounce, and open or save them as an `.srt` file.
 
 ### Touch up: tidy a talk in one go
 
