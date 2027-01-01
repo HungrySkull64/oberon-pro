@@ -1,165 +1,37 @@
 //! Draws the picture at a moment between two frames: each pixel is fetched from where it was
 //! in the first and where it will be in the second, and the two are mixed.
 
-use super::gray::sample;
+use super::canvas::{Canvas, COLORS};
 use super::halfway::Halfway;
+use super::quick::quick;
 use super::{Place, Shape};
 use std::thread;
 
-const COLORS: usize = 4;
-
-/// The pixels of a frame, of either depth.
-pub struct Canvas<'a> {
-    shape: Shape,
-    bytes: &'a [u8],
-}
-
-impl<'a> Canvas<'a> {
-    pub fn new(shape: Shape, bytes: &'a [u8]) -> Canvas<'a> {
-        Canvas { shape, bytes }
-    }
-
-    /// The colors of a pixel, 0 to 255 or 65535.
-    #[inline]
-    fn pixel(&self, x: usize, y: usize) -> [f32; COLORS] {
-        let k = (y * self.shape.width + x) * COLORS;
-        if self.shape.deep {
-            let p: &[u8; 8] = self.bytes[2 * k..2 * k + 8].try_into().unwrap();
-            [0, 2, 4, 6].map(|i| u16::from_le_bytes([p[i], p[i + 1]]) as f32)
-        } else {
-            let p: &[u8; 4] = self.bytes[k..k + 4].try_into().unwrap();
-            p.map(|c| c as f32)
-        }
-    }
-
-    /// The colors of four pixels in a row, which is quicker than one after another.
-    #[inline]
-    fn four(&self, x: usize, y: usize) -> [f32; 4 * COLORS] {
-        let k = (y * self.shape.width + x) * COLORS;
-        if self.shape.deep {
-            let p: &[u8; 32] = self.bytes[2 * k..2 * k + 32].try_into().unwrap();
-            std::array::from_fn(|i| u16::from_le_bytes([p[2 * i], p[2 * i + 1]]) as f32)
-        } else {
-            let p: &[u8; 16] = self.bytes[k..k + 16].try_into().unwrap();
-            p.map(|c| c as f32)
-        }
-    }
-
-    /// Where the picture is, inside the see-through bars that make it fit.
-    pub fn place(&self) -> Place {
-        let (w, h) = (self.shape.width, self.shape.height);
-        let shows = |x: usize, y: usize| self.pixel(x, y)[3] > 0.0;
-        let row = |y: &usize| (0..w).any(|x| shows(x, *y));
-        let column = |x: &usize| (0..h).any(|y| shows(*x, y));
-        let (Some(top), Some(left)) = ((0..h).find(row), (0..w).find(column)) else {
-            return Place { left: 0, top: 0, width: w, height: h };
-        };
-        let bottom = (0..h).rev().find(row).unwrap_or(top);
-        let right = (0..w).rev().find(column).unwrap_or(left);
-        Place { left, top, width: right + 1 - left, height: bottom + 1 - top }
-    }
-
-    /// Gray values (0 to 255), one for `k` by `k` pixels.
-    pub fn gray(&self, place: Place, k: usize, (w, h): (usize, usize)) -> Vec<f32> {
-        let scale = if self.shape.deep { 257.0 } else { 1.0 } * (k * k) as f32;
-        let mut out = vec![0.0; w * h];
-        for (y, row) in out.chunks_exact_mut(w).enumerate() {
-            for j in 0..k {
-                for (x, sum) in row.iter_mut().enumerate() {
-                    for i in 0..k {
-                        let [r, g, b, _] = self.pixel(place.left + x * k + i, place.top + y * k + j);
-                        *sum += 0.299 * r + 0.587 * g + 0.114 * b;
-                    }
-                }
-            }
-            for v in row {
-                *v /= scale;
-            }
-        }
-        out
-    }
-
-    /// The colors at a place between pixels, never from outside of the picture.
-    #[inline]
-    fn between(&self, place: Place, x: f32, y: f32) -> [f32; COLORS] {
-        let (x, y) = within(place, x, y);
-        let (i, j) = (x as usize, y as usize);
-        let (fx, fy) = (x - i as f32, y - j as f32);
-        let (right, below) = ((i + 1).min(place.left + place.width - 1), (j + 1).min(place.top + place.height - 1));
-        let (p, q, r, s) = (self.pixel(i, j), self.pixel(right, j), self.pixel(i, below), self.pixel(right, below));
-        let mut out = [0.0; COLORS];
-        for c in 0..COLORS {
-            let above = p[c] + (q[c] - p[c]) * fx;
-            let under = r[c] + (s[c] - r[c]) * fx;
-            out[c] = above + (under - above) * fy;
-        }
-        out
-    }
-
-    /// The same from the sixteen pixels around it, which keeps fine detail sharp.
-    #[inline]
-    fn sharp(&self, place: Place, x: f32, y: f32) -> [f32; COLORS] {
-        let (x, y) = within(place, x, y);
-        let (i, j) = (x as usize, y as usize);
-        let (across, down) = (curve(x - i as f32), curve(y - j as f32));
-        let (right, bottom) = (place.left + place.width - 1, place.top + place.height - 1);
-        if i > place.left && j > place.top && i + 2 <= right && j + 2 <= bottom {
-            let mut out = [0.0; COLORS];
-            for (n, down) in down.into_iter().enumerate() {
-                let row = self.four(i - 1, j - 1 + n);
-                for (p, across) in row.as_chunks::<COLORS>().0.iter().zip(across) {
-                    let much = across * down;
-                    for c in 0..COLORS {
-                        out[c] += p[c] * much;
-                    }
-                }
-            }
-            return out;
-        }
-        let columns = [i.saturating_sub(1).max(place.left), i, (i + 1).min(right), (i + 2).min(right)];
-        let rows = [j.saturating_sub(1).max(place.top), j, (j + 1).min(bottom), (j + 2).min(bottom)];
-        let mut out = [0.0; COLORS];
-        for (y, down) in rows.into_iter().zip(down) {
-            for (x, across) in columns.into_iter().zip(across) {
-                let (p, much) = (self.pixel(x, y), across * down);
-                for c in 0..COLORS {
-                    out[c] += p[c] * much;
-                }
-            }
-        }
-        out
-    }
-}
-
-#[inline]
-fn within(place: Place, x: f32, y: f32) -> (f32, f32) {
-    let (left, top) = (place.left as f32, place.top as f32);
-    (x.max(left).min(left + (place.width - 1) as f32), y.max(top).min(top + (place.height - 1) as f32))
-}
-
-/// How much four pixels in a row count at `f` of the way from the second to the third.
-#[inline]
-fn curve(f: f32) -> [f32; 4] {
-    let (f2, f3) = (f * f, f * f * f);
-    [(-f3 + 2.0 * f2 - f) / 2.0, (3.0 * f3 - 5.0 * f2 + 2.0) / 2.0, (-3.0 * f3 + 4.0 * f2 + f) / 2.0, (f3 - f2) / 2.0]
-}
+/// Movement of less than this many pixels can't be seen.
+pub const STILL: f32 = 1.0 / 64.0;
+/// A frame that counts less than this changes no color by as much as one step.
+pub const NOTHING: f32 = 1.0 / 512.0;
 
 /// Draws into `out`. `k`: pixels of the frame to one of `half`.
 pub fn draw(shape: Shape, (place, k): (Place, usize), (a, b): (&[u8], &[u8]), half: &Halfway, out: &mut [u8]) {
+    if (place.width, place.height) != (shape.width, shape.height) {
+        out.copy_from_slice(a); // the bars around the picture
+    }
+    let across = Across::new(place.width, half.w, k);
+    let (a, b) = (Canvas::new(shape, a), Canvas::new(shape, b));
+    let picture = Picture { shape, place, scale: k as f32, a, b, half, across };
     let wide = shape.width * COLORS * if shape.deep { 2 } else { 1 };
     let threads = thread::available_parallelism().map_or(1, |n| n.get());
     let rows = shape.height.div_ceil(threads).max(1);
-    let (a, b) = (Canvas::new(shape, a), Canvas::new(shape, b));
-    // The bars around the picture, if any.
-    out.copy_from_slice(a.bytes);
     thread::scope(|s| {
         for (n, part) in out.chunks_mut(rows * wide).enumerate() {
-            let (a, b) = (&a, &b);
+            let picture = &picture;
             s.spawn(move || {
+                let mut line = Line::new(place.width);
                 for (j, row) in part.chunks_exact_mut(wide).enumerate() {
                     let y = n * rows + j;
                     if y >= place.top && y < place.top + place.height {
-                        draw_row(shape, (place, k), (a, b), half, y, row);
+                        picture.row(y, &mut line, row);
                     }
                 }
             });
@@ -167,31 +39,179 @@ pub fn draw(shape: Shape, (place, k): (Place, usize), (a, b): (&[u8], &[u8]), ha
     });
 }
 
-fn draw_row(
+/// For each pixel of a row, the one of `half` on its left, and how far it is to the next.
+struct Across {
+    left: Vec<u32>,
+    on: Vec<f32>,
+}
+
+impl Across {
+    fn new(width: usize, w: usize, k: usize) -> Across {
+        let place = |x: usize| ((x as f32 + 0.5) / k as f32 - 0.5).clamp(0.0, (w - 1) as f32);
+        let left: Vec<u32> = (0..width).map(|x| (place(x) as u32).min(w as u32 - 2)).collect();
+        let on = left.iter().enumerate().map(|(x, &i)| place(x) - i as f32).collect();
+        Across { left, on }
+    }
+}
+
+/// What `half` says for a row of pixels of the frame.
+pub struct Line {
+    pub u: Vec<f32>,
+    pub v: Vec<f32>,
+    pub second: Vec<f32>,
+    /// A row of `half`, between two of its own.
+    row: Vec<f32>,
+}
+
+impl Line {
+    fn new(width: usize) -> Line {
+        Line { u: vec![0.0; width], v: vec![0.0; width], second: vec![0.0; width], row: Vec::new() }
+    }
+
+    /// Reads what is at `down` rows of `half`, in pixels of the frame.
+    fn read(&mut self, half: &Halfway, across: &Across, down: f32, scale: f32) {
+        let down = down.clamp(0.0, (half.h - 1) as f32);
+        let j = (down as usize).min(half.h - 2);
+        for (list, out, scale) in
+            [(&half.u, &mut self.u, scale), (&half.v, &mut self.v, scale), (&half.second, &mut self.second, 1.0)]
+        {
+            let (above, below) = list[j * half.w..(j + 2) * half.w].split_at(half.w);
+            mix(above, below, down - j as f32, scale, &mut self.row);
+            spread(&self.row, across, out);
+        }
+    }
+}
+
+quick! {
+/// Mixes two rows into `out`, `on` of the way from one to the other.
+fn mix(above: &[f32], below: &[f32], on: f32, scale: f32, out: &mut Vec<f32>) {
+    out.clear();
+    out.extend(above.iter().zip(below).map(|(a, b)| (a + (b - a) * on) * scale));
+}
+}
+
+quick! {
+/// Spreads a row of `half` over the pixels of the frame.
+fn spread(row: &[f32], across: &Across, out: &mut [f32]) {
+    for ((out, &i), on) in out.iter_mut().zip(&across.left).zip(&across.on) {
+        let (a, b) = (row[i as usize], row[i as usize + 1]);
+        *out = a + (b - a) * on;
+    }
+}
+}
+
+/// Everything a row is drawn from.
+struct Picture<'a> {
     shape: Shape,
-    (place, k): (Place, usize),
-    (a, b): (&Canvas, &Canvas),
-    half: &Halfway,
-    y: usize,
-    row: &mut [u8],
-) {
-    let scale = k as f32;
-    let down = ((y - place.top) as f32 + 0.5) / scale - 0.5;
-    let fetch = if shape.fine { Canvas::sharp } else { Canvas::between };
-    let size = if shape.deep { 2 * COLORS } else { COLORS };
-    for (x, pixel) in row.chunks_exact_mut(size).enumerate().skip(place.left).take(place.width) {
-        let across = ((x - place.left) as f32 + 0.5) / scale - 0.5;
-        let [u, v, second] = sample([&half.u, &half.v, &half.second], (half.w, half.h), across, down);
-        let (u, v) = (u * scale, v * scale);
-        let from = fetch(a, place, x as f32 - half.at * u, y as f32 - half.at * v);
-        let to = fetch(b, place, x as f32 + (1.0 - half.at) * u, y as f32 + (1.0 - half.at) * v);
-        for c in 0..COLORS {
-            // Rust keeps a number that is too large or small at the most or least there is.
-            let mixed = from[c] + (to[c] - from[c]) * second + 0.5;
-            if shape.deep {
-                pixel[2 * c..2 * c + 2].copy_from_slice(&(mixed as u16).to_le_bytes());
-            } else {
-                pixel[c] = mixed as u8;
+    place: Place,
+    /// Pixels of the frame to one of `half`.
+    scale: f32,
+    a: Canvas<'a>,
+    b: Canvas<'a>,
+    half: &'a Halfway,
+    across: Across,
+}
+
+impl Picture<'_> {
+    /// Draws row `y` of the frame into `out`.
+    fn row(&self, y: usize, line: &mut Line, out: &mut [u8]) {
+        let down = ((y - self.place.top) as f32 + 0.5) / self.scale - 0.5;
+        line.read(self.half, &self.across, down, self.scale);
+        let size = if self.shape.deep { 2 * COLORS } else { COLORS };
+        let out = &mut out[self.place.left * size..][..self.place.width * size];
+        #[cfg(target_arch = "x86_64")]
+        if self.shape.fine && std::arch::is_x86_feature_detected!("avx2") {
+            let (a, b, deep, place, at) = (self.a.bytes, self.b.bytes, self.shape.deep, self.place, self.half.at);
+            let both = super::wide::Both { a, b, deep, next: self.shape.width * size, place, at };
+            // SAFETY: the processor was just asked whether it has it.
+            return unsafe { both.row(y, line, out, |n, pixel| self.pixel(n, y, line, pixel)) };
+        }
+        for (n, pixel) in out.chunks_exact_mut(size).enumerate() {
+            self.pixel(n, y, line, pixel);
+        }
+    }
+
+    /// Draws pixel `n` of the picture in row `y`.
+    fn pixel(&self, n: usize, y: usize, line: &Line, out: &mut [u8]) {
+        let (place, at) = (self.place, self.half.at);
+        let (x, u, v) = (place.left + n, line.u[n], line.v[n]);
+        let second = if line.second[n] < NOTHING { 0.0 } else { line.second[n] };
+        let (from, to) = if u.abs().max(v.abs()) < STILL {
+            (self.a.pixel(x, y), self.b.pixel(x, y))
+        } else {
+            (
+                self.a.at(place, x as f32 - at * u, y as f32 - at * v),
+                self.b.at(place, x as f32 + (1.0 - at) * u, y as f32 + (1.0 - at) * v),
+            )
+        };
+        // Rust keeps a number that is too large or small at the most or least there is.
+        let mixed: [f32; COLORS] = std::array::from_fn(|c| from[c] + (to[c] - from[c]) * second + 0.5);
+        if self.shape.deep {
+            for (to, c) in out.as_chunks_mut::<2>().0.iter_mut().zip(mixed) {
+                *to = (c as u16).to_le_bytes();
+            }
+        } else {
+            out.copy_from_slice(&mixed.map(|c| c as u8));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{Moves, Seen};
+    use super::*;
+
+    const WIDTH: usize = 64;
+    const HEIGHT: usize = 48;
+
+    /// A bowed pattern that lies `on` pixels further right and down, with bars above and below.
+    fn pattern(deep: bool, on: usize) -> Vec<u8> {
+        let mut out = Vec::new();
+        for (y, x) in (0..HEIGHT).flat_map(|y| (0..WIDTH).map(move |x| (y, x))) {
+            let (a, b) = ((x + 40 - on) as f32, (y + 40 - on) as f32);
+            let light = |c: f32| 128.0 + 60.0 * (a * 0.3 + c).sin() + 60.0 * (b * 0.25 + a * b * 0.002).cos();
+            let is_bar = !(4..HEIGHT - 4).contains(&y);
+            for color in [light(0.0), light(1.0), light(2.0), 255.0].map(|v| if is_bar { 0.0 } else { v }) {
+                if deep {
+                    out.extend(((color * 257.0) as u16).to_le_bytes());
+                } else {
+                    out.push(color as u8);
+                }
+            }
+        }
+        out
+    }
+
+    /// Whichever way a processor draws, with or without AVX2, the picture is the same.
+    #[test]
+    fn a_row_at_once_is_the_same_as_one_pixel_after_another() {
+        for deep in [false, true] {
+            let shape = Shape { width: WIDTH, height: HEIGHT, deep, fine: true };
+            let (a, b) = (pattern(deep, 0), pattern(deep, 3));
+            let moves = Moves::between(&Seen::new(shape, &a), &Seen::new(shape, &b)).unwrap();
+            let half = Halfway::new(&moves.there, &moves.back, &moves.sure, 0.4);
+            let (place, k) = (moves.place, moves.k);
+            assert_eq!((place.top, place.height), (4, HEIGHT - 8));
+            let across = Across::new(place.width, half.w, k);
+            let (a, b) = (Canvas::new(shape, &a), Canvas::new(shape, &b));
+            let picture = Picture { shape, place, scale: k as f32, a, b, half: &half, across };
+            let size = if deep { 8 } else { 4 };
+            let mut line = Line::new(WIDTH);
+            for y in place.top..place.top + place.height {
+                let (mut row, mut single) = (vec![0; WIDTH * size], vec![0; WIDTH * size]);
+                picture.row(y, &mut line, &mut row);
+                for (n, pixel) in single.chunks_exact_mut(size).enumerate() {
+                    picture.pixel(n, y, &line, pixel);
+                }
+                let colors = |row: &[u8]| -> Vec<i32> {
+                    match deep {
+                        true => row.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c) as i32).collect(),
+                        false => row.iter().map(|&c| c as i32).collect(),
+                    }
+                };
+                for (one, other) in colors(&row).into_iter().zip(colors(&single)) {
+                    assert!((one - other).abs() <= 1, "row {y}: {one} is not {other}");
+                }
             }
         }
     }

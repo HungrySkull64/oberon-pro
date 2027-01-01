@@ -279,7 +279,7 @@ Press `?` in the app to see every shortcut.
 - Isolate finds single loose hairs hard, and subjects that look like what is behind them.
 - Reframe follows one subject at a time.
 - Steady takes out shaking, not the blur or the wobble that very fast shaking leaves in the picture itself.
-- Smooth slow motion can smear where something moves very fast or passes close behind something else. It works on video, not on a whole sequence placed in another, and exporting it takes longer.
+- Smooth slow motion can smear where something moves very fast or passes close behind something else. It works on video, not on a whole sequence placed in another, and exporting it can take longer.
 - The Mac version has had the least testing.
 
 ## Together with Driftwave

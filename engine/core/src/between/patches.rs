@@ -3,7 +3,8 @@
 //! improves on it a few times, the way of Lucas and Kanade.
 
 use super::flow::Flow;
-use super::gray::{sample, Level};
+use super::gray::Level;
+use super::quick::quick;
 
 /// Pixels on a side of a part, and from one part to the next: they overlap.
 const SIDE: usize = 8;
@@ -44,6 +45,7 @@ struct Part {
 }
 
 impl Part {
+    #[inline(always)]
     fn new(a: &Level, (left, top): (usize, usize)) -> Part {
         let cut = |list: &[f32]| {
             let mut out = [0.0; PIXELS];
@@ -61,7 +63,7 @@ impl Part {
     }
 }
 
-#[inline]
+#[inline(always)]
 fn dot(a: &[f32; PIXELS], b: &[f32; PIXELS]) -> f32 {
     let mut sums = [0.0; SIDE];
     for (a, b) in a.as_chunks::<SIDE>().0.iter().zip(b.as_chunks::<SIDE>().0) {
@@ -73,7 +75,7 @@ fn dot(a: &[f32; PIXELS], b: &[f32; PIXELS]) -> f32 {
 }
 
 /// Takes the average off, so that light that changes doesn't count.
-#[inline]
+#[inline(always)]
 fn level_out(mut v: [f32; PIXELS]) -> [f32; PIXELS] {
     let mean = v.iter().sum::<f32>() / PIXELS as f32;
     for x in &mut v {
@@ -83,7 +85,7 @@ fn level_out(mut v: [f32; PIXELS]) -> [f32; PIXELS] {
 }
 
 /// The part of `b` whose top left is at a place between pixels, less its average.
-#[inline]
+#[inline(always)]
 fn look(b: &Level, x: f32, y: f32) -> [f32; PIXELS] {
     let (right, bottom) = ((b.w - SIDE - 1) as f32, (b.h - SIDE - 1) as f32);
     if !(x >= 0.0 && y >= 0.0 && x < right && y < bottom) {
@@ -107,9 +109,25 @@ fn look(b: &Level, x: f32, y: f32) -> [f32; PIXELS] {
 /// The same for a part that lies partly outside.
 #[cold]
 fn look_over_edge(b: &Level, x: f32, y: f32) -> [f32; PIXELS] {
-    std::array::from_fn(|n| sample([&b.v], b.size(), x + (n % SIDE) as f32, y + (n / SIDE) as f32)[0])
+    let along = |from: f32, n: usize, most: usize| {
+        let place = (from + n as f32).clamp(0.0, (most - 1) as f32);
+        let before = (place as usize).min(most - 2);
+        (before, place - before as f32)
+    };
+    let columns: [(usize, f32); SIDE] = std::array::from_fn(|n| along(x, n, b.w));
+    let mut out = [0.0; PIXELS];
+    for (n, row) in out.as_chunks_mut::<SIDE>().0.iter_mut().enumerate() {
+        let (j, on) = along(y, n, b.h);
+        let (above, below) = b.v[j * b.w..(j + 2) * b.w].split_at(b.w);
+        for (v, &(i, across)) in row.iter_mut().zip(&columns) {
+            let (p, q) = (above[i] + (above[i + 1] - above[i]) * across, below[i] + (below[i + 1] - below[i]) * across);
+            *v = p + (q - p) * on;
+        }
+    }
+    out
 }
 
+#[inline(always)]
 fn differs(part: &Part, there: &[f32; PIXELS]) -> f32 {
     let mut sums = [0.0; SIDE];
     for (a, b) in part.v.as_chunks::<SIDE>().0.iter().zip(there.as_chunks::<SIDE>().0) {
@@ -123,6 +141,7 @@ fn differs(part: &Part, there: &[f32; PIXELS]) -> f32 {
 type Move = (f32, f32);
 
 /// Improves on a guess. Gives the better of the two, and how much it differs.
+#[inline(always)]
 fn improve(part: &Part, b: &Level, (x, y): (f32, f32), guess: Move, off: f32) -> (Move, f32) {
     let (yy, xx, xy) = part.inverse;
     let (mut u, mut v) = guess;
@@ -148,11 +167,16 @@ fn improve(part: &Part, b: &Level, (x, y): (f32, f32), guess: Move, off: f32) ->
     }
 }
 
+quick! {
 /// Where everything went, given roughly where: `from`.
 pub fn moved(a: &Level, b: &Level, from: &Flow) -> Flow {
     let grid = Grid::new(a.w, a.h);
-    let places = (0..grid.down).flat_map(|j| (0..grid.across).map(move |i| (i, j)));
-    let parts: Vec<Part> = places.map(|(i, j)| Part::new(a, grid.corner(i, j))).collect();
+    let mut parts: Vec<Part> = Vec::with_capacity(grid.across * grid.down);
+    for j in 0..grid.down {
+        for i in 0..grid.across {
+            parts.push(Part::new(a, grid.corner(i, j)));
+        }
+    }
     let mut found: Vec<(Move, f32)> = Vec::with_capacity(parts.len());
     // Down from the top left, then up from the bottom right: a good find spreads both ways.
     for j in 0..grid.down {
@@ -180,20 +204,20 @@ pub fn moved(a: &Level, b: &Level, from: &Flow) -> Flow {
             }
         }
     }
-    spread(a, b, &grid, &found)
+    spread(b, &grid, &parts, &found)
+}
 }
 
 /// The best guess, improved, unless what there `is` already is better.
+#[inline(always)]
 fn best(part: &Part, b: &Level, at: (f32, f32), guesses: &[Move], is: Option<(Move, f32)>) -> (Move, f32) {
-    let start = is.unwrap_or((guesses[0], f32::INFINITY));
-    let better = guesses.iter().fold(start, |best, &guess| {
+    let mut better = is.unwrap_or((guesses[0], f32::INFINITY));
+    for &guess in guesses {
         let off = differs(part, &look(b, at.0 + guess.0, at.1 + guess.1));
-        if off < best.1 {
-            (guess, off)
-        } else {
-            best
+        if off < better.1 {
+            better = (guess, off);
         }
-    });
+    }
     match is {
         Some(is) if better.0 == is.0 => is,
         _ => improve(part, b, at, better.0, better.1),
@@ -201,23 +225,25 @@ fn best(part: &Part, b: &Level, at: (f32, f32), guesses: &[Move], is: Option<(Mo
 }
 
 /// Every pixel goes with the parts it is in, most with those under which it looks the same.
-fn spread(a: &Level, b: &Level, grid: &Grid, found: &[(Move, f32)]) -> Flow {
-    let mut flow = Flow::still(a.w, a.h);
-    let mut total = vec![0.0f32; a.w * a.h];
+#[inline(always)]
+fn spread(b: &Level, grid: &Grid, parts: &[Part], found: &[(Move, f32)]) -> Flow {
+    let (w, h) = (grid.w, grid.h);
+    let mut flow = Flow::still(w, h);
+    let mut total = vec![0.0f32; w * h];
     for j in 0..grid.down {
         for i in 0..grid.across {
             let (left, top) = grid.corner(i, j);
-            let ((u, v), _) = found[j * grid.across + i];
+            let n = j * grid.across + i;
+            let ((u, v), _) = found[n];
             let there = look(b, left as f32 + u, top as f32 + v);
-            let here = Part::new(a, (left, top)).v;
-            for y in 0..SIDE {
-                let k = (top + y) * a.w + left;
-                for x in 0..SIDE {
-                    let n = y * SIDE + x;
-                    let much = 1.0 / (here[n] - there[n]).abs().max(1.0);
-                    flow.u[k + x] += u * much;
-                    flow.v[k + x] += v * much;
-                    total[k + x] += much;
+            let rows = parts[n].v.as_chunks::<SIDE>().0.iter().zip(there.as_chunks::<SIDE>().0);
+            for (y, (here, there)) in rows.enumerate() {
+                let k = (top + y) * w + left;
+                let much: [f32; SIDE] = std::array::from_fn(|x| 1.0 / (here[x] - there[x]).abs().max(1.0));
+                for (list, by) in [(&mut flow.u, u), (&mut flow.v, v), (&mut total, 1.0)] {
+                    for (sum, much) in list[k..k + SIDE].iter_mut().zip(much) {
+                        *sum += by * much;
+                    }
                 }
             }
         }

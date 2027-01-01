@@ -16,7 +16,7 @@ impl Flow {
         Flow { w, h, u: vec![0.0; w * h], v: vec![0.0; w * h] }
     }
 
-    #[inline]
+    #[inline(always)]
     pub fn at(&self, x: f32, y: f32) -> [f32; 2] {
         sample([&self.u, &self.v], (self.w, self.h), x, y)
     }

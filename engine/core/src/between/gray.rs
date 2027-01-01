@@ -1,6 +1,6 @@
 //! A picture in gray at several sizes, each half the one before.
 
-use super::draw::Canvas;
+use super::canvas::Canvas;
 use super::Place;
 
 /// The smallest size still has this many pixels on its shorter side.
@@ -18,7 +18,7 @@ pub struct Level {
 
 /// Mixes the four pixels around a place in a row-by-row list `w` wide and `h` high. Beyond
 /// the edges it is as at the edge.
-#[inline]
+#[inline(always)]
 pub fn sample<const N: usize>(lists: [&[f32]; N], (w, h): (usize, usize), x: f32, y: f32) -> [f32; N] {
     let x = x.max(0.0).min((w - 1) as f32);
     let y = y.max(0.0).min((h - 1) as f32);

@@ -6,24 +6,31 @@
 //! - `refine`: the same for every pixel, exact and even
 //! - `flow`: both together, from the smallest size to the largest
 //! - `halfway`: what moves where at a moment between the two
+//! - `canvas`: the pixels of a frame
 //! - `draw`: the picture at that moment
+//! - `quick` and `wide`: what makes all this quicker on processors that can do more at once
 
+mod canvas;
 mod draw;
 mod flow;
 mod gray;
 mod halfway;
 mod patches;
+mod quick;
 mod refine;
+#[cfg(target_arch = "x86_64")]
+mod wide;
 
-use draw::Canvas;
+use canvas::Canvas;
 use flow::Flow;
 use gray::Gray;
+use halfway::{Halfway, Sure};
 use std::thread;
 
-/// The longest side of the pictures in which movement is looked for: larger ones take
-/// longer and are hardly better.
+/// The longest side of the pictures in which movement is looked for. Larger ones take longer
+/// and are no better. In smaller ones, small things that move fast get lost.
 const LONGEST: usize = 320;
-const LONGEST_FINE: usize = 640;
+const LONGEST_FINE: usize = 480;
 /// Pictures of different shots stay this different (of 255) even with everything moved to
 /// where it seems to have gone, and differ this much to start with.
 const CUT_LEFT: f32 = 14.0;
@@ -71,6 +78,7 @@ pub struct Moves {
     k: usize,
     there: Flow,
     back: Flow,
+    sure: Sure,
 }
 
 impl Moves {
@@ -85,12 +93,12 @@ impl Moves {
             Some((there, back.join().ok()?))
         })?;
         let is_cut = a.gray.differs(&b.gray) > CUT_LEAST && there.left(&a.gray, &b.gray) > CUT_LEFT;
-        (!is_cut).then_some(Moves { place: a.place, k: a.gray.k, there, back })
+        (!is_cut).then(|| Moves { place: a.place, k: a.gray.k, sure: Sure::new(&there, &back), there, back })
     }
 
     /// Draws the picture `at` of the way (0 to 1) from frame `a` to frame `b` into `out`.
     pub fn draw(&self, shape: Shape, a: &[u8], b: &[u8], at: f32, out: &mut [u8]) {
-        let halfway = halfway::Halfway::new(&self.there, &self.back, at);
+        let halfway = Halfway::new(&self.there, &self.back, &self.sure, at);
         draw::draw(shape, (self.place, self.k), (a, b), &halfway, out);
     }
 }
