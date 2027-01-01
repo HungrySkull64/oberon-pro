@@ -41,8 +41,8 @@ Press `?` in the app to see every shortcut.
 
 - A **start page** with three choices, **Create a new video**, **Record yourself** and **Open a project**, and your last projects one click away. To see it again, click the project's name at the top.
 - Projects save as `.oberon` files. Older `.wavecut` ones open too.
-- A safety copy of unsaved work, offered back after a crash.
-- If files have moved, the app says so and helps you find them.
+- A safety copy of unsaved work, offered back after a crash. If only the window crashes, the app offers to open it again with your work.
+- If files have moved, the app says so and helps you find them. The rest of the edit plays on meanwhile.
 - **Collect into one folder** copies a project with all its media to one place. Its copies of MP4, MOV, JPEG, PNG and WebP files no longer say where they were filmed.
 - Projects don't have the full folder paths of your videos in them, so sharing one doesn't show the name you use on your computer.
 - Landscape, vertical, square, portrait, classic and cinema shapes, or any size you type, with ready-made settings for TikTok, Reels, Shorts, YouTube and Instagram.
@@ -52,6 +52,7 @@ Press `?` in the app to see every shortcut.
 - Takes the usual video, sound and picture files: MP4, MOV, MKV, WebM, AVI, MTS, MP3, WAV, FLAC, M4A, PNG, JPG, WebP, GIF and more.
 - Folders inside folders. Drop a whole folder and it stays one, and **Sort** files loose clips into Videos, Photos and Audio.
 - Click a clip to look at it by itself, mark the part you want with **I** and **O**, then insert it (`,`) or overwrite with it (`.`).
+- On Windows, the part that reads video and sound files is sealed off from your own files and the internet, so a file made to do harm has much less to reach.
 
 ### The timeline
 
@@ -63,8 +64,16 @@ Press `?` in the app to see every shortcut.
 - Clips snap to edges, the playhead and markers, with a bright line at the catch.
 - A video's sound sits on its own track, linked to the picture. Alt+click picks one half, and Ctrl+L unlinks them.
 - Insert, Overwrite, Lift, Extract, markers, copy and paste, pasting only the effects, and undo for your edits.
-- **Speed**, from 0.1 to 10 times, with voices keeping their pitch. **Changes on the way** slows a clip down or speeds it up inside itself, along points you drag. **Play backwards** turns it round, with its sound. **Smooth slow motion** draws the pictures in between the ones you filmed, so slowed video doesn't stutter. It is on when you slow something down, and you can turn it off.
 - **Sequences:** one project can hold several timelines, each in its own tab with its own size. Place one inside another like any clip.
+
+### Speed and slow motion
+
+<p align="center"><img src="docs/pictures/slow-motion.webp" width="500" alt="The Speed window: a clip that slows down in the middle, with smooth slow motion turned on"></p>
+
+- Play a clip from 0.1 to 10 times as fast, with voices keeping their pitch.
+- **Changes on the way** slows a clip down or speeds it up inside itself, along points you drag.
+- **Smooth slow motion** draws the pictures in between the ones you filmed, so slowed video doesn't stutter. It is on when you slow something down, and you can turn it off.
+- **Play backwards** turns a clip round, with its sound.
 
 ### Preview
 
@@ -82,12 +91,17 @@ Press `?` in the app to see every shortcut.
 - Point at one and its tile shows what it does. Press ▶ on a sound effect to hear it before you add it.
 - Ready-made settings to step through, and your own saved ones.
 - **Steady** takes the shaking out of video filmed by hand. Right-click a clip and choose **Steady shaky footage**, then set how steady it should be and how far it may zoom in to hide the moving edges. The camera can also hold still, as if on a tripod.
-- Nearly every picture effect can be blended, or kept to an oval, a box or one side of the picture.
+- Nearly every picture effect can be blended, or kept to an oval, a box, one side of the picture or a shape you draw.
 - Click a transition on the timeline to change its length, pace, colors, direction and more. Right-click it to swap it for another.
 
 <p align="center"><img src="docs/pictures/keyframes.webp" width="860" alt="A twirl that changes over the clip, along a curve in the Adjust panel"></p>
 
 - Effect settings can change over time with **keyframes**. Drag the curve and the preview follows, or right-click a setting for a ready-made move over the whole clip.
+
+<p align="center"><img src="docs/pictures/drawn-shape.webp" width="860" alt="Everything turned black and white except a woman on a rooftop, inside a shape the magic wand drew around her"></p>
+
+- **Draw a shape for an effect:** in the effect's **Blend & area**, set **Where** to **A drawn shape**, then click points around a sky, a window or a wall, or draw freely. Drag the points to change it, and use keyframes to move it.
+- **Magic wand** wraps a shape around whatever you click, ready to adjust like one you drew.
 
 ### Text, shapes and captions
 
@@ -96,7 +110,14 @@ Press `?` in the app to see every shortcut.
 - Text in any font on your computer, and shapes such as circles, stars, hearts, arrows and speech bubbles, with colors, gradients, outlines and see-through.
 - Text or a shape can clip the video below it, or cut a hole in it.
 - **Captions** writes down what is said. Correct the words in a list, style all captions at once, light up each word as it is said, leave out "um" and "uh", make each word pop or bounce, and open or save them as an `.srt` file.
-- **Style kits** keep your fonts, colors, caption style and color look together. Under the project's name, pick **Style kits…** to keep the style of an edit, then put it on any other project with one click.
+
+### Style kits: your look in one click
+
+<p align="center"><img src="docs/pictures/style-kits.webp" width="860" alt="The Style kits menu with three kept styles, and a title in the style of the one in use"></p>
+
+- A **style kit** keeps your fonts, colors, caption style and color look together. Click the project's name and choose **Style kits…** to keep the style of an edit, then put it on any other project with one click.
+- Words, places and title sizes stay as they are, and so do the colors of clips you graded by hand.
+- New text, shapes and captions start in the kit's style, and its colors are one click away beside every color in **Adjust**.
 
 ### Touch up: tidy a talk in one go
 
@@ -106,8 +127,11 @@ Press `?` in the app to see every shortcut.
 - At the end it listens to the finished mix, turns down just the moments that are too loud, and shows where they were. That also catches several microphones that are only too loud together.
 - **Every word** shows the talk as text. Select words, press Delete, and that part of the video goes with them.
 - It can also clean up the voice, frame a small picture over a blurred copy of itself, and fade out at the end.
-- **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, the dead air on each person's track is cleared, and with several cameras the picture goes to whoever is talking.
 - What you get are ordinary clips and effects, so you can change all of it.
+
+<p align="center"><img src="docs/pictures/podcast.webp" width="860" alt="A podcast after Touch up: each person has a track of their own, empty where they are not talking"></p>
+
+- **Podcasts:** put each person on a track of their own, select them all and touch them up together. Recordings are lined up by their sound, cuts go through every track, the dead air on each person's track is cleared, and with several cameras the picture goes to whoever is talking.
 
 ### Isolate: no green screen needed
 
@@ -157,6 +181,7 @@ Press `?` in the app to see every shortcut.
 - **Pitches** shows what is in a recording from low to high. Draw a box around a beep or a cough and mend it, or take it out.
 - **Smart Blend** mixes one song into the next with the beats in step. Or choose **Beat Blend**, **Bass Swap**, **Filter Sweep** or **Echo Out** yourself.
 - **Loudness** measures the edit against what YouTube, podcasts or television ask for, and **Make it right** brings it there.
+- A level meter beside the timeline, with a red light that stays on when the sound was too loud.
 
 ### Record yourself
 
@@ -281,6 +306,7 @@ Press `?` in the app to see every shortcut.
 - Reframe follows one subject at a time.
 - Steady takes out shaking, not the blur or the wobble that very fast shaking leaves in the picture itself.
 - Smooth slow motion can smear where something moves very fast or passes close behind something else. It works on video, not on a whole sequence placed in another, and exporting it can take longer.
+- A shape you draw for an effect doesn't follow a moving subject by itself. Move it with keyframes.
 - The Mac version has had the least testing.
 
 ## Together with Driftwave
